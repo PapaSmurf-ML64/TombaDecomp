@@ -3,13 +3,13 @@
 
 extern u8 D_8009D6DD, D_8009D6DE, D_8009D6DF;
 extern u8 D_1F8001CF;
-void func_80018D7C(void);
+void ImageSlots_Init(void);
 void func_80019244(void);
 #ifdef VERSION_JP
-void func_8002780C(void);
+void Score_ResetJp(void);
 #endif
 
-void func_8001A670(void);
+void Startup_ClearVramAndRoute(void);
 
 /* Reset the display and task state, then update input and run one state per frame. */
 void Startup_FrameDispatch(void) {
@@ -34,14 +34,14 @@ void Startup_FrameDispatch(void) {
     D_1F8001CE = 0;
     D_8009EBA0 = 0;
 #ifndef VERSION_JP
-    func_80024B3C((u8 *)&sp_GoverLight);
+    Gte_InitObjLighting((u8 *)&sp_GoverLight);
     sp_PadPressed = 0;
 #endif
     for (;;) {
         Pad_Read();
         switch (*(u16 *)((u8 *)sp_CurThread + 0x48)) {
         case 0:
-            func_8001A670();
+            Startup_ClearVramAndRoute();
             break;
         case 1:
             Task_DispatchMode();
@@ -56,7 +56,7 @@ void Startup_FrameDispatch(void) {
 
 
 /* Clear a VRAM strip, wait one update, then select the next task mode. */
-void func_8001A670(void) {
+void Startup_ClearVramAndRoute(void) {
 #ifndef VERSION_JP
     TileRect rect;
 #endif
@@ -69,7 +69,7 @@ void func_8001A670(void) {
         task->mode++;
 #ifdef VERSION_JP
         Game_InitStateDefaults();
-        func_8002780C();
+        Score_ResetJp();
 #else
         rect.x = 0;
         rect.y = 0;

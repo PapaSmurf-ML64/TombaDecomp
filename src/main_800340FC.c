@@ -1,7 +1,7 @@
 #include "common.h"
 #include "script.h"
 
-extern void func_800346A8(u8 *);
+extern void Obj_DispatchType0To3Overlay(u8 *);
 
 extern void func_8011FD7C(Obj *);
 extern void func_80116C44(Obj *);
@@ -12,7 +12,7 @@ extern void func_80119AC8(Obj *);
 extern void func_80115DB0(Obj *);
 
 /* Run the object handler for the current stage. */
-void func_800340FC(Obj *obj) {
+void Stage_RunObjHandler(Obj *obj) {
     switch (g_Stage) {
     case 1:
         func_8011FD7C(obj);
@@ -39,7 +39,7 @@ void func_800340FC(Obj *obj) {
 }
 
 /* Set bounds by subtype and dispatch active entries, retiring subtype 2 on its flag. */
-void func_800341AC(Obj *obj) {
+void Obj_DispatchSubtypeBounds(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -152,7 +152,7 @@ void ObjPool10_Update(void) {
 /* Probably a screen-fixed object: state 0 saves its position (0x30/0x34),
    state 1 places it relative to the camera scroll (D_1F800176/186) and
    draws it (ObjList6_Push); id 0x1B is hidden while D_8009C3F0 == 0xFF. */
-void func_80034420(u8 *o) {
+void Obj_SubmitIfNotHidden1B(u8 *o) {
     switch (o[4]) {
     case 0:
         o[0xD] = 1;
@@ -174,7 +174,7 @@ void func_80034420(u8 *o) {
         o[4]++;
         break;
     case 3:
-        func_800188D0(o);
+        Pool214_Free(o);
         break;
     }
 }
@@ -227,7 +227,7 @@ void Player_Update(void) {
         return;
     }
     if (pl->active != 0) {
-        func_800346A8((u8 *)pl);
+        Obj_DispatchType0To3Overlay((u8 *)pl);
     }
     if (g_Area == 7 && D_8009BCA6 != 0) {
         return;
@@ -241,7 +241,7 @@ extern void func_800EA898(u8 *);
 extern void func_800E9ED0(u8 *);
 
 /* Dispatch on obj[2] (type 0..3) to overlay handlers. */
-void func_800346A8(u8 *obj) {
+void Obj_DispatchType0To3Overlay(u8 *obj) {
     switch (obj[2]) {
     case 0:
         func_80101574(obj);

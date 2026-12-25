@@ -8,11 +8,11 @@ void func_8012C330(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         *(s16 *)&obj->unkAC = 5;
         obj->anim = D_80138D70;
         Anim_ReloadCountdown(obj);
-        obj->parent = func_800307AC(6, 7, &pos);
+        obj->parent = Text_CreateDefault(6, 7, &pos);
         obj->substate2++;
         break;
     case 1:
@@ -25,7 +25,7 @@ void func_8012C330(Obj *obj) {
         }
         break;
     case 2:
-        func_8001E31C(173, 0);
+        Audio_InvalidateAndRestart(173, 0);
         obj->timer = 300;
         obj->substate2++;
         break;
@@ -36,7 +36,7 @@ void func_8012C330(Obj *obj) {
         }
         break;
     case 4:
-        obj->parent = func_800307AC(6, 8, &pos);
+        obj->parent = Text_CreateDefault(6, 8, &pos);
         obj->substate2++;
         break;
     case 6:
@@ -61,14 +61,14 @@ void func_8012C330(Obj *obj) {
         obj->anim = D_80138D74;
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
-        obj->parent = func_800307AC(6, 9, &pos);
+        obj->parent = Text_CreateDefault(6, 9, &pos);
         obj->substate2++;
 #else
         /* Keep the phase change ahead of the effect arguments. */
         do {
             obj->substate2++;
         } while (0);
-        obj->parent = func_800307AC(6, 9, &pos);
+        obj->parent = Text_CreateDefault(6, 9, &pos);
 #endif
         break;
     case 10: {
@@ -176,13 +176,13 @@ void func_8012C5D0(Obj *obj) {
 
                 switch (obj->substate2) {
                 case 0:
-                    func_80022474(obj);
+                    Obj_SetFacingByX(obj);
                     *(s16 *)&obj->unkAC = 5;
                     obj->substate2++;
                     obj->anim = D_80138D70;
                     Anim_ReloadCountdown(obj);
                     D_8009C26B = 2;
-                    obj->parent = func_800307AC(6, 4, &pos);
+                    obj->parent = Text_CreateDefault(6, 4, &pos);
                     break;
                 case 1:
                     Anim_Tick(obj);
@@ -231,14 +231,14 @@ s32 func_8012C868(Obj *obj) {
     case 1:
     case 3:
         /* Test only the low half of the probe result without sign extension. */
-        hit = (u32)func_80043D2C((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16)) << 16;
+        hit = (u32)Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16)) << 16;
         break;
     case 5:
     case 7:
         if (obj->unk69 == 1) {
             obj->unk69 = 0;
             hit = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             obj->unk69 = 0;
             hit = 1;
         } else {
@@ -288,12 +288,12 @@ s32 func_8012C9BC(Obj *obj) {
     }
     x = obj->xRef->h.i + step;
     y = obj->y.h.i;
-    if (!func_80043AB0((u8 *)obj, x, y, facing)) {
+    if (!Coll_ProbeCeiling((u8 *)obj, x, y, facing)) {
         record = (u8 *)obj;
         y = obj->y.h.i - 4;
         facing = obj->dirFlags;
         x = obj->xRef->h.i + step;
-            return func_80043AB0(record, x, y, facing) != 0;
+            return Coll_ProbeCeiling(record, x, y, facing) != 0;
     }
     return 1;
 }
@@ -390,7 +390,7 @@ void func_8012CC64(Obj *obj) {
         obj->active = 1;
         obj->substate2 = 0;
         obj->substate = phase + 1;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         timer = D_80135190[Rand() & 15];
         obj->timer = timer;
         if (timer == 0) {
@@ -442,7 +442,7 @@ void func_8012CDB8(Obj *obj) {
                 } else {
                     s16 facing = obj->dirFlags;
                     s32 step = (facing & 1) ? -16 : 16;
-                    blocked = func_80043AB0((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i, facing) != 0;
+                    blocked = Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i, facing) != 0;
                 }
                 if (blocked) {
                     goto turnAfterDirection;
@@ -529,7 +529,7 @@ void func_8012CFFC(Obj *obj) {
             obj->active = 1;
             obj->substate2 = 0;
             obj->substate = phase + 1;
-            func_80022474(obj);
+            Obj_SetFacingByX(obj);
             *(s16 *)&obj->unkAC = 1;
             obj->anim = D_80139A50[0];
             Anim_ReloadCountdown(obj);

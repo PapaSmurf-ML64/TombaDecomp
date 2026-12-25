@@ -542,8 +542,8 @@ void func_8011E600(Obj *obj) {
             delta = (s8)delta;
             angle = (u8)(delta + g_Player.rot);
         }
-        dx = func_8002296C(angle, (s8)entry[3]);
-        angle = func_8002293C(angle, (s8)entry[3]);
+        dx = Math_CosScale(angle, (s8)entry[3]);
+        angle = Math_SinScale(angle, (s8)entry[3]);
         obj->inView = g_Player.inView;
         obj->dirFlags = g_Player.dirFlags & 1;
         obj->xRef->h.i = g_Player.xRef->h.i + dx;
@@ -571,8 +571,8 @@ void func_8011E600(Obj *obj) {
             delta = (s8)delta;
             angle = (u8)(delta + g_Player.rot);
         }
-        obj->xRef->h.i = g_Player.xRef->h.i + func_8002296C(angle, (s8)entry[3]);
-        obj->y.h.i = g_Player.y.h.i + func_8002293C(angle, (s8)entry[3]);
+        obj->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(angle, (s8)entry[3]);
+        obj->y.h.i = g_Player.y.h.i + Math_SinScale(angle, (s8)entry[3]);
         obj->xRef2->h.i = g_Player.xRef2->h.i;
         obj->rot = g_Player.rot;
         obj->depth = g_Player.depth + entry[1];
@@ -825,7 +825,7 @@ void func_8011F0CC(Obj *obj) {
             obj->substate++;
             Obj_DispatchIfVisible(obj);
             func_80117CE8(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
-            func_800322A4(2, obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
+            Effect_SpawnType32(2, obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
             position[0].h.i = obj->xRef->h.i;
             position[1].h.i = obj->y.h.i;
             position[2].h.i = obj->xRef2->h.i;
@@ -963,7 +963,7 @@ void func_8011F43C(Obj *obj) {
                 if (D_8009C3EC || D_8009C159 == 255) {
                     obj->substate = substate + 1;
                 } else if (obj->onFlaggedCell) {
-                    func_8001E220(24, 0, 1);
+                    Audio_StartUncachedEntry(24, 0, 1);
                     /* Publish the event flag before fetching the model offset. */
                     D_8009C3EC = 1;
                     *(u8 **)((u8 *)obj + 0xA0) = ((volatile s32 *)sp_ModelFile)[13] + (u8 *)D_1F8002F8[15];
@@ -1413,7 +1413,7 @@ void func_8012029C(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }
@@ -1471,7 +1471,7 @@ void func_8012042C(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }

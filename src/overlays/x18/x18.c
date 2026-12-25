@@ -11,7 +11,7 @@ void func_80115628(Obj *obj) {
             obj->substate = state + 1;
         }
         ((Fix32 *)obj->unk38)->h.i = 0;
-        func_8002A334(obj);
+        Camera_ClampTrackedPos(obj);
         break;
     case 1:
         D_8007C5D4[obj->subtype](obj);
@@ -29,7 +29,7 @@ void func_80115628(Obj *obj) {
             }
             if (D_8009C155) {
                 if ((u32)((u16)player->x.h.i - 112) < 96 && player->z.h.i > 0) {
-                    func_80029C80(160);
+                    Player_ApproachAxisBy3(160);
                     if (player->z.h.i > 90) {
                         Event_TryStart((u8 *)obj, 1, 1);
                     }
@@ -40,7 +40,7 @@ void func_80115628(Obj *obj) {
             }
             /* The second boundary test reads the player's X position again. */
             if ((u32)(*(volatile u16 *)&player->x.h.i - 112) < 96 && player->z.h.i < 0) {
-                func_80029C80(160);
+                Player_ApproachAxisBy3(160);
                 if (player->z.h.i < -90) {
                     Event_TryStart((u8 *)obj, 1, 3);
                 }
@@ -54,7 +54,7 @@ void func_80115628(Obj *obj) {
         }
         break;
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     }
 }

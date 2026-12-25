@@ -46,9 +46,9 @@ void func_800ECF74(Obj *o) {
         length = o->velX;
     project:
         angle &= 255;
-        o->unk84 = func_8002296C(angle, length) << 4;
+        o->unk84 = Math_CosScale(angle, length) << 4;
         /* Store the projected offset before the optional reset. */
-        *(volatile s32 *)&o->unk88 = func_8002293C(angle, o->velX) << 4;
+        *(volatile s32 *)&o->unk88 = Math_SinScale(angle, o->velX) << 4;
         if (!D_800A5436) {
             o->active = 2;
             o->timer = 10;

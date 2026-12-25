@@ -9,7 +9,7 @@ extern s16 D_8007D454[][4], D_8007D456[][4];
 extern void *D_8013DAB0, *D_8013829C;
 
 /* Set up the object, open its dialogue on contact and advance the player state. */
-void func_80033964(Obj *obj) {
+void DialogueObj_Update(Obj *obj) {
     Obj *window;
     s16 id, label;
     u8 *points;
@@ -132,7 +132,7 @@ void func_80033964(Obj *obj) {
                         break;
                     }
 #endif
-                    obj->parent = func_80030734(id, label, 160, 140);
+                    obj->parent = Text_CreateAtPos(id, label, 160, 140);
                     obj->substate++;
                 }
                 obj->unk69 = 0;
@@ -151,14 +151,14 @@ void func_80033964(Obj *obj) {
                 D_800A5458 = 0;
                 obj->substate = 0;
                 if (obj->subtype == 17) {
-                    func_8001E220(37, 0, 0);
+                    Audio_StartUncachedEntry(37, 0, 0);
                 }
                 if (obj->subtype == 19 && !D_8009C13A) {
-                    func_8001E220(46, 0, 0);
+                    Audio_StartUncachedEntry(46, 0, 0);
                     D_8009C255 = 1;
                 }
                 if (obj->subtype == 20 && !D_8009C13D) {
-                    func_8001E220(49, 0, 0);
+                    Audio_StartUncachedEntry(49, 0, 0);
                 }
             } else if (obj->subtype == 1 && (D_8009BCEC & 1) && D_8009BC98[0] == 1) {
                 obj->substate++;
@@ -205,7 +205,7 @@ extern void func_80119BCC(void);
 extern void func_80115724(void);
 
 /* Per-stage hook: call the overlay routine for stage 0, 6 or 11. */
-void func_80033F50(void) {
+void Stage_DispatchHook0_6_11(void) {
     u16 stage = g_Stage;
     if (stage == 0) {
         func_80120054();
@@ -217,7 +217,7 @@ void func_80033F50(void) {
 }
 
 /* Dispatch on obj[3]: 0 -> func_8011AA0C, else func_8011EE60 (overlay code). */
-void func_80033FB0(u8 *obj) {
+void Obj_DispatchSubtypeOverlay(u8 *obj) {
     if (obj[3] == 0) {
         func_8011AA0C(obj);
     } else {
@@ -227,7 +227,7 @@ void func_80033FB0(u8 *obj) {
 
 
 /* Create a type 32 object and apply the progress override to its initial state. */
-void func_80033FF0(s32 kind, s16 x, s16 y, s16 z) {
+void Obj_SpawnType20WithProgress(s32 kind, s16 x, s16 y, s16 z) {
     Obj *obj = Actor_AllocType4();
     /* Keep the copied ID separate from the original parameter after allocation. */
     register s16 id __asm__("$17") = kind;

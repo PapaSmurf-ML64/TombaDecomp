@@ -193,8 +193,8 @@ void func_800EBF30(Obj *obj) {
             Anim_Tick(obj);
             a = obj->dirFlags;
             if (obj->unk69 != a + 1) {
-                *(s32 *)obj->xRef += func_800229CC((s16)(a << 6), obj->velX2) << 8;
-                obj->y.w += func_8002299C((s16)(a << 6), obj->velX2) << 8;
+                *(s32 *)obj->xRef += Math_CosScale2((s16)(a << 6), obj->velX2) << 8;
+                obj->y.w += Math_SinTableScale((s16)(a << 6), obj->velX2) << 8;
                 func_800EBAA8(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
             } else {
                 obj->unk69 = 0;
@@ -210,7 +210,7 @@ void func_800EBF30(Obj *obj) {
 }
 
 
-/* Sub-state 0: spawn an effect (func_800307D4) 0x40 above the object; then
+/* Sub-state 0: spawn an effect (Text_CreateWithArg) 0x40 above the object; then
    animate until the timer runs out and reset. */
 void func_800EC050(Obj *obj) {
     SPos pos;
@@ -219,7 +219,7 @@ void func_800EC050(Obj *obj) {
     case 0:
         pos = *(SPos *)&obj->x;
         pos.y -= 0x40;
-        obj->parent = func_800307D4(obj->health, obj->unk9A, &pos, obj->timer);
+        obj->parent = Text_CreateWithArg(obj->health, obj->unk9A, &pos, obj->timer);
         obj->substate2++;
         break;
     case 1:
@@ -281,8 +281,8 @@ void func_800EC1F4(Obj *obj) {
             Anim_Tick(obj);
             a = obj->dirFlags;
             if (obj->unk69 != a + 1) {
-                *(s32 *)obj->xRef += func_800229CC((s16)(a << 6), obj->velX2) << 8;
-                obj->y.w += func_8002299C((s16)(a << 6), obj->velX2) << 8;
+                *(s32 *)obj->xRef += Math_CosScale2((s16)(a << 6), obj->velX2) << 8;
+                obj->y.w += Math_SinTableScale((s16)(a << 6), obj->velX2) << 8;
                 func_800EBAA8(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
             } else {
                 obj->unk69 = 0;
@@ -316,8 +316,8 @@ void func_800EC31C(Obj *obj) {
             Anim_Tick(obj);
             direction = obj->dirFlags;
             if (obj->unk69 != direction + 1) {
-                obj->xRef->w += func_800229CC((s16)(direction << 6), obj->velX2) << 8;
-                obj->y.w += func_8002299C((s16)(direction << 6), obj->velX2) << 8;
+                obj->xRef->w += Math_CosScale2((s16)(direction << 6), obj->velX2) << 8;
+                obj->y.w += Math_SinTableScale((s16)(direction << 6), obj->velX2) << 8;
                 func_800EBAA8(obj, obj->xRef->h.i, obj->y.h.i, obj->dirFlags * 2);
             } else {
                 obj->unk69 = 0;
@@ -426,7 +426,7 @@ void func_800EC4EC(Obj *obj) {
         case 0:
             pos = *(SPos *)&obj->x;
             pos.y -= 0x40;
-            obj->parent = func_800307D4(obj->health, obj->unk9A, &pos, obj->timer);
+            obj->parent = Text_CreateWithArg(obj->health, obj->unk9A, &pos, obj->timer);
             obj->substate2++;
             break;
         case 1:
@@ -923,7 +923,7 @@ void func_800ED800(Obj *obj) {
             s32 mode = D_800A5401;
 
             if (mode == 2 && (D_800A53C6 & 7) == mode) {
-                *(Obj *volatile *)&obj->parent = func_80030734(1, 1, 160, 140);
+                *(Obj *volatile *)&obj->parent = Text_CreateAtPos(1, 1, 160, 140);
                 D_8009C618 = 2;
                 D_8009BCAA = 1;
                 D_8009BCA7 = 1;

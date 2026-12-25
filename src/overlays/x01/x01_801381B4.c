@@ -227,7 +227,7 @@ void func_801387A4(Obj *obj) {
         }
         break;
     case 3:
-        func_8001E31C(27, 0);
+        Audio_InvalidateAndRestart(27, 0);
         obj->timer = 180;
         obj->substate++;
         break;

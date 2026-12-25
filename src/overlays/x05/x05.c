@@ -17,7 +17,7 @@ void func_80115234(Obj *obj) {
         if (D_8009BCA2) {
             obj->substate++;
         }
-        func_8002A334(obj);
+        Camera_ClampTrackedPos(obj);
         break;
     case 1:
         D_8007C5D4[obj->subtype](obj);
@@ -26,7 +26,7 @@ void func_80115234(Obj *obj) {
         }
         break;
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     }
 }
@@ -133,25 +133,25 @@ void func_80115604(Obj *obj) {
             pos = *(SPos *)&obj->x;
             if (D_8009C13D == 2) {
                 if (D_8009C268 && D_8009C26C) {
-                    obj->parent = func_800307AC(2, 0x32, &pos);
+                    obj->parent = Text_CreateDefault(2, 0x32, &pos);
                     obj->substate2 = 5;
                 }
             } else if (D_8009C13D == 1) {
-                obj->parent = func_800307AC(2, 0x29, &pos);
+                obj->parent = Text_CreateDefault(2, 0x29, &pos);
                 obj->substate2++;
             } else {
                 switch (D_8009C13A) {
                 case 0:
                 case 1:
-                    obj->parent = func_800307AC(2, 0x27, &pos);
+                    obj->parent = Text_CreateDefault(2, 0x27, &pos);
                     obj->substate2++;
                     break;
                 case 2:
-                    obj->parent = func_800307AC(2, 0x28, &pos);
+                    obj->parent = Text_CreateDefault(2, 0x28, &pos);
                     obj->substate2 = 2;
                     break;
                 default:
-                    obj->parent = func_800307AC(2, 0x29, &pos);
+                    obj->parent = Text_CreateDefault(2, 0x29, &pos);
                     obj->substate2++;
                     break;
                 }
@@ -201,7 +201,7 @@ void func_80115604(Obj *obj) {
         }
         break;
     case 4:
-        func_8001E31C(0x2E, 0);
+        Audio_InvalidateAndRestart(0x2E, 0);
         D_1F8001C6 = 0;
         D_8009C255 = 2;
         g_GameState.eventLock = 0;
@@ -220,7 +220,7 @@ void func_80115604(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = D_80116A14[obj->subtype].animations[0];
             Anim_ReloadCountdown(obj);
-            func_8001E31C(0x31, 0);
+            Audio_InvalidateAndRestart(0x31, 0);
             obj->substate2++;
         }
         break;
@@ -251,7 +251,7 @@ void func_801159E0(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(2, 0x33, &pos);
+            obj->parent = Text_CreateDefault(2, 0x33, &pos);
             {
                 u16 facing;
                 u8 substate;
@@ -305,11 +305,11 @@ void func_80115B40(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             if (D_8009C62B & 0x10) {
-                obj->parent = func_800307AC(2, 0x58, &pos);
+                obj->parent = Text_CreateDefault(2, 0x58, &pos);
             } else if (D_8009C13D == 0xFF) {
-                obj->parent = func_800307AC(2, 0x4E, &pos);
+                obj->parent = Text_CreateDefault(2, 0x4E, &pos);
             } else {
-                obj->parent = func_800307AC(2, 0x3C, &pos);
+                obj->parent = Text_CreateDefault(2, 0x3C, &pos);
             }
             {
                 u16 facing;
@@ -366,13 +366,13 @@ void func_80115CDC(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             if (D_8009C62B & 0x10) {
-                obj->parent = func_800307AC(2, 0x59, &pos);
+                obj->parent = Text_CreateDefault(2, 0x59, &pos);
             } else if (D_8009C145 == 0xFF) {
-                obj->parent = func_800307AC(2, 0x52, &pos);
+                obj->parent = Text_CreateDefault(2, 0x52, &pos);
             } else if (D_8009C255 >= 2) {
-                obj->parent = func_800307AC(2, 0x43, &pos);
+                obj->parent = Text_CreateDefault(2, 0x43, &pos);
             } else {
-                obj->parent = func_800307AC(2, 0x3D, &pos);
+                obj->parent = Text_CreateDefault(2, 0x3D, &pos);
             }
             {
                 u16 facing;
@@ -427,9 +427,9 @@ void func_80115E94(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             if (D_8009C370) {
-                obj->parent = func_800307AC(2, 0x66, &pos);
+                obj->parent = Text_CreateDefault(2, 0x66, &pos);
             } else {
-                obj->parent = func_800307AC(2, 0x65, &pos);
+                obj->parent = Text_CreateDefault(2, 0x65, &pos);
             }
             {
                 u16 facing;
@@ -491,7 +491,7 @@ void func_80116048(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(2, 0x62, &pos);
+            obj->parent = Text_CreateDefault(2, 0x62, &pos);
             {
                 u16 facing;
                 u8 substate;
@@ -515,7 +515,7 @@ void func_80116048(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (!D_8009C17F) {
-                func_8001E220(0x73, 0, 0);
+                Audio_StartUncachedEntry(0x73, 0, 0);
             }
             {
                 u16 flags;
@@ -559,7 +559,7 @@ void func_801161C8(Obj *obj) {
             case 0:
                 if (obj->onFlaggedCell) {
                     pos = *(SPos *)&obj->x;
-                    obj->parent = func_800307AC(2, 0x33, &pos);
+                    obj->parent = Text_CreateDefault(2, 0x33, &pos);
                     {
                         u16 facing;
                         u8 substate;

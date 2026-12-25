@@ -11,7 +11,7 @@ void func_801156A8(Obj *obj) {
             obj->subtype = 0;
         }
         ((Fix32 *)obj->unk38)->h.i = 0;
-        func_8002A334(obj);
+        Camera_ClampTrackedPos(obj);
         break;
     case 1:
         D_8007C5D4[obj->subtype](obj);
@@ -45,7 +45,7 @@ void func_801156A8(Obj *obj) {
         }
         break;
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     }
 }

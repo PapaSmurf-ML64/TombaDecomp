@@ -31,7 +31,7 @@ extern s32 D_1F800330;
 extern void (*D_8007C640[])(u8 *, s32);
 
 /* Run the stage callback when the area permits it and save the resulting flag. */
-void func_8002DA2C(void)
+void Stage_RunAreaCallback(void)
 {
     D_800B00FB = 0;
     switch (g_Stage) {
@@ -66,7 +66,7 @@ void func_8002DA2C(void)
 }
 
 /* Empty stub. */
-void func_8002DB34(void) {
+void Obj_NopStub1(void) {
 }
 
 /* Runs the update handler D_8007C68C[type] for each active entry of D_800B0B88 (45 entries of 0xD4 bytes), index kept in scratchpad D_1F800198. */
@@ -81,7 +81,7 @@ void PoolD4b_Update(void) {
 }
 
 /* Empty stub. */
-void func_8002DBD0(void) {
+void Obj_NopStub2(void) {
 }
 
 typedef struct {
@@ -99,10 +99,10 @@ typedef union {
     SpriteResources res;
 } SpriteObject;
 
-void func_8002DEC4(Obj *obj);
+void SpriteObj_AdvanceLaunchHover(Obj *obj);
 
 /* Acquire sprite resources, update the object, then release its cell and pool slot. */
-void func_8002DBD8(SpriteObject *sprite) {
+void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
     s32 state = sprite->obj.state;
 
     switch (state) {
@@ -134,7 +134,7 @@ void func_8002DBD8(SpriteObject *sprite) {
     }
     case 1:
         if (D_8009C10A != 1) {
-            func_8002DEC4(&sprite->obj);
+            SpriteObj_AdvanceLaunchHover(&sprite->obj);
         }
 #ifdef VERSION_EU
         if (sprite->obj.active & 1) {
@@ -166,7 +166,7 @@ void func_8002DBD8(SpriteObject *sprite) {
 #ifdef VERSION_JP
         if (sprite->res.flags) {
             if (sprite->res.sound) {
-                func_8001E220(sprite->res.sound, 0, 3);
+                Audio_StartUncachedEntry(sprite->res.sound, 0, 3);
             }
             if (sprite->res.flags == 2) {
                 return;
@@ -188,7 +188,7 @@ void func_8002DBD8(SpriteObject *sprite) {
         if (D_8009C618 != 3) {
             if (sprite->res.flags & 0x7FFF) {
                 if (sprite->res.sound) {
-                    func_8001E220(sprite->res.sound, 0, 3);
+                    Audio_StartUncachedEntry(sprite->res.sound, 0, 3);
                 }
                 if ((sprite->res.flags & 0x7FFF) == 2) {
                     return;
@@ -222,7 +222,7 @@ void func_8002DBD8(SpriteObject *sprite) {
 }
 
 /* Advance the sprite through its launch, hover and exit phases. */
-void func_8002DEC4(Obj *obj)
+void SpriteObj_AdvanceLaunchHover(Obj *obj)
 {
     s16 slot;
     s32 u, v, right, bottom;
@@ -291,9 +291,9 @@ void func_8002DEC4(Obj *obj)
         break;
     case 3:
         if (obj->subtype == 0) {
-            obj->unk34 = (*(u16 *)&((SpriteResources *)obj)->baseY + func_8002293C(obj->animSelect, 4)) << 16;
+            obj->unk34 = (*(u16 *)&((SpriteResources *)obj)->baseY + Math_SinScale(obj->animSelect, 4)) << 16;
         }
-        obj->rot = func_8002293C(obj->unkB8, 128);
+        obj->rot = Math_SinScale(obj->unkB8, 128);
         obj->animSelect += obj->unkB6;
         obj->unkB8 += obj->unkBA;
         obj->animSelect &= 0xFF;
@@ -383,12 +383,12 @@ void func_8002DEC4(Obj *obj)
 
 #ifndef VERSION_JP
 /* Empty stub. */
-void func_8002E3A8(void) {
+void Obj_NopStub3(void) {
 }
 #endif
 
 /* If D_8009BCBC == 0, allocate an entry via Actor_AllocType3 and init it as type 0xD with param a0 at +0xC. */
-void func_8002E3B0(u8 a0) {
+void Obj_SpawnType0D(u8 a0) {
     u8 *e;
     if (D_8009BCBC == 0) {
         e = Actor_AllocType3();
@@ -402,7 +402,7 @@ void func_8002E3B0(u8 a0) {
 
 #ifndef VERSION_JP
 /* Spawns a type-0xD child object of `src` (one depth layer in front), copying its position and variant. */
-void func_8002E404(u8 *src) {
+void Obj_SpawnType0DChild(u8 *src) {
     u8 *o = Actor_AllocType3();
     if (o != NULL) {
         o[0] = 1;
@@ -425,7 +425,7 @@ extern void **D_8007C838[];
 /* Update a type-0x0D sprite relative to its parent or the camera.
    Unhandled placements retain the incoming offset registers. Scalar writes
    through byte offsets preserve the order of model and camera reads. */
-void func_8002E494(Obj *obj, s32 dx, s32 dy)
+void Obj_UpdateType0D(Obj *obj, s32 dx, s32 dy)
 {
     s32 state = obj->state;
     Obj *parent;
@@ -580,7 +580,7 @@ extern void *D_80012194[], *D_800123C8;
 extern u8 D_8007C840[];
 
 /* Animate the subtype, positioning subtype 2 beside the player. */
-void func_8002E964(Obj *obj) {
+void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
     s32 offset;
 
     switch (obj->state) {
@@ -643,7 +643,7 @@ void func_8002E964(Obj *obj) {
 }
 
 /* Object init: set data pointer +0x24 to D_80014C94, call Anim_ReloadCountdown, set bytes 4/5/6 = 1/0/0. */
-void func_8002EB3C(u8 *obj) {
+void Obj_InitAnim4C94(u8 *obj) {
     *(u8 **)(obj + 0x24) = D_80014C94;
     Anim_ReloadCountdown((Obj *)obj);
     obj[4] = 1;
@@ -652,7 +652,7 @@ void func_8002EB3C(u8 *obj) {
 }
 
 /* Object init: set data pointer +0x24 to D_80014C8C, call Anim_ReloadCountdown, set bytes 4/5/6 = 1/1/0. */
-void func_8002EB80(u8 *obj) {
+void Obj_InitAnim4C8C(u8 *obj) {
     *(u8 **)(obj + 0x24) = D_80014C8C;
     Anim_ReloadCountdown((Obj *)obj);
     obj[4] = 1;

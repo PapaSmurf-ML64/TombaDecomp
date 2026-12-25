@@ -129,14 +129,14 @@ void func_800F984C(Obj *obj) {
         if (--obj->unk8 <= 0) {
             first->dirFlags = 1;
             pos = *(SPos *)&g_Player.x;
-            D_800A5428 = func_800307AC(2, 0, &pos);
+            D_800A5428 = Text_CreateDefault(2, 0, &pos);
             obj->substate2++;
         }
         break;
     case 2:
         if (D_800A5428->state == 2) {
             D_800A5428->state = 3;
-            func_8001E31C(0x32, 0);
+            Audio_InvalidateAndRestart(0x32, 0);
             obj->unk8 = 2;
             first->onFlaggedCell = 0;
             first->scriptControl = 0;
@@ -166,10 +166,10 @@ void func_800F984C(Obj *obj) {
             D_8009BCAA = 1;
             D_800A539E = 0;
             if (D_8009C268 && D_8009C26C) {
-                D_800A5428 = func_800307AC(2, 2, &pos);
+                D_800A5428 = Text_CreateDefault(2, 2, &pos);
                 obj->substate2 = 10;
             } else {
-                D_800A5428 = func_800307AC(2, 1, &pos);
+                D_800A5428 = Text_CreateDefault(2, 1, &pos);
                 obj->substate2 = 6;
             }
         } else if (second->onFlaggedCell) {
@@ -180,15 +180,15 @@ void func_800F984C(Obj *obj) {
             D_800A539E = 0;
             if (D_8009C268 && D_8009C26C) {
 #ifdef VERSION_JP
-                D_800A5428 = func_800307AC(0, 0xB3, &pos);
+                D_800A5428 = Text_CreateDefault(0, 0xB3, &pos);
 #else
-                D_800A5428 = func_800307AC(0, 0xCD, &pos);
+                D_800A5428 = Text_CreateDefault(0, 0xCD, &pos);
 #endif
             } else if (D_8009C269) {
 #ifdef VERSION_JP
-                D_800A5428 = func_800307AC(0, 0xB0, &pos);
+                D_800A5428 = Text_CreateDefault(0, 0xB0, &pos);
 #else
-                D_800A5428 = func_800307AC(0, 0xCA, &pos);
+                D_800A5428 = Text_CreateDefault(0, 0xCA, &pos);
 #endif
                 Inventory_Remove(0x40, 1);
                 if (!D_8009C268) {
@@ -196,9 +196,9 @@ void func_800F984C(Obj *obj) {
                 }
             } else {
 #ifdef VERSION_JP
-                D_800A5428 = func_800307AC(0, 0xAF, &pos);
+                D_800A5428 = Text_CreateDefault(0, 0xAF, &pos);
 #else
-                D_800A5428 = func_800307AC(0, 0xC9, &pos);
+                D_800A5428 = Text_CreateDefault(0, 0xC9, &pos);
 #endif
             }
             obj->substate2 = 4;
@@ -212,26 +212,26 @@ void func_800F984C(Obj *obj) {
             D_800A539E = 0;
             if (D_8009C268 && D_8009C26C) {
 #ifdef VERSION_JP
-                D_800A5428 = func_800307AC(0, 0xB3, &pos);
+                D_800A5428 = Text_CreateDefault(0, 0xB3, &pos);
 #else
-                D_800A5428 = func_800307AC(0, 0xCD, &pos);
+                D_800A5428 = Text_CreateDefault(0, 0xCD, &pos);
 #endif
             } else {
                 seen = &D_8009C26A;
                 if (*seen) {
 #ifdef VERSION_JP
-                    D_800A5428 = func_800307AC(0, 0xB2, &pos);
+                    D_800A5428 = Text_CreateDefault(0, 0xB2, &pos);
 #else
-                    D_800A5428 = func_800307AC(0, 0xCC, &pos);
+                    D_800A5428 = Text_CreateDefault(0, 0xCC, &pos);
 #endif
                     if (!D_8009C26C) {
                         D_8009C26C++;
                     }
                 } else {
 #ifdef VERSION_JP
-                    D_800A5428 = func_800307AC(0, 0xB1, &pos);
+                    D_800A5428 = Text_CreateDefault(0, 0xB1, &pos);
 #else
-                    D_800A5428 = func_800307AC(0, 0xCB, &pos);
+                    D_800A5428 = Text_CreateDefault(0, 0xCB, &pos);
 #endif
                     (*seen)++;
                 }

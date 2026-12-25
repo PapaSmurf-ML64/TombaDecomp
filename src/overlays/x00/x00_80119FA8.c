@@ -307,7 +307,7 @@ void func_8011A800(Obj *obj) {
         break;
     case 2:
         obj->substate++;
-        *message = func_80030734(10, 0, 100, 236);
+        *message = Text_CreateAtPos(10, 0, 100, 236);
         break;
     case 3:
         if ((*message)->state == 2) {
@@ -333,7 +333,7 @@ void func_8011A92C(Obj *obj) {
         else obj->x.h.i = 240;
         if (D_1F80016E > D_1F80017A[0] - 120) obj->y.h.i = 120;
         else obj->y.h.i = 216;
-        obj->parent = func_80030734(9, D_801379EC[D_8009E744], obj->x.h.i, obj->y.h.i);
+        obj->parent = Text_CreateAtPos(9, D_801379EC[D_8009E744], obj->x.h.i, obj->y.h.i);
         break;
     case 1:
         if (obj->parent->state == 2) {
@@ -356,7 +356,7 @@ void func_8011AA30(Obj *obj) {
             else obj->x.h.i = 240;
             if (D_1F80016E > D_1F80017A[0] - 120) obj->y.h.i = 120;
             else obj->y.h.i = 216;
-            obj->parent = func_80030734(9, 0, obj->x.h.i, obj->y.h.i);
+            obj->parent = Text_CreateAtPos(9, 0, obj->x.h.i, obj->y.h.i);
             break;
         case 1:
             if (obj->parent->state == 2) {
@@ -775,9 +775,9 @@ void func_8011B2B8(Obj *obj) {
                     Sound_PlayGetChannel(50);
                     obj->timer = 120;
                 }
-                rotation[0] = func_8002299C(SWAY(obj)->pitch, 15) * (SWAY(obj)->pitchAmp >> 2) / *pitchDiv;
+                rotation[0] = Math_SinTableScale(SWAY(obj)->pitch, 15) * (SWAY(obj)->pitchAmp >> 2) / *pitchDiv;
                 rotation[1] = 0;
-                rotation[2] = func_8002299C(SWAY(obj)->roll, 15) * (SWAY(obj)->rollAmp >> 2) / *rollDiv;
+                rotation[2] = Math_SinTableScale(SWAY(obj)->roll, 15) * (SWAY(obj)->rollAmp >> 2) / *rollDiv;
                 RotMatrix(rotation, &matrix);
                 part->unk84 = rotation[0];
                 part->unk88 = rotation[1];
@@ -2180,7 +2180,7 @@ void func_8011DFB8(Obj *obj) {
                         part = part->child;
                         func_80119498(part->x.h.i, part->y.h.i, part->z.h.i, 0);
 #endif
-                        func_8001E220(2, 0, 0);
+                        Audio_StartUncachedEntry(2, 0, 0);
                         Sound_PlayGetChannel(0x35);
                     }
                     break;
@@ -2475,7 +2475,7 @@ void func_8011EAEC(Obj *obj) {
         /* Fall through. */
     }
     case 1:
-        offset = func_8002293C((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
@@ -2485,7 +2485,7 @@ void func_8011EAEC(Obj *obj) {
         }
         break;
     case 2:
-        offset = func_8002293C((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         Anim_Tick(obj);
         Anim_Tick(obj->parent);
@@ -2510,7 +2510,7 @@ void func_8011EAEC(Obj *obj) {
         if ((obj->unk88 += 4) > 512) {
             obj->unk88 = 512;
         }
-        offset = func_8002293C((u8)obj->unk88, 4);
+        offset = Math_SinScale((u8)obj->unk88, 4);
         if (offset < 0) {
             offset = -offset;
         }

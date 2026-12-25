@@ -257,7 +257,7 @@ void func_801181F0(Obj *obj) {
         }
         break;
     case 10:
-        func_8001F158(11);
+        Movie_SeekAndStartCd(11);
         g_Player.state = 5;
         g_Player.substate = 98;
         g_GameState.unk7 = 1;
@@ -276,14 +276,14 @@ void func_801181F0(Obj *obj) {
         break;
     case 12:
         g_GameState.unk3D = 4;
-        func_8002065C();
+        Seq_StartStageDefault();
         D_8009C159 = 0xFF;
         obj->substate2++;
         /* fall through */
     case 13:
         if (!g_GameState.unk3D) {
             obj->unk8 = 300;
-            func_8001E31C(0x49, 0);
+            Audio_InvalidateAndRestart(0x49, 0);
             obj->substate2++;
         }
         break;
@@ -335,7 +335,7 @@ void func_801181F0(Obj *obj) {
         break;
     case 20:
         pos = *(SPos *)&first->x;
-        first->parent = func_800307AC(2, 0x20, &pos);
+        first->parent = Text_CreateDefault(2, 0x20, &pos);
         func_8011740C(first, 2, 0);
         obj->substate2++;
         break;
@@ -343,14 +343,14 @@ void func_801181F0(Obj *obj) {
         if (first->parent->state == 2) {
             first->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 0x23, &pos);
+            first->parent = Text_CreateDefault(2, 0x23, &pos);
             obj->substate2++;
         }
         break;
     case 22:
         if (first->parent->state == 2) {
             first->parent->state = 3;
-            func_8001E220(0x76, 0, 0);
+            Audio_StartUncachedEntry(0x76, 0, 0);
             func_8011740C(first, 0, 0);
             obj->unk8 = 300;
             obj->substate2++;
@@ -359,7 +359,7 @@ void func_801181F0(Obj *obj) {
     case 23:
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&second->x;
-            second->parent = func_800307AC(2, 0x26, &pos);
+            second->parent = Text_CreateDefault(2, 0x26, &pos);
             func_8011740C(second, 2, 0);
             obj->substate2++;
         }
@@ -376,7 +376,7 @@ void func_801181F0(Obj *obj) {
     case 25:
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&second->x;
-            second->parent = func_800307AC(2, 0x27, &pos);
+            second->parent = Text_CreateDefault(2, 0x27, &pos);
             func_8011740C(second, 2, 0);
             obj->substate2++;
         }
@@ -384,7 +384,7 @@ void func_801181F0(Obj *obj) {
     case 26:
         if (second->parent->state == 2) {
             second->parent->state = 3;
-            func_8001E220(0x96, 0, 0);
+            Audio_StartUncachedEntry(0x96, 0, 0);
             func_8011740C(second, 0, 0);
             obj->unk8 = 300;
             obj->substate2 = 99;

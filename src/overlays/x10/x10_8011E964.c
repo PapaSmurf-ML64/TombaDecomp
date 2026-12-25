@@ -391,11 +391,11 @@ void func_8011F884(Obj *obj, Obj *other) {
     s32 hit;
     s32 type;
 
-    if ((s16)func_800526E4((u8 *)obj, (u8 *)other) == -1) {
+    if ((s16)Contact_TestBoxOverlapMirrored((u8 *)obj, (u8 *)other) == -1) {
         return;
     }
     if (other->subtype == 2) {
-        if (func_80050BBC((u8 *)obj, (u8 *)other)) {
+        if (Contact_ApplyReactionWithSfx((u8 *)obj, (u8 *)other)) {
             other->unk7A = obj->dirFlags & 1;
             other->active = 3;
             other->state = 2;
@@ -425,7 +425,7 @@ void func_8011F884(Obj *obj, Obj *other) {
         }
     } else {
         other->unk7A = obj->dirFlags & 1;
-        func_80050EA0((u8 *)obj, (u8 *)other);
+        Contact_UpdateTimerCheckClear((u8 *)obj, (u8 *)other);
         type = obj->type;
         if (type < 8) {
             if (type >= 5) {
@@ -441,7 +441,7 @@ void func_8011F884(Obj *obj, Obj *other) {
 
 /* Link on a close hit or put one object into its recoil state. */
 void func_8011FA14(Obj *obj, Obj *other) {
-    s32 hit = func_80051604(obj, other);
+    s32 hit = Contact_ClassifyWithMargin(obj, other);
 
     if ((s16)hit == -1) {
         return;
@@ -457,7 +457,7 @@ void func_8011FA14(Obj *obj, Obj *other) {
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800505B0((u8 *)obj, 1);
+            Contact_DecTimer98((u8 *)obj, 1);
         }
         return;
     }
@@ -472,7 +472,7 @@ void func_8011FA14(Obj *obj, Obj *other) {
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800505B0((u8 *)obj, 1);
+            Contact_DecTimer98((u8 *)obj, 1);
         }
         return;
     }
@@ -506,7 +506,7 @@ void func_8011FA14(Obj *obj, Obj *other) {
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800505B0((u8 *)obj, 1);
+            Contact_DecTimer98((u8 *)obj, 1);
         }
         break;
     case 2:
@@ -531,16 +531,16 @@ void func_8011FC7C(Obj *obj, Obj *other) {
 
     if (!other->subtype) {
 #ifdef VERSION_JP
-        if ((s16)func_80051C98((u8 *)obj, (u8 *)other) && !(obj->active & 2)) {
+        if ((s16)Contact_PushOutSolidX((u8 *)obj, (u8 *)other) && !(obj->active & 2)) {
 #else
-        if ((s16)func_80051C98((u8 *)obj, (u8 *)other) && !(obj->active & 2) && !D_1F8001A4) {
+        if ((s16)Contact_PushOutSolidX((u8 *)obj, (u8 *)other) && !(obj->active & 2) && !D_1F8001A4) {
 #endif
             obj->active = 2;
             obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800505B0((u8 *)obj, 2);
+            Contact_DecTimer98((u8 *)obj, 2);
         }
         return;
     }
@@ -579,7 +579,7 @@ void func_8011FC7C(Obj *obj, Obj *other) {
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800505B0((u8 *)obj, 2);
+            Contact_DecTimer98((u8 *)obj, 2);
         }
     } else if (dy <= 0) {
         if (obj->unkAC == 2) {
@@ -604,7 +604,7 @@ void func_8011FC7C(Obj *obj, Obj *other) {
                     obj->state = 2;
                     obj->substate = 1;
                     obj->substate2 = 0;
-                    func_800505B0((u8 *)obj, 4);
+                    Contact_DecTimer98((u8 *)obj, 4);
 #ifndef VERSION_JP
                 }
 #endif
@@ -614,7 +614,7 @@ void func_8011FC7C(Obj *obj, Obj *other) {
                 obj->state = 2;
                 obj->substate = 0;
                 obj->substate2 = 0;
-                func_800505B0((u8 *)obj, 2);
+                Contact_DecTimer98((u8 *)obj, 2);
             }
         } else {
             obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
@@ -641,7 +641,7 @@ void func_8011FC7C(Obj *obj, Obj *other) {
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800505B0((u8 *)obj, 2);
+            Contact_DecTimer98((u8 *)obj, 2);
         }
     }
 }
@@ -826,18 +826,18 @@ void func_801202E0(Obj *obj, Obj *other) {
                 s32 distance = SquareRoot0((u32)(x * x) + (u32)(y * y));
 
                 if (distance <= other->unk6C) {
-                    func_800508E4((u8 *)obj, (u8 *)other);
+                    Contact_ApplyResponseA((u8 *)obj, (u8 *)other);
                 }
             }
         }
     }
 }
 
-extern s32 func_80056284(Obj *obj, Obj *other);
+extern s32 Contact_SeparateMinAxisStateful(Obj *obj, Obj *other);
 
 /* Clear the scratch counter when the object-pair check succeeds. */
 void func_801203D4(Obj *obj, Obj *other) {
-    if (func_80056284(obj, other)) {
+    if (Contact_SeparateMinAxisStateful(obj, other)) {
         D_1F80019E = 0;
     }
 }
@@ -997,7 +997,7 @@ void func_80120710(Obj *obj, Obj *other) {
     dx = obj->xRef->h.i - (other->xRef->h.i + distance) +
          (other->unk6C + obj->unk6C);
     if ((u16)dx <= other->unk6E + obj->unk6E) {
-        if (func_800508E4((u8 *)obj, (u8 *)other)) {
+        if (Contact_ApplyResponseA((u8 *)obj, (u8 *)other)) {
             other->dirFlags = obj->dirFlags & 1;
         }
         D_1F80019E = 0;

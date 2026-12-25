@@ -42,8 +42,8 @@ typedef struct {
     u16 pad2;
 } WinPolyFT4;
 
-s32 func_80051C98(u8 *, u8 *);
-void func_80046428(void *);
+s32 Contact_PushOutSolidX(u8 *, u8 *);
+void Player_DrawSprite(void *);
 void func_800E9484(void *);
 void func_800EAA5C(void *);
 void func_800EA094(void *);
@@ -61,17 +61,17 @@ typedef struct {
     u8 *models[1];
 } ModelList;
 void SetTransMatrix(void *);
-void func_80026694(void *, void *, void *, s32);
+void Model_RenderStatic(void *, void *, void *, s32);
 void func_8011F5C4(void *, void *);
-void func_80026E48(void *, void *, void *, void *, s32);
+void Model_RenderAnimated(void *, void *, void *, void *, s32);
 typedef struct {
     s16 x, y;
 } Pos16;
-void func_8004E590(void *, s32, s32);
-void func_8004E714(void *, s32, s32);
-void func_8004E900(void *, s32, s32, s32);
-void func_8004ED80(void *, s32, s32);
-void func_8004EB10(void *, s32, s32, s32, s32);
+void Hud_DrawCounterDigits(void *, s32, s32);
+void Hud_DrawDigitBackdrop(void *, s32, s32);
+void Hud_DrawHealthSegments(void *, s32, s32, s32);
+void Hud_DrawSpriteWithTPage(void *, s32, s32);
+void Hud_DrawItemSlot(void *, s32, s32, s32, s32);
 extern s16 D_8007EC68[];
 extern u8 D_800B07C8[];
 typedef struct {
@@ -90,7 +90,7 @@ typedef struct {
 typedef struct {
     s32 x, y, z;
 } Vec3W;
-void func_80027600(void *, void *);
+void Model_RenderStaticLit(void *, void *);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
@@ -105,7 +105,7 @@ typedef struct {
     s16 r[4];
     s16 m;
 } LocalC258;
-void func_8004EFA8(s32);
+void Text_DrawListFiltered(s32);
 
 extern s32 D_1F8002B4;
 
@@ -190,18 +190,18 @@ void func_8011C234(Obj *);
 void func_8011C500(Obj *);
 void func_8011C824(Obj *);
 void func_8011CF38(Obj *);
-void func_8004D1A0(u8 *);
-void func_8004D2A8(u8 *);
-void func_8004D448(u8 *);
-void func_8004D5F0(u8 *);
-void func_8004D7E0(u8 *);
-void func_8004D91C(u8 *);
-void func_8004DA28(u8 *);
-void func_800487A4(Obj *);
-void func_80048BF0(Obj *);
-void func_80049134(Obj *);
-void func_80049994(Obj *);
-void func_8004AA70(Obj *);
+void Render_DrawStaticModel(u8 *);
+void Render_DrawModelParityRot(u8 *);
+void Render_DrawAnimModelParityRot(u8 *);
+void Render_DrawModelScaledRot(u8 *);
+void Render_DrawModelFixedOffset(u8 *);
+void Render_DrawModelOwnRot(u8 *);
+void Render_DrawAnimModelOwnRot(u8 *);
+void Render_DrawBillboardParts(Obj *);
+void Render_DrawScaledBillboardParts(Obj *);
+void Render_DrawRotatedBillboardParts(Obj *);
+void Render_DrawRotScaledBillboardParts(Obj *);
+void Render_DrawProjectedQuad(Obj *);
 void func_800E9EB8(Obj *);
 void func_800EB490(Obj *);
 void func_800EAAC8(Obj *);
@@ -210,7 +210,7 @@ void func_8011DF10(Obj *);
 void func_8011E584(Obj *);
 void func_8011AB74(Obj *);
 void func_8011B350(Obj *);
-void func_8004A6A0(Obj *);
+void Render_DrawShadedMultipartSprites(Obj *);
 
 /* Filter hidden objects and select the renderer for their draw mode. */
 void Render_DispatchObjects(void *p) {
@@ -245,43 +245,43 @@ void Render_DispatchObjects(void *p) {
             func_8011CF38(obj);
             break;
         case 16:
-            func_8004D1A0((u8 *)obj);
+            Render_DrawStaticModel((u8 *)obj);
             break;
         case 17:
-            func_8004D2A8((u8 *)obj);
+            Render_DrawModelParityRot((u8 *)obj);
             break;
         case 18:
-            func_8004D448((u8 *)obj);
+            Render_DrawAnimModelParityRot((u8 *)obj);
             break;
         case 19:
-            func_8004D5F0((u8 *)obj);
+            Render_DrawModelScaledRot((u8 *)obj);
             break;
         case 20:
-            func_8004D7E0((u8 *)obj);
+            Render_DrawModelFixedOffset((u8 *)obj);
             break;
         case 21:
-            func_8004D91C((u8 *)obj);
+            Render_DrawModelOwnRot((u8 *)obj);
             break;
         case 22:
-            func_8004DA28((u8 *)obj);
+            Render_DrawAnimModelOwnRot((u8 *)obj);
             break;
         }
     } else {
         switch (Render_SelectMode(obj)) {
         case 0:
-            func_800487A4(obj);
+            Render_DrawBillboardParts(obj);
             break;
         case 1:
-            func_80048BF0(obj);
+            Render_DrawScaledBillboardParts(obj);
             break;
         case 2:
-            func_80049134(obj);
+            Render_DrawRotatedBillboardParts(obj);
             break;
         case 3:
-            func_80049994(obj);
+            Render_DrawRotScaledBillboardParts(obj);
             break;
         case 4:
-            func_8004AA70(obj);
+            Render_DrawProjectedQuad(obj);
             break;
         case 5:
             switch (D_800A539A) {
@@ -312,77 +312,77 @@ void Render_DispatchObjects(void *p) {
             func_8011B350(obj);
             break;
         case 13:
-            func_8004A6A0(obj);
+            Render_DrawShadedMultipartSprites(obj);
             break;
         case 16:
-            func_8004D1A0((u8 *)obj);
+            Render_DrawStaticModel((u8 *)obj);
             break;
         case 17:
-            func_8004D2A8((u8 *)obj);
+            Render_DrawModelParityRot((u8 *)obj);
             break;
         case 18:
-            func_8004D448((u8 *)obj);
+            Render_DrawAnimModelParityRot((u8 *)obj);
             break;
         case 19:
-            func_8004D5F0((u8 *)obj);
+            Render_DrawModelScaledRot((u8 *)obj);
             break;
         case 20:
-            func_8004D7E0((u8 *)obj);
+            Render_DrawModelFixedOffset((u8 *)obj);
             break;
         case 21:
-            func_8004D91C((u8 *)obj);
+            Render_DrawModelOwnRot((u8 *)obj);
             break;
         case 22:
-            func_8004DA28((u8 *)obj);
+            Render_DrawAnimModelOwnRot((u8 *)obj);
             break;
         }
     }
 }
 
 void SetLightMatrix(void *);
-void func_8004637C(void);
-void func_80046CDC(void);
-void func_8004AD8C(void);
-void func_8004AFAC(void);
-void func_8004D0C0(void);
-void func_8004CFE0(void);
-void func_8004DB3C(void);
-void func_8004DC34(void);
+void Player_RenderDispatch(void);
+void DrawQueue_FlushPlayerList(void);
+void DrawQueue_FlushList21C(void);
+void DrawQueue_FlushSpriteList(void);
+void DrawQueue_DispatchList224(void);
+void DrawQueue_DispatchList228(void);
+void Render_DrawModelList(void);
+void DrawQueue_DispatchList230(void);
 void DrawQueue_SaveOrReplay(void);
-void func_8004F5A4(void);
+void Pause_DrawMenuPanels(void);
 void func_8011AF78(void);
-void func_8004E3EC(void);
+void Hud_UpdateVisibilityTimer(void);
 
 /* Run the frame's drawing passes and select the fade and stage effects. */
 void Render_Frame(void) {
     SetLightMatrix(&sp_GoverLight);
-    func_8004637C();
-    func_80046CDC();
-    func_8004AD8C();
-    func_8004AFAC();
-    func_8004D0C0();
-    func_8004CFE0();
-    func_8004DB3C();
-    func_8004DC34();
+    Player_RenderDispatch();
+    DrawQueue_FlushPlayerList();
+    DrawQueue_FlushList21C();
+    DrawQueue_FlushSpriteList();
+    DrawQueue_DispatchList224();
+    DrawQueue_DispatchList228();
+    Render_DrawModelList();
+    DrawQueue_DispatchList230();
     DrawQueue_SaveOrReplay();
 #ifdef VERSION_JP
     if (D_1F8001C6 == 1 && D_8009C618 == 1) {
 #else
     if (D_1F8001C6 == 1) {
 #endif
-        func_8004F5A4();
+        Pause_DrawMenuPanels();
     }
     switch (g_GameState.unk3D) {
     case 1:
     case 4:
-        func_8004FB54(255);
+        Gfx_DrawScreenFade(255);
         break;
     case 2:
-        func_8004FB54(255 - D_8009BCDE);
+        Gfx_DrawScreenFade(255 - D_8009BCDE);
         break;
     case 3:
     case 16:
-        func_8004FB54(D_8009BCDE);
+        Gfx_DrawScreenFade(D_8009BCDE);
         break;
     }
 #ifdef VERSION_JP
@@ -392,17 +392,17 @@ void Render_Frame(void) {
 #endif
         func_8011AF78();
     } else {
-        func_8004E3EC();
+        Hud_UpdateVisibilityTimer();
     }
 }
 
 /* Per-frame update of the g_Player controller object, dispatching on its state byte (+2) when active (+1). */
-void func_8004637C(void) {
+void Player_RenderDispatch(void) {
     u8 *p = (u8 *)&g_Player;
     if (D_800A5399 != 0) {
         switch (D_800A539A) {
         case 0:
-            func_80046428(p);
+            Player_DrawSprite(p);
             break;
         case 1:
             func_800E9484(p);
@@ -424,7 +424,7 @@ void Portrait_Load(void *);
      (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
 
 /* Project player origin with GTE, refresh VRAM tiles if frame changed, and draw rotated quads. */
-void func_80046428(void *obj_arg) {
+void Player_DrawSprite(void *obj_arg) {
     /* Keep obj in s2 so part pointer takes s1 and stack slots match retail. */
     register Obj *obj asm("s2") = obj_arg;
     s32 clipped;
@@ -583,10 +583,10 @@ void func_80046428(void *obj_arg) {
     } while (--count);
 }
 
-void func_80046EC0(Obj *);
+void Weapon_DrawWithTrail(Obj *);
 
 /* Save and drain the active queue or draw the saved entries again. */
-void func_80046CDC(void) {
+void DrawQueue_FlushPlayerList(void) {
     s32 count;
     void **queue;
     Obj *obj;
@@ -599,16 +599,16 @@ void func_80046CDC(void) {
             count--;
             switch (obj->unkA) {
             case 0:
-                func_80046EC0(obj);
+                Weapon_DrawWithTrail(obj);
                 break;
             case 2:
-                func_80049134(obj);
+                Render_DrawRotatedBillboardParts(obj);
                 break;
             case 13:
-                func_8004A6A0(obj);
+                Render_DrawShadedMultipartSprites(obj);
                 break;
             case 17:
-                func_8004D2A8((u8 *)obj);
+                Render_DrawModelParityRot((u8 *)obj);
                 break;
             }
         }
@@ -621,16 +621,16 @@ void func_80046CDC(void) {
             if (obj->inView) {
                 switch (obj->unkA) {
                 case 0:
-                    func_80046EC0(obj);
+                    Weapon_DrawWithTrail(obj);
                     break;
                 case 2:
-                    func_80049134(obj);
+                    Render_DrawRotatedBillboardParts(obj);
                     break;
                 case 13:
-                    func_8004A6A0(obj);
+                    Render_DrawShadedMultipartSprites(obj);
                     break;
                 case 17:
-                    func_8004D2A8((u8 *)obj);
+                    Render_DrawModelParityRot((u8 *)obj);
                     break;
                 }
             }
@@ -661,7 +661,7 @@ extern s16 D_8007EB82;
 void Gfx_UpdateTrail();
 
 /* Project equipped weapon/chain origin with GTE, draw trail/chain quads if active, and draw weapon quad. */
-void func_80046EC0(Obj *obj) {
+void Weapon_DrawWithTrail(Obj *obj) {
     SVec2 p0;
     SVec2 p1;
     s8 tbl[36] = {
@@ -1072,8 +1072,8 @@ void func_80046EC0(Obj *obj) {
 #else
             if (D_800A5460 && *(u16 *)D_800A53BC >= 0xA9) {
 #endif
-                dx = func_800229CC((D_800A5424 + 0x40) & 0xFF, 0x18);
-                dy = func_8002299C((D_800A5424 + 0x40) & 0xFF, 0x18);
+                dx = Math_CosScale2((D_800A5424 + 0x40) & 0xFF, 0x18);
+                dy = Math_SinTableScale((D_800A5424 + 0x40) & 0xFF, 0x18);
             } else {
                 s16 ta = tbl[idx];
                 s16 tr = tbl[idx + 1];
@@ -1083,32 +1083,32 @@ void func_80046EC0(Obj *obj) {
                 if (obj->dirFlags & 1) {
                     if (D_800A5448 <= 0) {
                         ang = (s16)((D_800A5424 + 0x180) - ta) & 0xFF;
-                        dx = func_800229CC(ang, tr);
-                        dy = func_8002299C(ang, tr);
+                        dx = Math_CosScale2(ang, tr);
+                        dy = Math_SinTableScale(ang, tr);
                     } else {
                         ang = (s16)((D_800A5424 + 0x180) - ta) & 0xFF;
-                        dx = func_800229CC(ang, tr);
-                        dy = func_8002299C(ang, tr);
+                        dx = Math_CosScale2(ang, tr);
+                        dy = Math_SinTableScale(ang, tr);
                     }
                 } else {
                     ang = (s16)(ta + D_800A5424) & 0xFF;
-                    dx = func_800229CC(ang, tr);
-                    dy = func_8002299C(ang, tr);
+                    dx = Math_CosScale2(ang, tr);
+                    dy = Math_SinTableScale(ang, tr);
                 }
             }
             p1.x = *(s16 *)(D_8009B698 + 0x18) + dx;
             p1.y = *(s16 *)(D_8009B698 + 0x1A) + dy;
             dir = Math_AngleBetween(p1, p0);
             a1 = (dir + 0x140) & 0xFF;
-            q->x0 = p1.x + func_8002296C(a1, 8);
-            q->y0 = p1.y + func_8002293C(a1, 8);
+            q->x0 = p1.x + Math_CosScale(a1, 8);
+            q->y0 = p1.y + Math_SinScale(a1, 8);
             a2 = (dir + 0xC0) & 0xFF;
-            q->x2 = p1.x + func_8002296C(a2, 8);
-            q->y2 = p1.y + func_8002293C(a2, 8);
-            q->x1 = p0.x + func_8002296C(a1, 8);
-            q->y1 = p0.y + func_8002293C(a1, 8);
-            q->x3 = p0.x + func_8002296C(a2, 8);
-            q->y3 = p0.y + func_8002293C(a2, 8);
+            q->x2 = p1.x + Math_CosScale(a2, 8);
+            q->y2 = p1.y + Math_SinScale(a2, 8);
+            q->x1 = p0.x + Math_CosScale(a1, 8);
+            q->y1 = p0.y + Math_SinScale(a1, 8);
+            q->x3 = p0.x + Math_CosScale(a2, 8);
+            q->y3 = p0.y + Math_SinScale(a2, 8);
             {
                 u8 *ot = sp_CurFrameBuffer;
                 u32 flag = 0x09000000;
@@ -1270,7 +1270,7 @@ void func_80046EC0(Obj *obj) {
 }
 
 /* Project object origin with GTE and draw rotated tinted quads for each animation part. */
-void func_80047FC8(Obj *obj_arg) {
+void Render_DrawRotatedTintedParts(Obj *obj_arg) {
 #ifdef VERSION_JP
     Obj *obj = obj_arg;
 #else
@@ -1422,7 +1422,7 @@ void func_80047FC8(Obj *obj_arg) {
 }
 
 /* Project object origin with GTE and draw visible billboard quads mirrored by facing. */
-void func_800487A4(Obj *obj) {
+void Render_DrawBillboardParts(Obj *obj) {
     s32 clipped;
     s16 *frame;
     ScreenPart *part;
@@ -1596,7 +1596,7 @@ void func_800487A4(Obj *obj) {
 }
 
 /* Project object origin with GTE and draw scaled billboard quads mirrored by facing. */
-void func_80048BF0(Obj *obj) {
+void Render_DrawScaledBillboardParts(Obj *obj) {
     s32 clipped;
     s16 *frame;
     ScreenPart *part;
@@ -1795,7 +1795,7 @@ void func_80048BF0(Obj *obj) {
 }
 
 /* Project object origin with GTE and draw rotated billboard quads mirrored by facing. */
-void func_80049134(Obj *obj) {
+void Render_DrawRotatedBillboardParts(Obj *obj) {
     s32 clipped;
     s32 screen;
     u16 x, y;
@@ -1966,7 +1966,7 @@ void func_80049134(Obj *obj) {
 }
 
 /* Project object origin with GTE and draw rotated scaled billboard quads mirrored by facing. */
-void func_80049994(Obj *obj) {
+void Render_DrawRotScaledBillboardParts(Obj *obj) {
     s32 clipped;
     s32 screen;
     u16 x, y;
@@ -2155,7 +2155,7 @@ void func_80049994(Obj *obj) {
 }
 
 /* Project object origin with GTE and draw visible multipart sprites with draw modes. */
-void func_8004A300(Obj *obj) {
+void Render_DrawMultipartSprites(Obj *obj) {
     s32 clipped;
     u8 *mode;
     SprFrameRef *t;
@@ -2244,7 +2244,7 @@ void func_8004A300(Obj *obj) {
 }
 
 /* Project object origin with GTE and draw shaded multipart sprites using unk6B brightness. */
-void func_8004A6A0(Obj *obj) {
+void Render_DrawShadedMultipartSprites(Obj *obj) {
     s32 clipped;
     u8 *mode;
     SprFrameRef *t;
@@ -2337,13 +2337,13 @@ void func_8004A6A0(Obj *obj) {
 }
 
 /* Project an object's 4 local vertices via GTE and submit a textured quad if visible. */
-void func_8004AA70(Obj *obj) {
+void Render_DrawProjectedQuad(Obj *obj) {
     GteMatrix *m = &D_1F800000;
     GteSVec *v;
     ScreenQuad *q;
     s32 visible, failed;
 
-    func_80024AEC(m);
+    Gte_CopyBaseCameraMatrix(m);
     v = &D_1F800060;
     v->x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
@@ -2442,7 +2442,7 @@ void func_8004AA70(Obj *obj) {
 }
 
 /* Save and drain the queue at D_1F80021C or replay its saved entries. */
-void func_8004AD8C(void) {
+void DrawQueue_FlushList21C(void) {
     s32 count;
     void **queue;
     Obj *obj;
@@ -2456,7 +2456,7 @@ void func_8004AD8C(void) {
             if (obj->unkA == 13) {
                 switch (D_800A539A) {
                 case 0:
-                    func_8004A6A0(obj);
+                    Render_DrawShadedMultipartSprites(obj);
                     break;
                 case 1:
                     func_800E9EB8(obj);
@@ -2482,7 +2482,7 @@ void func_8004AD8C(void) {
                 if (obj->unkA == 13) {
                     switch (D_800A539A) {
                     case 0:
-                        func_8004A6A0(obj);
+                        Render_DrawShadedMultipartSprites(obj);
                         break;
                     case 1:
                         func_800E9EB8(obj);
@@ -2502,20 +2502,20 @@ void func_8004AD8C(void) {
     }
 }
 
-void func_8004B450(Obj *);
+void Render_DrawScoreDigits(Obj *);
 void func_80123148(Obj *);
-void func_8004BAF0(Obj *);
-void func_80047FC8(Obj *);
-void func_8004C1E4(u8 *);
-void func_8004CC84(Obj *);
-void func_8004A300(Obj *);
+void Render_DrawScreenSpaceParts(Obj *);
+void Render_DrawRotatedTintedParts(Obj *);
+void Render_DrawObjWindow(u8 *);
+void Render_DrawShadedTransQuad(Obj *);
+void Render_DrawMultipartSprites(Obj *);
 void func_80123AC4(Obj *);
 void func_800EC0E8(Obj *);
 void func_80117D3C(Obj *);
 void func_8011812C(Obj *);
 
 /* Save and drain the sprite queue or replay its saved entries. */
-void func_8004AFAC(void) {
+void DrawQueue_FlushSpriteList(void) {
     s32 count;
     void **queue;
     Obj *obj;
@@ -2528,44 +2528,44 @@ void func_8004AFAC(void) {
             count--;
             switch (Render_SelectMode(obj)) {
             case 0:
-                func_800487A4(obj);
+                Render_DrawBillboardParts(obj);
                 break;
             case 2:
-                func_80049134(obj);
+                Render_DrawRotatedBillboardParts(obj);
                 break;
             case 4:
-                func_8004B450(obj);
+                Render_DrawScoreDigits(obj);
                 break;
             case 5:
                 func_80123148(obj);
                 break;
             case 6:
-                func_8004AA70(obj);
+                Render_DrawProjectedQuad(obj);
                 break;
             case 7:
-                func_8004BAF0(obj);
+                Render_DrawScreenSpaceParts(obj);
                 break;
             case 8:
-                func_80047FC8(obj);
+                Render_DrawRotatedTintedParts(obj);
                 break;
             case 1:
             case 9:
-                func_80048BF0(obj);
+                Render_DrawScaledBillboardParts(obj);
                 break;
             case 10:
                 Text_DrawList(obj);
                 break;
             case 3:
             case 11:
-                func_80049994(obj);
+                Render_DrawRotScaledBillboardParts(obj);
                 break;
             case 12:
-                func_8004C1E4((u8 *)obj);
+                Render_DrawObjWindow((u8 *)obj);
                 break;
             case 13:
                 switch (D_800A539A) {
                 case 0:
-                    func_8004A6A0(obj);
+                    Render_DrawShadedMultipartSprites(obj);
                     break;
                 case 1:
                     func_800E9EB8(obj);
@@ -2579,10 +2579,10 @@ void func_8004AFAC(void) {
                 }
                 /* fall through */
             case 14:
-                func_8004CC84(obj);
+                Render_DrawShadedTransQuad(obj);
                 break;
             case 16:
-                func_8004A300(obj);
+                Render_DrawMultipartSprites(obj);
                 break;
             case 17:
                 func_80123AC4(obj);
@@ -2601,7 +2601,7 @@ void func_8004AFAC(void) {
                 func_8011812C(obj);
                 break;
             case 22:
-                func_8004D2A8((u8 *)obj);
+                Render_DrawModelParityRot((u8 *)obj);
                 break;
 #endif
             }
@@ -2615,44 +2615,44 @@ void func_8004AFAC(void) {
             if (obj->inView) {
                 switch (Render_SelectMode(obj)) {
                 case 0:
-                    func_800487A4(obj);
+                    Render_DrawBillboardParts(obj);
                     break;
                 case 2:
-                    func_80049134(obj);
+                    Render_DrawRotatedBillboardParts(obj);
                     break;
                 case 4:
-                    func_8004B450(obj);
+                    Render_DrawScoreDigits(obj);
                     break;
                 case 5:
                     func_80123148(obj);
                     break;
                 case 6:
-                    func_8004AA70(obj);
+                    Render_DrawProjectedQuad(obj);
                     break;
                 case 7:
-                    func_8004BAF0(obj);
+                    Render_DrawScreenSpaceParts(obj);
                     break;
                 case 8:
-                    func_80047FC8(obj);
+                    Render_DrawRotatedTintedParts(obj);
                     break;
                 case 1:
                 case 9:
-                    func_80048BF0(obj);
+                    Render_DrawScaledBillboardParts(obj);
                     break;
                 case 10:
                     Text_DrawList(obj);
                     break;
                 case 3:
                 case 11:
-                    func_80049994(obj);
+                    Render_DrawRotScaledBillboardParts(obj);
                     break;
                 case 12:
-                    func_8004C1E4((u8 *)obj);
+                    Render_DrawObjWindow((u8 *)obj);
                     break;
                 case 13:
                     switch (D_800A539A) {
                     case 0:
-                        func_8004A6A0(obj);
+                        Render_DrawShadedMultipartSprites(obj);
                         break;
                     case 1:
                         func_800E9EB8(obj);
@@ -2666,10 +2666,10 @@ void func_8004AFAC(void) {
                     }
                     break;
                 case 14:
-                    func_8004CC84(obj);
+                    Render_DrawShadedTransQuad(obj);
                     break;
                 case 16:
-                    func_8004A300(obj);
+                    Render_DrawMultipartSprites(obj);
                     break;
                 case 17:
                     func_80123AC4(obj);
@@ -2688,7 +2688,7 @@ void func_8004AFAC(void) {
                     func_8011812C(obj);
                     break;
                 case 22:
-                    func_8004D2A8((u8 *)obj);
+                    Render_DrawModelParityRot((u8 *)obj);
                     break;
 #endif
                 }
@@ -2723,7 +2723,7 @@ typedef struct {
 extern ScoreSlotTail D_800A33C4[];
 
 /* Project object origin with GTE and draw the 6 active score digits plus trailing label. */
-void func_8004B450(Obj *obj) {
+void Render_DrawScoreDigits(Obj *obj) {
     s32 clipped;
     s16 sx;
     s32 sy;
@@ -2942,7 +2942,7 @@ void func_8004B450(Obj *obj) {
 }
 
 /* Draw visible animation parts as screen-space quads, mirroring by facing. */
-void func_8004BAF0(Obj *obj) {
+void Render_DrawScreenSpaceParts(Obj *obj) {
     s16 *frame = (s16 *)obj->model + *(u16 *)obj->anim * 2;
     /* Reload the frame base before adding the part offset. */
     ScreenPart *part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
@@ -3142,7 +3142,7 @@ void Text_DrawList(void *p) {
 }
 
 /* Build a small parameter block from obj fields 0xBE..0xC4 and call Gfx_DrawWindow (probably draws a rectangle/window). */
-void func_8004C1E4(u8 *a0) {
+void Render_DrawObjWindow(u8 *a0) {
     u8 unused[0x60];
     LocalC258 s;
 #ifdef VERSION_JP
@@ -3150,7 +3150,7 @@ void func_8004C1E4(u8 *a0) {
     u8 *mode;
     s32 page;
 #endif
-    func_8004EFA8(*(u16 *)(a0 + 0xCA));
+    Text_DrawListFiltered(*(u16 *)(a0 + 0xCA));
 #ifdef VERSION_JP
     if (*(u16 *)(a0 + 0xB6) == 0 || *(u16 *)(a0 + 0xB6) == 3) {
         p = (SprtPrim *)sp_NextPrim;
@@ -3518,7 +3518,7 @@ s16 tpage;
 }
 
 /* Project object origin with GTE and draw a scaled shaded semitransparent quad. */
-void func_8004CC84(Obj *obj_arg) {
+void Render_DrawShadedTransQuad(Obj *obj_arg) {
     /* Pin callee-saved locals to preserve retail register assignment across jump2 barriers. */
     register Obj *obj asm("s3") = obj_arg;
     s32 clipped;
@@ -3716,7 +3716,7 @@ void func_8004CC84(Obj *obj_arg) {
 /* Runs Render_DispatchObjects over a queue of pointers. First pass (D_1F8001C6 == 0) drains the queue at
  * D_1F800228/D_1F800248 while recording its start/count in D_1F80026C/D_1F800256; later passes replay
  * the recorded list. */
-void func_8004CFE0(void) {
+void DrawQueue_DispatchList228(void) {
     if (D_1F8001C6 != 0) {
         s32 n = D_1F800256;
         void **q = D_1F80026C;
@@ -3735,8 +3735,8 @@ void func_8004CFE0(void) {
     }
 }
 
-/* Same as func_8004CFE0 for another queue (D_1F800224/D_1F80024C, recorded in D_1F800268/D_1F800254). */
-void func_8004D0C0(void) {
+/* Same as DrawQueue_DispatchList228 for another queue (D_1F800224/D_1F80024C, recorded in D_1F800268/D_1F800254). */
+void DrawQueue_DispatchList224(void) {
     if (D_1F8001C6 != 0) {
         s32 n = D_1F800254;
         void **q = D_1F800268;
@@ -3755,13 +3755,13 @@ void func_8004D0C0(void) {
     }
 }
 
-/* Draws object o's model: copies the base camera matrix (func_80024AEC) into scratch D_1F800000,
+/* Draws object o's model: copies the base camera matrix (Gte_CopyBaseCameraMatrix) into scratch D_1F800000,
  * rotates o's position (+0x12/+0x16/+0x1A) by the view matrix sp_ViewCam and adds the view
  * translation, sets it as the GTE translation, then renders model o+0xA0 into OT slot o+0xF. */
-void func_8004D1A0(u8 *o) {
+void Render_DrawStaticModel(u8 *o) {
     GteMatrix *m = &D_1F800000;
     GteSVec *v;
-    func_80024AEC(m);
+    Gte_CopyBaseCameraMatrix(m);
     v = &D_1F800060;
     v->x = A16(o, 0x12);
     D_1F800060.y = A16(o, 0x16);
@@ -3772,15 +3772,15 @@ void func_8004D1A0(u8 *o) {
     D_1F800000.t[1] += sp_ViewCam.mat.t[1];
     D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetTransMatrix(m);
-    func_80026694(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
+    Model_RenderStatic(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
 }
 
 /* Render the model with its rotation axes selected by the frame parity. */
-void func_8004D2A8(u8 *obj) {
+void Render_DrawModelParityRot(u8 *obj) {
     GteSVec *position;
     GteMatrix *matrix;
 
-    func_80024AEC(&D_1F800020);
+    Gte_CopyBaseCameraMatrix(&D_1F800020);
     switch (D_1F8001C8 & 1) {
     case 0:
         D_1F800060.x = *(s32 *)(obj + 0x84);
@@ -3806,15 +3806,15 @@ void func_8004D2A8(u8 *obj) {
     D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    func_80026694(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
+    Model_RenderStatic(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
 }
 
 /* Render the animated model with its rotation axes selected by the frame parity. */
-void func_8004D448(u8 *obj) {
+void Render_DrawAnimModelParityRot(u8 *obj) {
     GteSVec *position;
     GteMatrix *matrix;
 
-    func_80024AEC(&D_1F800020);
+    Gte_CopyBaseCameraMatrix(&D_1F800020);
     switch (D_1F8001C8 & 1) {
     case 0:
         D_1F800060.x = *(s32 *)(obj + 0x84);
@@ -3840,7 +3840,7 @@ void func_8004D448(u8 *obj) {
     D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    func_80026E48(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, PTR(obj, 0xA8), obj[0xA4]);
+    Model_RenderAnimated(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, PTR(obj, 0xA8), obj[0xA4]);
 }
 
 extern Vec3W D_1F800040;
@@ -3848,12 +3848,12 @@ extern void RotMatrixZ(s32, void *);
 extern void ScaleMatrix(void *, void *);
 
 /* Render the model with separate axis rotations and the object's scale. */
-void func_8004D5F0(u8 *obj) {
+void Render_DrawModelScaledRot(u8 *obj) {
     GteSVec *position;
     GteMatrix *matrix;
     Vec3W *scale;
 
-    func_80024AEC(&D_1F800020);
+    Gte_CopyBaseCameraMatrix(&D_1F800020);
     switch (D_1F8001C8 & 1) {
     case 0:
         D_1F800060.x = *(s32 *)(obj + 0x84);
@@ -3886,20 +3886,20 @@ void func_8004D5F0(u8 *obj) {
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    func_80026694(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
+    Model_RenderStatic(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
 }
 
 /* Rotate the model and translate it by the fixed display offsets. */
-void func_8004D7E0(u8 *obj) {
+void Render_DrawModelFixedOffset(u8 *obj) {
     GteMatrix *rotation = &D_1F800020;
     GteMatrix *base;
     GteMatrix *matrix;
     GteSVec *angles;
     GteSVec *position;
 
-    func_80024AEC(rotation);
+    Gte_CopyBaseCameraMatrix(rotation);
     base = &D_1F800090;
-    func_80024AEC(base);
+    Gte_CopyBaseCameraMatrix(base);
     angles = &D_1F800060;
     angles->x = *(s32 *)(obj + 0x84);
     D_1F800060.y = *(s32 *)(obj + 0x88);
@@ -3921,12 +3921,12 @@ void func_8004D7E0(u8 *obj) {
     D_1F800000.t[2] += 544;
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    func_800279E8(PTR(obj, 0xA0), (s32)(sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4), (s32)obj);
+    Model_RenderObjFT4G4(PTR(obj, 0xA0), (s32)(sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4), (s32)obj);
 }
 
-/* Like func_8004D1A0 but the model has its own rotation: local matrix = view (sp_ViewCam) x
- * o+0x48, then translates by the rotated position and renders o+0xA0 via func_80026694. */
-void func_8004D91C(u8 *o) {
+/* Like Render_DrawStaticModel but the model has its own rotation: local matrix = view (sp_ViewCam) x
+ * o+0x48, then translates by the rotated position and renders o+0xA0 via Model_RenderStatic. */
+void Render_DrawModelOwnRot(u8 *o) {
     GteSVec *v = &D_1F800060;
     GteMatrix *m;
     v->x = A16(o, 0x12);
@@ -3940,11 +3940,11 @@ void func_8004D91C(u8 *o) {
     D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(m);
     SetTransMatrix(m);
-    func_80026694(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
+    Model_RenderStatic(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
 }
 
-/* Same as func_8004D91C but renders with the animated-model routine func_80026E48 (anim data o+0xA8). */
-void func_8004DA28(u8 *o) {
+/* Same as Render_DrawModelOwnRot but renders with the animated-model routine Model_RenderAnimated (anim data o+0xA8). */
+void Render_DrawAnimModelOwnRot(u8 *o) {
     GteSVec *v = &D_1F800060;
     GteMatrix *m;
     v->x = A16(o, 0x12);
@@ -3958,12 +3958,12 @@ void func_8004DA28(u8 *o) {
     D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(m);
     SetTransMatrix(m);
-    func_80026E48(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, PTR(o, 0xA8), o[0xA4]);
+    Model_RenderAnimated(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, PTR(o, 0xA8), o[0xA4]);
 }
 
 /* Renders the g_ModelList model list (count at +3, pointers from +4) with the view matrix; stage
- * 0x60009 uses its overlay renderer func_8011F5C4, otherwise func_80027600. */
-void func_8004DB3C(void) {
+ * 0x60009 uses its overlay renderer func_8011F5C4, otherwise Model_RenderStaticLit. */
+void Render_DrawModelList(void) {
     s32 i;
     ModelList *l;
     SetRotMatrix(&sp_ViewCam.mat);
@@ -3975,13 +3975,13 @@ void func_8004DB3C(void) {
         }
     } else {
         for (i = 0; i < l->count; i++) {
-            func_80027600(l->models[i], sp_CurFrameBuffer + 0x10);
+            Model_RenderStaticLit(l->models[i], sp_CurFrameBuffer + 0x10);
         }
     }
 }
 
-/* Same as func_8004CFE0 for a third queue (D_1F800230/D_1F800242, recorded in D_1F800274/D_1F800258). */
-void func_8004DC34(void) {
+/* Same as DrawQueue_DispatchList228 for a third queue (D_1F800230/D_1F800242, recorded in D_1F800274/D_1F800258). */
+void DrawQueue_DispatchList230(void) {
     if (D_1F8001C6 != 0) {
         s32 n = D_1F800258;
         void **q = D_1F800274;
@@ -4000,8 +4000,8 @@ void func_8004DC34(void) {
     }
 }
 
-void func_8004DFA0(Obj *);
-void func_8004E244(Obj *);
+void Render_DrawSpritePartsDepth(Obj *);
+void Render_DrawSpritePartsMode(Obj *);
 void func_800EBA58(Obj *);
 void func_800EA3A4(Obj *);
 void func_8011DA28(Obj *);
@@ -4021,13 +4021,13 @@ void DrawQueue_SaveOrReplay(void) {
             count--;
             switch (obj->unkA) {
             case 0:
-                func_8004A300(obj);
+                Render_DrawMultipartSprites(obj);
                 break;
             case 1:
-                func_8004DFA0(obj);
+                Render_DrawSpritePartsDepth(obj);
                 break;
             case 2:
-                func_8004E244(obj);
+                Render_DrawSpritePartsMode(obj);
                 break;
             case 3:
                 if (D_800A539A & 2) {
@@ -4054,13 +4054,13 @@ void DrawQueue_SaveOrReplay(void) {
             D_1F800240--;
             switch (obj->unkA) {
             case 0:
-                func_8004A300(obj);
+                Render_DrawMultipartSprites(obj);
                 break;
             case 1:
-                func_8004DFA0(obj);
+                Render_DrawSpritePartsDepth(obj);
                 break;
             case 2:
-                func_8004E244(obj);
+                Render_DrawSpritePartsMode(obj);
                 break;
             case 3:
                 if (D_800A539A & 2) {
@@ -4083,7 +4083,7 @@ void DrawQueue_SaveOrReplay(void) {
 }
 
 /* Submit visible sprite parts at the object's depth, optionally overriding the palette. */
-void func_8004DFA0(Obj *obj) {
+void Render_DrawSpritePartsDepth(Obj *obj) {
     s16 depth, tpage;
     u8 *mode, *f;
     SprtPrim *p;
@@ -4147,11 +4147,11 @@ typedef struct {
 extern SpritePart *D_8007EBEC[];
 
 #ifdef VERSION_EU
-void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b);
+void Gfx_AddTileFront(TileRect *rect, u8 r, u8 g, u8 b);
 #endif
 
 /* Emit each sprite part and its draw mode at the object's ordering-table depth. */
-void func_8004E244(Obj *obj) {
+void Render_DrawSpritePartsMode(Obj *obj) {
     SpritePart *part = D_8007EBEC[obj->subtype];
     SprtPrim *p;
     u8 *mode;
@@ -4191,14 +4191,14 @@ void func_8004E244(Obj *obj) {
     rect.y = 0;
     rect.w = 320;
     rect.h = 16;
-    func_8004F510(&rect, 0, 0, 1);
+    Gfx_AddTileFront(&rect, 0, 0, 1);
     rect.y = 240;
-    func_8004F510(&rect, 0, 0, 1);
+    Gfx_AddTileFront(&rect, 0, 0, 1);
 #endif
 }
 
 /* Probably a timer/trigger check: unless D_8009C618==3, arm D_800B0778 to 120 and call Hud_Draw when it reaches 0 and bit0 of D_800B0770 is set. */
-void func_8004E3EC(void) {
+void Hud_UpdateVisibilityTimer(void) {
     u8 *p = D_800B0770;
     if (D_8009C618 != 3) {
         if (D_8009BCA7 != 0) {
@@ -4220,24 +4220,24 @@ void Hud_Draw(u8 *p) {
     DrawEnvBuf env;
     s32 i;
     GetDrawEnv(&env);
-    func_8004F24C(env.tpage, 1);
+    Gfx_AddDrawMode(env.tpage, 1);
 #ifdef VERSION_EU
-    func_8004E590(p, 0x18, 0xF0);
+    Hud_DrawCounterDigits(p, 0x18, 0xF0);
 #else
-    func_8004E590(p, 0x18, 0xD0);
+    Hud_DrawCounterDigits(p, 0x18, 0xD0);
 #endif
-    func_8004E714(p, 0x12C, 0x10);
+    Hud_DrawDigitBackdrop(p, 0x12C, 0x10);
 #ifdef VERSION_JP
-    ((void (*)(void *, s32, s32))func_8004E900)(p, 0x24, 0x1C);
+    ((void (*)(void *, s32, s32))Hud_DrawHealthSegments)(p, 0x24, 0x1C);
 #else
-    func_8004E900(p, 0x24, 0x1C, *(s16 *)(p + 0x52));
+    Hud_DrawHealthSegments(p, 0x24, 0x1C, *(s16 *)(p + 0x52));
 #endif
-    func_8004ED80(p, 0x48, 0x10);
+    Hud_DrawSpriteWithTPage(p, 0x48, 0x10);
     for (i = 0; i < 3; i++) {
         if (D_8009BCF8 == D_8007EC68[i]) {
-            func_8004EB10(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 0);
+            Hud_DrawItemSlot(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 0);
         } else if (D_800B07C8[i]) {
-            func_8004EB10(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 1);
+            Hud_DrawItemSlot(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 1);
         }
     }
 }
@@ -4259,24 +4259,24 @@ typedef struct {
 } HudDigits;
 
 /* Draw one or two digits for the HUD counter, then its accompanying sprite. */
-void func_8004E590(void *p, s32 px, s32 py) {
+void Hud_DrawCounterDigits(void *p, s32 px, s32 py) {
     s16 x = px, y = py;
     u8 *counter = &D_8009BCE8;
 
     if (*counter - 1 >= 10) {
         u16 frame = *((HudDigits *)p)->digits[(*counter - 1) / 10];
-        func_8004F2CC(p, (s16)(x - 5), y, frame);
-        func_8004F2CC(p, (s16)(x + 5), y, *((HudDigits *)p)->digits[(*counter - 1) % 10]);
+        Gfx_DrawTransSprtFrame(p, (s16)(x - 5), y, frame);
+        Gfx_DrawTransSprtFrame(p, (s16)(x + 5), y, *((HudDigits *)p)->digits[(*counter - 1) % 10]);
     } else {
         u16 frame = *((HudDigits *)p)->digits[*counter - 1];
-        func_8004F2CC(p, x, y, frame);
+        Gfx_DrawTransSprtFrame(p, x, y, frame);
     }
-    func_8004F2CC(p, x, (s16)(y - 4), *((HudDigits *)p)->counterFrame);
-    func_8004F24C(21, 1);
+    Gfx_DrawTransSprtFrame(p, x, (s16)(y - 4), *((HudDigits *)p)->counterFrame);
+    Gfx_AddDrawMode(21, 1);
 }
 
 /* Skip leading zeroes, then size the HUD backdrop for the displayed digits. */
-void func_8004E714(void *obj, s32 px, s32 py) {
+void Hud_DrawDigitBackdrop(void *obj, s32 px, s32 py) {
     s16 x = px, y = py;
     s32 i, count = 0;
     u8 *digit = ((HudDigits *)obj)->value;
@@ -4287,7 +4287,7 @@ void func_8004E714(void *obj, s32 px, s32 py) {
 
     for (i = 0, offset = -68; i < 8; i++) {
         if (i == 7 || *digit || count) {
-            func_8004F2CC(obj, (s16)(x + offset), y, *((HudDigits *)obj)->digits[*digit]);
+            Gfx_DrawTransSprtFrame(obj, (s16)(x + offset), y, *((HudDigits *)obj)->digits[*digit]);
             count++;
         }
         digit++;
@@ -4318,17 +4318,17 @@ void func_8004E714(void *obj, s32 px, s32 py) {
         AddPrim(sp_CurFrameBuffer + 4, p);
         sp_NextPrim += sizeof(SprtPrim);
     } while (n);
-    func_8004F24C(21, 1);
+    Gfx_AddDrawMode(21, 1);
 }
 
 extern u16 *D_80012208[];
 
 /* Draw the HUD segments with a palette selected by the current filled count. */
 #ifdef VERSION_JP
-void func_8004E900(void *obj, s32 px, s32 py, s32 unused) {
+void Hud_DrawHealthSegments(void *obj, s32 px, s32 py, s32 unused) {
     s16 x = px, y = py;
 #else
-void func_8004E900(void *obj, s32 px, s32 py, s32 amount) {
+void Hud_DrawHealthSegments(void *obj, s32 px, s32 py, s32 amount) {
     s16 x = px, y = py, filled = amount;
 #endif
     s32 i;
@@ -4383,18 +4383,18 @@ void func_8004E900(void *obj, s32 px, s32 py, s32 amount) {
         sp_NextPrim += sizeof(SprtPrim);
     }
 #ifdef VERSION_JP
-    func_8004F3DC(obj, x, y, *D_80012208[S16(obj, 0x52)]);
+    Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012208[S16(obj, 0x52)]);
 #else
-    func_8004F3DC(obj, x, y, *D_80012208[filled]);
+    Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012208[filled]);
 #endif
-    func_8004F24C(21, 1);
+    Gfx_AddDrawMode(21, 1);
 }
 
 extern s16 D_8007EC70[], D_8007EC78[];
 extern s16 D_8007EC80[][3];
 
 /* Draw an item slot, its optional icon and the two layers of its bar. */
-void func_8004EB10(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
+void Hud_DrawItemSlot(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     s16 x = px, y = py, showIcon = flag;
     SprFrameRef *t;
     SprtPrim *p;
@@ -4402,7 +4402,7 @@ void func_8004EB10(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     TileRect rect;
 
     if (showIcon) {
-        func_8004F2CC(obj, (s16)(x + 8), y, *((HudDigits *)obj)->items[D_8009C100[slot] + 1]);
+        Gfx_DrawTransSprtFrame(obj, (s16)(x + 8), y, *((HudDigits *)obj)->items[D_8009C100[slot] + 1]);
     }
     t = ((HudDigits *)obj)->sprites;
     t += *((HudDigits *)obj)->slotFrame;
@@ -4419,7 +4419,7 @@ void func_8004EB10(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     p->clut = GetClut(0x150, slot * 4 + (s16)(((HudDigits *)obj)->palette[slot] + 0x1E4));
     AddPrim(sp_CurFrameBuffer + 4, p);
     sp_NextPrim += sizeof(SprtPrim);
-    func_8004F24C(20, 1);
+    Gfx_AddDrawMode(20, 1);
 
     rect.x = x + 19;
     rect.y = y + 2;
@@ -4433,19 +4433,19 @@ void func_8004EB10(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     }
 #endif
     rect.h = 4;
-    func_8004F510(&rect, 255, 255, 0);
+    Gfx_AddTileFront(&rect, 255, 255, 0);
     rect.x = x + 19;
     rect.y = y + 2;
     rect.w = 61;
     rect.h = 4;
-    func_8004F510(&rect, D_8007EC80[slot][0], D_8007EC80[slot][1], D_8007EC80[slot][2]);
+    Gfx_AddTileFront(&rect, D_8007EC80[slot][0], D_8007EC80[slot][1], D_8007EC80[slot][2]);
 }
 
 extern u16 *D_80012310, *D_80012314, *D_80012318;
 extern u16 *D_8001232C, *D_80012330, *D_80012334;
 
 /* Draw the selected HUD sprite and set its texture page. */
-void func_8004ED80(void *obj, s32 px, s32 py) {
+void Hud_DrawSpriteWithTPage(void *obj, s32 px, s32 py) {
     s16 x = px, y = py;
     SprtPrim *p;
     SprFrameRef *t;
@@ -4453,24 +4453,24 @@ void func_8004ED80(void *obj, s32 px, s32 py) {
 
     switch (D_8009C61A) {
     case 0:
-        func_8004F3DC(obj, x, y, *D_80012318);
-        func_8004F24C(20, 1);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012318);
+        Gfx_AddDrawMode(20, 1);
         break;
     case 5:
-        func_8004F3DC(obj, x, y, *D_8001232C);
-        func_8004F24C(21, 1);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *D_8001232C);
+        Gfx_AddDrawMode(21, 1);
         break;
     case 6:
-        func_8004F3DC(obj, x, y, *D_80012330);
-        func_8004F24C(21, 1);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012330);
+        Gfx_AddDrawMode(21, 1);
         break;
     case 7:
-        func_8004F3DC(obj, x, y, *D_80012334);
-        func_8004F24C(21, 1);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012334);
+        Gfx_AddDrawMode(21, 1);
         break;
     case 8:
-        func_8004F3DC(obj, x, y, *D_80012310);
-        func_8004F24C(20, 1);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012310);
+        Gfx_AddDrawMode(20, 1);
         break;
     case 9:
         t = *(SprFrameRef **)((u8 *)obj + 0x18);
@@ -4489,20 +4489,20 @@ void func_8004ED80(void *obj, s32 px, s32 py) {
         p->clut = 0x7E14;
         AddPrim(sp_CurFrameBuffer + 4, p);
         sp_NextPrim += sizeof(SprtPrim);
-        func_8004F24C(20, 1);
+        Gfx_AddDrawMode(20, 1);
         break;
     }
 }
 
 /* Draw the text list, clearing and skipping entries marked to wait one frame. */
-void func_8004EFA8(s32 list) {
+void Text_DrawListFiltered(s32 list) {
     DrawEnvBuf env;
     SprtPrim *p;
     s32 i;
     s16 id;
 
     GetDrawEnv(&env);
-    func_8004F24C(env.tpage, 1);
+    Gfx_AddDrawMode(env.tpage, 1);
     for (i = 0; i < g_TextListHeaders[list].count; i++) {
         id = g_TextDisplayLists[list][i].id;
         if (id & 0x8000) {
@@ -4532,11 +4532,11 @@ void func_8004EFA8(s32 list) {
         AddPrim(sp_CurFrameBuffer + 4, p);
         sp_NextPrim += sizeof(SprtPrim);
     }
-    func_8004F24C(0, 1);
+    Gfx_AddDrawMode(0, 1);
 }
 
 /* Allocate a DR_MODE primitive from the prim pool (sp_NextPrim), set tpage, link into OT slot z. */
-void func_8004F24C(s32 tpage, s32 z) {
+void Gfx_AddDrawMode(s32 tpage, s32 z) {
     u8 *prim = sp_NextPrim;
     SetDrawMode(prim, 0, 0, (s16)tpage, 0);
     AddPrim(sp_CurFrameBuffer + z * 4, prim);
@@ -4546,7 +4546,7 @@ void func_8004F24C(s32 tpage, s32 z) {
 /* Emits a semi-transparent SPRT for frame idx of sprite bank o+0x18 (table of 4-byte entries whose
  * +2 is the offset of a frame record: u,v at +0, clut at +2, w,h at +0xA/+0xB, s8 x/y offsets at
  * +0xE/+0xF) at (x, y) into OT slot 1. */
-void func_8004F2CC(u8 *o, s32 px, s32 py, u16 idx) {
+void Gfx_DrawTransSprtFrame(u8 *o, s32 px, s32 py, u16 idx) {
     SprtPrim *p;
     s16 x = px, y = py;
     u8 *f;
@@ -4568,9 +4568,9 @@ void func_8004F2CC(u8 *o, s32 px, s32 py, u16 idx) {
     sp_NextPrim += 0x14;
 }
 
-/* Multi-part version of func_8004F2CC: frame idx of bank o+0x18 is {count, offset} and points at
+/* Multi-part version of Gfx_DrawTransSprtFrame: frame idx of bank o+0x18 is {count, offset} and points at
  * count consecutive 16-byte part records, each emitted as a semi-transparent SPRT. */
-void func_8004F3DC(u8 *o, s16 x, s16 y, u16 idx) {
+void Gfx_DrawTransSprtMultipart(u8 *o, s16 x, s16 y, u16 idx) {
     SprtPrim *p;
     u8 *f;
     s32 n;
@@ -4598,7 +4598,7 @@ void func_8004F3DC(u8 *o, s16 x, s16 y, u16 idx) {
 }
 
 /* Allocate a TILE primitive (code 0x60) with colour r,g,b and the given rect, add to OT slot 1. */
-void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b) {
+void Gfx_AddTileFront(TileRect *rect, u8 r, u8 g, u8 b) {
     TilePrim *prim = (TilePrim *)sp_NextPrim;
     prim->len = 3;
     prim->code = 0x60;
@@ -4641,7 +4641,7 @@ extern s16 **D_jp_800783CC[], **D_jp_800783E8[];
 extern s16 D_jp_800783F0[], D_jp_800783F8[], D_jp_80078404[];
 
 /* Draw the JP shaded background, selection highlight and textured pause menu panels. */
-void func_8004F5A4(void) {
+void Pause_DrawMenuPanels(void) {
     TilePrim *tile;
     MenuQuad *quad;
     u8 *mode, *part;
@@ -4746,7 +4746,7 @@ void func_8004F5A4(void) {
 }
 #else
 /* Draw the shaded background, menu labels, selection highlight and textured panels. */
-void func_8004F5A4(void) {
+void Pause_DrawMenuPanels(void) {
     TilePrim *tile;
     SprtPrim *sprite;
     MenuQuad *quad;
@@ -4989,7 +4989,7 @@ void func_8004F5A4(void) {
 #endif
 
 /* Draw a full-screen fade tile in gray or blue between two draw-mode packets. */
-void func_8004FB54(s32 shade) {
+void Gfx_DrawScreenFade(s32 shade) {
     u8 *mode = sp_NextPrim;
     TilePrim *tile;
     s32 tpage;
@@ -5043,7 +5043,7 @@ void func_8004FB54(s32 shade) {
     sp_NextPrim += 12;
 }
 
-/* Builds four 2D points from polar coordinates (func_8002296C/func_8002293C are probably
+/* Builds four 2D points from polar coordinates (Math_CosScale/Math_SinScale are probably
  * cos/sin-scaled lookups): p[0..1] at angle+0x140, p[2..3] at angle+0xC0 (radius r/2), and
  * p[4..7] = those points offset by the vector (angle, len). Probably a rotated quad. */
 void Gfx_PolarQuad(s16 *p, s32 angle, s16 r, s16 len) {
@@ -5053,13 +5053,13 @@ void Gfx_PolarQuad(s16 *p, s32 angle, s16 r, s16 len) {
     s16 dx, dy;
     a = (ang + 0x140) & 0xFF;
     h = r >> 1;
-    p[0] = func_8002296C(a, h);
-    p[1] = func_8002293C(a, h);
+    p[0] = Math_CosScale(a, h);
+    p[1] = Math_SinScale(a, h);
     a = (ang + 0xC0) & 0xFF;
-    p[2] = func_8002296C(a, h);
-    p[3] = func_8002293C(a, h);
-    dx = func_8002296C(ang, len);
-    dy = func_8002293C(ang, len);
+    p[2] = Math_CosScale(a, h);
+    p[3] = Math_SinScale(a, h);
+    dx = Math_CosScale(ang, len);
+    dy = Math_SinScale(ang, len);
     p[4] = p[0] + dx;
     p[5] = p[1] + dy;
     p[6] = p[2] + dx;
@@ -5089,13 +5089,13 @@ void Gfx_UpdateTrail(obj, x, y)
                 s16 dx, dy;
 
                 a = (ang + 0x140) & 0xFF;
-                corners[0] = func_8002296C(a, 8);
-                corners[1] = func_8002293C(a, 8);
+                corners[0] = Math_CosScale(a, 8);
+                corners[1] = Math_SinScale(a, 8);
                 a = (ang + 0xC0) & 0xFF;
-                corners[2] = func_8002296C(a, 8);
-                corners[3] = func_8002293C(a, 8);
-                dx = func_8002296C(ang, len);
-                dy = func_8002293C(ang, len);
+                corners[2] = Math_CosScale(a, 8);
+                corners[3] = Math_SinScale(a, 8);
+                dx = Math_CosScale(ang, len);
+                dy = Math_SinScale(ang, len);
                 corners[4] = corners[0] + dx;
                 corners[5] = corners[1] + dy;
                 corners[6] = corners[2] + dx;
@@ -5130,13 +5130,13 @@ void Gfx_UpdateTrail(obj, x, y)
                 s16 dx, dy;
 
                 a = (ang + 0x140) & 0xFF;
-                corners[0] = func_8002296C(a, 8);
-                corners[1] = func_8002293C(a, 8);
+                corners[0] = Math_CosScale(a, 8);
+                corners[1] = Math_SinScale(a, 8);
                 a = (ang + 0xC0) & 0xFF;
-                corners[2] = func_8002296C(a, 8);
-                corners[3] = func_8002293C(a, 8);
-                dx = func_8002296C(ang, len);
-                dy = func_8002293C(ang, len);
+                corners[2] = Math_CosScale(a, 8);
+                corners[3] = Math_SinScale(a, 8);
+                dx = Math_CosScale(ang, len);
+                dy = Math_SinScale(ang, len);
                 corners[4] = corners[0] + dx;
                 corners[5] = corners[1] + dy;
                 corners[6] = corners[2] + dx;
@@ -5168,13 +5168,13 @@ void Gfx_UpdateTrail(obj, x, y)
                 s16 dx, dy;
 
                 a = (ang + 0x140) & 0xFF;
-                corners[0] = func_8002296C(a, 8);
-                corners[1] = func_8002293C(a, 8);
+                corners[0] = Math_CosScale(a, 8);
+                corners[1] = Math_SinScale(a, 8);
                 a = (ang + 0xC0) & 0xFF;
-                corners[2] = func_8002296C(a, 8);
-                corners[3] = func_8002293C(a, 8);
-                dx = func_8002296C(ang, len);
-                dy = func_8002293C(ang, len);
+                corners[2] = Math_CosScale(a, 8);
+                corners[3] = Math_SinScale(a, 8);
+                dx = Math_CosScale(ang, len);
+                dy = Math_SinScale(ang, len);
                 corners[4] = corners[0] + dx;
                 corners[5] = corners[1] + dy;
                 corners[6] = corners[2] + dx;
@@ -5207,13 +5207,13 @@ void Gfx_UpdateTrail(obj, x, y)
                 s16 dx, dy;
 
                 a = (ang + 0x140) & 0xFF;
-                corners[0] = func_8002296C(a, 8);
-                corners[1] = func_8002293C(a, 8);
+                corners[0] = Math_CosScale(a, 8);
+                corners[1] = Math_SinScale(a, 8);
                 a = (ang + 0xC0) & 0xFF;
-                corners[2] = func_8002296C(a, 8);
-                corners[3] = func_8002293C(a, 8);
-                dx = func_8002296C(ang, len);
-                dy = func_8002293C(ang, len);
+                corners[2] = Math_CosScale(a, 8);
+                corners[3] = Math_SinScale(a, 8);
+                dx = Math_CosScale(ang, len);
+                dy = Math_SinScale(ang, len);
                 corners[4] = corners[0] + dx;
                 corners[5] = corners[1] + dy;
                 corners[6] = corners[2] + dx;
@@ -5245,13 +5245,13 @@ void Gfx_UpdateTrail(obj, x, y)
                 s16 dx, dy;
 
                 a = (ang + 0x140) & 0xFF;
-                corners[0] = func_8002296C(a, 8);
-                corners[1] = func_8002293C(a, 8);
+                corners[0] = Math_CosScale(a, 8);
+                corners[1] = Math_SinScale(a, 8);
                 a = (ang + 0xC0) & 0xFF;
-                corners[2] = func_8002296C(a, 8);
-                corners[3] = func_8002293C(a, 8);
-                dx = func_8002296C(ang, len);
-                dy = func_8002293C(ang, len);
+                corners[2] = Math_CosScale(a, 8);
+                corners[3] = Math_SinScale(a, 8);
+                dx = Math_CosScale(ang, len);
+                dy = Math_SinScale(ang, len);
                 corners[4] = corners[0] + dx;
                 corners[5] = corners[1] + dy;
                 corners[6] = corners[2] + dx;
@@ -5285,13 +5285,13 @@ void Gfx_UpdateTrail(obj, x, y)
             s16 dx, dy;
 
             a = (ang + 0x140) & 0xFF;
-            corners[0] = func_8002296C(a, 8);
-            corners[1] = func_8002293C(a, 8);
+            corners[0] = Math_CosScale(a, 8);
+            corners[1] = Math_SinScale(a, 8);
             a = (ang + 0xC0) & 0xFF;
-            corners[2] = func_8002296C(a, 8);
-            corners[3] = func_8002293C(a, 8);
-            dx = func_8002296C(ang, len);
-            dy = func_8002293C(ang, len);
+            corners[2] = Math_CosScale(a, 8);
+            corners[3] = Math_SinScale(a, 8);
+            dx = Math_CosScale(ang, len);
+            dy = Math_SinScale(ang, len);
             corners[4] = corners[0] + dx;
             corners[5] = corners[1] + dy;
             corners[6] = corners[2] + dx;

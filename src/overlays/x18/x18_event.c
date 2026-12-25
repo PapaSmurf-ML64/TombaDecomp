@@ -42,11 +42,11 @@ void func_80115F2C(Obj *obj) {
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
             if (!obj->unkBA) {
-                obj->parent = func_800307AC(3, 23, &pos);
+                obj->parent = Text_CreateDefault(3, 23, &pos);
                 obj->substate2++;
             } else {
                 /* Keep the helper store ahead of the progress check. */
-                *(Obj *volatile *)&obj->parent = func_800307AC(2, 13, &pos);
+                *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 13, &pos);
                 if (!D_8009C348) {
                     D_8009C348 = 1;
                     D_8009C35F++;
@@ -68,7 +68,7 @@ void func_80115F2C(Obj *obj) {
             D_800A544A = 0;
             *(volatile s16 *)&obj->timer = 4;
             if (!D_8009C173) {
-                func_8001E220(0x67, 0, 0);
+                Audio_StartUncachedEntry(0x67, 0, 0);
                 obj->timer = 200;
             }
             obj->substate2 = 2;
@@ -390,7 +390,7 @@ void func_80116B20(Obj *obj) {
                 }
             }
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 0, &pos);
+            obj->parent = Text_CreateDefault(3, 0, &pos);
             obj->substate2++;
         }
         break;
@@ -409,7 +409,7 @@ void func_80116B20(Obj *obj) {
             D_800A544A = 0;
             *(volatile s16 *)&obj->timer = 4;
             if (D_8009C173 != 0xFF) {
-                func_8001E31C(0x67, 0);
+                Audio_InvalidateAndRestart(0x67, 0);
                 obj->timer = 200;
             }
             obj->substate2 = 2;
@@ -427,7 +427,7 @@ void func_80116B20(Obj *obj) {
                 }
             }
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 14, &pos);
+            obj->parent = Text_CreateDefault(3, 14, &pos);
             obj->substate2 = 3;
         }
         break;
@@ -446,7 +446,7 @@ void func_80116B20(Obj *obj) {
             D_800A544A = 0;
             *(volatile s16 *)&obj->timer = 4;
             if (!D_8009C184) {
-                func_8001E220(0x78, 0, 0);
+                Audio_StartUncachedEntry(0x78, 0, 0);
                 obj->timer = 200;
             }
             obj->substate2 = 8;
@@ -514,7 +514,7 @@ void func_80116F88(Obj *obj) {
                 }
             }
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 2, &pos);
+            obj->parent = Text_CreateDefault(3, 2, &pos);
             obj->substate2++;
         }
         break;
@@ -523,7 +523,7 @@ void func_80116F88(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 3, &pos);
+            obj->parent = Text_CreateDefault(3, 3, &pos);
             obj->substate2 = 2;
         }
         break;
@@ -542,7 +542,7 @@ void func_80116F88(Obj *obj) {
             D_800A544A = 0;
             *(volatile s16 *)&obj->timer = 4;
             if (!D_8009C17E) {
-                func_8001E220(0x72, 0, 0);
+                Audio_StartUncachedEntry(0x72, 0, 0);
                 obj->timer = 200;
             }
             obj->substate2 = 8;
@@ -613,11 +613,11 @@ void func_801172FC(Obj *obj) {
             }
             if (D_8009C49A && D_8009C41F) {
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(3, 4, &pos);
+                obj->parent = Text_CreateDefault(3, 4, &pos);
                 obj->substate2 = 2;
             } else {
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(3, 3, &pos);
+                obj->parent = Text_CreateDefault(3, 3, &pos);
                 obj->substate2++;
             }
         }
@@ -636,7 +636,7 @@ void func_801172FC(Obj *obj) {
             obj->timer = 200;
             Inventory_Remove(0x8E, 1);
             Inventory_Remove(0x13, 1);
-            func_8001E31C(0x72, 0);
+            Audio_InvalidateAndRestart(0x72, 0);
             obj->substate2 = 8;
         }
         break;
@@ -703,7 +703,7 @@ void func_8011764C(Obj *obj) {
                 }
             }
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 5, &pos);
+            obj->parent = Text_CreateDefault(3, 5, &pos);
             obj->substate2++;
         }
         break;
@@ -775,7 +775,7 @@ void func_801178DC(Obj *obj) {
                 }
             }
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 6, &pos);
+            obj->parent = Text_CreateDefault(3, 6, &pos);
             obj->substate2++;
         }
         break;
@@ -792,7 +792,7 @@ void func_801178DC(Obj *obj) {
                 }
             }
             Inventory_Add(0x38, 1, 1);
-            func_8001E31C(0xB6, 0);
+            Audio_InvalidateAndRestart(0xB6, 0);
             obj->timer = 200;
             obj->substate2 = 2;
         }
@@ -800,7 +800,7 @@ void func_801178DC(Obj *obj) {
     case 2:
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 8, &pos);
+            obj->parent = Text_CreateDefault(3, 8, &pos);
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
@@ -848,7 +848,7 @@ void func_801178DC(Obj *obj) {
         if (--obj->timer <= 0) {
             obj->dirFlags ^= 1;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 9, &pos);
+            obj->parent = Text_CreateDefault(3, 9, &pos);
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
@@ -865,7 +865,7 @@ void func_801178DC(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 7, &pos);
+            obj->parent = Text_CreateDefault(3, 7, &pos);
             obj->substate2++;
         }
         break;
@@ -881,7 +881,7 @@ void func_801178DC(Obj *obj) {
                     obj->lastAnimIndex = requested;
                 }
             }
-            func_8001E31C(0x74, 0);
+            Audio_InvalidateAndRestart(0x74, 0);
             obj->substate2++;
         }
         break;
@@ -976,7 +976,7 @@ void func_80117FD4(Obj *obj) {
                 }
             }
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 10, &pos);
+            obj->parent = Text_CreateDefault(3, 10, &pos);
             obj->substate2++;
         }
         break;
@@ -1052,7 +1052,7 @@ void func_80118264(Obj *obj) {
                 }
             }
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 11, &pos);
+            obj->parent = Text_CreateDefault(3, 11, &pos);
             obj->substate2++;
         }
         break;
@@ -1062,7 +1062,7 @@ void func_80118264(Obj *obj) {
             obj->parent->state = 3;
             *(volatile s16 *)&obj->timer = 4;
             if (!D_8009C190) {
-                func_8001E220(0x84, 0, 0);
+                Audio_StartUncachedEntry(0x84, 0, 0);
                 obj->timer = 200;
             }
             obj->substate2 = 8;
@@ -1126,7 +1126,7 @@ void func_8011852C(Obj *obj) {
             }
         }
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(3, 12, &pos);
+        obj->parent = Text_CreateDefault(3, 12, &pos);
         obj->substate2++;
         break;
     case 1:
@@ -1148,7 +1148,7 @@ void func_8011852C(Obj *obj) {
     case 2:
         if (--obj->timer <= 0) {
             if (D_8009C190 != 0xFF) {
-                func_8001E31C(0x84, 0);
+                Audio_InvalidateAndRestart(0x84, 0);
             }
             Health_Refill();
             Text_AllocObject(0x15, 3);
@@ -1211,7 +1211,7 @@ void func_80118824(Obj *obj) {
                 }
             }
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 13, &pos);
+            obj->parent = Text_CreateDefault(3, 13, &pos);
             obj->substate2++;
         }
         break;
@@ -1312,7 +1312,7 @@ void func_80118A8C(Obj *obj) {
         if (i == 6) {
             obj->substate2 = 96;
         } else {
-            obj->parent = func_800307AC(3, 15, &pos);
+            obj->parent = Text_CreateDefault(3, 15, &pos);
             obj->substate2 = 97;
         }
 #else
@@ -1320,16 +1320,16 @@ void func_80118A8C(Obj *obj) {
             if (D_8009BCA9 == 8) {
                 obj->timer = 300;
                 obj->substate2 = 101;
-                func_8001E31C(0xA9, 0);
+                Audio_InvalidateAndRestart(0xA9, 0);
             } else {
                 obj->substate2 = 96;
             }
         } else if (D_8009BCA9 == 8) {
             obj->timer = 300;
             obj->substate2 = 100;
-            func_8001E31C(0xA9, 0);
+            Audio_InvalidateAndRestart(0xA9, 0);
         } else {
-            obj->parent = func_800307AC(3, 15, &pos);
+            obj->parent = Text_CreateDefault(3, 15, &pos);
             obj->substate2 = 97;
         }
 #endif
@@ -1343,43 +1343,43 @@ void func_80118A8C(Obj *obj) {
         break;
     case 2:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(3, 16, &pos);
+        obj->parent = Text_CreateDefault(3, 16, &pos);
         obj->lastAnimIndex = 1;
         obj->substate2 = 9;
         break;
     case 3:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(3, 17, &pos);
+        obj->parent = Text_CreateDefault(3, 17, &pos);
         obj->lastAnimIndex = 2;
         obj->substate2 = 9;
         break;
     case 4:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(3, 18, &pos);
+        obj->parent = Text_CreateDefault(3, 18, &pos);
         obj->lastAnimIndex = 3;
         obj->substate2 = 9;
         break;
     case 5:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(3, 19, &pos);
+        obj->parent = Text_CreateDefault(3, 19, &pos);
         obj->lastAnimIndex = 4;
         obj->substate2 = 9;
         break;
     case 6:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(3, 20, &pos);
+        obj->parent = Text_CreateDefault(3, 20, &pos);
         obj->lastAnimIndex = 5;
         obj->substate2 = 9;
         break;
     case 7:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(3, 21, &pos);
+        obj->parent = Text_CreateDefault(3, 21, &pos);
         obj->lastAnimIndex = 6;
         obj->substate2 = 9;
         break;
     case 8:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(3, 22, &pos);
+        obj->parent = Text_CreateDefault(3, 22, &pos);
         obj->dirFlags = D_800A53D8[1] < obj->xRef->h.i;
         {
             s16 requested = 4;
@@ -1396,12 +1396,12 @@ void func_80118A8C(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 22, &pos);
+            obj->parent = Text_CreateDefault(3, 22, &pos);
             obj->substate2 = 1;
         }
         break;
     case 96:
-        func_8001E31C(0x78, 0);
+        Audio_InvalidateAndRestart(0x78, 0);
         Inventory_Add(0x73, 1, 1);
 #ifdef VERSION_JP
         obj->timer = 200;
@@ -1467,7 +1467,7 @@ void func_80118A8C(Obj *obj) {
         Anim_Tick(obj);
         if (--obj->timer == -1) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 15, &pos);
+            obj->parent = Text_CreateDefault(3, 15, &pos);
             obj->substate2 = 97;
         }
         break;

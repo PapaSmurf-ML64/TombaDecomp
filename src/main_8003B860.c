@@ -1,7 +1,7 @@
 #include "common.h"
 #include "script.h"
 
-extern s32 func_8003E408(u8);
+extern s32 Script_ExecExtOp(u8);
 
 /* Script conditional jump (ops 8..0x10): test the last compare result (unk89)
    and jump to the 16-bit target operand, else skip the 3-byte instruction. */
@@ -510,7 +510,7 @@ s32 Script_ExecBaseOp(u8 op) {
     return result;
 }
 
-/* Execute one script opcode: < 0x80 -> Script_ExecBaseOp, else func_8003E408 (extended ops). */
+/* Execute one script opcode: < 0x80 -> Script_ExecBaseOp, else Script_ExecExtOp (extended ops). */
 void Script_ExecOp(void) {
     ScriptCtx *ctx = g_ScriptCtx;
     u8 *code = g_ScriptBytecode;
@@ -518,7 +518,7 @@ void Script_ExecOp(void) {
     if (op < 0x80) {
         Script_ExecBaseOp(op);
     } else {
-        func_8003E408(op);
+        Script_ExecExtOp(op);
     }
 }
 
@@ -541,7 +541,7 @@ u8 Script_RunFrame(void) {
             if (op < 0x80) {
                 r = Script_ExecBaseOp(op);
             } else {
-                r = func_8003E408(op);
+                r = Script_ExecExtOp(op);
             }
         } while (r != 0);
         return ctx->waitState;
@@ -570,7 +570,7 @@ u8 Script_RunContext(ScriptCtx *arg) {
             if (op < 0x80) {
                 r = Script_ExecBaseOp(op);
             } else {
-                r = func_8003E408(op);
+                r = Script_ExecExtOp(op);
             }
         } while (r != 0);
         return ctx->waitState;
@@ -707,7 +707,7 @@ void Script_TickStageEntry(void) {
                         if (op < 0x80) {
                             result = Script_ExecBaseOp(op);
                         } else {
-                            result = func_8003E408(op);
+                            result = Script_ExecExtOp(op);
                         }
                     } while (result != 0);
                     status = ctx->waitState;
@@ -747,7 +747,7 @@ void Script_TickStageEntry(void) {
                         if (op < 0x80) {
                             result = Script_ExecBaseOp(op);
                         } else {
-                            result = func_8003E408(op);
+                            result = Script_ExecExtOp(op);
                         }
                     } while (result != 0);
                     status = ctx->waitState;
@@ -785,7 +785,7 @@ void Script_TickStageEntry(void) {
                         if (op < 0x80) {
                             result = Script_ExecBaseOp(op);
                         } else {
-                            result = func_8003E408(op);
+                            result = Script_ExecExtOp(op);
                         }
                     } while (result != 0);
                     status = ctx->waitState;
@@ -822,7 +822,7 @@ void Script_TickStageEntry(void) {
                         if (op < 0x80) {
                             result = Script_ExecBaseOp(op);
                         } else {
-                            result = func_8003E408(op);
+                            result = Script_ExecExtOp(op);
                         }
                     } while (result != 0);
                     status = ctx->waitState;

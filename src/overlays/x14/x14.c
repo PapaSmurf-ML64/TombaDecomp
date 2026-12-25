@@ -59,22 +59,22 @@ void func_80115524(u8 *obj) {
             }
             break;
         }
-        func_8002A31C(obj);
+        Obj_CopyPlayerCoordHi(obj);
     }
     Player_MovementSetup(obj);
-    func_8002AFFC(obj);
+    Player_ApproachOffset20(obj);
 #ifdef VERSION_JP
     if (!D_8009BCA7 && !player->unk9E && (g_PadHeld[0] & 0xC)) {
 #else
     if (!D_8009BCA7 && !player->unk9E && (g_PadHeld[0] & 0xC00)) {
 #endif
-        func_8002B3E8(obj, 1);
+        Camera_UpdateVerticalLook(obj, 1);
     }
-    func_8002A008(obj);
+    Stage_DispatchCameraHook(obj);
     if (D_1F8000F2 > *(s16 *)(obj + 0x32)) {
         D_1F8000F0 = *(s16 *)(obj + 0x32) << 16;
     }
-    func_8002A240(obj);
+    Player_ClampToRefObj(obj);
 }
 
 extern u8 D_8009BCDD;
@@ -97,7 +97,7 @@ void func_8011570C(Obj *obj) {
     case 0:
         flag = &D_8009C10A;
         if (*flag) {
-            ready = func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj);
+            ready = Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj);
             if (ready) *flag = 0;
         } else {
             obj->subtype = 0;
@@ -112,8 +112,8 @@ void func_8011570C(Obj *obj) {
     case 1:
         if (D_8009BCA2) obj->substate++;
         Camera_TrackPlayerX((u8 *)obj);
-        func_8002A31C((u8 *)obj);
-        func_8002AFFC((u8 *)obj);
+        Obj_CopyPlayerCoordHi((u8 *)obj);
+        Player_ApproachOffset20((u8 *)obj);
         break;
     case 2:
         D_801249D0[obj->subtype](obj);
@@ -121,7 +121,7 @@ void func_8011570C(Obj *obj) {
         break;
     case 4:
         g_GameState.unk7 = 1;
-        func_8001E31C(D_801249EC[g_Area], 0);
+        Audio_InvalidateAndRestart(D_801249EC[g_Area], 0);
         *(s16 *)obj->pad48 = 340;
         obj->substate++;
         break;
@@ -240,14 +240,14 @@ void func_80115BF0(Obj *obj) {
     func_8011570C(obj);
 }
 
-extern s32 func_8002B06C(u8 *);
+extern s32 Camera_DecayPitchOffset(u8 *);
 extern void Camera_ApproachX(u8 *);
 extern void Camera_ApproachY(u8 *);
 
 /* Run the four movement update routines for the object. */
 void func_80115C10(u8 *obj) {
-    func_8002AF44(obj);
-    func_8002B06C(obj);
+    Player_DecaySpeed24(obj);
+    Camera_DecayPitchOffset(obj);
     Camera_ApproachX(obj);
     Camera_ApproachY(obj);
 }
@@ -716,7 +716,7 @@ void func_801167E0(Obj *obj) {
 }
 
 extern void *D_80129340;
-void func_8004FB54(s32);
+void Gfx_DrawScreenFade(s32);
 
 /* Initialize the sprite and update its animation and triggered substate. */
 void func_801168F0(Obj *obj) {
@@ -762,12 +762,12 @@ void func_801168F0(Obj *obj) {
                 g_GameState.unk4 = 2;
 #endif
                 obj->dirFlags = 0x60;
-                func_8004FB54(0x60);
+                Gfx_DrawScreenFade(0x60);
                 obj->substate++;
             }
             break;
         active:
-            func_8004FB54((s16)obj->dirFlags);
+            Gfx_DrawScreenFade((s16)obj->dirFlags);
             if (D_8009BCDD == 3) {
 #ifdef VERSION_JP
                 obj->substate++;

@@ -36,29 +36,29 @@ void func_80129EAC(Obj *obj) {
             }
             if (ready) {
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(3, 1, &pos);
+                obj->parent = Text_CreateDefault(3, 1, &pos);
                 obj->substate2 = 90;
                 NEXT_PHASE(obj) = 70;
             } else if (!progress) {
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(3, 0, &pos);
+                obj->parent = Text_CreateDefault(3, 0, &pos);
                 obj->substate2 = 90;
                 NEXT_PHASE(obj) = 50;
             } else {
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(3, 2, &pos);
+                obj->parent = Text_CreateDefault(3, 2, &pos);
                 obj->substate2 = 90;
                 NEXT_PHASE(obj) = 122;
             }
         } else {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(3, 3, &pos);
+            obj->parent = Text_CreateDefault(3, 3, &pos);
             obj->substate2 = 90;
             NEXT_PHASE(obj) = 122;
         }
         break;
     case 50:
-        func_8001E220(36, 0, 0);
+        Audio_StartUncachedEntry(36, 0, 0);
         obj->substate2 = 120;
         NEXT_PHASE(obj) = 251;
         break;
@@ -77,7 +77,7 @@ void func_80129EAC(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
         if (obj->velY2 > 0) {
             obj->substate2 = 72;
         }
@@ -86,13 +86,13 @@ void func_80129EAC(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i) || obj->velY2 > 1536) {
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i) || obj->velY2 > 1536) {
             obj->substate2 = 73;
         }
         break;
     case 73:
-        func_8001E31C(36, 0);
+        Audio_InvalidateAndRestart(36, 0);
         obj->dirFlags ^= 1;
         obj->anim = D_80135114[obj->subtype].anims[4];
         Anim_Step(obj, 0);
@@ -326,17 +326,17 @@ void func_8012A9BC(Obj *obj) {
             }
             if (ready) {
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(4, 1, &pos);
+                obj->parent = Text_CreateDefault(4, 1, &pos);
                 obj->substate2 = 90;
                 NEXT_PHASE(obj) = 70;
             } else if (!progress) {
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(4, 0, &pos);
+                obj->parent = Text_CreateDefault(4, 0, &pos);
                 obj->substate2 = 90;
                 NEXT_PHASE(obj) = 50;
             } else {
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(4, 0, &pos);
+                obj->parent = Text_CreateDefault(4, 0, &pos);
                 obj->substate2 = 90;
                 NEXT_PHASE(obj) = 122;
             }
@@ -346,7 +346,7 @@ void func_8012A9BC(Obj *obj) {
         }
         break;
     case 50:
-        func_8001E220(185, 0, 0);
+        Audio_StartUncachedEntry(185, 0, 0);
         obj->substate2 = 120;
         break;
     case 51:
@@ -364,7 +364,7 @@ void func_8012A9BC(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
         if (obj->velY2 > 0) {
             obj->substate2 = 72;
         }
@@ -376,8 +376,8 @@ void func_8012A9BC(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
             obj->substate2 = 70;
         }
         if (!obj->inView) {
@@ -385,7 +385,7 @@ void func_8012A9BC(Obj *obj) {
         }
         break;
     case 73:
-        func_8001E31C(185, 0);
+        Audio_InvalidateAndRestart(185, 0);
         obj->substate2 = 120;
         NEXT_PHASE(obj) = 250;
         break;
@@ -567,7 +567,7 @@ void func_8012AFF0(Obj *obj, s32 a1) {
     case 1:
         switch (obj->substate2) {
         case 0:
-            func_8001F158((s16)a1);
+            Movie_SeekAndStartCd((s16)a1);
             g_Player.state = 5;
             g_Player.substate = 98;
             D_8009BCA7 = 1;
@@ -591,7 +591,7 @@ void func_8012AFF0(Obj *obj, s32 a1) {
         switch (obj->substate2) {
         case 0:
             g_GameState.unk3D = 4;
-            func_8002065C();
+            Seq_StartStageDefault();
             obj->substate2++;
             /* fall through */
         case 1:
@@ -601,7 +601,7 @@ void func_8012AFF0(Obj *obj, s32 a1) {
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
                 D_8009BCA7 = 0;
-                func_8001E31C(22, 0);
+                Audio_InvalidateAndRestart(22, 0);
                 obj->substate = 0;
             }
             break;

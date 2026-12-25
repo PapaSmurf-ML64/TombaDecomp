@@ -272,7 +272,7 @@ void func_800ED9E0(Obj *o) {
     func_8010DE48(o);
     o->xRef->w += o->velX2 << 8;
     func_8010E444(o);
-    func_80022924(o);
+    Obj_ApplyVelY2(o);
 }
 
 /* Steer one step toward the held direction and add a periodic rotation. */
@@ -307,7 +307,7 @@ void func_800EDA30(Obj *o) {
         o->unk84 += 6;
     else
         o->unk84 += 4;
-    wave = func_800229CC((u8)o->unk84, amplitude);
+    wave = Math_CosScale2((u8)o->unk84, amplitude);
     o->rot = (o->unk88 + wave) & 0xFF;
 }
 
@@ -321,7 +321,7 @@ void func_800EDB40(Obj *o) {
     if (--o->timer <= 0) {
         o->timer = 0;
         func_8011070C(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
     }
 }
 
@@ -676,7 +676,7 @@ void func_800EE50C(Obj *o) {
         o->substate2 = 0;
     }
     e = D_8009E454;
-    if (e != NULL && e->type == 0x14 && func_800431CC(o, 0, 0)) {
+    if (e != NULL && e->type == 0x14 && Coll_ProbeGroundThreePoints(o, 0, 0)) {
         Sound_Play2(0x1C, 0x7F);
         D_8009B698[8] = 0;
         o->unkA7 = 0;
@@ -707,7 +707,7 @@ void func_800EE6E8(Obj *o) {
         o->substate2 = 0;
     }
     e = D_8009E454;
-    if (e != NULL && e->type == 0x14 && func_800431CC(o, 0, 0)) {
+    if (e != NULL && e->type == 0x14 && Coll_ProbeGroundThreePoints(o, 0, 0)) {
         Sound_Play2(0x1C, 0x7F);
         D_8009B698[8] = 0;
         o->unkA7 = 0;
@@ -1311,7 +1311,7 @@ void func_800EF40C(Obj *o) {
             break;
         }
     }
-    func_800431CC(o, 0, 0);
+    Coll_ProbeGroundThreePoints(o, 0, 0);
     if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
         o->unkAD = 1;
         o->velY2 += 547;
@@ -1357,7 +1357,7 @@ s32 func_800EF6D4(Obj *o) {
     register s32 done asm("v0");
 
     o->unkAD = 0;
-    func_800431CC(o, 0, 0);
+    Coll_ProbeGroundThreePoints(o, 0, 0);
     if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
         o->unkAD = 1;
         o->velY2 += 0x223;
@@ -1388,16 +1388,16 @@ s32 func_800EF6D4(Obj *o) {
 }
 
 
-/* Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). */
+/* Probably: if flag 0x69 set nudge y down 2 px, then call Coll_ProbeGroundThreePoints(o, 0, 0). */
 void func_800EF7B0(Obj *o) {
     if (o->unk69) {
         o->y.h.i += 2;
     }
-    func_800431CC(o, 0, 0);
+    Coll_ProbeGroundThreePoints(o, 0, 0);
 }
 
-void func_8002F138(void);
-void func_8002F804(Obj *, s16, s32);
+void Player_SpawnShadowEffect(void);
+void Obj_SpawnType13Child(Obj *, s16, s32);
 void func_80121C00(Obj *);
 void func_801205D8(Obj *);
 void func_8011CF9C(Obj *);
@@ -1491,7 +1491,7 @@ void func_800EF7F0(Obj *o) {
         o->substate++;
         if (g_GameState.unk5C0) {
             o->padC8[1] = 1;
-            func_8002F138();
+            Player_SpawnShadowEffect();
         }
         switch (g_GameState.stage) {
         case 0:
@@ -1555,7 +1555,7 @@ void func_800EF7F0(Obj *o) {
         o->timer = entry[1];
         {
             /* Retail emits a fresh move from s1 for each mode comparison block;
-               otherwise GCC 2.7.2 CSEs the first s16 sign-extend across func_8002F804. */
+               otherwise GCC 2.7.2 CSEs the first s16 sign-extend across Obj_SpawnType13Child. */
             register s16 m asm("v1") = mode;
             if (m == 0x63) {
                 o->state = 5;
@@ -1573,7 +1573,7 @@ void func_800EF7F0(Obj *o) {
             }
         }
         if (o->dirFlags & 0x80) {
-            func_8002F804(o, 0, 0);
+            Obj_SpawnType13Child(o, 0, 0);
         }
         if (o->dirFlags & 0x40) {
             o->unk22 = 60;
@@ -2677,7 +2677,7 @@ void func_800F1A84(Obj *o) {
     func_8010DE48(o);
     o->xRef->w += o->velX2 << 8;
     func_8010E444(o);
-    func_80022924(o);
+    Obj_ApplyVelY2(o);
 }
 
 /* Select the wind animation, apply drift and steer. */
@@ -2707,7 +2707,7 @@ void func_800F1C00(Obj *o) {
     if (--o->timer <= 0) {
         o->timer = 0;
         func_8011070C(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
     }
     func_800EDA30(o);
 }
@@ -2771,7 +2771,7 @@ void func_800F1D90(Obj *o) {
     if (D_8009C26E && o->subtype != 1) {
         o->subtype = 1;
         if (D_8009C1C9 != 255) {
-            func_8001E31C(189, 1);
+            Audio_InvalidateAndRestart(189, 1);
         }
     }
 }
@@ -2801,7 +2801,7 @@ void func_800F1EF8(Obj *o) {
         o->pad9F[1] = 0;
         o->pad9F[2] = 0;
         o->unkB6 = 0;
-        o->velX2 = func_8002296C(0, o->unkB2);
+        o->velX2 = Math_CosScale(0, o->unkB2);
         o->velY2 = 0;
         D_8009B698[8] = 0;
         h = D_8009B698;
@@ -2886,7 +2886,7 @@ void func_800F1EF8(Obj *o) {
         func_8010DE48(o);
         o->xRef->w += o->velX2 * 256;
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         if (o->velY2 > -900)
             func_800EDFA0(o);
         if (o->velY2 > 0) {
@@ -2904,7 +2904,7 @@ void func_800F1EF8(Obj *o) {
             o->unkAC = 1;
             o->substate2 = 3;
         }
-        if (func_80042F20(o)) {
+        if (Coll_ClampOrProbeCeiling(o)) {
             s32 a = 0x10;
             D_8009B698[8] = 1;
             o->velY2 = 0;
@@ -2919,7 +2919,7 @@ void func_800F1EF8(Obj *o) {
             o->unkAC = 1;
             o->substate2 = 3;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
         o->unk69 = 0;
         break;
     case 3:
@@ -2939,7 +2939,7 @@ void func_800F1EF8(Obj *o) {
         o->unkB0 = 0;
         o->unkB6 = 0;
 #ifndef VERSION_JP
-        func_80042F20(o);
+        Coll_ClampOrProbeCeiling(o);
 #endif
         if (o->unkAC == 2) {
             D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
@@ -2976,7 +2976,7 @@ void func_800F1EF8(Obj *o) {
             if (D_8009C26E && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255) {
-                    func_8001E31C(189, 1);
+                    Audio_InvalidateAndRestart(189, 1);
                 }
             }
 #else
@@ -3015,7 +3015,7 @@ void func_800F1EF8(Obj *o) {
                     o->substate2 = 0;
                 }
             }
-        } else if (func_800431CC(o, 4, 0)) {
+        } else if (Coll_ProbeGroundThreePoints(o, 4, 0)) {
 #ifdef VERSION_JP
             o->unkA7 = 0;
             D_8009B698[8] = 0;
@@ -3042,7 +3042,7 @@ void func_800F1EF8(Obj *o) {
             if (D_8009C26E && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255) {
-                    func_8001E31C(189, 1);
+                    Audio_InvalidateAndRestart(189, 1);
                 }
             }
 #else
@@ -3143,7 +3143,7 @@ void func_800F1EF8(Obj *o) {
         break;
     }
     if (o->unkAC < 2) {
-        D_8009E454 = (Obj *)func_80059B58(o, 0);
+        D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
         if (D_8009E454) {
             actor = o;
             D_8009B698[8] = 0;
@@ -3298,7 +3298,7 @@ void func_800F2A40(Obj *o) {
         func_8010DE48(o);
         o->xRef->w += o->velX2 * 256;
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
 #ifndef VERSION_JP
         if (o->unkAC == 2) {
             D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
@@ -3321,8 +3321,8 @@ void func_800F2A40(Obj *o) {
             o->rot = 0;
             o->substate2 = 3;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i + 16);
-        if (func_80042F20(o)) {
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + 16);
+        if (Coll_ClampOrProbeCeiling(o)) {
             a = 16;
             o->timer = 10;
             o->unk84 = 0;
@@ -3392,13 +3392,13 @@ void func_800F2A40(Obj *o) {
             if (--o->timer <= 0) {
                 o->timer = 0;
                 func_8011070C(o);
-                func_80022924(o);
+                Obj_ApplyVelY2(o);
             }
         } else {
             func_8010DE48(o);
             o->xRef->w += o->velX2 * 256;
             func_8010E444(o);
-            func_80022924(o);
+            Obj_ApplyVelY2(o);
         }
         if (o->unkAC == 2) {
             D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
@@ -3418,7 +3418,7 @@ void func_800F2A40(Obj *o) {
             o->substate2 = 0;
             break;
         }
-        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(0x1C, 0x7F);
             D_8009B698[8] = 0;
             o->substate = 3;
@@ -3472,7 +3472,7 @@ void func_800F324C(Obj *o) {
     o->substate2 = 3;
 }
 
-s32 func_80042F20(Obj *);
+s32 Coll_ClampOrProbeCeiling(Obj *);
 
 /* Vary jump height with the held button, then check for contact and descent. */
 void func_800F329C(Obj *o) {
@@ -3535,7 +3535,7 @@ void func_800F329C(Obj *o) {
         func_8010DE48(o);
         o->xRef->w += o->velX2 * 256;
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         if (o->unkAC == 2) {
             D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
             D_8009B698[8] = 0;
@@ -3544,8 +3544,8 @@ void func_800F329C(Obj *o) {
             o->substate2 = 0;
             break;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
-        if (func_80042F20(o)) {
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
+        if (Coll_ClampOrProbeCeiling(o)) {
             D_8009B698[8] = 1;
             D_8009B698[7] = o->dirFlags;
             o->unk9C = 2;
@@ -3760,7 +3760,7 @@ void func_800F3810(Obj *o) {
         o->y.w += D_8009BCAE * 256;
         Obj_ApplyVelocity(actor);
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         if (!D_8009B698[0] && !o->unkC6) {
             func_800EEDE0((u8 *)o);
             o->unk9D = 0;
@@ -3860,7 +3860,7 @@ void func_800F3810(Obj *o) {
         } while (0);
         o->y.w += D_8009BCAE * 256;
         Obj_ApplyVelocity(actor);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->padC8[0]) {
             switch ((s8)D_8009B698[7]) {
@@ -3932,7 +3932,7 @@ void func_800F3810(Obj *o) {
                 o->substate = 1;
                 o->substate2 = 0;
             }
-        } else if (func_800431CC(o, 0, 0)) {
+        } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             if (!o->unkAD) {
                 if (o->subtype) {
                     if ((u16)(o->unkB0 + 5) >= 11)
@@ -3986,14 +3986,14 @@ void func_800F4230(Obj *o, s32 phase, s32 angle) {
 
     if (o->dirFlags & 1) {
         ang = (0x1BF - angle) & 255;
-        o->xRef->h.i = func_8002296C(ang, D_8009B698[1]) + o->unk30;
-        o->y.h.i = func_8002293C(ang, D_8009B698[1]) + o->unk34;
+        o->xRef->h.i = Math_CosScale(ang, D_8009B698[1]) + o->unk30;
+        o->y.h.i = Math_SinScale(ang, D_8009B698[1]) + o->unk34;
         o->unk84 = 0;
         o->rot = 256 - (s16)phase * 4;
     } else {
         ang = (angle + 192) & 255;
-        o->xRef->h.i = func_8002296C(ang, D_8009B698[1]) + o->unk30;
-        o->y.h.i = func_8002293C(ang, D_8009B698[1]) + o->unk34;
+        o->xRef->h.i = Math_CosScale(ang, D_8009B698[1]) + o->unk30;
+        o->y.h.i = Math_SinScale(ang, D_8009B698[1]) + o->unk34;
         o->unk84 = 0;
         o->rot = (s16)phase * 4;
     }
@@ -4813,7 +4813,7 @@ void func_800F5B1C(Obj *o) {
         func_8010E5A4(actor);
         Obj_ApplyVelocity2(o);
         Anim_Tick(o);
-        if (func_80042F20(o)) {
+        if (Coll_ClampOrProbeCeiling(o)) {
             s32 vx;
             s32 vy;
             u8 *h = D_8009B698;
@@ -4881,7 +4881,7 @@ void func_800F5B1C(Obj *o) {
         }
         break;
     }
-    D_8009E454 = (Obj *)func_80059B58(o, 0);
+    D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
     if (o->unk9E) {
         D_8009B698[8] = 0;
         *(u16 *)(D_8009B698 + 32) = 0;
@@ -5055,14 +5055,14 @@ void func_800F6298(Obj *o, s32 a) {
 
     if (o->dirFlags & 1) {
         ang = (0x1BF - a) & 0xFF;
-        o->xRef->h.i = func_800229CC(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
-        o->y.h.i = func_8002299C(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
+        o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
+        o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
         o->unk84 = 0;
         o->rot = 0x100 - (u8)a;
     } else {
         ang = (a + 0xC0) & 0xFF;
-        o->xRef->h.i = func_800229CC(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
-        o->y.h.i = func_8002299C(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
+        o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
+        o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
         o->unk84 = 0;
         o->rot = (u8)a;
     }
@@ -5245,14 +5245,14 @@ void func_800F63BC(Obj *o) {
 
             if (o->dirFlags & 1) {
                 ang = (0x1BF - a) & 0xFF;
-                o->xRef->h.i = func_800229CC(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
-                o->y.h.i = func_8002299C(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
+                o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
+                o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
                 o->unk84 = 0;
                 o->rot = 0x100 - phase;
             } else {
                 ang = (a + 0xC0) & 0xFF;
-                o->xRef->h.i = func_800229CC(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
-                o->y.h.i = func_8002299C(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
+                o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + (o->unkB8 + o->unk30);
+                o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + (o->unkBA + o->unk34);
                 o->unk84 = 0;
                 o->rot = phase;
             }
@@ -5273,7 +5273,7 @@ void func_800F63BC(Obj *o) {
         }
         if (!D_8009B698[9])
             break;
-        if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             s32 a = 0x10;
             D_8009B698[9] = 0;
             o->unkAC = 1;
@@ -5312,8 +5312,8 @@ void func_800F63BC(Obj *o) {
         break;
     case 3:
         hit = func_800F6188(o);
-        o->xRef->h.i = func_800229CC(192, D_8009B698[1]) + (o->unkB8 + o->unk30);
-        o->y.h.i = func_8002299C(192, D_8009B698[1]) + (o->unkBA + o->unk34);
+        o->xRef->h.i = Math_CosScale2(192, D_8009B698[1]) + (o->unkB8 + o->unk30);
+        o->y.h.i = Math_SinTableScale(192, D_8009B698[1]) + (o->unkBA + o->unk34);
         Anim_Tick(o);
         if (o->unk69) {
             s32 a = 0x10;
@@ -5457,7 +5457,7 @@ void func_800F6E0C(Obj *o) {
         o->xRef->w += o->velX2 * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 128;
-        if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unk9C = 0;
             o->anim = D_80010DB0;
@@ -5486,7 +5486,7 @@ void func_800F6E0C(Obj *o) {
         o->velY2 += 128;
         if (o->velY2 > 1664)
             o->velY2 = 1664;
-        if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unk9C = 0;
             o->unkAA = 0;
@@ -5620,7 +5620,7 @@ void func_800F7490(Obj *o) {
         o->xRef->w += o->velX2 * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 128;
-        if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unk9C = 0;
             o->unkAA = 0;
@@ -5655,7 +5655,7 @@ void func_800F7490(Obj *o) {
             o->unk88 = 0;
             o->rot = D_80114638[o->unkB0];
             o->substate2++;
-        } else if (func_800431CC(o, 0, 0)) {
+        } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unk9C = 0;
             o->unkAA = 0;
@@ -5742,7 +5742,7 @@ void func_800F7A48(Obj *o) {
             o->velY2 += 64;
         else
             o->velY2 += 32;
-        if (o->substate != 0x49 && func_80042F20(o)) {
+        if (o->substate != 0x49 && Coll_ClampOrProbeCeiling(o)) {
             o->active = 3;
             o->unkAC = 1;
             o->unk9C = 2;
@@ -5796,7 +5796,7 @@ void func_800F7A48(Obj *o) {
             o->substate2 = 0;
             break;
         }
-        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             if (o->substate != 0x49)
                 o->unkA2 = 1;
             o->unkAC = 0;
@@ -5867,9 +5867,9 @@ void func_800F7EDC(Obj *obj, s32 unused, s32 rotation) {
         o->unk34 = y + dy;
         if (flags & 1) {
             phase = (447 - angle) & 255;
-            o->xRef->h.i = func_800229CC(phase, D_8009B698[1]) + o->unk30;
-            phase = func_8002299C(phase, D_8009B698[1]);
-            result = func_8002299C(((D_8009E454->rot >> 4) + 112) & 255, D_8009E454->unk6C);
+            o->xRef->h.i = Math_CosScale2(phase, D_8009B698[1]) + o->unk30;
+            phase = Math_SinTableScale(phase, D_8009B698[1]);
+            result = Math_SinTableScale(((D_8009E454->rot >> 4) + 112) & 255, D_8009E454->unk6C);
             {
                 register u32 turn asm("a0") = (u8)angle;
                 register s32 base asm("a1") = o->unk34;
@@ -5879,9 +5879,9 @@ void func_800F7EDC(Obj *obj, s32 unused, s32 rotation) {
             }
         } else {
             phase = (angle + 192) & 255;
-            o->xRef->h.i = func_800229CC(phase, D_8009B698[1]) + o->unk30;
-            phase = func_8002299C(phase, D_8009B698[1]);
-            result = func_8002299C(((D_8009E454->rot >> 4) + 16) & 255, D_8009E454->unk6C);
+            o->xRef->h.i = Math_CosScale2(phase, D_8009B698[1]) + o->unk30;
+            phase = Math_SinTableScale(phase, D_8009B698[1]);
+            result = Math_SinTableScale(((D_8009E454->rot >> 4) + 16) & 255, D_8009E454->unk6C);
             {
                 register u32 turn asm("v1") = (u8)angle;
                 register s32 base asm("a0") = o->unk34;
@@ -6090,9 +6090,9 @@ void func_800F808C(Obj *o) {
         o->unk34 = target->y.h.i + (s16)o->unkBA;
         o->xRef->h.i = o->unk30;
         if (o->dirFlags & 1)
-            heightOffset = func_8002299C(((target->rot >> 4) + 112) & 255, target->unk6C);
+            heightOffset = Math_SinTableScale(((target->rot >> 4) + 112) & 255, target->unk6C);
         else
-            heightOffset = func_8002299C(((target->rot >> 4) + 16) & 255, target->unk6C);
+            heightOffset = Math_SinTableScale(((target->rot >> 4) + 16) & 255, target->unk6C);
         /* Finish positioning before setting up the animation call. */
         do {
             o->y.h.i = heightOffset + o->unk34 + 16;
@@ -6146,14 +6146,14 @@ void func_800F88A8(Obj *o, s32 phase, s32 angle) {
 
     if (o->dirFlags & 1) {
         ang = (0x1BF - angle) & 255;
-        o->xRef->h.i = func_800229CC(ang, D_8009B698[1]) + o->unk30;
-        o->y.h.i = func_8002299C(ang, D_8009B698[1]) + o->unk34;
+        o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + o->unk30;
+        o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + o->unk34;
         o->unk84 = 0;
         o->rot = 256 - (u8)angle;
     } else {
         ang = (angle + 192) & 255;
-        o->xRef->h.i = func_800229CC(ang, D_8009B698[1]) + o->unk30;
-        o->y.h.i = func_8002299C(ang, D_8009B698[1]) + o->unk34;
+        o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + o->unk30;
+        o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + o->unk34;
         o->unk84 = 0;
         o->rot = (u8)angle;
     }
@@ -6167,13 +6167,13 @@ void func_800F88A8(Obj *o, s32 phase, s32 angle) {
     *(s16 *)(h + 14) = next;
 }
 
-s16 func_800450FC(u8 *, s16, s16);
+s16 Coll_ProbeFloor(u8 *, s16, s16);
 
 /* Choose the landing animation or continue moving down and forward. */
 void func_800F89E4(Obj *o) {
     u8 *h;
 
-    if (o->unk69 || func_800431CC(o, 0, 0)) {
+    if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
         if (o->unkBE & 8) {
             D_8009B698[8] = o->dirFlags & 1;
             o->substate = 27;
@@ -6213,7 +6213,7 @@ void func_800F89E4(Obj *o) {
         D_8009B698[9] = 0;
         o->y.h.i += 9;
         o->xRef->h.i += (o->dirFlags & 1) ? -2 : 2;
-        func_800450FC((u8 *)o, o->xRef->h.i, o->y.h.i);
+        Coll_ProbeFloor((u8 *)o, o->xRef->h.i, o->y.h.i);
         h = D_8009B698;
         *(u16 *)(h + 0x2C) = 10;
         if (*(u16 *)(h + 0x2E) != 10) {
@@ -6360,13 +6360,13 @@ void func_800F8C08(Obj *o) {
             if (*pad & JP_PAD(16)) {
                 D_8009B698[9] = 0;
                 o->xRef->h.i += (o->dirFlags & 1) ? -4 : 4;
-                func_800450FC((u8 *)o, o->xRef->h.i + ((o->dirFlags & 1) ? -8 : 8), o->y.h.i - 16);
+                Coll_ProbeFloor((u8 *)o, o->xRef->h.i + ((o->dirFlags & 1) ? -8 : 8), o->y.h.i - 16);
                 o->substate = 11;
                 o->substate2 = 0;
             }
             if (g_PadHeld[0] & JP_PAD(64)) {
                 o->xRef->h.i += (o->dirFlags & 1) ? -4 : 4;
-                func_800450FC((u8 *)o, o->xRef->h.i + ((o->dirFlags & 1) ? -8 : 8), o->y.h.i - 16);
+                Coll_ProbeFloor((u8 *)o, o->xRef->h.i + ((o->dirFlags & 1) ? -8 : 8), o->y.h.i - 16);
                 func_800F89E4(o);
             }
         }
@@ -6387,7 +6387,7 @@ void func_800F8C08(Obj *o) {
         if (*pad & JP_PAD(64)) {
             D_8009B698[9] = 0;
             o->y.h.i += 9;
-            func_800450FC((u8 *)o, o->xRef->h.i, o->y.h.i);
+            Coll_ProbeFloor((u8 *)o, o->xRef->h.i, o->y.h.i);
             h = D_8009B698;
             *(u16 *)(h + 0x2C) = 10;
             if (*(u16 *)(h + 0x2E) != 10) {
@@ -6491,7 +6491,7 @@ void func_800F937C(Obj *o) {
             D_8009B698[9] = 0;
             o->y.h.i += 9;
             o->xRef->h.i += (o->dirFlags & 1) ? -4 : 4;
-            func_800450FC((u8 *)o, o->xRef->h.i, o->y.h.i);
+            Coll_ProbeFloor((u8 *)o, o->xRef->h.i, o->y.h.i);
             o->substate = 13;
             o->substate2 = 0;
         }
@@ -6569,7 +6569,7 @@ void func_800F96BC(Obj *o) {
                 break;
             }
         }
-        if (func_800431CC(o, 0, 0)) {
+        if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->unk69 = 0;
             o->velY2 = 0;
             if (o->timer <= 0) {
@@ -6596,7 +6596,7 @@ void func_800F96BC(Obj *o) {
             o->velY2 = 1664;
         if (o->timer && --o->timer <= 0)
             o->unk7++;
-        if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->velY2 = 0;
             func_800FE970(o, 0);
         }
@@ -6672,7 +6672,7 @@ void func_800F96BC(Obj *o) {
         o->velY2 += 2048;
         if (o->velY2 > 1664)
             o->velY2 = 1664;
-        if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->velY2 = 0;
             func_800FE970(o, 0);
         }
@@ -6883,11 +6883,11 @@ void func_800FA14C(Obj *o) {
             o->xRef->h.i = o->unk30;
             o->y.h.i = o->unk34 + 20;
             hits = 0;
-            if (func_80044620((u8 *)o, o->xRef->h.i, o->y.h.i - 64))
+            if (Coll_ProbeSideB((u8 *)o, o->xRef->h.i, o->y.h.i - 64))
                 hits++;
-            if (func_80044620((u8 *)o, o->xRef->h.i, o->y.h.i - 80))
+            if (Coll_ProbeSideB((u8 *)o, o->xRef->h.i, o->y.h.i - 80))
                 hits++;
-            if (func_80044620((u8 *)o, o->xRef->h.i, o->y.h.i - 96))
+            if (Coll_ProbeSideB((u8 *)o, o->xRef->h.i, o->y.h.i - 96))
                 hits++;
             if (!hits) {
                 o->depth = -20;
@@ -6918,7 +6918,7 @@ void func_800FA14C(Obj *o) {
         o->rot = D_80114638[index];
         o->substate = 0;
         o->substate2 = 0;
-    } else if (func_800431CC(o, 0, 0)) {
+    } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
         h = D_8009B698;
         *(u16 *)(h + 32) = 0;
         *(u16 *)(h + 34) = 0;
@@ -6955,7 +6955,7 @@ void func_800FA420(Obj *o) {
     if (!(g_PadHeld[0] & JP_PAD(64)))
         *(u16 *)(D_8009B698 + 34) = 0;
     if (!D_8009B698[10]) {
-        if ((g_PadHeld[0] & JP_PAD(16)) && !func_80042F20(o)) {
+        if ((g_PadHeld[0] & JP_PAD(16)) && !Coll_ClampOrProbeCeiling(o)) {
             h = D_8009B698;
             o->unk38 -= *(u16 *)(h + 32) << 8;
             *(u16 *)(h + 32) += 8;
@@ -7237,15 +7237,15 @@ void func_800FA780(Obj *o) {
             u8 *h = D_8009B698;
             if (!h[10]) {
                 clear = 0;
-                o->unk88 = func_800229CC(*(u8 *)&o->unk84, D_801145B8[o->unkB2][0]);
-                o->xRef->h.i = o->unk30 + func_800229CC((o->unk88 + 192) & 255, *(s16 *)&o->animSelect);
-                o->y.h.i = o->unk34 + func_8002299C((o->unk88 + 192) & 255, *(s16 *)&o->animSelect);
+                o->unk88 = Math_CosScale2(*(u8 *)&o->unk84, D_801145B8[o->unkB2][0]);
+                o->xRef->h.i = o->unk30 + Math_CosScale2((o->unk88 + 192) & 255, *(s16 *)&o->animSelect);
+                o->y.h.i = o->unk34 + Math_SinTableScale((o->unk88 + 192) & 255, *(s16 *)&o->animSelect);
 #ifdef VERSION_JP
-                if (!func_80042C20(o) && !func_80042F20(o))
+                if (!Coll_ProbeAwayFromCam(o) && !Coll_ClampOrProbeCeiling(o))
                     clear++;
 #else
-                func_80042C20(o);
-                if (!o->unkA6 && !func_80042F20(o))
+                Coll_ProbeAwayFromCam(o);
+                if (!o->unkA6 && !Coll_ClampOrProbeCeiling(o))
                     clear++;
 #endif
                 if (!clear) {
@@ -7304,8 +7304,8 @@ void func_800FA780(Obj *o) {
         o->unk84 = *(u8 *)&o->unk84;
         break;
     case 2:
-        o->xRef->h.i = o->unk30 + func_800229CC(192, *(s16 *)&o->animSelect);
-        o->y.h.i = o->unk34 + func_8002299C(192, *(s16 *)&o->animSelect);
+        o->xRef->h.i = o->unk30 + Math_CosScale2(192, *(s16 *)&o->animSelect);
+        o->y.h.i = o->unk34 + Math_SinTableScale(192, *(s16 *)&o->animSelect);
         func_800FA420(o);
         if (sp_PadPressed & JP_PAD(160)) {
             o->unkB2 = 1;
@@ -7637,7 +7637,7 @@ void func_800FB774(Obj *o) {
         if (o->timer)
             o->timer--;
         Anim_Tick(o);
-        func_80022618(o, (o->dirFlags & 1) ^ 1);
+        Obj_MoveXByTable(o, (o->dirFlags & 1) ^ 1);
         o->rot = (o->rot + ((o->dirFlags & 1) ? -16 : 16)) & 255;
         if (o->unkA6) {
             o->rot = 0;
@@ -7670,7 +7670,7 @@ void func_800FB774(Obj *o) {
         }
         if (!o->unk69) {
             func_8010E444(o);
-            func_80022924(o);
+            Obj_ApplyVelY2(o);
 #ifndef VERSION_JP
             if (!o->timer) {
                 o->rot = 0;
@@ -7699,7 +7699,7 @@ void func_800FB774(Obj *o) {
 #endif
             if ((s16)func_800FB5A0(o))
                 break;
-            if (func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i)) {
+            if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
                 o->unk9C = 0;
@@ -7738,7 +7738,7 @@ void func_800FB774(Obj *o) {
                 func_800FE970(o, 0);
             }
             o->unkAD = 0;
-            func_800431CC(o, 0, 0);
+            Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
@@ -7767,10 +7767,10 @@ void func_800FB774(Obj *o) {
             o->unk7++;
         if (!o->unk69) {
             func_8010E444(o);
-            func_80022924(o);
+            Obj_ApplyVelY2(o);
             if ((s16)func_800FB5A0(o))
                 break;
-            if (func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i)) {
+            if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
                 o->unk9C = 0;
@@ -7779,7 +7779,7 @@ void func_800FB774(Obj *o) {
             if (!o->unkAD)
                 o->y.w += 0x7C000;
             o->unkAD = 0;
-            func_800431CC(o, 0, 0);
+            Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
@@ -7828,10 +7828,10 @@ void func_800FB774(Obj *o) {
     case 3:
         if (!o->unk69) {
             func_8010E444(o);
-            func_80022924(o);
+            Obj_ApplyVelY2(o);
             if ((s16)func_800FB5A0(o))
                 break;
-            if (func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i)) {
+            if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
                 o->unk9C = 0;
@@ -7840,7 +7840,7 @@ void func_800FB774(Obj *o) {
             if (!o->unkAD)
                 o->y.w += 0x7C000;
             o->unkAD = 0;
-            func_800431CC(o, 0, 0);
+            Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
@@ -7934,10 +7934,10 @@ void func_800FB774(Obj *o) {
     case 4:
         if (!o->unk69) {
             func_8010E444(o);
-            func_80022924(o);
+            Obj_ApplyVelY2(o);
             if ((s16)func_800FB5A0(o))
                 break;
-            if (func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i)) {
+            if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
                 o->unk9C = 0;
@@ -7946,7 +7946,7 @@ void func_800FB774(Obj *o) {
             if (!o->unkAD)
                 o->y.w += 0x7C000;
             func_8010E444(o);
-            if (func_800431CC(o, 0, 0)) {
+            if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
             }
@@ -8022,7 +8022,7 @@ void func_800FB774(Obj *o) {
                 }
             }
             o->unkAD = 0;
-            func_800431CC(o, 0, 0);
+            Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
@@ -8073,17 +8073,17 @@ void func_800FB774(Obj *o) {
         Anim_Tick(o);
         if (!o->unk69) {
             func_8010E444(o);
-            func_80022924(o);
+            Obj_ApplyVelY2(o);
             if ((s16)func_800FB5A0(o))
                 break;
-            if (func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i)) {
+            if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
                 o->unk9C = 0;
             }
         } else {
             func_8010E444(o);
-            if (func_800431CC(o, 0, 0)) {
+            if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
             }
@@ -8092,7 +8092,7 @@ void func_800FB774(Obj *o) {
             if (!o->unkAD)
                 o->y.w += 0x7C000;
             o->unkAD = 0;
-            func_800431CC(o, 0, 0);
+            Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
@@ -8151,10 +8151,10 @@ void func_800FB774(Obj *o) {
     case 6:
         if (!o->unk69) {
             func_8010E444(o);
-            func_80022924(o);
+            Obj_ApplyVelY2(o);
             if ((s16)func_800FB5A0(o))
                 break;
-            if (func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i)) {
+            if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
                 o->unk9C = 0;
@@ -8163,7 +8163,7 @@ void func_800FB774(Obj *o) {
             if (!o->unkAD)
                 o->y.w += 0x7C000;
             o->unkAD = 0;
-            func_800431CC(o, 0, 0);
+            Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->unk69 | o->unk9C | o->unk9E | o->pad9F[0] | o->unkBE)) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
@@ -8189,7 +8189,7 @@ void func_800FB774(Obj *o) {
     }
 }
 
-void func_80033374(s32, s32, s32);
+void Effect_SpawnType4EWithMode(s32, s32, s32);
 void func_800FB774(Obj *);
 
 /* Apply knockback, choose the damage animation and transition to landing. */
@@ -8277,7 +8277,7 @@ void func_800FC6B8(Obj *o) {
             o->inView = D_1F8001F8 & 1;
         Anim_Tick(o);
         if (!o->unk69 && !(o->dirFlags & 2))
-            func_80022618(o, o->dirFlags ^ 1);
+            Obj_MoveXByTable(o, o->dirFlags ^ 1);
         o->xRef->w += D_8009BCAC * 256;
         o->y.w += g_GameState.windY * 256;
         o->velY2 += 64;
@@ -8294,7 +8294,7 @@ void func_800FC6B8(Obj *o) {
             o->unk9C = 2;
             o->substate2++;
         }
-        if (func_80042F20(o)) {
+        if (Coll_ClampOrProbeCeiling(o)) {
             h = D_8009B698;
             *(u16 *)(h + 0x2C) = 58;
             if (*(u16 *)(h + 0x2E) != 58) {
@@ -8313,14 +8313,14 @@ void func_800FC6B8(Obj *o) {
             o->inView = D_1F8001F8 & 1;
         Anim_Tick(o);
         if (!o->unk69 && !(o->dirFlags & 2))
-            func_80022618(o, o->dirFlags ^ 1);
+            Obj_MoveXByTable(o, o->dirFlags ^ 1);
         o->xRef->w += D_8009BCAC * 256;
         o->y.w += g_GameState.windY * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 64;
         if ((s16)func_800FB5A0(o))
             break;
-        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             h = D_8009B698;
             *(u16 *)(h + 0x2C) = 59;
             if (*(u16 *)(h + 0x2E) != 59) {
@@ -8353,7 +8353,7 @@ void func_800FC6B8(Obj *o) {
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
-            func_80033374(9, 0, 0);
+            Effect_SpawnType4EWithMode(9, 0, 0);
             break;
         case 3:
             *(u16 *)(h + 0x2C) = 80;
@@ -8406,7 +8406,7 @@ void func_800FC6B8(Obj *o) {
             o->inView = D_1F8001F8 & 1;
         Anim_Tick(o);
         if (!o->unk69 && !(o->dirFlags & 2))
-            func_80022618(o, o->dirFlags ^ 1);
+            Obj_MoveXByTable(o, o->dirFlags ^ 1);
         o->xRef->w += D_8009BCAC * 256;
         o->y.w += g_GameState.windY * 256;
         o->velY2 += 64;
@@ -8434,7 +8434,7 @@ void func_800FC6B8(Obj *o) {
             o->unk9C = 2;
             o->substate2++;
         }
-        if (func_80042F20(o)) {
+        if (Coll_ClampOrProbeCeiling(o)) {
             if (o->unkD1 == 1) {
                 h = D_8009B698;
                 *(u16 *)(h + 0x2C) = 84;
@@ -8464,14 +8464,14 @@ void func_800FC6B8(Obj *o) {
             o->inView = D_1F8001F8 & 1;
         Anim_Tick(o);
         if (!o->unk69 && !(o->dirFlags & 2))
-            func_80022618(o, o->dirFlags ^ 1);
+            Obj_MoveXByTable(o, o->dirFlags ^ 1);
         o->xRef->w += D_8009BCAC * 256;
         o->y.w += g_GameState.windY * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 64;
         if ((s16)func_800FB5A0(o))
             break;
-        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             if (o->unkD1 == 1) {
                 h = D_8009B698;
                 *(u16 *)(h + 0x2C) = 85;
@@ -8623,7 +8623,7 @@ void func_800FCEDC(Obj *o) {
             o->substate2 = 4;
             o->unk9C = 2;
         }
-        if (func_80042F20(o)) {
+        if (Coll_ClampOrProbeCeiling(o)) {
             o->unk9C = 2;
             o->velY2 = 0;
             o->substate2 = 4;
@@ -8643,7 +8643,7 @@ void func_800FCEDC(Obj *o) {
             o->velX2 = 0;
         if (!o->unk69)
             o->xRef->w += o->velX2 * 256;
-        if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->dirFlags ^= 1;
             o->substate2++;
             o->unk7 = 0;
@@ -8760,7 +8760,7 @@ void func_800FD49C(Obj *o) {
         if (o->velY2 > 0x680) {
             o->velY2 = 0x680;
         }
-        func_80042F20(o);
+        Coll_ClampOrProbeCeiling(o);
         if (--o->timer < 0x10) {
             o->anim = D_80010B64;
             Anim_Step(o, 0);
@@ -8841,7 +8841,7 @@ void func_800FD49C(Obj *o) {
         o->rot = *(u8 *)&o->unk88;
         o->unk88 += *(s16 *)(D_8009B698 + 0xE);
         o->y.w += 0x50000;
-        if (o->unk69 || (s16)func_800431CC(o, 0, 0)) {
+        if (o->unk69 || (s16)Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->rot = 0;
             o->substate2++;
         }
@@ -8860,7 +8860,7 @@ void func_800FD49C(Obj *o) {
         if (Anim_Tick(o)) {
             o->substate2 = 9;
         }
-        func_800431CC(o, 0, 0);
+        Coll_ProbeGroundThreePoints(o, 0, 0);
         func_800FE970(o, 0);
         break;
     case 9:
@@ -9089,7 +9089,7 @@ void func_800FDCEC(Obj *o) {
                 o->substate2 = 3;
                 o->unk7 = 0;
             }
-            if (func_80042F20(o)) {
+            if (Coll_ClampOrProbeCeiling(o)) {
                 D_8009B698[8] = 0;
                 o->active = 3;
                 OBJ_UNK_E0(o) = 140;
@@ -9123,7 +9123,7 @@ void func_800FDCEC(Obj *o) {
         o->velY2 += 64;
         if (o->velY2 > 1664)
             o->velY2 = 1664;
-        if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->unk9C = 0;
             o->dirFlags ^= 1;
             o->substate2++;
@@ -9400,7 +9400,7 @@ void func_800FE970(Obj *o, s32 damage) {
 #endif
             if (o->active == 1) {
                 o->dirFlags = 0;
-                func_800505B0((u8 *)o, func_800FE764(o));
+                Contact_DecTimer98((u8 *)o, func_800FE764(o));
                 o->active = 2;
                 o->state = 2;
                 o->substate = 0;
@@ -9480,7 +9480,7 @@ void func_800FE970(Obj *o, s32 damage) {
             o->padCD[1] = 0;
 #endif
             if (o->active == 1) {
-                func_800505B0((u8 *)o, 2);
+                Contact_DecTimer98((u8 *)o, 2);
                 o->active = 2;
                 o->state = 2;
                 o->substate = 0;
@@ -9598,7 +9598,7 @@ void func_800FE970(Obj *o, s32 damage) {
         return;
     }
     if (o->active == 1 && damage) {
-        func_800505B0((u8 *)o, func_800FE764(o));
+        Contact_DecTimer98((u8 *)o, func_800FE764(o));
 #ifdef VERSION_JP
         if (o->unk9A != o->health) {
 #else
@@ -9650,7 +9650,7 @@ void func_800FE970(Obj *o, s32 damage) {
 
 extern u8 D_8009C134, D_8009C24A, D_8009C26B;
 void func_800EBBAC(s32 color);
-void func_8002F138(void);
+void Player_SpawnShadowEffect(void);
 
 /* Reset player movement and select the next action from the pending event. */
 void func_800FF224(Obj *o) {
@@ -9800,13 +9800,13 @@ void func_800FF224(Obj *o) {
         case 10:
             D_8009BCA8 = 0;
             if (*(u32 *)&g_Stage == 0x30001 && D_8009C1BD < 3)
-                func_80033FF0(1, o->x.h.i, o->y.h.i, o->z.h.i);
+                Obj_SpawnType20WithProgress(1, o->x.h.i, o->y.h.i, o->z.h.i);
             break;
         case 18:
             D_8009BCA8 = 0;
             if (*(u32 *)&g_Stage == 1 && D_8009C1BD < 2 &&
                 (u32)((u16)o->xRef->h.i - 1867) < 240) {
-                func_80033FF0(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                Obj_SpawnType20WithProgress(2, o->x.h.i, o->y.h.i, o->z.h.i);
                 goto freeze;
             }
             break;
@@ -9887,7 +9887,7 @@ void func_800FF224(Obj *o) {
             D_8009BCA8 = 0;
             break;
         case 20:
-            func_8002F138();
+            Player_SpawnShadowEffect();
             /* fall through */
         case 63: case 154:
             D_8009BCA8 = 0;
@@ -9918,7 +9918,7 @@ void func_800FF224(Obj *o) {
         case 12:
             D_8009BCA8 = 0;
             if (*(u32 *)&g_Stage == 9 && D_8009C134 != 255)
-                func_80033FF0(0, o->x.h.i, o->y.h.i, o->z.h.i);
+                Obj_SpawnType20WithProgress(0, o->x.h.i, o->y.h.i, o->z.h.i);
             break;
         case 14:
             o->unkA4 = 0;
@@ -9974,7 +9974,7 @@ void func_800FF224(Obj *o) {
     }
 }
 
-s32 func_800429EC(Obj *, s16);
+s32 Coll_ProbeThreePoints(Obj *, s16);
 void func_800F43D8(Obj *);
 void func_80101D58(Obj *);
 void func_801039E8(Obj *);
@@ -10690,10 +10690,10 @@ void func_800FFAE8(Obj *o) {
             skip++;
     }
     if (!skip)
-        func_80042C20(o);
+        Coll_ProbeAwayFromCam(o);
     if (!D_1F8001A4)
         func_800FE970(o, 1);
-    func_800429EC(o, 4);
+    Coll_ProbeThreePoints(o, 4);
 }
 
 void func_800FCEDC(Obj *);
@@ -10733,7 +10733,7 @@ void func_80100AE0(Obj *o) {
             skip = first + 1;
     }
     if (!skip)
-        func_80042C20(o);
+        Coll_ProbeAwayFromCam(o);
 }
 
 
@@ -10815,7 +10815,7 @@ void func_80100C98(Obj *o) {
             }
         }
         o->substate2++;
-        if (o->unk69 != 1 && !func_800431CC(o, 4, 0))
+        if (o->unk69 != 1 && !Coll_ProbeGroundThreePoints(o, 4, 0))
             break;
         D_8009B698[8] = 0;
         o->unkA4 = 0;
@@ -10856,7 +10856,7 @@ void func_80100C98(Obj *o) {
         o->unkB0 = 0;
         o->unkB6 = 0;
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
         h = D_8009B698;
         *(u16 *)(h + 0x2C) = 4;
@@ -10866,7 +10866,7 @@ void func_80100C98(Obj *o) {
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
-        if (o->unk69 != 1 && !func_800431CC(o, 4, 0))
+        if (o->unk69 != 1 && !Coll_ProbeGroundThreePoints(o, 4, 0))
             break;
         Sound_Play2(28, 127);
         D_8009B698[8] = 0;
@@ -10911,7 +10911,7 @@ void func_80100C98(Obj *o) {
 #endif
         if (o->unk69)
             o->y.h.i += 2;
-        func_800431CC(o, 0, 0);
+        Coll_ProbeGroundThreePoints(o, 0, 0);
         break;
     }
 }
@@ -11000,7 +11000,7 @@ void func_801010D4(Obj *o) {
         func_8010D2D4(o);
         if (o->unk69)
             o->y.h.i += 2;
-        func_800431CC(o, 0, 0);
+        Coll_ProbeGroundThreePoints(o, 0, 0);
         o->rot = D_80114638[o->unkB0];
         break;
     case 11:
@@ -11054,7 +11054,7 @@ void func_801010D4(Obj *o) {
             skip++;
     }
     if (!skip)
-        func_80042C20(o);
+        Coll_ProbeAwayFromCam(o);
 }
 
 void func_800F937C(Obj *);
@@ -11097,7 +11097,7 @@ void func_80101470(Obj *o) {
     o->padA8[0] = 0;
     o->unkA6 = 0;
     if (!o->unk9E)
-        func_80042C20(o);
+        Coll_ProbeAwayFromCam(o);
 }
 
 /* Save pad input, dispatch the main player state machine and restore pad input. */
@@ -11269,7 +11269,7 @@ void func_80101574(Obj *o) {
             skip = s;
         }
         if (!skip)
-            func_80042C20(o);
+            Coll_ProbeAwayFromCam(o);
         break;
     case 3:
         o->state = 1;
@@ -11357,7 +11357,7 @@ void func_80101574(Obj *o) {
         o->padA8[0] = 0;
         o->unkA6 = 0;
         if (!o->unk9E)
-            func_80042C20(o);
+            Coll_ProbeAwayFromCam(o);
         break;
     }
     /* Keep each coordinate load paired with its scratchpad store and reload unk44 for the division. */
@@ -11440,7 +11440,7 @@ void func_jp_80101F30(Obj *o) {
             if (D_8009C26E && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255)
-                    func_8001E31C(189, 1);
+                    Audio_InvalidateAndRestart(189, 1);
             }
             if (o->unkAB & 128) {
                 o->unkA4 = 0;
@@ -11472,7 +11472,7 @@ void func_jp_80101F30(Obj *o) {
                     o->substate2 = 0;
                 }
             }
-        } else if (func_800431CC(o, 4, 0)) {
+        } else if (Coll_ProbeGroundThreePoints(o, 4, 0)) {
             Sound_Play2(28, 127);
             o->rot = D_80114638[o->unkB0];
             o->unkA7 = 0;
@@ -11492,7 +11492,7 @@ void func_jp_80101F30(Obj *o) {
             if (D_8009C26E && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255)
-                    func_8001E31C(189, 1);
+                    Audio_InvalidateAndRestart(189, 1);
             }
             if (o->unkAB & 128) {
                 o->unkA4 = 0;
@@ -11557,7 +11557,7 @@ void func_jp_80101F30(Obj *o) {
         break;
     }
     if (o->unkAC < 2) {
-        D_8009E454 = (Obj *)func_80059B58(o, 0);
+        D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
         if (D_8009E454) {
             actor = o;
             D_8009B698[8] = 0;
@@ -11629,7 +11629,7 @@ void func_80101E10(Obj *o) {
             func_800EDEBC(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
             o->substate2 = 2;
-        } else if (o->unk69 || func_800431CC(o, 0, 1)) {
+        } else if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 1)) {
             D_8009C650->xRef->h.i = o->xRef->h.i;
             D_8009C650->y.h.i = o->y.h.i + 8;
             func_800EDEBC(o, 13);
@@ -11742,7 +11742,7 @@ void func_80102290(Obj *o) {
                 o->xRef->h.i += 8;
             }
         }
-        if (D_8009C650->unk69 || o->unk69 || func_800431CC(o, 0, 1) || o->timer > 20) {
+        if (D_8009C650->unk69 || o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 1) || o->timer > 20) {
             o->timer = 0;
             func_800EDEBC(o, 35);
             value = 3;
@@ -11849,7 +11849,7 @@ void func_801025E0(Obj *o) {
                 }
             }
         }
-        if ((o->unk69 | func_800431CC(o, 0, 1)) || o->timer > 10) {
+        if ((o->unk69 | Coll_ProbeGroundThreePoints(o, 0, 1)) || o->timer > 10) {
             o->timer = 0;
             func_800EDEBC(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
@@ -11970,7 +11970,7 @@ void func_80102B28(Obj *o) {
     switch (o->substate2) {
     case 1:
         o->timer++;
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         func_8010DE48(o);
         o->xRef->w += o->velX2 * 256;
         reached = 0;
@@ -11994,7 +11994,7 @@ void func_80102B28(Obj *o) {
                     func_80102978(o);
             }
         }
-        if (o->unk69 || func_800431CC(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70 +
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70 +
                 (D_8009C650->unk72 - D_8009C650->unk70)), 1) || o->timer > 10)
             func_80102978(o);
         break;
@@ -12028,8 +12028,8 @@ void func_80102B28(Obj *o) {
             D_8009C650->dirFlags = o->dirFlags & 1;
             D_8009C650->xRef->h.i = o->xRef->h.i;
             D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
-            func_80022924(o);
-            if (o->unk69 || func_800431CC(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70 +
+            Obj_ApplyVelY2(o);
+            if (o->unk69 || Coll_ProbeGroundThreePoints(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70 +
                 (D_8009C650->unk72 - D_8009C650->unk70)), 1)) {
                 o->unk69 = 0;
                 o->unkAC = 3;
@@ -12107,7 +12107,7 @@ void func_80103090(Obj *o) {
             o->velY2 = 1664;
         if (o->velY2 < -1664)
             o->velY2 = -1664;
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         reached = 0;
         o->y.h.i += 8;
         if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
@@ -12133,7 +12133,7 @@ void func_80103090(Obj *o) {
                 }
             }
         }
-        if (o->unk69 || func_800431CC(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70), 1) || o->timer > 10) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70), 1) || o->timer > 10) {
             o->timer = 0;
             func_800EDEBC(o, 13);
             o->unkAC = 3;
@@ -12183,7 +12183,7 @@ void func_80121D5C(Obj *obj) {
     obj->velY2 += 8;
     if (obj->velY2 > 0x680) obj->velY2 = 0x680;
     if (obj->velY2 < -0x680) obj->velY2 = -0x680;
-    func_80022924(obj);
+    Obj_ApplyVelY2(obj);
     aligned = 0;
     obj->y.h.i += 8;
     if (obj->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
@@ -12209,7 +12209,7 @@ void func_80121D5C(Obj *obj) {
             }
         }
     }
-    if (func_800431CC(obj, 270, 1)) {
+    if (Coll_ProbeGroundThreePoints(obj, 270, 1)) {
         func_800EDEBC(obj, 13);
         obj->unkAC = 3;
         obj->unk9C = 0;
@@ -12252,7 +12252,7 @@ void func_80103420(Obj *o) {
             o->velY2 = 1664;
         if (o->velY2 < -1664)
             o->velY2 = -1664;
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         reached = 0;
         o->y.h.i += 8;
         if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
@@ -12349,7 +12349,7 @@ void func_801037A4(Obj *o) {
             o->velY2 = 1664;
         if (o->velY2 < -1664)
             o->velY2 = -1664;
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         reached = 0;
         o->y.h.i += 8;
         if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
@@ -12421,7 +12421,7 @@ void func_801039E8(Obj *o) {
             D_8009C650->rot = 0;
 #ifndef VERSION_JP
             o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
-            func_80042F20(o);
+            Coll_ClampOrProbeCeiling(o);
             D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
 #endif
             break;
@@ -12452,7 +12452,7 @@ void func_801039E8(Obj *o) {
         case 10:
 #ifndef VERSION_JP
             o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
-            func_80042F20(o);
+            Coll_ClampOrProbeCeiling(o);
             D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
 #endif
             /* fall through */
@@ -12576,7 +12576,7 @@ void func_80103D54(Obj *o) {
         D_8009B698[8] = 0;
         goto reset;
     }
-    if (func_800431CC(o, 0, 0)) {
+    if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
         D_8009B698[8] = 0;
         o->unk84 = 0;
         D_8009B698[8] = 0;
@@ -12637,7 +12637,7 @@ void func_80103D54(Obj *o) {
         }
     }
     if (o->unkAC < 2) {
-        D_8009E454 = (Obj *)func_80059B58(o, 0);
+        D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
         if (D_8009E454) {
             D_8009B698[8] = 0;
             *(u16 *)(D_8009B698 + 32) = 0;
@@ -12667,8 +12667,8 @@ void func_80104028(Obj *o) {
         }
     }
     D_8009C650->dirFlags = o->dirFlags & 1;
-    D_8009C650->xRef->h.i = o->xRef->h.i + func_8002296C((u8)o->unk88, D_8009C650->unk70 + 0x10);
-    D_8009C650->y.h.i = o->y.h.i + func_8002293C((u8)o->unk88, D_8009C650->unk70 + 0x10);
+    D_8009C650->xRef->h.i = o->xRef->h.i + Math_CosScale((u8)o->unk88, D_8009C650->unk70 + 0x10);
+    D_8009C650->y.h.i = o->y.h.i + Math_SinScale((u8)o->unk88, D_8009C650->unk70 + 0x10);
     D_8009C650->rot = (o->unk88 - 0xC0) & 0xFF;
 }
 
@@ -12679,7 +12679,7 @@ void func_80104118(Obj *o) {
     c->y.h.i = o->y.h.i + c->unk70;
     func_800EE7F0(o);
     func_8010E444(o);
-    func_80022924(o);
+    Obj_ApplyVelY2(o);
     Anim_Tick(o);
     if (o->velY2 > 0) {
         o->unk9C = 2;
@@ -12687,8 +12687,8 @@ void func_80104118(Obj *o) {
         o->velY2 = 0;
         o->unk7 = 1;
     }
-    func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
-    if (func_80042F20(o)) {
+    Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
+    if (Coll_ClampOrProbeCeiling(o)) {
         o->unk9C = 2;
         o->unk84 = 0;
         o->velY2 = 0;
@@ -12735,7 +12735,7 @@ void func_801042D8(Obj *o) {
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
         func_800EE7F0(o);
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
             o->unk9C = 2;
@@ -12743,8 +12743,8 @@ void func_801042D8(Obj *o) {
             o->velY2 = 0;
             o->unk7 = 1;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
-        if (func_80042F20(o)) {
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
+        if (Coll_ClampOrProbeCeiling(o)) {
             o->unk9C = 2;
             o->unk84 = 0;
             o->velY2 = 0;
@@ -12773,8 +12773,8 @@ void func_801042D8(Obj *o) {
         o->y.w += D_8009BCAE * 256;
         func_800ED9E0(actor);
         Anim_Tick(o);
-        if (o->unk69 || func_80045310(o, o->xRef->h.i, (s16)(o->y.h.i + 48)) ||
-            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || func_800431CC(o, 4, 0)) {
+        if (o->unk69 || Coll_RecordFirstGroundSpan(o, o->xRef->h.i, (s16)(o->y.h.i + 48)) ||
+            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || Coll_ProbeGroundThreePoints(o, 4, 0)) {
             if (g_PadHeld[0] & JP_PAD(0x40))
                 *(u16 *)(D_8009B698 + 44) = 15;
             else
@@ -12919,7 +12919,7 @@ void func_801049E4(Obj *o) {
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
         func_800EE7F0(o);
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
             o->unk9C = 2;
@@ -12927,8 +12927,8 @@ void func_801049E4(Obj *o) {
             o->velY2 = 0;
             o->unk7 = 1;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
-        if (func_80042F20(o)) {
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
+        if (Coll_ClampOrProbeCeiling(o)) {
             o->unk9C = 2;
             o->unk84 = 0;
             o->velY2 = 0;
@@ -12946,10 +12946,10 @@ void func_801049E4(Obj *o) {
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
         D_8009C650->rot = o->unk88 - 192;
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
-        if (o->unk69 || func_80045310(o, o->xRef->h.i, (s16)(o->y.h.i + 64)) ||
-            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || func_800431CC(o, 4, 0)) {
+        if (o->unk69 || Coll_RecordFirstGroundSpan(o, o->xRef->h.i, (s16)(o->y.h.i + 64)) ||
+            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || Coll_ProbeGroundThreePoints(o, 4, 0)) {
             o->unk9C = 0;
             o->velY2 = 0;
             o->unk7 = 2;
@@ -13108,7 +13108,7 @@ void func_80104F1C(Obj *o) {
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
         func_800EE7F0(o);
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
             o->unk84 = 0;
@@ -13116,8 +13116,8 @@ void func_80104F1C(Obj *o) {
             o->velY2 = 0;
             o->unk7 = 1;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
-        if (func_80042F20(o)) {
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
+        if (Coll_ClampOrProbeCeiling(o)) {
             o->unk84 = 0;
             o->unk9C = 2;
             o->velY2 = 0;
@@ -13144,10 +13144,10 @@ void func_80104F1C(Obj *o) {
         if (D_8009C650->type != 28)
             o->xRef->w += o->velX2 * 256;
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
-        if (o->unk69 || func_80045310(o, o->xRef->h.i, (s16)(o->y.h.i + 48)) ||
-            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || func_800431CC(o, 4, 0)) {
+        if (o->unk69 || Coll_RecordFirstGroundSpan(o, o->xRef->h.i, (s16)(o->y.h.i + 48)) ||
+            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || Coll_ProbeGroundThreePoints(o, 4, 0)) {
             o->velY2 = 0;
             o->unk7 = 2;
         }
@@ -13269,7 +13269,7 @@ void func_80104F1C(Obj *o) {
             }
             break;
         }
-        if (func_800431CC(o, 0, 0)) {
+        if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->rot = D_80114638[o->unkB0];
             D_8009B698[8] = 0;
             o->unk9C = 0;
@@ -13360,7 +13360,7 @@ void func_80104F1C(Obj *o) {
             }
         }
         if (o->unkAC < 2) {
-            D_8009E454 = (Obj *)func_80059B58(o, 0);
+            D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
             if (D_8009E454) {
                 D_8009B698[8] = 0;
                 *(u16 *)(D_8009B698 + 32) = 0;
@@ -13415,8 +13415,8 @@ void func_80105820(Obj *o) {
             o->substate2 = 3;
             o->unk7 = 0;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
-        if (func_80042F20(o)) {
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
+        if (Coll_ClampOrProbeCeiling(o)) {
             *(volatile s32 *)&o->unk84 = 0;
             o->unk9C = 2;
             o->unkAC = 1;
@@ -13806,11 +13806,11 @@ void func_8010633C(Obj *o) {
     case 2:
         Anim_Tick(o);
         func_800EDD9C(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         o->velY2 += 48;
         if (o->velY2 > 0)
             o->unk9C = 2;
-        if (!o->unk69 && func_800431CC(o, 0, 0)) {
+        if (!o->unk69 && Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->unk9C = 0;
             o->velX2 = 0;
             o->velY2 = 0;
@@ -14026,7 +14026,7 @@ void func_80106928(Obj *o) {
             o->brightness += 32;
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
-        func_80022684(o);
+        Obj_MoveXByFacingTable(o);
         Anim_Tick(o);
         o->rot = (o->dirFlags & 1) ? 256 - (o->brightness >> 2) : o->brightness >> 2;
         o->y.w += o->unk88 * 256;
@@ -14048,11 +14048,11 @@ void func_80106928(Obj *o) {
             o->brightness = 0;
         else
             o->brightness -= 32;
-        func_80022684(o);
+        Obj_MoveXByFacingTable(o);
         o->rot = (o->dirFlags & 1) ? 256 - (o->brightness >> 2) : o->brightness >> 2;
         o->y.w += o->unk88 * 256;
         o->unk88 += 32;
-        if (!func_800431CC(o, 0, 0))
+        if (!Coll_ProbeGroundThreePoints(o, 0, 0))
             break;
         if (Anim_Tick(o)) {
             o->unkA7 = 0;
@@ -14152,7 +14152,7 @@ void func_80106F50(Obj *o) {
         }
         if (!o->unkBE) {
             if (*(u16 *)(D_8009B698 + 44) == 8 && o->unkAC < 2) {
-                D_8009E454 = (Obj *)func_80059B58(o, 1);
+                D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 1);
                 if (D_8009E454) {
                     D_8009B698[8] = 0;
                     *(u16 *)(D_8009B698 + 32) = 0;
@@ -14410,8 +14410,8 @@ void func_80107688(Obj *o) {
             o->unk9C = 2;
             o->substate2++;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
-        if (func_80042F20(o)) {
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
+        if (Coll_ClampOrProbeCeiling(o)) {
             o->active = 3;
             o->unk9C = 2;
             o->velY2 = 0;
@@ -14433,7 +14433,7 @@ void func_80107688(Obj *o) {
         o->velY2 += 64;
         if (o->velY2 > 1664)
             o->velY2 = 1664;
-        if (o->unk69 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->active = 1;
             D_8009B698[8] = 0;
             o->unkA5 = 0;
@@ -14456,7 +14456,7 @@ void func_80107688(Obj *o) {
     }
 }
 
-s32 func_800458B0(s32, s32, s32);
+s32 Coll_CheckVerticalSpansB(s32, s32, s32);
 
 /* Jump across depth, check the next step for contact and align to a depth lane. */
 void func_80107A58(Obj *o) {
@@ -14516,7 +14516,7 @@ void func_80107A58(Obj *o) {
             o->substate = 2;
             o->substate2 = 3;
         } else {
-            contact = func_800458B0(o->xRef->h.i, o->y.h.i,
+            contact = Coll_CheckVerticalSpansB(o->xRef->h.i, o->y.h.i,
                                     (s16)(o->xRef2->h.i + ((D_1F8001C8 & 1) ? -5 : 5)));
             if (contact) {
                 o->unkAA = 1;
@@ -14736,7 +14736,7 @@ void func_80108388(Obj *o) {
         o->unkA3 = 2;
         o->unkB6 = 0;
         o->dirFlags &= 1;
-        o->velX2 = func_8002296C(0, o->unkB2);
+        o->velX2 = Math_CosScale(0, o->unkB2);
         o->velY2 = -0x570;
         *(u16 *)(D_8009B698 + 32) = 5;
         func_800EDEBC(o, 25);
@@ -14748,13 +14748,13 @@ void func_80108388(Obj *o) {
         /* fall through */
     case 1:
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
             o->unk9C = 2;
             o->substate2 = 2;
         }
-        if (func_80042F20(o)) {
+        if (Coll_ClampOrProbeCeiling(o)) {
             o->unk9C = 2;
             o->velY2 = 0;
             o->velY = 0;
@@ -14791,7 +14791,7 @@ void func_80108388(Obj *o) {
                     o->unkAC = 1;
             }
         }
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->unkAC == 2) {
             {
@@ -14828,7 +14828,7 @@ void func_80108388(Obj *o) {
             o->rot = D_80114638[o->unkB0];
             o->unkAC = 0;
             o->substate2 = 3;
-        } else if (func_800431CC(o, 0, 0)) {
+        } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unkA3 = 1;
             o->anim = D_80010F94;
@@ -14849,7 +14849,7 @@ void func_80108388(Obj *o) {
             o->rot = D_80114638[o->unkB0];
             o->unkAC = 0;
             o->substate2 = 3;
-        } else if (func_800431CC(o, 0, 0)) {
+        } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unkA3 = 1;
             o->anim = D_80010F94;
@@ -14863,8 +14863,8 @@ void func_80108388(Obj *o) {
         break;
     case 3:
         func_8010E444(o);
-        func_80022924(o);
-        func_800431CC(o, 0, 0);
+        Obj_ApplyVelY2(o);
+        Coll_ProbeGroundThreePoints(o, 0, 0);
         if (Anim_Tick(o)) {
             if (!OBJ_UNK_E0(o))
                 o->active = 1;
@@ -14903,13 +14903,13 @@ void func_801087E4(Obj *o) {
         o->unkA3 = 2;
         o->unkB6 = 0;
         o->dirFlags &= 1;
-        o->velX2 = func_8002296C(0, o->unkB2);
+        o->velX2 = Math_CosScale(0, o->unkB2);
         o->velY2 = -0x570;
         *(u16 *)(D_8009B698 + 32) = 5;
         func_800EDEBC(o, 25);
         if (!g_Stage) {
-            func_80020264(13, 1, -8, 150);
-            func_8002065C();
+            Sound_QueuePitchEffect(13, 1, -8, 150);
+            Seq_StartStageDefault();
         }
         o->substate2 = 1;
         /* fall through */
@@ -14921,13 +14921,13 @@ void func_801087E4(Obj *o) {
             o->xRef2->w -= 0x50000;
         if (o->xRef2->h.i < OBJ_UNK_F6(o))
             o->xRef2->h.i = OBJ_UNK_F6(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
             o->unk9C = 2;
             o->substate2 = 2;
         }
-        if (func_80042F20(o)) {
+        if (Coll_ClampOrProbeCeiling(o)) {
             o->unk9C = 2;
             o->velY2 = 0;
             o->velY = 0;
@@ -14941,7 +14941,7 @@ void func_801087E4(Obj *o) {
         o->xRef2->w -= 0x28000;
         if (o->xRef2->h.i < OBJ_UNK_F6(o))
             o->xRef2->h.i = OBJ_UNK_F6(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
 #ifdef VERSION_JP
         if (o->unk69 == 1) {
@@ -14953,7 +14953,7 @@ void func_801087E4(Obj *o) {
             o->xRef2->h.i = OBJ_UNK_F6(o);
             o->rot = D_80114638[o->unkB0];
             o->substate2 = 3;
-        } else if (func_800431CC(o, 0, 0)) {
+        } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unkA3 = 0;
             o->anim = D_80010F94;
@@ -14965,8 +14965,8 @@ void func_801087E4(Obj *o) {
         break;
     case 3:
         o->velY2 = 0x780;
-        func_80022924(o);
-        func_800431CC(o, 0, 0);
+        Obj_ApplyVelY2(o);
+        Coll_ProbeGroundThreePoints(o, 0, 0);
         if (Anim_Tick(o)) {
             s32 rot;
             D_8009BCA2 = 1;
@@ -14987,7 +14987,7 @@ void func_801087E4(Obj *o) {
                 o->rot = rot;
             } while (0);
 #else
-        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unkA3 = 1;
             o->anim = D_80010F94;
@@ -15001,8 +15001,8 @@ void func_801087E4(Obj *o) {
         break;
     case 3:
         o->velY2 = 0x780;
-        func_80022924(o);
-        func_800431CC(o, 0, 0);
+        Obj_ApplyVelY2(o);
+        Coll_ProbeGroundThreePoints(o, 0, 0);
         if (Anim_Tick(o)) {
             s32 index;
             /* Finish the control flag store before loading the rotation index. */
@@ -15026,7 +15026,7 @@ void func_801087E4(Obj *o) {
             o->active = 1;
 #endif
             if (!D_8009C1C9 && D_8009C481)
-                func_8001E220(189, 0, 1);
+                Audio_StartUncachedEntry(189, 0, 1);
         }
         break;
     }
@@ -15127,7 +15127,7 @@ void func_80108D08(Obj *o) {
             if (!(D_1F8001F8 & 15))
                 Sound_Play(29, 0);
             o->y.w -= 0x18000;
-            func_80043D2C((u8 *)o, (s16)(o->xRef->h.i + ((o->dirFlags & 1) ? -4 : 4)), (s16)(o->y.h.i - 21));
+            Coll_ProbeSurfaceBelow((u8 *)o, (s16)(o->xRef->h.i + ((o->dirFlags & 1) ? -4 : 4)), (s16)(o->y.h.i - 21));
         } else if (*pad & JP_PAD(0x40)) {
             func_800EDEBC(o, 12);
             if (!(D_1F8001F8 & 15))
@@ -15153,9 +15153,9 @@ void func_80108D08(Obj *o) {
                 }
                 break;
             }
-            if (func_800436CC((u8 *)o, o->xRef->h.i + ((o->dirFlags & 1) ? 2 : -2), o->y.h.i + 16) > 0) {
+            if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i + ((o->dirFlags & 1) ? 2 : -2), o->y.h.i + 16) > 0) {
 #ifndef VERSION_JP
-                func_80042FE4(o);
+                Coll_ApplyGroundSlope(o);
 #endif
                 o->unkAA = 0;
                 o->unk9E = 0;
@@ -15180,7 +15180,7 @@ void func_80108D08(Obj *o) {
         o->xRef->h.i += ((o->dirFlags & 1) ? -2 : 2);
         probe = o->xRef->h.i + ((o->dirFlags & 1) ? -8 : 8);
         y = o->y.h.i;
-        switch (func_800450FC((u8 *)o, probe, y - 16)) {
+        switch (Coll_ProbeFloor((u8 *)o, probe, y - 16)) {
         case 0:
             o->xRef->h.i += ((o->dirFlags & 1) ? 4 : -4);
 #ifdef VERSION_JP
@@ -15277,7 +15277,7 @@ void func_801091A0(Obj *o) {
         }
         break;
     case 2:
-        if (!func_80042F20(o))
+        if (!Coll_ClampOrProbeCeiling(o))
             o->y.w -= 0x18000;
         Anim_Tick(o);
         if (!(D_1F8001F8 & 15))
@@ -15287,7 +15287,7 @@ void func_801091A0(Obj *o) {
         y = o->y.h.i - 8;
         z = o->xRef2->h.i / 90;
         z *= 90;
-        if ((func_80045780(left, y, z) & 2) || (func_80045780(right, y, z) & 2)) {
+        if ((Coll_CheckVerticalSpansA(left, y, z) & 2) || (Coll_CheckVerticalSpansA(right, y, z) & 2)) {
             o->xRef2->h.i = (s16)(o->xRef2->h.i / 90) * 90;
             o->state = 1;
             o->substate = 22;
@@ -15303,7 +15303,7 @@ void func_801091A0(Obj *o) {
         y = o->y.h.i - 8;
         z = o->xRef2->h.i / 90;
         z *= 90;
-        if ((func_80045780(left, y, z) & 2) || (func_80045780(right, y, z) & 2)) {
+        if ((Coll_CheckVerticalSpansA(left, y, z) & 2) || (Coll_CheckVerticalSpansA(right, y, z) & 2)) {
             o->xRef2->h.i = (s16)(o->xRef2->h.i / 90) * 90;
             o->state = 1;
             o->substate = 22;
@@ -15453,7 +15453,7 @@ void func_80109868(Obj *o) {
     }
 }
 
-void func_8002F804(Obj *, s16, s32);
+void Obj_SpawnType13Child(Obj *, s16, s32);
 
 /* Reset movement and animation, descend to the saved height and restore control. */
 void func_80109D44(Obj *o) {
@@ -15493,7 +15493,7 @@ void func_80109D44(Obj *o) {
         D_8009BCAA = 1;
         D_8009BCA7 = 1;
         if (*(s32 *)&g_Stage == 0x30000)
-            func_8002F804(o, 0, 0);
+            Obj_SpawnType13Child(o, 0, 0);
         o->substate2++;
         if (D_8009C361) {
             effect = Actor_AllocType2();
@@ -15514,13 +15514,13 @@ void func_80109D44(Obj *o) {
         o->velY2 -= 12288;
         if (o->velY2 < 512)
             o->velY2 = 512;
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         if (o->y.h.i >= *(s16 *)&OBJ_PAD_E4(o)[14]) {
             o->y.h.i = *(s16 *)&OBJ_PAD_E4(o)[14];
             o->velX2 = 0;
             o->velY2 = 0;
             o->active = 4;
-            func_800431CC(o, 4, 0);
+            Coll_ProbeGroundThreePoints(o, 4, 0);
             o->anim = D_800108A8;
             Anim_Step(o, 0);
             Sound_Play2(28, 127);
@@ -15628,7 +15628,7 @@ void func_8010A1E4(Obj *o) {
             o->velY2 = -0x570;
         func_800EDEBC(o, 4);
         if (o->y.h.i < -524) {
-            func_8001E31C(0xA4, 0);
+            Audio_InvalidateAndRestart(0xA4, 0);
             o->state = 5;
             OBJ_UNK_F6(o) = 0;
             o->substate = 2;
@@ -15708,14 +15708,14 @@ void func_8010A3A0(Obj *o) {
         o->y.w += g_GameState.windY * 256;
         o->xRef->w += o->velX2 * 256;
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
             o->unk9C = 2;
             o->substate2 = 3;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
-        if (func_80042F20(o)) {
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
+        if (Coll_ClampOrProbeCeiling(o)) {
             o->unk9C = 2;
             o->velY2 = 0;
             o->velY = 0;
@@ -15731,9 +15731,9 @@ void func_8010A3A0(Obj *o) {
         o->y.w += g_GameState.windY * 256;
         o->xRef->w += o->velX2 * 256;
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         Anim_Tick(o);
-        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+        if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             D_8009B698[8] = 0;
             o->unkA5 = 0;
             o->unk9C = 0;
@@ -15818,13 +15818,13 @@ void func_8010A794(Obj *o) {
         o->y.w += g_GameState.windY * 256;
         o->xRef->w += o->velX2 * 256;
         func_8010E444(o);
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         if (o->velY2 > 0) {
             o->unk9C = 2;
             o->substate2 = 3;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
-        if (func_80042F20(o)) {
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
+        if (Coll_ClampOrProbeCeiling(o)) {
             o->unk9C = 2;
             o->velY2 = 0;
             o->velY = 0;
@@ -15842,8 +15842,8 @@ void func_8010A794(Obj *o) {
         o->y.w += g_GameState.windY * 256;
         o->xRef->w += o->velX2 * 256;
         func_8010E444(o);
-        func_80022924(o);
-        if (o->unk69 == 1 || func_800431CC(o, 0, 0)) {
+        Obj_ApplyVelY2(o);
+        if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             D_8009B698[8] = 0;
             o->unkA5 = 0;
             o->unk9C = 0;
@@ -16362,7 +16362,7 @@ void func_8010BB00(Obj *o) {
         *(s16 *)&OBJ_PAD_E4(o)[4] = x;
         *(s16 *)&OBJ_PAD_E4(o)[6] = y - 8;
     }
-    other = func_80059A40(o, other);
+    other = Contact_ScanCandidatesUntilHit(o, other);
     if (!other) {
         register Fix32 *position asm("a0");
         register s32 px asm("v1");
@@ -16397,7 +16397,7 @@ void func_8010BB00(Obj *o) {
     other = D_8009E454;
     offset = (u16)o->y.h.i - 8;
     *(s16 *)&OBJ_PAD_E4(o)[6] = offset;
-    other = func_80059A40(o, other);
+    other = Contact_ScanCandidatesUntilHit(o, other);
     if (!other) {
         register Fix32 *position asm("a1");
         o->depth = -8;
@@ -16735,13 +16735,13 @@ void func_8010C5D0(Obj *o) {
     }
     o->xRef->w += g_GameState.windX << 8;
     o->y.w += g_GameState.windY << 8;
-    o->velX = func_800229CC(o->unkB6, o->unkB2);
-    o->velY = func_8002299C(o->unkB6, o->unkB2);
+    o->velX = Math_CosScale2(o->unkB6, o->unkB2);
+    o->velY = Math_SinTableScale(o->unkB6, o->unkB2);
     o->xRef->w += o->velX << 8;
     o->y.w += o->velY << 8;
-    func_80042F20(o);
-    func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
-    func_80043AB0((u8 *)o, o->xRef->h.i, o->y.h.i, (s16)o->dirFlags);
+    Coll_ClampOrProbeCeiling(o);
+    Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
+    Coll_ProbeCeiling((u8 *)o, o->xRef->h.i, o->y.h.i, (s16)o->dirFlags);
 }
 #endif
 
@@ -16850,13 +16850,13 @@ void func_8010C6E0(Obj *o) {
         }
         o->xRef->w += g_GameState.windX << 8;
         o->y.w += g_GameState.windY << 8;
-        o->velX = func_800229CC(o->unkB6, o->unkB2);
-        o->velY = func_8002299C(o->unkB6, o->unkB2);
+        o->velX = Math_CosScale2(o->unkB6, o->unkB2);
+        o->velY = Math_SinTableScale(o->unkB6, o->unkB2);
         o->xRef->w += o->velX << 8;
         o->y.w += o->velY << 8;
-        func_80042F20(o);
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
-        func_80043AB0((u8 *)o, o->xRef->h.i, o->y.h.i, (s16)o->dirFlags);
+        Coll_ClampOrProbeCeiling(o);
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
+        Coll_ProbeCeiling((u8 *)o, o->xRef->h.i, o->y.h.i, (s16)o->dirFlags);
 #else
         func_8010C5D0(o);
 #endif
@@ -17030,13 +17030,13 @@ void func_8010CBD8(Obj *o) {
         }
         o->xRef->w += g_GameState.windX << 8;
         o->y.w += g_GameState.windY << 8;
-        o->velX = func_800229CC(o->unkB6, o->unkB2);
-        o->velY = func_8002299C(o->unkB6, o->unkB2);
+        o->velX = Math_CosScale2(o->unkB6, o->unkB2);
+        o->velY = Math_SinTableScale(o->unkB6, o->unkB2);
         o->xRef->w += o->velX << 8;
         o->y.w += o->velY << 8;
-        func_80042F20(o);
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
-        func_80043AB0((u8 *)o, o->xRef->h.i, o->y.h.i, (s16)o->dirFlags);
+        Coll_ClampOrProbeCeiling(o);
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
+        Coll_ProbeCeiling((u8 *)o, o->xRef->h.i, o->y.h.i, (s16)o->dirFlags);
 #else
         func_8010C5D0(o);
 #endif
@@ -17085,7 +17085,7 @@ void func_8010CE5C(Obj *o) {
         if (o->velY2 > -900)
             func_800EDFA0(o);
 #ifndef VERSION_JP
-        func_80042F20(o);
+        Coll_ClampOrProbeCeiling(o);
 #endif
         if (o->velY2 > 0) {
             *(s16 *)(D_8009B698 + 0x2C) = 4;
@@ -17115,7 +17115,7 @@ void func_8010CE5C(Obj *o) {
         break;
     }
     /* The held-object slot stores the hit result here. */
-    D_8009E454 = (Obj *)func_80059B58(o, 0);
+    D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
     if (o->unk9E) {
         D_8009B698[8] = 0;
         *(s16 *)(D_8009B698 + 0x20) = 0;
@@ -17160,7 +17160,7 @@ void func_8010D0DC(Obj *o) {
             s32 angle = o->rot;
             o->rot = (o->dirFlags & 1) ? angle + 16 : angle - 16;
         }
-        o->velX = func_800229CC((s16)o->unkB6, o->unkB2);
+        o->velX = Math_CosScale2((s16)o->unkB6, o->unkB2);
         o->xRef->w += o->velX << 8;
         o->y.w += o->velY2 << 8;
         o->unkB2 -= 16;
@@ -17192,7 +17192,7 @@ void func_8010D0DC(Obj *o) {
         } else if (o->unk69) {
             o->velY2 -= 16;
             o->unk69 = 0;
-        } else if (func_800431CC(o, 0, 0)) {
+        } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->velY2 -= 16;
             o->unk69 = 0;
         } else if (o->timer <= 0) {
@@ -17209,7 +17209,7 @@ void func_8010D0DC(Obj *o) {
         } else if (o->unk69) {
             o->velY2 -= 16;
             o->unk69 = 0;
-        } else if (func_800431CC(o, 0, 0)) {
+        } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->velY2 -= 16;
             o->unk69 = 0;
         } else if (o->timer <= 0) {
@@ -17477,7 +17477,7 @@ void func_8010D9BC(Obj *o) {
         o->pad9F[1] = 0;
         o->pad9F[2] = 0;
         o->unkB6 = 0;
-        o->velX2 = func_8002296C(0, o->unkB2);
+        o->velX2 = Math_CosScale(0, o->unkB2);
         o->velY2 = -10;
         D_8009B698[8] = 0;
         h = D_8009B698;
@@ -17521,7 +17521,7 @@ void func_8010D9BC(Obj *o) {
             o->velY2 = -2048;
         if (o->unkCC == 3)
             o->substate2 = 2;
-        func_80022924(o);
+        Obj_ApplyVelY2(o);
         goto contact;
     case 2:
         o->xRef->w += g_GameState.windX * 256;
@@ -17532,11 +17532,11 @@ void func_8010D9BC(Obj *o) {
     contact:
 #endif
 #ifndef VERSION_JP
-        func_800431CC(o, 0, 0);
+        Coll_ProbeGroundThreePoints(o, 0, 0);
 #endif
         if (o->velY2 > -900)
             func_800EDFA0(o);
-        if (func_80042F20(o) || o->velY2 > 0) {
+        if (Coll_ClampOrProbeCeiling(o) || o->velY2 > 0) {
             s32 pose;
             o->unk84 = 0;
             pose = (o->dirFlags & 1) ? 240 : 16;

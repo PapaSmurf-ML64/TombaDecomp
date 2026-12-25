@@ -104,7 +104,7 @@ s16 func_800F1E84(Obj *obj) {
                 goto bump;
             }
         }
-        obj->parent = func_800307AC(type, id, &message);
+        obj->parent = Text_CreateDefault(type, id, &message);
         count = 1;
         break;
 bump:
@@ -123,7 +123,7 @@ bump:
     }
     case 12:
         /* This scalar store precedes the progress flag read. */
-        *(Obj **)((u8 *)obj + 0x90) = func_800307AC(2, 21, &pos);
+        *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(2, 21, &pos);
         if (!D_8009C173) {
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 103;
@@ -140,11 +140,11 @@ bump:
     case 7:
     case 13:
     case 14:
-        obj->parent = func_800307AC(3, D_800FDF24[obj->variant][D_8009C2C8], &pos);
+        obj->parent = Text_CreateDefault(3, D_800FDF24[obj->variant][D_8009C2C8], &pos);
         count++;
         break;
     case 15:
-        obj->parent = func_800307AC(2, 21, &pos);
+        obj->parent = Text_CreateDefault(2, 21, &pos);
         count++;
         break;
     }
@@ -488,18 +488,18 @@ s32 func_800F2EA0(Obj *obj) {
     pos = *(SPos *)&obj->x;
     if (D_8009C16D != 0) {
         if (D_8009C16D == 0xFF) {
-            obj->parent = func_800307AC(2, 0xA, &pos);
+            obj->parent = Text_CreateDefault(2, 0xA, &pos);
         } else if (D_8009C16E == 0) {
-            obj->parent = func_800307AC(2, 5, &pos);
+            obj->parent = Text_CreateDefault(2, 5, &pos);
         } else if (D_8009C16F != 0) {
-            obj->parent = func_800307AC(2, 9, &pos);
+            obj->parent = Text_CreateDefault(2, 9, &pos);
         } else {
-            obj->parent = func_800307AC(2, 6, &pos);
+            obj->parent = Text_CreateDefault(2, 6, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0x63;
         }
     } else {
-        obj->parent = func_800307AC(2, 5, &pos);
+        obj->parent = Text_CreateDefault(2, 5, &pos);
     }
     return 1;
 }
@@ -532,7 +532,7 @@ s16 func_800F2F80(Obj *obj) {
     if (progress == 0) {
         if (D_8009C172) {
             /* Store the helper before reading progress again. */
-            *(Obj *volatile *)&obj->parent = func_800307AC(3, 3, position);
+            *(Obj *volatile *)&obj->parent = Text_CreateDefault(3, 3, position);
             if (D_8009C175) {
                 return D_8009C175;
             }
@@ -560,14 +560,14 @@ s16 func_800F2F80(Obj *obj) {
         }
         line = 8;
 spawn:
-        obj->parent = func_800307AC(group, line, position);
+        obj->parent = Text_CreateDefault(group, line, position);
         /* The separate return path keeps GCC from merging this call with line 5. */
         result = 1;
         goto done;
     }
     group = 3;
     line = 5;
-    obj->parent = func_800307AC(group, line, position);
+    obj->parent = Text_CreateDefault(group, line, position);
     return 1;
 done:
     return result;

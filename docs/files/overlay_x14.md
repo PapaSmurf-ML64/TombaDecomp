@@ -159,19 +159,19 @@ the full Z value stored in the child. `func_80116778`, `func_8011F97C`,
 ## Contact reactions
 
 `func_8011C0B0`, `func_8011C384`, and `func_8011C270` require a
-hit from `func_80050FE0`, a zero `D_1F8001A4`, and a first object
+hit from `Contact_TestBoxOverlapA`, a zero `D_1F8001A4`, and a first object
 with `unkAC != 2` and bit 1 of `unk0` clear. All three clear
 `D_1F80019E` after handling a hit.
 
 - `func_8011C0B0` and `func_8011C384` use the same state values.
   Values of `unkAC` above 2 enter state 2, set direction to 1, and
-  call `func_800505B0` with argument 1. Values below 2 set
+  call `Contact_DecTimer98` with argument 1. Values below 2 set
   `other->unk6A`, clear `unkAC`, and call `func_800EDDDC` with
   arguments 16 and 0 before entering state 5 with substate 101.
 - `func_8011C270` sets both objects to state 2 and clears their
   substates. It sets the first object's direction from the comparison
   of its integer X with the second object's X, then calls
-  `func_800505B0` with argument 2.
+  `Contact_DecTimer98` with argument 2.
 
 ## Sprite task variants
 

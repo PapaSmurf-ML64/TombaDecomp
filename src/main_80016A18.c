@@ -27,8 +27,8 @@ extern void **D_1F800220, **D_1F80022C, **D_1F800230;
 extern short D_1F800236, D_1F800238, D_1F80023A, D_1F80023C, D_1F80023E, D_1F800240, D_1F800242, D_1F800244, D_1F80024A;
 extern void **D_1F800264;
 extern short D_1F800252;
-extern void func_80018D7C(void);
-extern void Player_Clear(void), PoolEC_Init(void), ActorPool_Init(void), func_80017EEC(void), Pool8C_Init(void), func_80017F88(void), PoolD4b_Init(void), func_80018094(void), func_800180F0(void), ObjPool10_ResetWithLists(void), Block38B8_Clear(void), ObjPool10_Init(void), func_800181F0(void);
+extern void ImageSlots_Init(void);
+extern void Player_Clear(void), PoolEC_Init(void), ActorPool_Init(void), ObjList2_Reset(void), Pool8C_Init(void), PoolStack470_Init(void), PoolD4b_Init(void), PoolStack4F0_Init(void), ModelList_Clear(void), ObjPool10_ResetWithLists(void), Block38B8_Clear(void), ObjPool10_Init(void), HudState_Clear(void);
 extern u8 D_800A55C8[][0x3C];
 extern void *D_800B0518[];
 extern short D_1F80024C, D_1F800256, D_1F800248;
@@ -104,14 +104,14 @@ void Gfx_Init(void) {
     m->m[2][1] = 0;
     m->m[2][2] = 0x1000;
     m->t[0] = m->t[1] = m->t[2] = 0;
-    func_80024AEC(&sp_ViewCam.mat);
+    Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
     D_1F8000E2 = 0;
     D_1F8000E6 = 0;
     D_1F8000EA = -544;
     D_1F8000EE = 0;
     D_1F8000F2 = 0;
     D_1F8000F6 = 0;
-    func_80024B3C((u8 *)&sp_GoverLight);
+    Gte_InitObjLighting((u8 *)&sp_GoverLight);
     Gfx_InitEnvs(96, 151, 255);
 
     rect.x = 0;
@@ -454,7 +454,7 @@ s32 OpenTIM(void *data);
 s32 ReadTIM(TimImage *image);
 
 /* Load both pixel and CLUT data from a TIM image into VRAM. */
-void func_80016ACC(void *data)
+void Gfx_LoadTimJp(void *data)
 {
     TimImage image;
 
@@ -469,7 +469,7 @@ void func_80016ACC(void *data)
 }
 
 /* Load only CLUT data from a TIM image into VRAM. */
-void func_80016B38(void *data)
+void Gfx_LoadTimClutJp(void *data)
 {
     TimImage image;
 
@@ -528,17 +528,17 @@ void Pool_ResetAll(void)
     Player_Clear();
     PoolEC_Init();
     ActorPool_Init();
-    func_80017EEC();
+    ObjList2_Reset();
     Pool8C_Init();
-    func_80017F88();
+    PoolStack470_Init();
     PoolD4b_Init();
-    func_80018094();
-    func_800180F0();
+    PoolStack4F0_Init();
+    ModelList_Clear();
     ObjPool10_ResetWithLists();
     Block38B8_Clear();
     ObjPool10_Init();
-    func_800181F0();
-    func_8001821C();
+    HudState_Clear();
+    CardMenu_Clear();
 }
 
 extern u8 D_800B0528[], D_800B3184[];
@@ -587,7 +587,7 @@ extern unsigned char D_1F8003CE;
 /* Reset camera/scratchpad state (camera offsets, RNG seed 0x45, misc flags). */
 void Camera_Reset(void)
 {
-    func_80024AEC(&sp_ViewCam.mat);
+    Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
     D_1F8000EA = -0x220;
     D_1F8000EE = 0xA0;
 #ifdef VERSION_EU
@@ -626,7 +626,7 @@ void Game_InitStateDefaults(void) {
 
     memset(stage, 0, 0x988);
     memset(D_8009BC98, 0, 0x2C);
-    func_80024AEC(&sp_ViewCam.mat);
+    Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
     state = (u16)D_8009E744;
     value = -544;
     sp_ViewCam.h[5] = value;
@@ -711,7 +711,7 @@ void Game_InitStateDefaults(void) {
 
     memset(stage, 0, 0x988);
     memset(D_8009BC98, 0, 0x2C);
-    func_80024AEC(&sp_ViewCam.mat);
+    Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
     sp_ViewCam.h[5] = -544;
     sp_ViewCam.h[7] = 160;
 #ifdef VERSION_EU
@@ -898,7 +898,7 @@ void ActorPool_Init(void)
 }
 
 /* Reset the object list heads D_1F80021C and D_1F800260 to g_ActorPool and clear the counters D_1F800250 and D_1F800246. */
-void func_80017EEC(void)
+void ObjList2_Reset(void)
 {
     D_1F80021C = (void **)g_ActorPool;
     D_1F800260 = (void **)g_ActorPool;
@@ -916,11 +916,11 @@ void Pool8C_Init(void)
     D_1F80024A = 0;
     for (i = 7; i >= 0; i--)
         D_800A3348[i].unk0 = -1;
-    func_80018D7C();
+    ImageSlots_Init();
 }
 
 /* Init free-list stack 0x1F800224 (D_800B0470). */
-void func_80017F88(void)
+void PoolStack470_Init(void)
 {
     D_1F800224 = D_800B0470;
     D_1F800268 = D_800B0470;
@@ -954,7 +954,7 @@ void PoolD4b_Init(void)
 }
 
 /* Init free-list stack 0x1F800228 (D_800B04F0). */
-void func_80018094(void)
+void PoolStack4F0_Init(void)
 {
     D_1F800228 = D_800B04F0;
     D_1F80026C = D_800B04F0;
@@ -967,9 +967,9 @@ void Block38B8_Clear(void) { memset(D_800A38B8, 0, 0x84); }
 
 /* Clear g_ModelList (0x10C bytes in JP, 0x16C in US/EU). */
 #ifdef VERSION_JP
-void func_800180F0(void) { memset(g_ModelList, 0, 0x10C); }
+void ModelList_Clear(void) { memset(g_ModelList, 0, 0x10C); }
 #else
-void func_800180F0(void) { memset(g_ModelList, 0, 0x16C); }
+void ModelList_Clear(void) { memset(g_ModelList, 0, 0x16C); }
 #endif
 
 extern u8 D_800A40D4[];
@@ -1000,10 +1000,10 @@ void ObjPool10_ResetWithLists(void) {
 }
 
 /* Clear D_800B0770 (0x68 bytes). */
-void func_800181F0(void) { memset(D_800B0770, 0, 0x68); }
+void HudState_Clear(void) { memset(D_800B0770, 0, 0x68); }
 
 /* Clear D_800A3940 (0x70 bytes). */
-void func_8001821C(void) { memset(D_800A3940, 0, 0x70); }
+void CardMenu_Clear(void) { memset(D_800A3940, 0, 0x70); }
 
 /* Allocate from pool 0x1F800204; sets up the double-buffered pointer pair at +0x40/+0x44. */
 void *PoolEC_Alloc(void)
@@ -1108,7 +1108,7 @@ u8 *PoolD4b_Alloc(void)
 }
 
 /* Allocate from pool 0x1F800214 (double-buffered pointers like PoolEC_Alloc). */
-u8 *func_80018614(void)
+u8 *Pool214_Alloc(void)
 {
     short n = D_1F80023C;
     void **sp;
@@ -1264,7 +1264,7 @@ void Actor_FreeType5(void *obj) {
 }
 
 /* Free object back to pool 0x1F800214. */
-void func_800188D0(void *obj)
+void Pool214_Free(void *obj)
 {
     PoolObj *p = obj;
     p->unk0 = 0;
@@ -1464,7 +1464,7 @@ void ObjList6_Push(void *p)
 }
 
 /* Initialize 60 slots and clear the four group entries. */
-void func_80018D7C(void) {
+void ImageSlots_Init(void) {
     s32 x = 0;
     s32 y = 0x6A;
     s32 i;
@@ -1634,7 +1634,7 @@ void Startup_SubmitSprites(u8 color, s32 flag);
 #define TITLE_TARGET (sp_CurThread->pad50[0x1B])
 
 #ifdef VERSION_EU
-extern void func_80025B4C(void);
+extern void Pad_EnableAnalogModeEu(void);
 #endif
 
 #ifdef VERSION_JP
@@ -1656,7 +1656,7 @@ void Startup_TaskLoop(void) {
     D_8009E744 = 0;
     D_8009C9E4 = 1;
     D_8009E450 = 0;
-    func_80023A3C();
+    Camera_CopyStageParamsToScratch();
 #ifdef VERSION_JP
     STARTUP_STATE(sp_CurThread) = 0;
 #else
@@ -1683,7 +1683,7 @@ void Startup_TaskLoop(void) {
             break;
         case 1:
             if (D_1F8001CE) {
-                func_8001F158(21);
+                Movie_SeekAndStartCd(21);
                 STARTUP_STATE(sp_CurThread) = 4;
             }
             break;
@@ -1746,7 +1746,7 @@ void Startup_TaskLoop(void) {
                 if (--STARTUP_TIMER(task) == -1) {
                     task->mode++;
 #ifdef VERSION_EU
-                    func_80025B4C();
+                    Pad_EnableAnalogModeEu();
 #endif
                 }
                 break;

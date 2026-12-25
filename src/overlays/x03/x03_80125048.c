@@ -24,7 +24,7 @@ void func_80125048(Obj *obj) {
 
     switch (obj->unk7) {
     case 0:
-        if ((s16)func_800224B0(obj) != obj->dirFlags) {
+        if ((s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
             obj->unk7 = 3;
             if (state[0]) {
                 obj->unk28 = D_80077244;
@@ -97,14 +97,14 @@ setTimer:
             }
             goto setTimer;
         }
-        func_80022644(obj);
+        Obj_MoveByFacingTable(obj);
         Anim_Tick(obj);
         {
             u8 turn;
 
             if (obj->unk69 == 1) {
                 obj->unk69 = 0;
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
@@ -165,7 +165,7 @@ setTimer:
 
             if (obj->unk69 == 1) {
                 obj->unk69 = 0;
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
@@ -246,7 +246,7 @@ void func_8012567C(Obj *obj) {
 
             if (obj->unk69 == 1) {
                 obj->unk69 = 0;
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
@@ -290,7 +290,7 @@ void func_8012567C(Obj *obj) {
         if (Anim_Tick(obj)) {
             obj->unk28 = D_80077214;
             obj->timer = D_8013509C[Rand() & 7];
-            if ((s16)func_800224B0(obj) != obj->dirFlags) {
+            if ((s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
                 obj->unk22 = 30;
                 obj->unk7 = 5;
                 ANIM(obj) = 29;
@@ -311,14 +311,14 @@ void func_8012567C(Obj *obj) {
         break;
     case 4:
         if (--obj->timer != -1) {
-            func_80022644(obj);
+            Obj_MoveByFacingTable(obj);
             Anim_Tick(obj);
             {
                 u8 turn;
 
                 if (obj->unk69 == 1) {
                     obj->unk69 = 0;
-                } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+                } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
                     } else {
@@ -348,7 +348,7 @@ void func_8012567C(Obj *obj) {
                     Anim_ReloadCountdown(obj);
                 }
             } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
-                       (s16)func_800224B0(obj) != obj->dirFlags) {
+                       (s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
                 obj->unk22 = 30;
                 STORE_ANIM(obj, 29);
                 obj->unk7++;
@@ -404,7 +404,7 @@ void func_8012567C(Obj *obj) {
                 obj->unk72 = *bounds;
                 Anim_ReloadCountdown(obj);
             }
-            if ((s16)func_800224B0(obj) != obj->dirFlags) {
+            if ((s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
                 obj->unk7 = 9;
                 obj->unk22 = 20;
             } else {
@@ -459,14 +459,14 @@ void func_8012567C(Obj *obj) {
                 Anim_ReloadCountdown(obj);
             }
         } else {
-            func_80022644(obj);
+            Obj_MoveByFacingTable(obj);
             Anim_Tick(obj);
             {
                 u8 turn;
 
                 if (obj->unk69 == 1) {
                     obj->unk69 = 0;
-                } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+                } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
                     } else {
@@ -486,7 +486,7 @@ void func_8012567C(Obj *obj) {
                 obj->unk22 = 60;
                 obj->unk7++;
             } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
-                       (s16)func_800224B0(obj) != obj->dirFlags) {
+                       (s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
                 obj->unk22 = 30;
                 obj->unk7++;
             }
@@ -513,7 +513,7 @@ void func_80125EB8(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         obj->rot = 0;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         obj->timer = D_8013507C[Rand() & 7];
         obj->unk7++;
         ANIM(obj) = D_801350AB[(s16)obj->unkB6];
@@ -528,7 +528,7 @@ void func_80125EB8(Obj *obj) {
         }
         break;
     case 1:
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         Anim_Tick(obj);
         if (--obj->timer == -1 || (s16)obj->unkB6 == 5) {
             obj->unk7++;
@@ -572,7 +572,7 @@ void func_80126068(Obj *obj) {
         break;
     case 1:
         obj->y.h.i -= 4;
-        if (func_80043D2C((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
+        if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
             obj->rot = (-D_1F80027E * 4 + 128) & 255;
             obj->substate2++;
         }
@@ -600,8 +600,8 @@ void func_80126174(Obj *obj) {
         }
         /* fall through */
     case 1:
-        func_800226B0(obj);
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+        Obj_MoveYByFacingTable(obj);
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
             obj->rot = (-D_1F80027E * 4) & 255;
             obj->substate2 = 0;
             obj->substate++;
@@ -638,10 +638,10 @@ void func_80126288(Obj *obj) {
             Sound_PlayGetChannel(118);
         }
         Anim_Tick(obj);
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         offset = (obj->dirFlags & 1) ? -24 : 24;
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, (s16)obj->dirFlags) ||
-            func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14) ||
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, (s16)obj->dirFlags) ||
+            Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14) ||
             (u16)(offset = (u16)sp_CameraX - (u16)obj->xRef->h.i + 64) < 128) {
             obj->unk9C = 2;
             obj->substate2++;
@@ -654,8 +654,8 @@ void func_80126288(Obj *obj) {
         Anim_Tick(obj);
         obj->y.h.i++;
         offset = (obj->dirFlags & 1) ? -24 : 24;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, (s16)obj->dirFlags);
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, (s16)obj->dirFlags);
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
             obj->rot = (-D_1F80027E * 4) & 255;
             obj->substate2 = 1;
             obj->unk9C = 0;
@@ -699,8 +699,8 @@ void func_8012659C(Obj *obj) {
         if (obj->inView && !((D_1F8001F8 + D_1F800198) & 31)) {
             Sound_PlayGetChannel(118);
         }
-        func_80022684(obj);
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i + 24, obj->y.h.i, 0)) {
+        Obj_MoveXByFacingTable(obj);
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 24, obj->y.h.i, 0)) {
             obj->unk9C = 2;
             obj->substate2++;
         }
@@ -711,7 +711,7 @@ void func_8012659C(Obj *obj) {
         }
         Anim_Tick(obj);
         obj->y.h.i++;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 24, obj->y.h.i, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 24, obj->y.h.i, 0);
 #ifdef VERSION_EU
         if (obj->y.h.i > D_800A38EA + 160) {
 #else
@@ -721,7 +721,7 @@ void func_8012659C(Obj *obj) {
         }
         break;
     }
-    if ((s16)func_800224B0(obj) == 1 && !obj->inView) {
+    if ((s16)Obj_IsRightOfCamera(obj) == 1 && !obj->inView) {
         obj->state = 3;
     }
 }
@@ -760,14 +760,14 @@ void func_801267DC(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        func_80022618(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->unk7A);
         {
             s32 offset = (obj->unk7A & 1) ? -24 : 24;
-            func_80043AB0((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A);
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A);
         }
         obj->velY += 64;
         obj->y.w += obj->velY * 256;
-        if (func_80043D2C((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
+        if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
             obj->velY = 0;
         }
         if (obj->velY > 0) {
@@ -782,10 +782,10 @@ void func_801267DC(Obj *obj) {
             obj->velY = 1024;
         }
         obj->y.w += obj->velY * 256;
-        func_80022618(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->unk7A);
         {
             s32 offset = (obj->unk7A & 1) ? -24 : 24;
-            func_80043AB0((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A);
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A);
         }
         {
             s32 aligned;
@@ -797,7 +797,7 @@ void func_801267DC(Obj *obj) {
                     aligned = 1;
                     goto slopeChecked;
                 }
-                if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+                if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
                     } else {
@@ -828,18 +828,18 @@ void func_801267DC(Obj *obj) {
         {
             s16 wall;
             s32 offset = (obj->unk7A & 1) ? -24 : 24;
-            wall = func_80043AB0((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A);
+            wall = Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A);
             if (wall) {
                 obj->velX = 0;
             }
         }
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         {
             u8 turn;
 
             if (obj->unk69 == 1) {
                 obj->unk69 = 0;
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
@@ -973,7 +973,7 @@ void func_801267DC(Obj *obj) {
                     aligned = 1;
                     goto slopeCheckedAgain;
                 }
-                if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+                if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
                     } else {
@@ -1040,7 +1040,7 @@ void func_80127098(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk9C = 0;
-        func_80029734(2, 6);
+        Event_SetFlagAndSpawnMarker(2, 6);
         if (!state[1] || state[1] == 5) {
             obj->substate2 = 2;
             obj->timer = 2;
@@ -1084,7 +1084,7 @@ void func_80127098(Obj *obj) {
 
             if (obj->unk69 == 1) {
                 obj->unk69 = 0;
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
@@ -1111,7 +1111,7 @@ void func_80127098(Obj *obj) {
 
             if (obj->unk69 == 1) {
                 obj->unk69 = 0;
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
@@ -1225,7 +1225,7 @@ void func_801273B0(Obj *obj) {
         }
         break;
     case 1:
-        func_80022618(obj, 1 - obj->dirFlags);
+        Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         if ((obj->velY += 64) > 1024) {
             obj->velY = 1024;
         }
@@ -1345,7 +1345,7 @@ void func_8012754C(Obj *obj) {
 
                     if (obj->unk69 == 1) {
                         obj->unk69 = 0;
-                    } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
+                    } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                         if (ANIM(obj) >= 12) {
                             obj->rot = 0;
                         } else {
@@ -1447,7 +1447,7 @@ void func_80127B48(Obj *obj) {
                 Anim_ReloadCountdown(obj);
                 break;
             case 1:
-                func_80022618(obj, 1 - obj->dirFlags);
+                Obj_MoveXByTable(obj, 1 - obj->dirFlags);
                 obj->velY += 64;
                 if (obj->velY > 1024) {
                     obj->velY = 1024;
@@ -1519,7 +1519,7 @@ void func_80127D6C(Obj *obj) {
             position->h.i = 500;
         }
         obj->y.w += obj->velY2 * 256;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16) == 0) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16) == 0) {
             break;
         }
         if (obj->xRef->h.i <= 500) {
@@ -1576,7 +1576,7 @@ void func_80127F58(Obj *obj) {
             position->h.i = 536;
         }
         obj->y.w += obj->velY2 * 256;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16) == 0) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16) == 0) {
             break;
         }
         if (obj->xRef->h.i <= 536) {
@@ -1617,7 +1617,7 @@ void func_80128148(Obj *obj) {
         Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16) == 0) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16) == 0) {
             u8 state = obj->substate2;
 
             obj->velX2 = -0x80;
@@ -1637,7 +1637,7 @@ void func_80128148(Obj *obj) {
         position = obj->xRef;
         bottom = obj->y.h.i;
         obj->velY2 = speed + 0x40;
-        if (func_800436CC((u8 *)obj, position->h.i, bottom + 16) != 0) {
+        if (Coll_ProbeSideA((u8 *)obj, position->h.i, bottom + 16) != 0) {
             obj->velX2 = -0x300;
             obj->velY2 = 0x400;
             obj->substate2 = 1;
@@ -1667,7 +1667,7 @@ void func_801282F0(Obj *obj) {
         Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16) == 0) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16) == 0) {
             u8 state = obj->substate2;
 
             obj->velX2 = -0x100;
@@ -1687,7 +1687,7 @@ void func_801282F0(Obj *obj) {
         position = obj->xRef;
         bottom = obj->y.h.i;
         obj->velY2 = speed + 0x40;
-        if (func_800436CC((u8 *)obj, position->h.i, bottom + 16) != 0) {
+        if (Coll_ProbeSideA((u8 *)obj, position->h.i, bottom + 16) != 0) {
             obj->velX2 = -0x300;
             obj->velY2 = 0x400;
             obj->substate2 = 1;

@@ -22,7 +22,7 @@ void func_8011F2C4(Obj *obj) {
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            func_80022474(obj);
+            Obj_SetFacingByX(obj);
             func_80120AB0(obj, (u8)work->variant);
             func_8011CC8C(obj);
 #ifndef VERSION_JP

@@ -17,7 +17,7 @@ void func_800E7574(Obj *obj) {
         if (g_GameState.unk2) {
             obj->substate = state + 1;
         }
-        func_8002A334(obj);
+        Camera_ClampTrackedPos(obj);
         break;
     case 1:
         x = g_PlayerX;
@@ -31,7 +31,7 @@ void func_800E7574(Obj *obj) {
         D_8007C5D4[obj->subtype](obj);
         break;
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     }
 }
@@ -868,7 +868,7 @@ void func_800E898C(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 5;
-        func_800242AC((u8 *)obj);
+        Stage_LoadEntryCoords((u8 *)obj);
         obj->depth = -12;
         obj->brightness = 1;
         /* The pointer and the two animation values use v0 in succession.
@@ -930,7 +930,7 @@ void func_800E898C(Obj *obj) {
         if (obj->velY2 < 0x200) {
             obj->velY2 = 0x200;
         }
-        func_80022924(obj);
+        Obj_ApplyVelY2(obj);
 #ifdef VERSION_JP
         target = *(s16 *)((u8 *)obj + 0xE2);
 #else
@@ -1414,7 +1414,7 @@ void func_800E9484(Obj *obj) {
         }
         dst = (InfoPolyFT4 *)sp_NextPrim;
         *dst = *poly;
-        func_80045BA4(&dst->tag, sp_CurFrameBuffer + 0x10, otz, obj->depth, 0x09000000);
+        Gfx_AddPrimAtOffsetZ(&dst->tag, sp_CurFrameBuffer + 0x10, otz, obj->depth, 0x09000000);
         sp_NextPrim += sizeof(InfoPolyFT4);
         part++;
     } while (--*count != 0);

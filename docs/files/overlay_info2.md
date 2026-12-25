@@ -116,7 +116,7 @@ view coordinates, and calls `func_800EC8A4` before entering state 1.
 The object field `unk1E` is initialized to `0x20C` for graph types 1
 and 2 and to `0x8C` otherwise. State 1 calls the scroll update, sets
 `unk1` to 1, and submits the object through `ObjList6_Push`.
-State 2 advances to 3, which releases the object via `func_800188D0`.
+State 2 advances to 3, which releases the object via `Pool214_Free`.
 
 ## Progress task
 

@@ -9,7 +9,7 @@ the [shared area module](overlay_common.md).
 
 | Function | Status | Known callers |
 |---|---|---|
-| `func_801151F8` | MATCH | The main executable's `func_8002D5AC` dispatches to this address for area values 1 and 3. `func_8002D714` dispatches to it for area value 1. Proposed name: `x08_AreaUpdate`. |
+| `func_801151F8` | MATCH | The main executable's `Area_DispatchSlot1` dispatches to this address for area values 1 and 3. `Area_DispatchSlot6` dispatches to it for area value 1. Proposed name: `x08_AreaUpdate`. |
 
 The dispatcher addresses refer to the currently loaded overlay. The local
 routine uses one stack frame for all states and shares a single return.
@@ -18,8 +18,8 @@ routine uses one stack frame for all states and shares a single return.
 
 The [stage-driven coordinate update](main_8002B704.md#stage-driven-coordinate-update)
 calls the stage entry in `D_8007C5F0` with the object pointer in
-object states 1 and 2 (byte 4). Stage 8 selects `func_8002D5AC`
-and stage 19 selects `func_8002D714`. Both can forward the object
+object states 1 and 2 (byte 4). Stage 8 selects `Area_DispatchSlot1`
+and stage 19 selects `Area_DispatchSlot6`. Both can forward the object
 to `func_801151F8` in the loaded overlay.
 
 | Stage | Area values calling `func_801151F8` | Area 0 or 2 |
@@ -37,9 +37,9 @@ lookup uses that index directly, with no bounds check.
 
 | Object byte 5 | Behavior |
 |---|---|
-| 0 | Advance to state 1 if `D_8009BCA2` is nonzero. Call `func_8002CEF8(obj)` in either case. |
+| 0 | Advance to state 1 if `D_8009BCA2` is nonzero. Call `Camera_TrackAndClampPlayer(obj)` in either case. |
 | 1 | Use object byte 3 to index the function pointer table at `D_8007C5B8` and call the selected handler with the object. After the call, read the signed halfword at `0x1F800172`. If it is below −89, call `Event_TryStart(obj, 1, 0)`. |
-| 2 | Call `func_8002CFF4(obj)`. |
+| 2 | Call `Area_ApplyTransition(obj)`. |
 | Other | Return. |
 
 ## Event request outcome
@@ -66,13 +66,13 @@ at `D_8007C5D4` are indexed directly by object byte 3.
 
 | Byte 3 | Table entry |
 |---|---|
-| 0 | `func_8002CEF8` |
-| 1 | `func_8002CFF4` |
+| 0 | `Camera_TrackAndClampPlayer` |
+| 1 | `Area_ApplyTransition` |
 | 2 | `0x80115C84` |
-| 3 | `func_8002CA40` |
-| 4 | `func_8002CC20` |
-| 5 | `func_8002CB58` |
-| 6 | `func_8002CD7C` |
+| 3 | `Player_SlideStopStep` |
+| 4 | `Camera_CheckNearTarget` |
+| 5 | `Player_IdleRecoverStep` |
+| 6 | `Camera_CheckNearTargetTight` |
 
 The fixed address in entry 2 falls in the split `x08` tail
 data. The table entry alone does not establish that this index

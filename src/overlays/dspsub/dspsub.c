@@ -582,7 +582,7 @@ s32 func_800E7D58(s32 item) {
     }
     case 63: {
         D_8009BCF4 = D_8009BCD4 + 100000;
-        func_8001E31C(15, 1);
+        Audio_InvalidateAndRestart(15, 1);
         Inventory_Remove(63, 1);
         D_8009C262 = 1;
         return 1;
@@ -593,7 +593,7 @@ s32 func_800E7D58(s32 item) {
         }
         switch (item) {
         case 8:
-            func_8001E31C(169, 1);
+            Audio_InvalidateAndRestart(169, 1);
             break;
         case 117:
             Inventory_Remove(117, 1);
@@ -882,7 +882,7 @@ void func_800E9004(u8 *ctx, s16 x, s16 y) {
         if (i == 7 || *digit || count) {
             s32 dx = offset - 60;
 
-            func_8004F2CC(ctx, x + dx, y, *(*(u16 ***)(ctx + 0x24))[*digit]);
+            Gfx_DrawTransSprtFrame(ctx, x + dx, y, *(*(u16 ***)(ctx + 0x24))[*digit]);
             count++;
             offset += 8;
         }
@@ -909,7 +909,7 @@ void func_800E9004(u8 *ctx, s16 x, s16 y) {
         AddPrim(sp_CurFrameBuffer + 4, sprite);
         sp_NextPrim += sizeof(*sprite);
     } while (--remaining);
-    func_8004F24C(21, 1);
+    Gfx_AddDrawMode(21, 1);
 }
 #endif
 
@@ -1581,7 +1581,7 @@ void func_800EA5F4(s32 layer) {
         sp_NextPrim += sizeof(*prim);
         part += 16;
     } while (--*remaining);
-    func_8004F24C(D_8011030C.page, layer + 4);
+    Gfx_AddDrawMode(D_8011030C.page, layer + 4);
 }
 
 #ifndef VERSION_JP
@@ -1708,7 +1708,7 @@ void func_800EAA60(s32 item, s32 selected, s32 marked, s32 row) {
     prim->addr = ((STile *)(sp_CurFrameBuffer + 20))->addr;
     ((STile *)(sp_CurFrameBuffer + 20))->addr = (u32)prim;
     sp_NextPrim += sizeof(*prim);
-    func_8004F24C(D_8011030C.page, 5);
+    Gfx_AddDrawMode(D_8011030C.page, 5);
     if (marked) {
         /* Keep the frame store between bank reads and reuse the bank register for part. */
         register u16 frame asm("a0") = *(volatile u16 *)D_80110314;
@@ -1738,7 +1738,7 @@ void func_800EAA60(s32 item, s32 selected, s32 marked, s32 row) {
         ((STile *)(sp_CurFrameBuffer + 20))->addr = (u32)prim;
         sp_NextPrim += sizeof(*prim);
         D_8011030C.page = 21;
-        func_8004F24C(21, 5);
+        Gfx_AddDrawMode(21, 5);
     }
     if (selected) {
         tile->len = 3;
@@ -1804,7 +1804,7 @@ void func_800EAF70(s32 layer, s32 lines) {
     s16 cmd;
 
     GetDrawEnv(&env);
-    func_8004F24C((u16)env.tpage, layer);
+    Gfx_AddDrawMode((u16)env.tpage, layer);
     stream = D_8011031C;
     x = D_8011030C.x;
     y = D_8011030E;
@@ -1868,7 +1868,7 @@ void func_800EAF70(s32 layer, s32 lines) {
             break;
         }
     }
-    func_8004F24C(D_80110310, layer);
+    Gfx_AddDrawMode(D_80110310, layer);
 }
 
 extern s16 D_80109228, D_8010922C, D_80109230, D_80109234;
@@ -4651,8 +4651,8 @@ extern DPosition D_80108DC8[], D_80108E28[], D_80108E40[];
 extern DPosition D_8010941C[], D_80109434[], D_80108394[];
 extern void *D_80107EB8[], *D_80107F08[], **D_801081A8[];
 extern s16 D_800B07B8;
-void func_8004E714(void *, s32, s32);
-void func_8004BAF0(Obj *);
+void Hud_DrawDigitBackdrop(void *, s32, s32);
+void Render_DrawScreenSpaceParts(Obj *);
 #else
 extern void *D_80108394[], **D_80107EB8[], **D_801081A8[];
 #ifdef VERSION_EU
@@ -4716,13 +4716,13 @@ void func_800EEE84(void) {
                 func_800EA5F4(1);
             }
         }
-        ((void (*)(void *, s32, s32))func_8004E900)(D_800B0770, 32, 186);
+        ((void (*)(void *, s32, s32))Hud_DrawHealthSegments)(D_800B0770, 32, 186);
         D_800B07D4[0] = 0;
         D_800B07D5 = 0;
         D_800B07D4[2] = 0;
-        func_8004EB10(D_800B0770, 0, 14, 94, 1);
-        func_8004EB10(D_800B0770, 1, 14, 110, 1);
-        func_8004EB10(D_800B0770, 2, 14, 126, 1);
+        Hud_DrawItemSlot(D_800B0770, 0, 14, 94, 1);
+        Hud_DrawItemSlot(D_800B0770, 1, 14, 110, 1);
+        Hud_DrawItemSlot(D_800B0770, 2, 14, 126, 1);
         func_800EA448(ctx, 0);
         func_800EA448(ctx, 1);
         func_800EA448(ctx, 2);
@@ -4751,8 +4751,8 @@ void func_800EEE84(void) {
         D_80110312 = 0x7C15;
         D_80110314 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&icon->index];
         func_800EA5F4(1);
-        func_8004E714(D_800B0770, 152, 16);
-        func_8004E590(D_800B0770, 24, 40);
+        Hud_DrawDigitBackdrop(D_800B0770, 152, 16);
+        Hud_DrawCounterDigits(D_800B0770, 24, 40);
         D_80110312 = 0x7912;
         D_80110310 = ctx->unk10;
         {
@@ -5032,7 +5032,7 @@ void func_800EEE84(void) {
             func_800EFFF8(ctx, D_8010955A, D_8010955C);
         }
         if (ctx->pad0[1]) {
-            func_80024AEC(&sp_ViewCam);
+            Gte_CopyBaseCameraMatrix(&sp_ViewCam);
             RotMatrixZ(D_801102D0, &sp_ViewCam);
             i = 0;
             RotMatrixX(D_801102C8, &sp_ViewCam);
@@ -5049,21 +5049,21 @@ void func_800EEE84(void) {
             D_80109578.x.h.i = 0;
             D_80109578.y.h.i = -1000;
             D_80109578.z.h.i = 0;
-            func_8004D2A8((u8 *)&D_80109578);
+            Render_DrawModelParityRot((u8 *)&D_80109578);
             for (; i < 2; i++) {
-                func_8004BAF0((Obj *)D_80110120[i]);
+                Render_DrawScreenSpaceParts((Obj *)D_80110120[i]);
             }
             i = 0;
-            func_800487A4(&D_8010964C);
+            Render_DrawBillboardParts(&D_8010964C);
             offset = 0;
-            func_800487A4(&D_801094A4);
+            Render_DrawBillboardParts(&D_801094A4);
             for (; i < 128; i++, offset += sizeof(D_80109720[0])) {
                 s32 sine = rsin(D_801102C8 - 426);
                 /* Keep the list base in a0 until the final address addition. */
                 register u8 *base __asm__("$4") = (u8 *)D_80109720;
                 D_1F8002B4 = 4096 + (sine - *(s16 *)&D_8010973A[offset]) * 3;
                 D_8010972A[offset] = 0;
-                func_80048BF0((Obj *)(offset + base));
+                Render_DrawScaledBillboardParts((Obj *)(offset + base));
             }
             func_800EFB3C();
         }
@@ -5141,21 +5141,21 @@ void func_800EEE84(void) {
         *(s16 *)(D_800B0770 + 0x48) = 1;
         func_800E91F0(ctx);
 #ifdef VERSION_EU
-        func_8004E900(D_800B0770, 192, 112, D_8009BCD8);
+        Hud_DrawHealthSegments(D_800B0770, 192, 112, D_8009BCD8);
         D_800B07D4[0] = 0;
         D_800B07D5 = 0;
         D_800B07D4[2] = 0;
-        func_8004EB10(D_800B0770, 0, 14, 94, 1);
-        func_8004EB10(D_800B0770, 1, 14, 110, 1);
-        func_8004EB10(D_800B0770, 2, 14, 126, 1);
+        Hud_DrawItemSlot(D_800B0770, 0, 14, 94, 1);
+        Hud_DrawItemSlot(D_800B0770, 1, 14, 110, 1);
+        Hud_DrawItemSlot(D_800B0770, 2, 14, 126, 1);
 #else
-        func_8004E900(D_800B0770, 192, 96, D_8009BCD8);
+        Hud_DrawHealthSegments(D_800B0770, 192, 96, D_8009BCD8);
         D_800B07D4[0] = 0;
         D_800B07D5 = 0;
         D_800B07D4[2] = 0;
-        func_8004EB10(D_800B0770, 0, 14, 78, 1);
-        func_8004EB10(D_800B0770, 1, 14, 94, 1);
-        func_8004EB10(D_800B0770, 2, 14, 110, 1);
+        Hud_DrawItemSlot(D_800B0770, 0, 14, 78, 1);
+        Hud_DrawItemSlot(D_800B0770, 1, 14, 94, 1);
+        Hud_DrawItemSlot(D_800B0770, 2, 14, 110, 1);
 #endif
         func_800EA448(ctx, 0);
         func_800EA448(ctx, 1);
@@ -5197,7 +5197,7 @@ void func_800EEE84(void) {
         func_800EA5F4(1);
 #ifdef VERSION_EU
         func_800E9004(D_800B0770, 306, 80);
-        func_8004E590(D_800B0770, 288, 106);
+        Hud_DrawCounterDigits(D_800B0770, 288, 106);
         *x = 16;
         D_8011030E = 200;
         D_801102F4.unk4 = ctx->unk10 + 1;
@@ -5220,7 +5220,7 @@ void func_800EEE84(void) {
 #ifndef VERSION_JP
         func_800E9004(D_800B0770, 306, 64);
 #endif
-        func_8004E590(D_800B0770, 288, 90);
+        Hud_DrawCounterDigits(D_800B0770, 288, 90);
         left = 16;
         *x = left;
         D_8011030E = 184;
@@ -5378,7 +5378,7 @@ void func_800EEE84(void) {
             func_800EFFF8(ctx, D_8010955A, D_8010955C);
         }
         if (ctx->pad0[1]) {
-            func_80024AEC(&sp_ViewCam);
+            Gte_CopyBaseCameraMatrix(&sp_ViewCam);
             RotMatrixZ(D_801102D0, &sp_ViewCam);
             /* Start the count and byte offset separately to keep their
              * initializations alongside the two setup calls. */
@@ -5398,16 +5398,16 @@ void func_800EEE84(void) {
             D_80109578.y.h.i = -1000;
             D_80109578.z.h.i = 0;
             offset = 0;
-            func_8004D2A8((u8 *)&D_80109578);
-            func_800487A4(&D_8010964C);
-            func_800487A4(&D_801094A4);
+            Render_DrawModelParityRot((u8 *)&D_80109578);
+            Render_DrawBillboardParts(&D_8010964C);
+            Render_DrawBillboardParts(&D_801094A4);
             for (; i < 128; i++, offset += sizeof(D_80109720[0])) {
                 s32 sine = rsin(D_801102C8 - 426);
                 /* Keep the list base in a0 until the final address addition. */
                 register u8 *base __asm__("$4") = (u8 *)D_80109720;
                 D_1F8002B4 = 4096 + (sine - *(s16 *)&D_8010973A[offset]) * 3;
                 D_8010972A[offset] = 0;
-                func_80048BF0((Obj *)(offset + base));
+                Render_DrawScaledBillboardParts((Obj *)(offset + base));
             }
             func_800EFB3C();
         }

@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Dispatch the object to the handler in the current stage overlay. */
-void func_800338A8(Obj *obj) {
+void Stage_DispatchObjToOverlay(Obj *obj) {
     switch (g_Stage) {
     case 0:
         func_8011D65C(obj);

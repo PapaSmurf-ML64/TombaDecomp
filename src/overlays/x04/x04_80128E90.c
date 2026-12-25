@@ -22,7 +22,7 @@ void func_80128E90(Obj *obj) {
 #endif
         pos = *(SPos *)&obj->x;
         /* Store the helper before reading the subtype for the animation. */
-        ((volatile Obj *)obj)->parent = func_800307AC(2, 1, &pos);
+        ((volatile Obj *)obj)->parent = Text_CreateDefault(2, 1, &pos);
         obj->anim = D_80130460[((volatile Obj *)obj)->subtype].anims[3];
         Anim_Step(obj, 0);
         obj->substate2++;
@@ -37,7 +37,7 @@ void func_80128E90(Obj *obj) {
             if (!D_8009C144) {
                 obj->substate2 = 3;
                 obj->timer = 200;
-                func_8001E220(0x38, 0, 0);
+                Audio_StartUncachedEntry(0x38, 0, 0);
             }
         }
         break;
@@ -217,7 +217,7 @@ void func_801295CC(Obj *obj) {
         break;
     case 1:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(2, 0, &pos);
+        obj->parent = Text_CreateDefault(2, 0, &pos);
         obj->anim = D_80130478[obj->subtype].anims[3];
         Anim_Step(obj, 0);
         obj->substate2++;
@@ -262,7 +262,7 @@ void func_801295CC(Obj *obj) {
             pos.x = 160;
             pos.y = -68;
             pos.z = 0;
-            func_80041754(0x36, 0, (s32)&pos);
+            Obj_SpawnVelMode0(0x36, 0, (s32)&pos);
             obj->timer = 120;
             obj->substate2++;
         }
@@ -403,8 +403,8 @@ void func_80129CC0(Obj *obj) {
             angle = g_Player.rot + offset->angle;
             angle &= 255;
         }
-        dx = func_8002296C(angle, offset->distance);
-        dy = func_8002293C(angle, offset->distance);
+        dx = Math_CosScale(angle, offset->distance);
+        dy = Math_SinScale(angle, offset->distance);
         g_Player.unk7A = dy;
         obj->xRef->h.i = g_Player.xRef->h.i + dx;
         obj->y.h.i = g_Player.y.h.i + dy;
@@ -566,8 +566,8 @@ void func_80129CC0(Obj *obj) {
             angle = g_Player.rot + offset->angle;
             angle &= 255;
         }
-        dx = func_8002296C(angle, offset->distance);
-        dy = func_8002293C(angle, offset->distance);
+        dx = Math_CosScale(angle, offset->distance);
+        dy = Math_SinScale(angle, offset->distance);
         obj->xRef->h.i = g_Player.xRef->h.i + dx;
         obj->y.h.i = g_Player.y.h.i + dy;
         obj->xRef2->h.i = g_Player.xRef2->h.i;
@@ -576,9 +576,9 @@ void func_80129CC0(Obj *obj) {
         if (g_Player.unk69) {
             g_Player.active = 3;
 #ifdef VERSION_JP
-            obj->parent = func_80030734(2, 9, 128, 108);
+            obj->parent = Text_CreateAtPos(2, 9, 128, 108);
 #else
-            obj->parent = func_80030734(2, 10, 128, 108);
+            obj->parent = Text_CreateAtPos(2, 10, 128, 108);
 #endif
             obj->substate2++;
         }
@@ -609,8 +609,8 @@ void func_80129CC0(Obj *obj) {
             angle = g_Player.rot + offset->angle;
             angle &= 255;
         }
-        dx = func_8002296C(angle, offset->distance);
-        dy = func_8002293C(angle, offset->distance);
+        dx = Math_CosScale(angle, offset->distance);
+        dy = Math_SinScale(angle, offset->distance);
         obj->xRef->h.i = g_Player.xRef->h.i + dx;
         obj->y.h.i = g_Player.y.h.i + dy;
         obj->xRef2->h.i = g_Player.xRef2->h.i;

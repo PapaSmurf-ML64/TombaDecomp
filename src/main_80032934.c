@@ -1,7 +1,7 @@
 #include "common.h"
-extern void func_800325C0(u8 *);
-void func_800327D8(u8 *);
-extern void func_80032374(u8 *);
+extern void Effect_FollowPlayerFade(u8 *);
+void Effect_FollowPlayerFade60(u8 *);
+extern void Effect_InitFromTable7D2E8(u8 *);
 
 #ifdef VERSION_JP
 typedef struct {
@@ -28,7 +28,7 @@ extern void func_80119894(void);
 #endif
 
 /* Move six variants around the player and adjust brightness as the timer runs down. */
-void func_80032934(Obj *o) {
+void Effect_OrbitSixAroundPlayer(Obj *o) {
     s16 y, z;
 
     switch (o->substate2) {
@@ -94,45 +94,45 @@ void func_80032934(Obj *o) {
             o->xRef2->h.i = g_Player.xRef2->h.i;
             break;
         case 5:
-            o->xRef->h.i = g_Player.xRef->h.i + func_8002296C(o->unk84, 8);
-            y = func_8002293C(o->unk84, 28) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 8);
+            y = Math_SinScale(o->unk84, 28) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = func_8002293C(o->unk84, 4) - 4;
+            z = Math_SinScale(o->unk84, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 6:
-            o->xRef->h.i = g_Player.xRef->h.i + func_8002296C(o->unk84, 16);
-            y = func_8002293C(o->unk84, 16) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 16);
+            y = Math_SinScale(o->unk84, 16) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = func_8002293C(o->unk84, 4) - 4;
+            z = Math_SinScale(o->unk84, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 7:
-            o->xRef->h.i = g_Player.xRef->h.i + func_8002296C(o->unk84, 24);
-            y = func_8002293C(o->unk84, 8) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 24);
+            y = Math_SinScale(o->unk84, 8) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = func_8002293C(o->unk84, 4) - 4;
+            z = Math_SinScale(o->unk84, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 8:
-            o->xRef->h.i = g_Player.xRef->h.i + func_8002296C(o->unk84, 4);
-            y = func_8002293C(o->unk84, 24) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 4);
+            y = Math_SinScale(o->unk84, 24) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = func_8002293C(o->unk84, 4) - 4;
+            z = Math_SinScale(o->unk84, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 9:
-            o->xRef->h.i = g_Player.xRef->h.i + func_8002296C(o->unk84, 20);
-            y = func_8002293C(o->unk84, 20) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 20);
+            y = Math_SinScale(o->unk84, 20) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = func_8002293C(o->unk84, 4) - 4;
+            z = Math_SinScale(o->unk84, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 10:
-            o->xRef->h.i = g_Player.xRef->h.i + func_8002296C(o->unk84, 28);
-            y = func_8002293C(o->unk84, 12) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 28);
+            y = Math_SinScale(o->unk84, 12) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = func_8002293C(o->unk84, 4) - 4;
+            z = Math_SinScale(o->unk84, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         }
@@ -142,7 +142,7 @@ void func_80032934(Obj *o) {
 }
 
 /* Place the three variants around the player with an increasing radius. */
-void func_80032DB4(Obj *o) {
+void Effect_ExpandThreeAroundPlayer(Obj *o) {
     s16 y;
 
     switch (o->substate2) {
@@ -172,15 +172,15 @@ void func_80032DB4(Obj *o) {
 #endif
         Anim_Tick(o);
         o->inView = g_Player.inView;
-        o->xRef->h.i = g_Player.xRef->h.i + func_8002296C(o->unk84, o->unk88);
+        o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, o->unk88);
         if (o->variant != 0) {
-            y = func_8002293C(o->unk84, 8) + 8;
+            y = Math_SinScale(o->unk84, 8) + 8;
             o->y.h.i = g_Player.y.h.i + y;
         } else {
-            y = func_8002293C(o->unk84, 8) + 24;
+            y = Math_SinScale(o->unk84, 8) + 24;
             o->y.h.i = g_Player.y.h.i + y;
         }
-        o->xRef2->h.i = g_Player.xRef2->h.i + func_8002293C(o->unk84, o->unk88);
+        o->xRef2->h.i = g_Player.xRef2->h.i + Math_SinScale(o->unk84, o->unk88);
         o->unk84 = (o->unk84 + 16) & 0xFF;
         o->unk88 += o->unk88 < 12;
         o->depth = g_Player.depth;
@@ -214,20 +214,20 @@ void func_80032DB4(Obj *o) {
 }
 
 /* Object state dispatch on +3 (0,1,2,9); outside state 9 plays sound 3 every 4th frame (D_1F8001F8 frame counter). */
-void func_8003301C(u8 *o) {
+void Effect_DispatchSubtypeWithSfx(u8 *o) {
     switch (o[3]) {
     case 0:
-        func_800325C0(o);
+        Effect_FollowPlayerFade(o);
         break;
     case 1:
-        func_80032934((Obj *)o);
+        Effect_OrbitSixAroundPlayer((Obj *)o);
         break;
     case 2:
-        func_80032DB4((Obj *)o);
+        Effect_ExpandThreeAroundPlayer((Obj *)o);
         break;
 #ifndef VERSION_JP
     case 9:
-        func_800327D8(o);
+        Effect_FollowPlayerFade60(o);
         break;
 #endif
     }
@@ -243,23 +243,23 @@ void func_8003301C(u8 *o) {
 }
 
 /* Run the actor handler in mode 0 or update the selected animation in mode 1. */
-void func_800330EC(Obj *o) {
+void Effect_UpdateMode0Or1(Obj *o) {
     Obj_DispatchIfVisible(o);
     switch (o->substate) {
     case 0:
         switch (o->subtype) {
         case 0:
-            func_800325C0((u8 *)o);
+            Effect_FollowPlayerFade((u8 *)o);
             break;
         case 1:
-            func_80032934(o);
+            Effect_OrbitSixAroundPlayer(o);
             break;
         case 2:
-            func_80032DB4(o);
+            Effect_ExpandThreeAroundPlayer(o);
             break;
 #ifndef VERSION_JP
         case 9:
-            func_800327D8((u8 *)o);
+            Effect_FollowPlayerFade60((u8 *)o);
             break;
 #endif
         }
@@ -303,8 +303,8 @@ void func_800330EC(Obj *o) {
     }
 }
 
-/* Object state machine on +4: 0 init (func_80032374), 1 run func_800330EC unless player class is 5, 2 advance, 3 free (Actor_FreeType3). */
-void func_800332CC(u8 *o) {
+/* Object state machine on +4: 0 init (Effect_InitFromTable7D2E8), 1 run Effect_UpdateMode0Or1 unless player class is 5, 2 advance, 3 free (Actor_FreeType3). */
+void Effect_UpdateType4E(u8 *o) {
     switch (o[4]) {
     case 0:
 #ifdef VERSION_JP
@@ -323,12 +323,12 @@ void func_800332CC(u8 *o) {
             obj->state++;
         }
 #else
-        func_80032374(o);
+        Effect_InitFromTable7D2E8(o);
 #endif
         break;
     case 1:
         if (*(u8 *)&g_Player != 5) {
-            func_800330EC((Obj *)o);
+            Effect_UpdateMode0Or1((Obj *)o);
         }
         break;
     case 2:
@@ -340,8 +340,8 @@ void func_800332CC(u8 *o) {
     }
 }
 
-/* Like func_80033404 but with the mode byte (+5) given by the caller. */
-void func_80033374(s32 id, s32 param, s32 mode) {
+/* Like Effect_SpawnType4EAtPlayer but with the mode byte (+5) given by the caller. */
+void Effect_SpawnType4EWithMode(s32 id, s32 param, s32 mode) {
     u8 *o = Actor_AllocType3();
     if (o != NULL) {
         o[0] = 1;
@@ -356,7 +356,7 @@ void func_80033374(s32 id, s32 param, s32 mode) {
 }
 
 /* Spawns an object of type 0x4E with id a0 and param a1 at the player's position (D_800A53A8..B0). */
-void func_80033404(s32 id, s32 param) {
+void Effect_SpawnType4EAtPlayer(s32 id, s32 param) {
     u8 *o = Actor_AllocType3();
     if (o != NULL) {
         o[0] = 1;
@@ -420,12 +420,12 @@ void Actor_SpawnGroups(s16 selector) {
 
 #ifndef VERSION_JP
 /* Empty stub. */
-void func_80033858(void) {
+void Stage_NopStub(void) {
 }
 #endif
 
 /* Dispatch on g_Stage (probably stage): 0 -> func_8011BB54, 3 -> func_80119894. */
-void func_80033860(void) {
+void Stage_DispatchHook0Or3(void) {
     if (g_Stage == 0) {
         func_8011BB54();
     } else if (g_Stage == 3) {

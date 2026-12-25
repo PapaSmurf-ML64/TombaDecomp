@@ -1,6 +1,6 @@
 #include "x14.h"
 
-s32 func_80052624(u8 *, u8 *);
+s32 Contact_TestBoxOverlapC(u8 *, u8 *);
 
 /* Reflect a 16-way direction at the screen margins and play a bounce sound. */
 u8 func_801189F4(Obj *obj, u8 direction) {
@@ -355,7 +355,7 @@ void func_80118EA8(Obj *obj) {
             obj->unkB0 = 64;
             obj->depth = -9;
             do {
-                func_8001F158(D_801249C8[g_Area]);
+                Movie_SeekAndStartCd(D_801249C8[g_Area]);
             } while (0);
         }
         break;
@@ -756,7 +756,7 @@ void func_8011A0C8(Obj *obj) {
             GteMatrix *matrix = (GteMatrix *)obj->pad48;
 
             init = &D_1F800000;
-            func_80024AEC(init);
+            Gte_CopyBaseCameraMatrix(init);
             offset.x = obj->unk30 >> 16;
             offset.y = obj->unk34 >> 16;
             offset.z = obj->unk38 >> 16;
@@ -806,7 +806,7 @@ void func_8011A22C(Obj *obj) {
             GteMatrix *matrix = (GteMatrix *)obj->pad48;
 
             init = &D_1F800000;
-            func_80024AEC(init);
+            Gte_CopyBaseCameraMatrix(init);
             offset.x = obj->unk30 >> 16;
             offset.y = obj->unk34 >> 16;
             offset.z = obj->unk38 >> 16;
@@ -905,7 +905,7 @@ void func_8011A38C(Obj *actor) {
         obj->state = next;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }
@@ -947,7 +947,7 @@ void func_8011A4B4(Obj *obj) {
     case 2:
         Anim_Tick(obj);
         if (!obj->unk69 && !(obj->dirFlags & 2)) {
-            func_80022618(obj, obj->dirFlags ^ 1);
+            Obj_MoveXByTable(obj, obj->dirFlags ^ 1);
         }
         obj->xRef->w += g_GameState.windX << 8;
         obj->y.w += g_GameState.windY << 8;
@@ -958,7 +958,7 @@ void func_8011A4B4(Obj *obj) {
             obj->unk9C = 2;
             obj->substate2++;
         }
-        if (func_80042F20(obj)) {
+        if (Coll_ClampOrProbeCeiling(obj)) {
             func_800EDEBC(obj, 58);
             obj->unk9C = 2;
             obj->velY2 = 0;
@@ -968,7 +968,7 @@ void func_8011A4B4(Obj *obj) {
     case 3:
         Anim_Tick(obj);
         if (!obj->unk69 && !(obj->dirFlags & 2)) {
-            func_80022618(obj, obj->dirFlags ^ 1);
+            Obj_MoveXByTable(obj, obj->dirFlags ^ 1);
         }
         obj->xRef->w += g_GameState.windX << 8;
         obj->y.w += g_GameState.windY << 8;
@@ -976,7 +976,7 @@ void func_8011A4B4(Obj *obj) {
         if ((obj->velY2 += 64) > 1664) {
             obj->velY2 = 1664;
         }
-        if (obj->unk69 || func_800431CC(obj, 0, 0)) {
+        if (obj->unk69 || Coll_ProbeGroundThreePoints(obj, 0, 0)) {
             func_800EE1F0(obj);
             func_800EDEBC(obj, 0);
             obj->state = 1;
@@ -1040,7 +1040,7 @@ void func_8011A7C0(Obj *obj) {
             obj->dirFlags = 0;
         }
 #else
-        func_80042F20(obj);
+        Coll_ClampOrProbeCeiling(obj);
         if (g_PadHeld[0] & 0x80) {
             obj->dirFlags = 1;
         }
@@ -1226,9 +1226,9 @@ void func_8011AB74(Obj *obj) {
             ((u16 *)&quad->uv1)[1] += obj->unk1E;
             if (obj->unkD & 1) ((u16 *)&quad->uv0)[1] = obj->unk8;
             if (obj->unkB) {
-                func_80045C00(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
+                Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
             } else {
-                func_80045BA4(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
+                Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
             }
             sp_NextPrim += sizeof(*quad);
         }
@@ -1328,9 +1328,9 @@ void func_8011B350(Obj *obj) {
             if (obj->unkD & 1) ((u16 *)&quad->uv0)[1] = obj->unk8;
             quad->r = quad->g = quad->b = *(u8 *)&obj->velX2;
             if (obj->unkB) {
-                failed = func_80045C00(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
+                failed = Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
             } else {
-                failed = func_80045BA4(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
+                failed = Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
             }
             if (!failed) sp_NextPrim += sizeof(*quad);
         }
@@ -1342,10 +1342,10 @@ void func_8011B350(Obj *obj) {
 /* Start the hit reaction and orient the first object toward the second. */
 void func_8011BB50(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
-    if (!(obj->active & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+    if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (obj->unkAC != 2 && !(obj->active & 2) &&
-        (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
 #endif
         s32 otherX, x;
 
@@ -1356,7 +1356,7 @@ void func_8011BB50(Obj *obj, Obj *other) {
         obj->substate = 0;
         obj->substate2 = 0;
         obj->dirFlags = x < otherX;
-        func_800505B0((u8 *)obj, 2);
+        Contact_DecTimer98((u8 *)obj, 2);
         D_1F80019E = 0;
     }
 }
@@ -1364,10 +1364,10 @@ void func_8011BB50(Obj *obj, Obj *other) {
 /* Apply the hit reaction to the object selected by the second object’s subtype. */
 void func_8011BC04(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
-    if (!(obj->active & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+    if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (obj->unkAC != 2 && !(obj->active & 2) &&
-        (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
 #endif
         if (other->subtype == 1) {
             other->active = 2;
@@ -1384,7 +1384,7 @@ void func_8011BC04(Obj *obj, Obj *other) {
             obj->substate = 0;
             obj->substate2 = 0;
             obj->dirFlags = x < otherX;
-            func_800505B0((u8 *)obj, 1);
+            Contact_DecTimer98((u8 *)obj, 1);
         }
         D_1F80019E = 0;
     }
@@ -1393,7 +1393,7 @@ void func_8011BC04(Obj *obj, Obj *other) {
 /* Gate the directional hit response on the game state flag. */
 void func_8011BCE0(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
-    if (!(obj->active & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+    if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
         s32 otherX, x;
 
         obj->active = 2;
@@ -1403,13 +1403,13 @@ void func_8011BCE0(Obj *obj, Obj *other) {
         obj->substate = 0;
         obj->substate2 = 0;
         obj->dirFlags = x < otherX;
-        func_800505B0((u8 *)obj, 2);
+        Contact_DecTimer98((u8 *)obj, 2);
         D_1F80019E = 0;
     }
 #else
     if (!D_8009BCA7) {
         if (obj->unkAC != 2 && !(obj->active & 2) &&
-            (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+            (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
             s32 otherX, x;
 
             obj->active = 2;
@@ -1419,7 +1419,7 @@ void func_8011BCE0(Obj *obj, Obj *other) {
             obj->substate = 0;
             obj->substate2 = 0;
             obj->dirFlags = x < otherX;
-            func_800505B0((u8 *)obj, 2);
+            Contact_DecTimer98((u8 *)obj, 2);
             D_1F80019E = 0;
         }
     }
@@ -1429,10 +1429,10 @@ void func_8011BCE0(Obj *obj, Obj *other) {
 /* Apply the area-specific contact reaction and reset the second object. */
 void func_8011BDA4(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
-    if (!(obj->active & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+    if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (obj->unkAC != 2 && !(obj->active & 2) &&
-        (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
 #endif
         if (g_Area == 7) {
             s32 otherX, x;
@@ -1444,7 +1444,7 @@ void func_8011BDA4(Obj *obj, Obj *other) {
             obj->substate = 0;
             obj->substate2 = 0;
             obj->dirFlags = x < otherX;
-            func_800505B0((u8 *)obj, 1);
+            Contact_DecTimer98((u8 *)obj, 1);
         } else {
             if (obj->xRef->h.i > other->xRef->h.i) {
                 obj->dirFlags = 1;
@@ -1468,20 +1468,20 @@ void func_8011BDA4(Obj *obj, Obj *other) {
 
 /* On overlap, run the contact reaction and reset the second object's state if hit. */
 void func_8011BEE4(u8 *a, u8 *b) {
-    if ((s16)func_80052624(a, b) >= 0) {
-        if (func_80050BBC(a, b)) {
+    if ((s16)Contact_TestBoxOverlapC(a, b) >= 0) {
+        if (Contact_ApplyReactionWithSfx(a, b)) {
             Obj *obj = (Obj *)b;
             obj->active = 2;
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800322A4(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            Effect_SpawnType32(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         }
         D_1F80019E = 0;
     }
 }
 
-s16 func_80044620(u8 *, s16, s16);
+s16 Coll_ProbeSideB(u8 *, s16, s16);
 
 /* Select the contact test by area and subtype, then apply the hit reaction. */
 void func_8011BF60(Obj *obj, Obj *other) {
@@ -1491,20 +1491,20 @@ void func_8011BF60(Obj *obj, Obj *other) {
     if (obj->unkAC != 2 && !(obj->active & 2)) {
 #endif
         if (other->subtype == 1 && g_Area != 7) {
-            if (func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk70) &&
+            if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk70) &&
                 (s16)D_1F800284 == ((*(s16 *)&other->unkAC + 1) & 3)) {
                 obj->active = 2;
                 obj->state = 2;
                 obj->substate = 0;
                 obj->substate2 = 0;
                 obj->dirFlags &= 1;
-                func_800505B0((u8 *)obj, 1);
+                Contact_DecTimer98((u8 *)obj, 1);
                 D_1F80019E = 0;
             }
 #ifdef VERSION_JP
-        } else if ((s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+        } else if ((s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
-        } else if ((s16)func_80050FE0((u8 *)obj, (u8 *)other) && !D_1F8001A4) {
+        } else if ((s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && !D_1F8001A4) {
 #endif
             s32 otherX, x;
 
@@ -1515,7 +1515,7 @@ void func_8011BF60(Obj *obj, Obj *other) {
             obj->substate = 0;
             obj->substate2 = 0;
             obj->dirFlags = x < otherX;
-            func_800505B0((u8 *)obj, 3);
+            Contact_DecTimer98((u8 *)obj, 3);
             D_1F80019E = 0;
         }
     }
@@ -1525,10 +1525,10 @@ void func_8011BF60(Obj *obj, Obj *other) {
 /* Choose the scripted or normal reaction after contact. */
 void func_8011C0B0(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
-    if (!(obj->active & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+    if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (D_1F8001A4 == 0 && obj->unkAC != 2 && !(obj->active & 2) &&
-        (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #endif
         if (obj->unkAC >= 2) {
             u8 active = 2;
@@ -1538,7 +1538,7 @@ void func_8011C0B0(Obj *obj, Obj *other) {
             obj->state = active;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800505B0((u8 *)obj, 1);
+            Contact_DecTimer98((u8 *)obj, 1);
         } else {
             obj->unkAC = 0;
             other->active = 2;
@@ -1560,7 +1560,7 @@ void func_8011C1A8(u8 *a, u8 *b) {
     Obj *other = (Obj *)b;
 
 #ifdef VERSION_JP
-    if (!(obj->active & 2) && other->subtype && (s16)func_80050FE0(a, b)) {
+    if (!(obj->active & 2) && other->subtype && (s16)Contact_TestBoxOverlapA(a, b)) {
         other->unk69 = 1;
         other->active = 2;
         other->state = 2;
@@ -1572,14 +1572,14 @@ void func_8011C1A8(u8 *a, u8 *b) {
         obj->substate = 0;
         obj->substate2 = 0;
         if (other->subtype == 1) {
-            func_800505B0(a, 2);
+            Contact_DecTimer98(a, 2);
         } else {
-            func_800505B0(a, 1);
+            Contact_DecTimer98(a, 1);
         }
         D_1F80019E = 0;
     }
 #else
-    if (obj->unkAC != 2 && !(obj->active & 2) && other->subtype && (s16)func_80050FE0(a, b)) {
+    if (obj->unkAC != 2 && !(obj->active & 2) && other->subtype && (s16)Contact_TestBoxOverlapA(a, b)) {
         other->unk69 = 1;
         other->active = 2;
         other->state = 2;
@@ -1591,7 +1591,7 @@ void func_8011C1A8(u8 *a, u8 *b) {
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800505B0(a, 1);
+            Contact_DecTimer98(a, 1);
             D_1F80019E = 0;
         }
     }
@@ -1601,10 +1601,10 @@ void func_8011C1A8(u8 *a, u8 *b) {
 /* Start the hit reaction and reset both objects’ substates. */
 void func_8011C270(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
-    if (!(obj->active & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+    if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (obj->unkAC != 2 && !(obj->active & 2) &&
-        (s16)func_80050FE0((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
 #endif
         s32 otherX, x;
 
@@ -1615,7 +1615,7 @@ void func_8011C270(Obj *obj, Obj *other) {
         obj->substate = 0;
         obj->substate2 = 0;
         obj->dirFlags = x < otherX;
-        func_800505B0((u8 *)obj, 2);
+        Contact_DecTimer98((u8 *)obj, 2);
         other->active = 2;
         other->state = 2;
         other->substate = 0;
@@ -1626,8 +1626,8 @@ void func_8011C270(Obj *obj, Obj *other) {
 
 /* Run the hit reaction and clear the scratch counter on overlap. */
 void func_8011C334(u8 *a, u8 *b) {
-    if ((s16)func_80052624(a, b) >= 0) {
-        func_800508E4(a, b);
+    if ((s16)Contact_TestBoxOverlapC(a, b) >= 0) {
+        Contact_ApplyResponseA(a, b);
         D_1F80019E = 0;
     }
 }
@@ -1635,10 +1635,10 @@ void func_8011C334(u8 *a, u8 *b) {
 /* Choose the contact reaction and clear the script state before dispatch. */
 void func_8011C384(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
-    if (!(obj->active & 2) && (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+    if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (D_1F8001A4 == 0 && obj->unkAC != 2 && !(obj->active & 2) &&
-        (s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #endif
         if (obj->unkAC >= 2) {
             u8 active = 2;
@@ -1648,7 +1648,7 @@ void func_8011C384(Obj *obj, Obj *other) {
             obj->state = active;
             obj->substate = 0;
             obj->substate2 = 0;
-            func_800505B0((u8 *)obj, 1);
+            Contact_DecTimer98((u8 *)obj, 1);
         } else {
             other->active = 2;
             other->scriptControl = 1;
@@ -1665,7 +1665,7 @@ void func_8011C384(Obj *obj, Obj *other) {
 
 /* Link the second object or select a contact reaction by mode and relative X. */
 void func_8011C47C(Obj *obj, Obj *other) {
-    s16 hit = func_80051604(obj, other);
+    s16 hit = Contact_ClassifyWithMargin(obj, other);
 
     if (hit == -1) return;
     switch (obj->unkAC) {
@@ -1700,7 +1700,7 @@ void func_8011C47C(Obj *obj, Obj *other) {
             obj->substate = 0;
             obj->substate2 = 0;
             obj->dirFlags = x < otherX;
-            func_800505B0((u8 *)obj, 1);
+            Contact_DecTimer98((u8 *)obj, 1);
         }
         break;
     case 2:
@@ -1722,8 +1722,8 @@ void func_8011C47C(Obj *obj, Obj *other) {
 
 /* Reset the second object on contact and spawn an effect for type 10. */
 void func_8011C620(Obj *obj, Obj *other) {
-    if ((s16)func_800526E4((u8 *)obj, (u8 *)other) != -1) {
-        func_800508E4((u8 *)obj, (u8 *)other);
+    if ((s16)Contact_TestBoxOverlapMirrored((u8 *)obj, (u8 *)other) != -1) {
+        Contact_ApplyResponseA((u8 *)obj, (u8 *)other);
         if (obj->type == 10) {
             Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         }
@@ -1738,7 +1738,7 @@ void func_8011C620(Obj *obj, Obj *other) {
 
 /* Select the contact response from the objects' relative horizontal positions. */
 void func_8011C6B4(Obj *obj, Obj *other) {
-    s16 hit = func_80051284(obj, other);
+    s16 hit = Contact_SeparateMinAxis(obj, other);
 
     if (hit && hit == 1) {
         if (obj->xRef->h.i > other->xRef->h.i) {
@@ -1807,7 +1807,7 @@ void func_8011C840(Obj *obj, Obj *other) {
     obj->state = 2;
     obj->substate = 0;
     obj->substate2 = 0;
-    func_800322A4(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+    Effect_SpawnType32(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 }
 
 
@@ -1828,7 +1828,7 @@ s32 func_8011C948(Obj *obj) {
             return 1;
         }
     }
-    return func_80043AB0((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A) != 0;
+    return Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A) != 0;
 }
 
 /* Clamp at the outer bounds, probe ahead, then check 18 units below the object. */
@@ -1848,8 +1848,8 @@ s32 func_8011CA00(Obj *obj) {
             return 1;
         }
     }
-    if (!func_80043AB0((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->dirFlags & 1)) {
-        return func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 18) != 0;
+    if (!Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->dirFlags & 1)) {
+        return Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 18) != 0;
     }
     return 1;
 }
@@ -1860,7 +1860,7 @@ s32 func_8011CAF4(Obj *obj) {
         obj->unk69 = 0;
         return 1;
     }
-    if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 18)) {
+    if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 18)) {
         obj->unk69 = 0;
         return 1;
     }
@@ -1871,8 +1871,8 @@ s32 func_8011CAF4(Obj *obj) {
 #endif
         return 1;
     }
-    if (!func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i, 1)) {
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i, 0);
+    if (!Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i, 1)) {
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i, 0);
     }
     return 0;
 }
@@ -2173,7 +2173,7 @@ void func_8011CFA0(Obj *obj) {
             func_80116FA0(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             obj->timer = 60;
 #endif
-            func_80022474(obj);
+            Obj_SetFacingByX(obj);
         }
         break;
     case 5:
@@ -2244,7 +2244,7 @@ void func_8011D534(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->rot = 0;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         if (!*(u16 *)&obj->unkC6) {
             if (obj->animSelect < 1800) {
                 table = D_8012500C;
@@ -2348,7 +2348,7 @@ void func_8011D894(Obj *obj) {
     }
     switch (obj->substate2) {
     case 0:
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         if (obj->animSelect < 1800) {
             table = D_8012500C;
         } else if (obj->animSelect < 3600) {
@@ -2419,7 +2419,7 @@ void func_8011DAB0(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        func_80022618(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->unk7A);
         func_8011C948(obj);
         obj->velY += 48;
         obj->y.w += obj->velY << 8;
@@ -2435,7 +2435,7 @@ void func_8011DAB0(Obj *obj) {
             obj->velY = 1024;
         }
         obj->y.w += obj->velY << 8;
-        func_80022618(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->unk7A);
         func_8011C948(obj);
         if (func_8011CAF4(obj)) {
             obj->unk9C = 1;
@@ -2641,7 +2641,7 @@ void func_8011DE4C(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             g_Player.dirFlags = playerX < x;
-            func_800505B0((u8 *)player, 1);
+            Contact_DecTimer98((u8 *)player, 1);
         }
         break;
     case 6:
@@ -2702,7 +2702,7 @@ void func_8011E194(Obj *obj) {
             obj->y.w += 0x48000;
             hit = func_8011CAF4(obj);
         } else {
-            func_80022684(obj);
+            Obj_MoveXByFacingTable(obj);
             hit = func_8011CA00(obj);
         }
         if (hit) {
@@ -2737,7 +2737,7 @@ void func_8011E194(Obj *obj) {
         } else {
             obj->rot = (obj->rot - 20) & 255;
         }
-        func_80022618(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->unk7A);
         func_8011C948(obj);
         if ((obj->velY += 64) > 1024) obj->velY = 1024;
         obj->y.w += obj->velY << 8;
@@ -2799,7 +2799,7 @@ void func_8011E55C(Obj *obj) {
     Anim_Tick(obj);
     switch (obj->substate2) {
     case 0:
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         D_8009BCA7 = 1;
         /* Keep the timer store ahead of the area lookup. */
         do {
@@ -2837,7 +2837,7 @@ void func_8011E55C(Obj *obj) {
         break;
     case 2:
         pos = *(SPos *)&obj->x;
-        *(Obj **)((u8 *)obj + 0xA0) = func_800307AC(2, D_80125164[g_Area], &pos);
+        *(Obj **)((u8 *)obj + 0xA0) = Text_CreateDefault(2, D_80125164[g_Area], &pos);
         obj->substate2++;
         break;
     case 3:
@@ -2891,7 +2891,7 @@ void func_8011E824(Obj *obj) {
     case 0:
         switch (obj->substate) {
         case 0:
-            func_80022474(obj);
+            Obj_SetFacingByX(obj);
             func_8011CD14(obj);
             if (!obj->subtype) {
                 {

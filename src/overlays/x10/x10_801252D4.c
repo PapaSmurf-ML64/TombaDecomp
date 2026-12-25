@@ -21,14 +21,14 @@ void func_801252D4(Obj *obj) {
 #ifdef VERSION_JP
         D_8009BCA6 = 1;
 #endif
-        func_8001E31C(0x7E, 0);
+        Audio_InvalidateAndRestart(0x7E, 0);
         obj->timer = 300;
         obj->substate2++;
         break;
     case 2:
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(5, 6, &pos);
+            obj->parent = Text_CreateDefault(5, 6, &pos);
             obj->anim = D_8012E6DC[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             for (i = 0; i < 10; i++) {
@@ -42,7 +42,7 @@ void func_801252D4(Obj *obj) {
             obj->parent->state = 3;
             Inventory_Add(0x2C, 1, 1);
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(5, 7, &pos);
+            obj->parent = Text_CreateDefault(5, 7, &pos);
             obj->substate2++;
         }
         break;
@@ -58,7 +58,7 @@ void func_801252D4(Obj *obj) {
     case 5:
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(5, 8, &pos);
+            obj->parent = Text_CreateDefault(5, 8, &pos);
             subtype = obj->subtype;
             goto talkAnim;
         }
@@ -69,7 +69,7 @@ void func_801252D4(Obj *obj) {
             Inventory_Add(0x95, 1, 1);
             obj->anim = D_8012E6DC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            func_8001E220(0x9C, 0, 0);
+            Audio_StartUncachedEntry(0x9C, 0, 0);
             obj->timer = 300;
             obj->substate2++;
         }
@@ -88,7 +88,7 @@ void func_801252D4(Obj *obj) {
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(5, 9, &pos);
+            obj->parent = Text_CreateDefault(5, 9, &pos);
             subtype = obj->subtype;
 #else
             SPos *posPtr;
@@ -107,7 +107,7 @@ void func_801252D4(Obj *obj) {
             }
             /* Single-pass loop keeps the dialogue handle store ahead of the subtype load. */
             do {
-                obj->parent = func_800307AC(5, 9, posPtr);
+                obj->parent = Text_CreateDefault(5, 9, posPtr);
             } while (0);
             subtype = obj->subtype;
 #endif
@@ -179,7 +179,7 @@ void func_801257D4(Obj *obj) {
 #endif
     case 2:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(5, 10, &pos);
+        obj->parent = Text_CreateDefault(5, 10, &pos);
         obj->anim = D_8012E6DC[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
@@ -187,7 +187,7 @@ void func_801257D4(Obj *obj) {
     case 3:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            func_8001E220(0x7F, 0, 0);
+            Audio_StartUncachedEntry(0x7F, 0, 0);
             obj->timer = 300;
             obj->substate2++;
         }
@@ -200,7 +200,7 @@ void func_801257D4(Obj *obj) {
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(5, 11, &pos);
+            obj->parent = Text_CreateDefault(5, 11, &pos);
             obj->anim = D_8012E6DC[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2 = 15;
@@ -218,7 +218,7 @@ void func_801257D4(Obj *obj) {
 #endif
     case 7:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(5, 12, &pos);
+        obj->parent = Text_CreateDefault(5, 12, &pos);
         obj->anim = D_8012E6DC[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
@@ -232,7 +232,7 @@ void func_801257D4(Obj *obj) {
             Inventory_Remove(0x5F, 1);
             Inventory_Remove(0x73, 1);
             Inventory_Add(0x60, 1, 1);
-            func_8001E31C(0x7F, 1);
+            Audio_InvalidateAndRestart(0x7F, 1);
             obj->timer = 300;
             obj->substate2++;
         }
@@ -240,7 +240,7 @@ void func_801257D4(Obj *obj) {
     case 9:
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(5, 13, &pos);
+            obj->parent = Text_CreateDefault(5, 13, &pos);
             obj->anim = D_8012E6DC[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
@@ -287,7 +287,7 @@ void func_801257D4(Obj *obj) {
     case 13:
     lastDialogue:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(5, 14, &pos);
+        obj->parent = Text_CreateDefault(5, 14, &pos);
         obj->anim = D_8012E6DC[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2 = 15;
@@ -342,7 +342,7 @@ void func_80125BF4(Obj *obj) {
         break;
     case 2:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(5, 0, &pos);
+        obj->parent = Text_CreateDefault(5, 0, &pos);
         obj->anim = D_8012E6DC[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
@@ -352,7 +352,7 @@ void func_80125BF4(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = D_8012E6DC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            func_8001E31C(0x76, 0);
+            Audio_InvalidateAndRestart(0x76, 0);
             obj->timer = 300;
             obj->substate2++;
         }
@@ -360,7 +360,7 @@ void func_80125BF4(Obj *obj) {
     case 4:
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(5, 1, &pos);
+            obj->parent = Text_CreateDefault(5, 1, &pos);
             obj->anim = D_8012E6DC[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
@@ -371,7 +371,7 @@ void func_80125BF4(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = D_8012E6DC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            func_8001E220(0x7E, 0, 0);
+            Audio_StartUncachedEntry(0x7E, 0, 0);
             obj->timer = 300;
             obj->substate2++;
         }
@@ -379,7 +379,7 @@ void func_80125BF4(Obj *obj) {
     case 6:
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(5, 2, &pos);
+            obj->parent = Text_CreateDefault(5, 2, &pos);
             obj->anim = D_8012E6DC[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
@@ -395,7 +395,7 @@ void func_80125BF4(Obj *obj) {
         break;
     case 8:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(5, 3, &pos);
+        obj->parent = Text_CreateDefault(5, 3, &pos);
         obj->anim = D_8012E6DC[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
@@ -411,7 +411,7 @@ void func_80125BF4(Obj *obj) {
         break;
     case 15:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(5, 4, &pos);
+        obj->parent = Text_CreateDefault(5, 4, &pos);
         obj->anim = D_8012E6DC[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
@@ -422,11 +422,11 @@ void func_80125BF4(Obj *obj) {
             obj->anim = D_8012E6DC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
 #ifdef VERSION_JP
-            func_8001E220(0x74, 0, 0);
+            Audio_StartUncachedEntry(0x74, 0, 0);
             obj->timer = 300;
 #else
             if (!D_8009C180) {
-                func_8001E220(0x74, 0, 0);
+                Audio_StartUncachedEntry(0x74, 0, 0);
                 obj->timer = 300;
             } else {
                 obj->timer = 1;
@@ -444,7 +444,7 @@ void func_80125BF4(Obj *obj) {
         break;
     case 18:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(5, 5, &pos);
+        obj->parent = Text_CreateDefault(5, 5, &pos);
         obj->anim = D_8012E6DC[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;

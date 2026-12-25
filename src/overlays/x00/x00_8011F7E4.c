@@ -31,7 +31,7 @@ typedef struct {
     ((X00Model *)obj)->target = target; \
     ((X00Model *)obj)->work = D_800E3188; \
     ((X00Model *)obj)->current = D_800E3188; \
-    func_80028638(source, ((X00Model *)obj)->work); \
+    Model_CopyVertexBlocks(source, ((X00Model *)obj)->work); \
 }
 
 /* Blend three model pairs, overshoot the last, then restore the first model. */
@@ -75,7 +75,7 @@ s32 func_8011F7E4(Obj *obj) {
         }
     blend:
         ((X00Model *)obj)->amount = obj->velY;
-        func_80028638(((X00Model *)obj)->source, ((X00Model *)obj)->work);
+        Model_CopyVertexBlocks(((X00Model *)obj)->source, ((X00Model *)obj)->work);
         Model_ApplyVertexDeltas(((X00Model *)obj)->work, ((X00Model *)obj)->target, ((X00Model *)obj)->amount);
         break;
     case 8:
@@ -251,7 +251,7 @@ void func_8011FF1C(Obj *obj) {
         obj->velX2 = (s16)obj->unkB6 >> 1;
         obj->xRef->w += (s16)obj->unkB6 << 8;
         obj->y.h.i += 2;
-        func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
+        Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
         obj->unk84 = (-D_1F80027E << 6) & 0xFFF;
         D_800A53D8[1] = obj->xRef->h.i;
         g_PlayerY = obj->y.h.i - 8;
@@ -308,7 +308,7 @@ void func_80120054(Obj *obj) {
             obj->unkA = 21;
             *(s32 *)((u8 *)obj + 0xA0) = 0;
             matrix = (GteMatrix *)obj->pad48;
-            func_80024AEC(matrix);
+            Gte_CopyBaseCameraMatrix(matrix);
             angles.x = obj->unk84;
             angles.y = obj->unk88;
             angles.z = obj->rot;
@@ -320,7 +320,7 @@ void func_80120054(Obj *obj) {
             obj->unkA = 21;
             obj->unkA4 = 0;
             rotation = &D_1F800000;
-            func_80024AEC(rotation);
+            Gte_CopyBaseCameraMatrix(rotation);
             angles.x = obj->unk30 >> 16;
             angles.y = obj->unk34 >> 16;
             angles.z = obj->unk38 >> 16;
@@ -342,7 +342,7 @@ void func_80120054(Obj *obj) {
 
             obj->unkA = 21;
             rotation = &D_1F800000;
-            func_80024AEC(rotation);
+            Gte_CopyBaseCameraMatrix(rotation);
             rotation = &D_1F800000;
             RotMatrixX(parent->velX, rotation);
             rotation = &D_1F800000;
@@ -368,7 +368,7 @@ void func_80120054(Obj *obj) {
 
             obj->unkA = 21;
             rotation = &D_1F800000;
-            func_80024AEC(rotation);
+            Gte_CopyBaseCameraMatrix(rotation);
             rotation = &D_1F800000;
             RotMatrixX(parent->velX, rotation);
             angles.x = obj->unk30 >> 16;
@@ -404,7 +404,7 @@ void func_80120054(Obj *obj) {
             case 0:
                 func_8011FF1C(obj);
                 matrix = (GteMatrix *)obj->pad48;
-                func_80024AEC(matrix);
+                Gte_CopyBaseCameraMatrix(matrix);
                 angles.x = obj->unk84;
                 angles.y = obj->unk88;
                 angles.z = obj->rot;
@@ -414,7 +414,7 @@ void func_80120054(Obj *obj) {
                 Obj *parent = obj->parent;
 
                 rotation = &D_1F800000;
-                func_80024AEC(rotation);
+                Gte_CopyBaseCameraMatrix(rotation);
                 angles.x = obj->unk30 >> 16;
                 angles.y = obj->unk34 >> 16;
                 angles.z = obj->unk38 >> 16;
@@ -435,7 +435,7 @@ void func_80120054(Obj *obj) {
                 Obj *parent = obj->parent;
 
                 rotation = &D_1F800000;
-                func_80024AEC(rotation);
+                Gte_CopyBaseCameraMatrix(rotation);
                 rotation = &D_1F800000;
                 RotMatrixX(parent->velX, rotation);
                 rotation = &D_1F800000;
@@ -460,7 +460,7 @@ void func_80120054(Obj *obj) {
                 Obj *parent = obj->parent;
 
                 rotation = &D_1F800000;
-                func_80024AEC(rotation);
+                Gte_CopyBaseCameraMatrix(rotation);
                 rotation = &D_1F800000;
                 RotMatrixX(parent->velX, rotation);
                 angles.x = obj->unk30 >> 16;
@@ -695,9 +695,9 @@ void func_80120A6C(Obj *obj) {
     case 3:
         if (!obj->variant) {
             if (obj->animSelect == 120) {
-                func_80042104(D_801380B0, (s16 *)&obj->x, 32, -1024, (u8 *)obj);
+                Obj_SpawnClass4Kind9(D_801380B0, (s16 *)&obj->x, 32, -1024, (u8 *)obj);
             } else if (obj->animSelect == 90) {
-                func_80042104(D_801380B0, (s16 *)&obj->x, -32, -1024, (u8 *)obj);
+                Obj_SpawnClass4Kind9(D_801380B0, (s16 *)&obj->x, -32, -1024, (u8 *)obj);
             }
         }
         if (--obj->animSelect == 0xFFFF) {
@@ -746,10 +746,10 @@ void func_80120BC0(Obj *obj) {
                 break;
             case 1:
                 if ((u32)D_8009BCD4 < 50000) {
-                    func_8001E220(16, 0, 0);
+                    Audio_StartUncachedEntry(16, 0, 0);
                     obj->substate--;
                 } else {
-                    func_8001E31C(16, 0);
+                    Audio_InvalidateAndRestart(16, 0);
                     obj->state = 2;
                     obj->substate = 0;
                     if (!obj->variant) func_80120E30((X00PartController *)obj);

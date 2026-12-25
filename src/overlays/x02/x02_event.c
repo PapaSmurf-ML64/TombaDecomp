@@ -79,7 +79,7 @@ void func_801187FC(Obj *obj) {
 }
 
 extern u8 D_8009C34C;
-extern void func_80041754(s16, s16, s32);
+extern void Obj_SpawnVelMode0(s16, s16, s32);
 
 /* Spawn object 0x5F when the progress and event flags allow it. */
 #ifdef VERSION_JP
@@ -91,7 +91,7 @@ void func_80118A60(Obj *obj) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
-        func_80041754(0x5F, 0, (s32)&pos);
+        Obj_SpawnVelMode0(0x5F, 0, (s32)&pos);
         spawned = 1;
     }
     if (!spawned) {
@@ -106,7 +106,7 @@ void func_80118A60(void) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
-        func_80041754(0x5F, 0, (s32)&pos);
+        Obj_SpawnVelMode0(0x5F, 0, (s32)&pos);
     }
 }
 #endif
@@ -138,7 +138,7 @@ void func_80118AD8(Obj *obj) {
     }
     case 1:
         obj->unk8 = 200;
-        func_8001E31C(0x27, 0);
+        Audio_InvalidateAndRestart(0x27, 0);
         obj->substate2++;
         break;
     case 2:
@@ -179,7 +179,7 @@ void func_80118C64(Obj *obj) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
-                func_80041754(0x5F, 0, (s32)&pos);
+                Obj_SpawnVelMode0(0x5F, 0, (s32)&pos);
                 spawned = 1;
             }
             if (!spawned) {
@@ -190,7 +190,7 @@ void func_80118C64(Obj *obj) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
-                func_80041754(0x5F, 0, (s32)&pos);
+                Obj_SpawnVelMode0(0x5F, 0, (s32)&pos);
             }
 #endif
         }

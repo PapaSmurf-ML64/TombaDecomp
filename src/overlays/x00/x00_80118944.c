@@ -104,7 +104,7 @@ void func_80118944(Obj *obj) {
     case 2:
         if (obj->subtype == 0 || obj->subtype == 6) {
             Inventory_Remove(4, 1);
-            func_8002059C(MOTION(obj)->sound);
+            Sound_SendCommand1000(MOTION(obj)->sound);
         }
         obj->state++;
         break;
@@ -120,9 +120,9 @@ void func_80118BB4(Obj *obj) {
     X00Motion *motion = MOTION(obj);
 
     *(X00Position *)&obj->x = *(X00Position *)&parent->x;
-    obj->xRef->w += func_8002299C(motion->phase[0], motion->radius[0]) << 16;
-    obj->y.w += func_800229CC(motion->phase[1], motion->radius[1]) << 16;
-    obj->xRef2->w += func_800229CC(motion->phase[2], motion->radius[2]) << 16;
+    obj->xRef->w += Math_SinTableScale(motion->phase[0], motion->radius[0]) << 16;
+    obj->y.w += Math_CosScale2(motion->phase[1], motion->radius[1]) << 16;
+    obj->xRef2->w += Math_CosScale2(motion->phase[2], motion->radius[2]) << 16;
     motion->phase[0] = (motion->phase[0] + motion->step[0]) & 0xFF;
     motion->phase[1] = (motion->phase[1] + motion->step[1]) & 0xFF;
     motion->phase[2] = (motion->phase[2] + motion->step[2]) & 0xFF;
@@ -266,7 +266,7 @@ void func_80118CD8(Obj *obj) {
             *(X00Position *)&obj->unk30 = *(X00Position *)&D_1F800168;
             obj->scale -= 32;
             if (--MOTION(obj)->timer == 0) {
-                func_8002059C(MOTION(obj)->sound);
+                Sound_SendCommand1000(MOTION(obj)->sound);
                 obj->substate = 5;
             }
             break;
@@ -302,9 +302,9 @@ void func_80118CD8(Obj *obj) {
         obj->xRef2->w = parent->unk38;
         obj->scale = parent->scale;
     }
-    obj->xRef->w += func_8002299C(MOTION(obj)->phase[0], MOTION(obj)->radius[0]) << 16;
-    obj->y.w += func_800229CC(MOTION(obj)->phase[1], MOTION(obj)->radius[1]) << 16;
-    obj->xRef2->w += func_800229CC(MOTION(obj)->phase[2], MOTION(obj)->radius[2]) << 16;
+    obj->xRef->w += Math_SinTableScale(MOTION(obj)->phase[0], MOTION(obj)->radius[0]) << 16;
+    obj->y.w += Math_CosScale2(MOTION(obj)->phase[1], MOTION(obj)->radius[1]) << 16;
+    obj->xRef2->w += Math_CosScale2(MOTION(obj)->phase[2], MOTION(obj)->radius[2]) << 16;
 }
 
 extern void *D_8013A4FC, *D_8013A500[];

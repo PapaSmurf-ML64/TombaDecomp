@@ -11,7 +11,7 @@ Functions are listed in address order.
 |---|---|---|
 | 8002EBC4 | Update the variant-0 sprite relative to its parent. | matched |
 | 8002ED1C | Select the variant-1 sprite animation and place it relative to the player. | matched |
-| 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run Obj_DispatchIfVisible then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. | matched |
+| 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. | matched |
 | 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. | matched |
 | 8002F138 | If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
 | 8002F220 | Maintain the player-aligned sprite and select its height. | matched |
@@ -22,7 +22,7 @@ Functions are listed in address order.
 | 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. Proposed name: `Player_RunTypeRoutine`. | matched |
 | 8002FA24 | Process the timed text command stream and pause inputs. Proposed name: `Text_ProcessCommands`. | matched |
 | 80030734 | Build the position list and return the text object allocated by Text_Create. | matched |
-| 8003076C | Like func_80030734 but with a caller-supplied last argument. | matched |
+| 8003076C | Like Text_CreateAtPos but with a caller-supplied last argument. | matched |
 | 800307AC | Wrapper: Text_Create(a0, a1, a2, 1, -1). | matched |
 | 800307D4 | Wrapper: Text_Create(a0, a1, a2, 1, a3). | matched |
 | 80030800 | Shared worker behind the 80030734/8003076C/800307AC/800307D4 wrappers. Proposed name: `Text_Create`. | matched |
@@ -30,7 +30,7 @@ Functions are listed in address order.
 | 80030E30 | Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). Proposed name: `ImageSlot_ReleaseList`. | matched |
 | 80030EF8 | Position the text list, expire it, and release its slot ownership. | matched |
 | 80031124 | Allocate and initialize the type-0x1C text object and list. Proposed name: `Text_AllocObject`. | matched |
-| 80031628 | Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. | matched |
+| 80031628 | Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls Text_AppendGlyphCommand for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. | matched |
 | 800316EC | Appends command v to list o+0xCA: allocates a slot via ImageSlot_Acquire(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. | matched |
 | 80031868 | Pass the object to the stage-specific handler in info2. | matched |
 | 80031908 | Initialize, animate, or release the rising sprite. | matched |
@@ -47,7 +47,7 @@ Functions are listed in address order.
 
 ## Text list lifetime
 
-`func_80030EF8` takes the list index from the object's halfword at
+`Text_UpdateAndExpireList` takes the list index from the object's halfword at
 `0xCA`. It sets a timer of 40 when the halfwords at `0xB6` and
 `0xB4` equal 2 and 0 respectively, or 120 otherwise. State 1
 copies the object's coordinates at `0xBE` and `0xC0` into the list
@@ -60,17 +60,17 @@ standalone release routine, `ImageSlot_ReleaseList`, uses the same ownership
 rule. Each clears the list's bit in a slot's mask and marks the slot
 ID as −1 only when the mask reaches zero. Both mark the list count
 as −1 after releasing its slots. On the next state-3 update,
-`func_80030EF8` returns the text object to the actor pool.
+`Text_UpdateAndExpireList` returns the text object to the actor pool.
 
 ## Text command stream
 
-`func_80031628` adds the signed halfword at resource offset 8 to
+`Text_AppendCommandStream` adds the signed halfword at resource offset 8 to
 `D_1F800398` to find the offset table. The signed entry at the
 requested index is relative to the table itself. The selected stream
 contains signed halfwords. Commands −1 and −2 end the stream, −3 and
 −7 skip just the command, and −6 skips the next two halfwords as well.
 
-Other commands go to `func_800316EC`. It reserves the next
+Other commands go to `Text_AppendGlyphCommand`. It reserves the next
 entry by incrementing the list count, then uses the low 12 bits
 as the item number in bank 0. It stores the returned slot ID
 without testing for the allocator's −1 failure result. Bits in mask `0x7000` control the record position and
@@ -88,19 +88,19 @@ byte `0x1C`, and set byte `0x1D` to `0x4D`.
 
 | Constructor | Variant | Position and appearance |
 |---|---|---|
-| `func_8002F05C` | 0 | Convert the supplied integer coordinates to 16.16. Copy the source's halfword at `0x2E` and retain its pointer at `0x90`. Read the frame and CLUT halfwords from offsets 8 and 10 of the block at `D_8009B6A0`. |
-| `func_8002F138` | 1 | Allocate only when `D_8009C260` is nonzero. Copy the player's 16.16 coordinates and low facing bit. Use frame zero and `GetClut(128, 499)`. |
+| `Obj_SpawnType12Child` | 0 | Convert the supplied integer coordinates to 16.16. Copy the source's halfword at `0x2E` and retain its pointer at `0x90`. Read the frame and CLUT halfwords from offsets 8 and 10 of the block at `D_8009B6A0`. |
+| `Player_SpawnShadowEffect` | 1 | Allocate only when `D_8009C260` is nonzero. Copy the player's 16.16 coordinates and low facing bit. Use frame zero and `GetClut(128, 499)`. |
 
-`func_8002EF20` uses byte 3 as the variant selector in
+`Obj_UpdateTwoVariantSprite` uses byte 3 as the variant selector in
 lifecycle states 0 and 1. State 0 calls the corresponding
-initializer, `func_8002EB3C` or `func_8002EB80`. State 1
+initializer, `Obj_InitAnim4C94` or `Obj_InitAnim4C8C`. State 1
 calls `Obj_DispatchIfVisible` first, then dispatches to the
 parent-relative or player-relative update below for
 variants 0 and 1 respectively.
 
 ## Type-`0x13` sprite creation and dispatch
 
-`func_8002F804` calls `Actor_AllocType3` and returns when the
+`Obj_SpawnType13Child` calls `Actor_AllocType3` and returns when the
 pool has no free entry. On success it marks the object active,
 copies the source's full 16.16 position and halfword `0x2E`,
 and stores the source pointer at `0x90`. It stores the low
@@ -113,7 +113,7 @@ bit 7 of byte `0x1C`, and writes `0x4D` to byte `0x1D`.
 | Nonzero | 20 | `D_1F8002D8` | 2, 0, and the player's byte `0x0F` minus one |
 
 Mode 0 also stores `GetClut(0x80, 0x1F0)` at offset 8.
-`func_8002F7C8` uses object byte 3 to index the handler array
+`Obj_DispatchSubtype7C848` uses object byte 3 to index the handler array
 at `D_8007C848` and passes the object to that handler.
 
 `Player_RunTypeRoutine` clears `D_8009C377` before using the same
@@ -122,7 +122,7 @@ It reads the player type from byte 2.
 
 ## Variant-0 parent-relative update
 
-`func_8002EBC4` calls `Obj_CullOffscreen(obj)` when byte 1 is
+`Obj_FollowParentOffset` calls `Obj_CullOffscreen(obj)` when byte 1 is
 zero, then reads substate byte 5. Substate 0 advances to 1 and
 runs the update immediately. Substate 1 runs the same update.
 Higher values skip placement and animation.
@@ -142,8 +142,8 @@ that value.
 | 7 | 0 | `0xE0` |
 
 Both coordinate offsets use the signed halfword at `0x88`
-and a scale of 8. The X offset comes from `func_8002296C`
-and the Y offset comes from `func_8002293C`. The child
+and a scale of 8. The X offset comes from `Math_CosScale`
+and the Y offset comes from `Math_SinScale`. The child
 adds each to the corresponding parent integer coordinate and
 copies the parent's integer Z. If `Anim_Tick(obj)`
 returns nonzero, the child sets lifecycle byte 4 to 2 and
@@ -151,7 +151,7 @@ clears substate byte 5.
 
 ## Variant-1 player-relative update
 
-`func_8002ED1C` copies `D_800A5399` to object byte 1 and
+`Obj_FollowPlayerVariant1` copies `D_800A5399` to object byte 1 and
 clears the angle word at `0x8C` before selecting animation.
 Each path loads the selected animation word into offset
 `0x24` and calls `Anim_ReloadCountdown(obj)`.
@@ -170,7 +170,7 @@ at `D_80012014`. That result selects the offset byte in
 `D_80011F0D` with a stride of four. If `D_800A5461` is
 zero, the update sets lifecycle byte 4 to 3.
 
-## Player-aligned sprite in `func_8002F220`
+## Player-aligned sprite in `Obj_TrackPlayerHeight`
 
 State 0 runs only when substate byte 5 is zero. It puts the
 address of `D_80014CB4` at object offset `0x24`, calls
@@ -193,7 +193,7 @@ at `D_800A539C` equals `0x0405`.
 State 2 advances to 3, which calls `Actor_FreeType3(obj)`.
 Higher lifecycle states return.
 
-## Player-relative animation in `func_8002F404`
+## Player-relative animation in `Obj_UpdateFrontSprite`
 
 State 0 initializes the sprite only if substate byte 5 is zero.
 It copies the integer halves of the player's position with an
@@ -206,7 +206,7 @@ substate 1. Both process animation on that update. A nonzero
 return from `Anim_Tick` advances to state 2. State 2 advances
 to state 3, which calls `Actor_FreeType3`.
 
-## Timed rising sprite in `func_8002F56C`
+## Timed rising sprite in `Obj_UpdateRisingOscSprite`
 
 State 0 requires substate byte 5 to be zero. It selects an
 animation word from `D_80012354` using the sum of object
@@ -238,7 +238,7 @@ this routine uses a fixed Y step and never reads `0x7E`.
 
 The update advances phase `0x84` by the word at `0x88`
 modulo 256. It passes the phase and signed halfword `0x7C`
-to `func_8002296C` and writes the result as integer X
+to `Math_CosScale` and writes the result as integer X
 through the pointer at `0x40`. It subtracts one integer
 unit from the 16.16 Y word on every update. The timer
 decrements after each update and reaching zero selects
@@ -359,7 +359,7 @@ selects the condition:
 When `0xB8` is nonzero, the routine checks two input bits
 in order. If scratchpad byte `0x1F8001BA` is zero and input
 bit `0x4000` is set, it calls `Sound_Play(10, 10)` and
-`func_8001D610(4)`, releases the list at index `0xCA`,
+`Task_SaveSubstatesAndTransition(4)`, releases the list at index `0xCA`,
 selects lifecycle state 2, and clears byte 5. This path
 sets the delay reload to zero and the active delay to 2.
 It then checks input bit `0x2000` regardless of that path.
@@ -426,16 +426,16 @@ as its first two arguments.
 
 | Wrapper | Position input | Selector | Value stored at `0xD2` | Return |
 |---|---|---|---|---|
-| `func_80030734` | Separate X and Y | 0 | −1 | Object pointer or null |
-| `func_8003076C` | Separate X and Y | 0 | Fifth argument | Void |
-| `func_800307AC` | Caller-provided position pointer | 1 | −1 | Object pointer or null |
-| `func_800307D4` | Caller-provided position pointer | 1 | Fourth argument | Object pointer or null |
+| `Text_CreateAtPos` | Separate X and Y | 0 | −1 | Object pointer or null |
+| `Text_CreateAtPosWithArg` | Separate X and Y | 0 | Fifth argument | Void |
+| `Text_CreateDefault` | Caller-provided position pointer | 1 | −1 | Object pointer or null |
+| `Text_CreateWithArg` | Caller-provided position pointer | 1 | Fourth argument | Object pointer or null |
 
 For separate X and Y, the wrappers build a temporary layout
 with X at byte offset 2, Y at 6, and zero at 10. The
 pointer forms use those same offsets in the supplied position
 record. For example, `x10` passes an actor's inline
-16.16 position to `func_800307AC`, which reads the integer
+16.16 position to `Text_CreateDefault`, which reads the integer
 halfword of each coordinate.
 
 ### Text entry lookup and layout defaults
@@ -482,7 +482,7 @@ while the cache key uses only its low twelve bits.
 
 The list release routine `ImageSlot_ReleaseList` clears that owner
 bit and resets the slot key to −1 once the owner mask reaches
-zero. Both that routine and state 2 of `func_80030EF8` use the
+zero. Both that routine and state 2 of `Text_UpdateAndExpireList` use the
 stored signed entry ID directly as the slot index. Their release
 loops do not clear the `0x4000` tag applied by the append routine
 or test for an allocation failure ID. The append routine also
@@ -561,7 +561,7 @@ byte of `0xFF` instead uses the group and offset pair in
 offset at text block offset 8 and the signed entry offset in
 that table. It reads halfwords until −1 or −2. At the terminator,
 modes 0 and 3 append the auxiliary list selected by
-`func_80031628(obj, 2)`.
+`Text_AppendCommandStream(obj, 2)`.
 
 Command −12 toggles whether the scan skips commands, except
 in mode 1. While skipping, the scan still recognizes −12 and
@@ -569,11 +569,11 @@ the terminators. During normal processing, −8 stores the next
 halfword at object offset `0xC6`, −6 skips two operands and
 adjusts the origin, and −5 sets the cursor to the origin plus
 8 on each axis. Commands −7, −4, and −3 are ignored. Remaining
-values go to `func_800316EC` for placement.
+values go to `Text_AppendGlyphCommand` for placement.
 
 ## Stage-specific overlay call
 
-`func_80031868` reads the unsigned stage halfword at
+`Info2_DispatchStageObj` reads the unsigned stage halfword at
 `g_Stage`. Stages 5–19 use `jtbl_800106C8`, indexed by
 stage minus 5. The selected info2 routine receives the object pointer.
 
@@ -588,7 +588,7 @@ stage minus 5. The selected info2 routine receives the object pointer.
 
 All other stage values return without calling an overlay routine.
 
-## Rising sprite in `func_80031908`
+## Rising sprite in `Effect_UpdateRisingSprite`
 
 State 0 selects graphics halfword `0x1E` as `0xA5` for
 graph types 1 and 2 or `0x35` otherwise. The palette comes
@@ -605,11 +605,11 @@ reloads to 1 at zero and decrements the lifetime. The last
 update still applies motion after advancing to state 2.
 The angular phase at `0xB6` advances by 8 modulo 256.
 The X word through the pointer at `0x40` becomes the anchor
-plus the result of `func_8002299C(phase, 16)` scaled to 16.16.
+plus the result of `Math_SinTableScale(phase, 16)` scaled to 16.16.
 The Y word adds signed velocity halfword `0x82` times 16.
 State 2 advances to state 3, which calls `Actor_FreeType3`.
 
-## Timed object submission in `func_80031B18`
+## Timed object submission in `Effect_UpdateTimedSprite`
 
 State 0 uses object byte `0x0C` to select animation data from
 `D_800122B0` and copies the word at `D_1F8002D8` to object
@@ -626,7 +626,7 @@ when it advances to lifecycle state 2. State 2 advances to 3,
 which calls `Actor_FreeType3`. Both countdowns compare against
 exactly zero after decrementing.
 
-## Type-`0x31` update in `func_80031C90`
+## Type-`0x31` update in `Effect_UpdateRandomBurst`
 
 State 0 uses object byte 3 to select initialization. Subtype 0
 runs only when the frame counter at `0x1F8001F8` plus the object
@@ -656,14 +656,14 @@ and Z are copied through the coordinate pointers at `0x40`
 and `0x44`, and Y is copied from inline word `0x14`.
 Only X and Y receive the offsets.
 
-## Type-`0x32` lifecycle in `func_80031F88`
+## Type-`0x32` lifecycle in `Effect_UpdateType32Emitter`
 
 In state 0, subtype 0 uses the same odd frame-plus-slot check
-as `func_80031C90`. On eligible updates it decrements the timer
+as `Effect_UpdateRandomBurst`. On eligible updates it decrements the timer
 at `0x20`. A result of −1 selects state 3. Otherwise it attempts
 to allocate a child. A successful child enters state 1 and runs
-`func_80032230` after positioning. Subtype 1 enters state 1 and
-runs `func_80032230` on the original object. Higher subtypes
+`Effect_InitType32` after positioning. Subtype 1 enters state 1 and
+runs `Effect_InitType32` on the original object. Higher subtypes
 skip initialization.
 
 State 1 calls `Obj_DispatchIfVisible(obj)`, then adds `0x200` to the
@@ -673,7 +673,7 @@ State 2 returns. State 3 calls `Actor_FreeType3(obj)`.
 
 ### Type-`0x32` child placement
 
-As in `func_80031C90`, the child copies the parent's 16.16
+As in `Effect_UpdateRandomBurst`, the child copies the parent's 16.16
 coordinates and uses bits 4–7 of the first random value to select
 the signed X and Y table entries. The parent parameter at byte
 `0xC` sets the scale and initial child variant.
@@ -692,33 +692,33 @@ being added to X and Y. Z is copied without an offset.
 
 ## Player-following sprite fades
 
-`func_800325C0` and `func_800327D8` select animation data, call
+`Effect_FollowPlayerFade` and `Effect_FollowPlayerFade60` select animation data, call
 `Anim_ReloadCountdown`, and initialize the countdown in substate 0. Both
 run substate 1 on that same call. Substate 1 advances animation,
 decrements the countdown, and copies the player's byte 1.
 
 | Routine | Initial countdown | Decremented timer above this threshold adds 8 to byte `0x6B` if below `0x7F` | Fade step from the threshold through zero |
 |---|---|---|---|
-| `func_800325C0` | 180 | 60 | Subtract 2 from nonzero byte `0x6B`. |
-| `func_800327D8` | 60 | 32 | Subtract 8 from nonzero byte `0x6B`. |
+| `Effect_FollowPlayerFade` | 180 | 60 | Subtract 2 from nonzero byte `0x6B`. |
+| `Effect_FollowPlayerFade60` | 60 | 32 | Subtract 8 from nonzero byte `0x6B`. |
 
 The arithmetic writes back to a byte without saturation. The
 object advances to lifecycle state 2 and clears byte `0x6B`
 only when the decremented timer is negative. On that update,
-`func_800325C0` also sets player byte 0 to 3 if `D_800A5478`
+`Effect_FollowPlayerFade` also sets player byte 0 to 3 if `D_800A5478`
 is positive or 1 otherwise, and sets `D_800A5464` to 3.
 
 Both update placement even on the expiry tick. They offset
 player X by +4 when bit 0 of the player's `0x2E` is set,
 or −4 when clear, subtract 8 from player Y, and copy player
-Z. `func_800327D8` always writes the player's byte `0x0F`
-minus one to the object's corresponding byte. `func_800325C0`
+Z. `Effect_FollowPlayerFade60` always writes the player's byte `0x0F`
+minus one to the object's corresponding byte. `Effect_FollowPlayerFade`
 uses plus one for variant 0, minus one for variant 1, and
 keeps the existing byte for other variants.
 
 ## Common sprite initialization and animation
 
-`func_80032374` selects a record from `D_8007D2E8` using
+`Effect_InitFromTable7D2E8` selects a record from `D_8007D2E8` using
 object byte 3. The record supplies halfword `0x1E`, an index
 into `D_1F8002C8` for the word at `0x3C`, and a table of
 animation pointers. Object byte `0x0C` indexes this animation
@@ -728,7 +728,7 @@ animation entry 0. It calls `Anim_ReloadCountdown`, sets bytes
 the rotation at `0x8C` and byte `0x6B`, sets bit 7 of byte
 `0x1C`, and advances the lifecycle state in byte 4.
 
-In substate 0, `func_800324B4` uses the record and animation
+In substate 0, `Effect_StepFromTable7D2F0` uses the record and animation
 indices from bytes 3 and `0x0C` directly. It calls
 `Anim_ReloadCountdown`, copies player byte 1 and player byte
 `0x0F` minus one to the corresponding object fields, and
@@ -740,4 +740,4 @@ byte 1 after the call sets lifecycle state 2 and clears bytes
 
 ## Switch tables
 
-Five switch tables from `func_8002EBC4` through `func_80031868` now belong to this module. Refresh existing generated files using the main split procedure in `README.md` before matching them.
+Five switch tables from `Obj_FollowParentOffset` through `Info2_DispatchStageObj` now belong to this module. Refresh existing generated files using the main split procedure in `README.md` before matching them.

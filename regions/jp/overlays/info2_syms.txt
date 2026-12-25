@@ -1,6 +1,6 @@
 // US-aliased overlay symbols for jp info2
 // Missing JP main-RAM functions/data (local absolute:True until added to regions/jp/symbol_addrs.txt)
-func_800242AC = 0x800220F0; // type:func absolute:True
+Stage_LoadEntryCoords = 0x800220F0; // type:func absolute:True
 D_80010818 = 0x80010764; // absolute:True
 D_8001081C = 0x80010768; // absolute:True
 D_80010820 = 0x8001076C; // absolute:True

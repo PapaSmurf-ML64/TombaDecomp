@@ -59,7 +59,7 @@ void PostTitle_Route(void) {
     case 0:
         SetDispMask(0);
 #ifndef VERSION_JP
-        func_80028CE4();
+        Pad_ConfigPort0();
         D_1F8001CE = 0;
         Loader_QueueSound(3);
         Loader_QueueEntry(5, 1);
@@ -71,7 +71,7 @@ void PostTitle_Route(void) {
         break;
     case 1:
         if (D_1F8001CE) {
-            func_8001821C();
+            CardMenu_Clear();
             /* Publish the menu mode before preparing playback. */
             do {
                 D_800A3952 = 5;
@@ -113,22 +113,22 @@ void PostTitle_Route(void) {
     }
 }
 
-extern void Game_InitialLoad(void), Game_DispatchMode(void), func_8001D2F0(void), func_8001D480(void);
+extern void Game_InitialLoad(void), Game_DispatchMode(void), Game_RunMode1Countdown(void), Game_RunMode0Countdown(void);
 /* Dispatch on the current thread context mode (unk4A). */
 void Task_DispatchMode(void)
 {
     switch (sp_CurThread->mode) {
     case 0: Game_InitialLoad(); break;
     case 1: Game_DispatchMode(); break;
-    case 2: func_8001D2F0(); break;
-    case 3: func_8001D480(); break;
+    case 2: Game_RunMode1Countdown(); break;
+    case 3: Game_RunMode0Countdown(); break;
     }
 }
 
 extern u8 D_1F8001B4;
 extern u16 D_8009C610, D_8009C612, D_8009C614;
 void Stage_PrepareLoad(s16 flags);
-void func_8001CA84(void);
+void Display_TickAlternatingSeq(void);
 
 /* Load the initial stage and movie, handle skip input and select the first game mode. */
 void Game_InitialLoad(void) {
@@ -147,7 +147,7 @@ void Game_InitialLoad(void) {
         }
         break;
     case 1:
-        func_8001CA84();
+        Display_TickAlternatingSeq();
         if (D_1F8001CE) {
             sp_CurThread->exitRequest++;
         }
@@ -193,7 +193,7 @@ void Game_InitialLoad(void) {
         }
         break;
     case 3:
-        func_8001CA84();
+        Display_TickAlternatingSeq();
         if (D_1F8001CE) {
             sp_CurThread->exitRequest++;
         }
@@ -254,7 +254,7 @@ void Info_RunTask(void);
 void Info2_RunTask(void);
 void Info3_RunTask(void);
 void Stage_LoadDestination(void);
-void func_8001D29C(void);
+void Task_ResetFlagsAndEnterMode3(void);
 
 /* Dispatch the active game mode and apply a pending transition once loading finishes. */
 void Game_DispatchMode(void) {
@@ -269,7 +269,7 @@ void Game_DispatchMode(void) {
     case 5: Info2_RunTask(); break;
     case 6: Info3_RunTask(); break;
     case 7: Stage_LoadDestination(); break;
-    case 8: func_8001D29C(); break;
+    case 8: Task_ResetFlagsAndEnterMode3(); break;
     }
     pending = D_1F8001DC;
     if (pending >= 0 && D_1F8001CE) {
@@ -280,13 +280,13 @@ void Game_DispatchMode(void) {
 }
 
 /* Advance context sub-state, reset all pools, clear D_1F8001CF. */
-void func_8001AD1C(void) { sp_CurThread->step++; Pool_ResetAll(); D_1F8001CF = 0; }
+void Task_AdvanceStepAndResetPools(void) { sp_CurThread->step++; Pool_ResetAll(); D_1F8001CF = 0; }
 
 extern s8 D_8009B6A8;
 extern u16 D_8007B290;
 extern u8 D_800A1588[];
 s32 sprintf(char *, const char *, ...);
-void func_8001CF7C(void);
+void Stage_SetSubModeFromTable(void);
 
 /* Display the stage and area selector, then continue or load the selected location. */
 void Stage_AreaSelector(void) {
@@ -401,7 +401,7 @@ void Stage_AreaSelector(void) {
         *loaded = 1;
     } else if (g_Stage == D_8009C610) {
         if (g_Area == D_8009C612) {
-            func_8001CF7C();
+            Stage_SetSubModeFromTable();
             return;
         }
         request = 0;
@@ -444,7 +444,7 @@ void Game_Mode0(void) {
             *loaded = 1;
         } else if (g_Stage == D_8009C610) {
             if (g_Area == D_8009C612) {
-                func_8001CF7C();
+                Stage_SetSubModeFromTable();
                 break;
             }
             request = 0;
@@ -455,7 +455,7 @@ void Game_Mode0(void) {
         break;
     case 2:
     case 5:
-        func_8001CA84();
+        Display_TickAlternatingSeq();
         break;
 #else
     case 0:
@@ -485,7 +485,7 @@ void Game_Mode0(void) {
         break;
     case 6:
         *(s16 *)&sp_CurThread->pad50[0x14] = (*(s16 *)&sp_CurThread->pad50[0x14] + 12) & 255;
-        func_80023E44(*(s16 *)&sp_CurThread->pad50[0x14]);
+        Gfx_DrawVideoModeBars(*(s16 *)&sp_CurThread->pad50[0x14]);
         if (--*(s16 *)&sp_CurThread->pad50[0xE] != 0) {
             break;
         }
@@ -495,7 +495,7 @@ void Game_Mode0(void) {
             *loaded = 1;
         } else if (g_Stage == D_8009C610) {
             if (g_Area == D_8009C612) {
-                func_8001CF7C();
+                Stage_SetSubModeFromTable();
                 break;
             }
             request = 0;
@@ -506,7 +506,7 @@ void Game_Mode0(void) {
         break;
     case 4:
     case 7:
-        func_8001CA84();
+        Display_TickAlternatingSeq();
         break;
 #endif
     }
@@ -544,7 +544,7 @@ void Game_Mode1Init(void) {
 #endif
         Stage_SpawnAreaObjects();
         if (D_8009BCCF != 1) {
-            func_8002065C();
+            Seq_StartStageDefault();
         }
         D_8009C9DC = 0;
         g_PadHeld[0] = D_8009C9DC;
@@ -637,12 +637,12 @@ void Game_Mode1Frame(void) {
     if (!D_1F8001C6) {
         D_1F8001F8++;
         Player_Update();
-        func_80029008();
+        Hud_UpdatePerFrame();
         if (!D_1F8001C6) {
             Script_TickStageEntry();
             ActorPool_Dispatch();
 #ifdef VERSION_JP
-            func_8002DA2C();
+            Stage_RunAreaCallback();
 #endif
             ObjPool10_Update();
             ObjPool10_RunHandlers();
@@ -650,11 +650,11 @@ void Game_Mode1Frame(void) {
         }
     }
     if (D_1F8001C6 != 1) {
-        func_80029C48();
+        Camera_UpdateWorkIfActive();
     }
     if (!D_1F8001C6) {
 #ifndef VERSION_JP
-        func_8002DA2C();
+        Stage_RunAreaCallback();
 #endif
         PoolD4b_Update();
     }
@@ -684,13 +684,13 @@ void Game_Mode2Init(void) {
 #ifdef VERSION_JP
         D_800B0770[0] = 0;
         if (D_8009BCCF != 1 || *(s32 *)&g_Stage == 0x30000) {
-            func_8002065C();
+            Seq_StartStageDefault();
         }
         sp_CurThread->step++;
 #else
         D_800B0770[0] = 2;
         if (D_8009BCCF != 1 || *(s32 *)&g_Stage == 0x30000) {
-            func_8002065C();
+            Seq_StartStageDefault();
         }
         /* Keep the step update ahead of the held-button reset. */
         do {
@@ -758,13 +758,13 @@ void Game_Mode2Frame(void) {
     if (!D_1F8001C6) {
         D_1F8001F8++;
         Player_Update();
-        func_80029008();
+        Hud_UpdatePerFrame();
         if (!D_1F8001C6) {
             Script_TickStageEntry();
             ObjPool10_Update();
             ActorPool_Dispatch();
 #ifdef VERSION_JP
-            func_8002DA2C();
+            Stage_RunAreaCallback();
             PoolD4b_Update();
 #endif
             ObjPool10_RunHandlers();
@@ -772,11 +772,11 @@ void Game_Mode2Frame(void) {
         }
     }
     if (D_1F8001C6 != 1) {
-        func_80029C48();
+        Camera_UpdateWorkIfActive();
     }
 #ifndef VERSION_JP
     if (!D_1F8001C6) {
-        func_8002DA2C();
+        Stage_RunAreaCallback();
         PoolD4b_Update();
     }
 #endif
@@ -911,7 +911,7 @@ void Menu_SaveBackground(void) {
             ExitCriticalSection();
 #endif
             mode = *(u16 *)&D_800A3952;
-            func_8001821C();
+            CardMenu_Clear();
             *(u16 *)&D_800A3952 = mode;
             SetDispMask(1);
             sp_CurThread->step++;
@@ -1150,10 +1150,10 @@ void Info_RunTask(void) {
         D_800B0770[0] = 0;
         D_1F8001CF = 1;
         if (D_8009BCCF != 1) {
-            func_8002065C();
+            Seq_StartStageDefault();
         }
         sp_CurThread->step++;
-        obj = (Obj *)func_80018614();
+        obj = (Obj *)Pool214_Alloc();
         if (obj) {
             obj->active = 1;
             obj->type = 5;
@@ -1215,7 +1215,7 @@ void Info_Frame(void) {
         }
     }
     if (D_1F8001C6 != 1) {
-        func_80029C48();
+        Camera_UpdateWorkIfActive();
     }
     if (!D_1F8001C6) {
 #ifdef VERSION_JP
@@ -1256,10 +1256,10 @@ void Info2_RunTask(void) {
         D_800B0770[0] = 0;
         D_1F8001CF = 1;
         if (D_8009BCCF != 1) {
-            func_8002065C();
+            Seq_StartStageDefault();
         }
         sp_CurThread->step++;
-        obj = (Obj *)func_80018614();
+        obj = (Obj *)Pool214_Alloc();
         if (obj) {
             obj->active = 1;
             obj->type = 10;
@@ -1320,7 +1320,7 @@ void Info2_Frame(void) {
         }
     }
     if (D_1F8001C6 != 1) {
-        func_80029C48();
+        Camera_UpdateWorkIfActive();
     }
     if (!D_1F8001C6) {
 #ifdef VERSION_JP
@@ -1361,10 +1361,10 @@ void Info3_RunTask(void) {
         D_800B0770[0] = 0;
         D_1F8001CF = 1;
         if (D_8009BCCF != 1) {
-            func_8002065C();
+            Seq_StartStageDefault();
         }
         sp_CurThread->step++;
-        obj = (Obj *)func_80018614();
+        obj = (Obj *)Pool214_Alloc();
         if (obj) {
             obj->active = 1;
             obj->type = 13;
@@ -1418,7 +1418,7 @@ void Info3_Frame(void) {
         if (!D_1F8001C6) {
             ActorPool_Dispatch();
 #ifdef VERSION_JP
-            func_8002DA2C();
+            Stage_RunAreaCallback();
             PoolD4b_Update();
 #endif
             ObjPool10_RunHandlers();
@@ -1426,13 +1426,13 @@ void Info3_Frame(void) {
         }
     }
     if (D_1F8001C6 != 1) {
-        func_80029C48();
+        Camera_UpdateWorkIfActive();
     }
     if (!D_1F8001C6) {
 #ifdef VERSION_JP
         ObjPool10_Update();
 #else
-        func_8002DA2C();
+        Stage_RunAreaCallback();
         PoolD4b_Update();
         if (!D_1F8001C6) {
             ObjPool10_Update();
@@ -1450,7 +1450,7 @@ void Info3_Frame(void) {
 void Gfx_DrawCheckerboard(s32, s32);
 
 /* Initialize and tick the alternating display sequence. */
-void func_8001CA84(void) {
+void Display_TickAlternatingSeq(void) {
 #ifdef VERSION_JP
     switch (D_8009EB4C) {
     case 0: {
@@ -1696,7 +1696,7 @@ void Stage_PrepareLoad(s16 flags) {
 }
 
 /* Probably: look up a byte from the stage table and set it as the context sub-mode. */
-void func_8001CF7C(void) {
+void Stage_SetSubModeFromTable(void) {
     u8 *t = D_80077084[g_Stage + D_8009EBA0];
     t += g_Area;
     sp_CurThread->exitRequest = *t;
@@ -1763,10 +1763,10 @@ void Stage_LoadDestination(void) {
         D_8009EB4C = 0;
         break;
     case 2:
-        func_8001CA84();
+        Display_TickAlternatingSeq();
         break;
     case 3:
-        func_8001CA84();
+        Display_TickAlternatingSeq();
         break;
 #else
     case 0:
@@ -1833,14 +1833,14 @@ void Stage_LoadDestination(void) {
         D_8009EB4C = 0;
         break;
     case 5:
-        func_8001CA84();
+        Display_TickAlternatingSeq();
         break;
 #endif
     }
 }
 
 /* Reset some flags and switch context mode to 3. */
-void func_8001D29C(void)
+void Task_ResetFlagsAndEnterMode3(void)
 {
 #ifdef VERSION_JP
     switch (sp_CurThread->step) {
@@ -1869,7 +1869,7 @@ void func_8001D29C(void)
 }
 
 /* Run mode 1 and start sequence playback at the 60-frame mark. */
-void func_8001D2F0(void) {
+void Game_RunMode1Countdown(void) {
     STask *task;
     s16 remaining;
 
@@ -1942,7 +1942,7 @@ void func_8001D2F0(void) {
 }
 
 /* Run mode 0 and allow input to end the countdown below 200 frames. */
-void func_8001D480(void) {
+void Game_RunMode0Countdown(void) {
 #ifndef VERSION_JP
     STask *task;
     s16 remaining;
@@ -1972,7 +1972,7 @@ void func_8001D480(void) {
         break;
 #else
     case 0:
-        func_80028CE4();
+        Pad_ConfigPort0();
         Seq_PrepareStage(0);
         *(s16 *)((u8 *)sp_CurThread + 0x5C) = 240;
         sp_CurThread->step = 0;
@@ -2010,7 +2010,7 @@ void func_8001D480(void) {
 }
 
 /* Save the current task substates and start the mode transition. */
-void func_8001D610(s32 mode) {
+void Task_SaveSubstatesAndTransition(s32 mode) {
     volatile STask *ctx = sp_CurThread;
     u16 previous_state = ctx->exitRequest;
     u16 previous_step = ctx->step;
@@ -2027,7 +2027,7 @@ void func_8001D610(s32 mode) {
 
 #ifndef VERSION_JP
 /* Set D_800A3952..56, switch context to state 3, and call Sound_Play(10,10) (probably play a sound). */
-void func_8001D668(u16 a, u16 b, u16 c)
+void Task_TriggerMode3WithSound(u16 a, u16 b, u16 c)
 {
     D_800A3952 = a; D_800A3954 = b; D_800A3956 = c;
     D_800A3940[0] = 0;
@@ -2037,7 +2037,7 @@ void func_8001D668(u16 a, u16 b, u16 c)
 #endif
 
 extern u8 D_8009BCDD, D_800A5462, D_1F8001B8;
-void func_80021180(s32 unused);
+void Sound_KeyOffSfxVoices(s32 unused);
 
 /* Handle pause menu input, submenu transitions and confirmation dialogs. */
 void Pause_MenuUpdate(void) {
@@ -2062,7 +2062,7 @@ void Pause_MenuUpdate(void) {
             D_1F8001C6 = 0;
             D_8009C10B[0] = 0;
         } else if (sp_PadPressed & D_1F8003C8) {
-            func_80021180(0);
+            Sound_KeyOffSfxVoices(0);
             D_1F8003B8 = sp_CurThread->exitRequest;
             D_1F8003BA = sp_CurThread->step;
             switch (D_8009C10B[0]) {
@@ -2149,7 +2149,7 @@ void Pause_MenuUpdate(void) {
             D_1F8001C6 = 1;
             D_8009C10B[0] = 0;
             D_1F8003CD = 1;
-            func_80021180(0);
+            Sound_KeyOffSfxVoices(0);
             Sound_PlayGetChannel(41);
         } else if (!D_8009C10A && D_8009BCA2 && D_8009C618 == 1 && !D_8009BCA7 &&
                    (D_800A5462 == 1 || (D_800A539C == 1 && D_800A539D < 32))) {
@@ -2157,13 +2157,13 @@ void Pause_MenuUpdate(void) {
                 D_1F8001C6 = 1;
                 D_8009C10B[0] = 0;
                 D_1F8003CD = 0;
-                func_80021180(0);
+                Sound_KeyOffSfxVoices(0);
                 Sound_PlayGetChannel(41);
             } else if (!D_1F8001B8 && (sp_PadPressed & D_1F8003CA)) {
                 D_1F8001C6 = 1;
                 D_8009C10B[0] = 4;
                 D_1F8003CD = 0;
-                func_80021180(0);
+                Sound_KeyOffSfxVoices(0);
                 task = sp_CurThread;
                 /* A halfword cursor and plain menu writes keep the mode and
                    step loads together and the second sound argument late. */

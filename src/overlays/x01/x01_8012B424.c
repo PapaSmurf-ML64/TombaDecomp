@@ -50,8 +50,8 @@ void func_8012B424(Obj *obj) {
         {
             /* Keep dx in s1 before the second call. GCC otherwise delays the copy.
                Use v1 for the scaled step and v0 for its destination to leave dx intact. */
-            register s16 dx asm("s1") = func_8002296C(data[1], 592);
-            s16 dy = func_8002293C(data[1], 592);
+            register s16 dx asm("s1") = Math_CosScale(data[1], 592);
+            s16 dy = Math_SinScale(data[1], 592);
             register s32 offset asm("v1");
             register Fix32 *x asm("v0");
 
@@ -86,8 +86,8 @@ void func_8012B424(Obj *obj) {
         {
             /* Keep dx in s1 before the second call. GCC otherwise delays the copy.
                Use v1 for the scaled step and v0 for its destination to leave dx intact. */
-            register s16 dx asm("s1") = func_8002296C(data[1], 592);
-            s16 dy = func_8002293C(data[1], 592);
+            register s16 dx asm("s1") = Math_CosScale(data[1], 592);
+            s16 dy = Math_SinScale(data[1], 592);
             register s32 offset asm("v1");
             register Fix32 *x asm("v0");
 
@@ -111,7 +111,7 @@ void func_8012B424(Obj *obj) {
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
             landed = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -161,7 +161,7 @@ void func_8012B424(Obj *obj) {
         }
         break;
     case 3:
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
@@ -169,7 +169,7 @@ void func_8012B424(Obj *obj) {
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
             landed = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -339,7 +339,7 @@ void func_8012BD40(Obj *obj) {
         }
         break;
     case 1:
-        func_80022618(obj, 1 - obj->dirFlags);
+        Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         obj->velY += 64;
         if (obj->velY > 1024) {
             obj->velY = 1024;
@@ -364,7 +364,7 @@ void func_8012BEB0(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk9D = 0;
-        func_80029734(0, 6);
+        Event_SetFlagAndSpawnMarker(0, 6);
         /* Start the delay and set priority before advancing the state. */
         *(volatile s16 *)&obj->timer = 30;
         *(volatile s8 *)&obj->depth = -7;
@@ -381,8 +381,8 @@ void func_8012BEB0(Obj *obj) {
             obj->unk72 = *box;
             obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
         {
             Obj *child;
             s16 offset;
@@ -415,8 +415,8 @@ void func_8012BEB0(Obj *obj) {
         {
             /* Keep dx in s1 before the second call. GCC otherwise delays the copy.
                Use v1 for the scaled step and v0 for its destination to leave dx intact. */
-            register s16 dx asm("s1") = func_8002296C(data[1], 592);
-            s16 dy = func_8002293C(data[1], 592);
+            register s16 dx asm("s1") = Math_CosScale(data[1], 592);
+            s16 dy = Math_SinScale(data[1], 592);
             register s32 offset asm("v1");
             register Fix32 *x asm("v0");
 
@@ -433,8 +433,8 @@ void func_8012BEB0(Obj *obj) {
             obj->velY += 64;
             obj->y.w += obj->velY * 256;
         }
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
@@ -442,7 +442,7 @@ void func_8012BEB0(Obj *obj) {
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
             landed = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -492,7 +492,7 @@ void func_8012BEB0(Obj *obj) {
             }
             obj->timer = 30;
         }
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
@@ -500,7 +500,7 @@ void func_8012BEB0(Obj *obj) {
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
             landed = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -554,7 +554,7 @@ void func_8012BEB0(Obj *obj) {
             } else {
                 data[2] = -16;
             }
-            if (func_80043AB0((u8 *)obj, obj->xRef->h.i + data[2], obj->y.h.i + 8, data[8])) {
+            if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + data[2], obj->y.h.i + 8, data[8])) {
                 obj->velX = 0;
             }
         }
@@ -590,14 +590,14 @@ void func_8012BEB0(Obj *obj) {
             obj->unk72 = *box;
             obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
             obj->unk69 = 0;
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -644,7 +644,7 @@ void func_8012C7E4(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk9C = 0;
-        func_80029734(0, 6);
+        Event_SetFlagAndSpawnMarker(0, 6);
         obj->unk28 = D_80077214;
         obj->depth = -7;
         obj->onFlaggedCell = 0;
@@ -658,8 +658,8 @@ void func_8012C7E4(Obj *obj) {
             obj->velY = 1280;
         }
         obj->y.w += obj->velY * 256;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
@@ -667,7 +667,7 @@ void func_8012C7E4(Obj *obj) {
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
             landed = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -709,16 +709,16 @@ void func_8012C7E4(Obj *obj) {
             obj->unk72 = *box;
             obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
-        func_800226B0(obj);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
+        Obj_MoveYByFacingTable(obj);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
             obj->unk69 = 0;
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -775,16 +775,16 @@ void func_8012C7E4(Obj *obj) {
                 }
             }
         }
-        func_800226B0(obj);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
+        Obj_MoveYByFacingTable(obj);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
             obj->unk69 = 0;
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -820,16 +820,16 @@ void func_8012C7E4(Obj *obj) {
             obj->substate2++;
             obj->timer = 14;
         }
-        func_800226B0(obj);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
+        Obj_MoveYByFacingTable(obj);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
             obj->unk69 = 0;
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -850,10 +850,10 @@ void func_8012C7E4(Obj *obj) {
         }
         break;
     case 5:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->y.h.i += 3;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
@@ -861,7 +861,7 @@ void func_8012C7E4(Obj *obj) {
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
             landed = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -947,16 +947,16 @@ void func_8012C7E4(Obj *obj) {
             obj->unk72 = *box;
             obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
-        func_800226B0(obj);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
+        Obj_MoveYByFacingTable(obj);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
             obj->unk69 = 0;
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -1048,7 +1048,7 @@ void func_8012D2D0(Obj *obj) {
     case 1:
         motion = (BounceState *)&obj->animSelect;
         if (obj->unk28) {
-            func_80022618(obj, 1 - obj->dirFlags);
+            Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         }
         if ((obj->unk9D & 2) && obj->dirFlags != (obj->unk9D & 1)) {
             obj->unk28 = NULL;
@@ -1058,7 +1058,7 @@ void func_8012D2D0(Obj *obj) {
         } else {
             motion->offset = -16;
         }
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i + motion->offset,
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + motion->offset,
                           obj->y.h.i, (s16)(1 - obj->dirFlags))) {
             obj->unk28 = NULL;
         }
@@ -1072,7 +1072,7 @@ void func_8012D2D0(Obj *obj) {
     case 2:
         motion = (BounceState *)&obj->animSelect;
         if (obj->unk28) {
-            func_80022618(obj, 1 - obj->dirFlags);
+            Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         }
         if ((obj->unk9D & 2) && obj->dirFlags != (obj->unk9D & 1)) {
             obj->unk28 = NULL;
@@ -1082,7 +1082,7 @@ void func_8012D2D0(Obj *obj) {
         } else {
             motion->offset = -16;
         }
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i + motion->offset,
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + motion->offset,
                           obj->y.h.i, (s16)(1 - obj->dirFlags))) {
             obj->unk28 = NULL;
         }
@@ -1095,7 +1095,7 @@ void func_8012D2D0(Obj *obj) {
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
             landed = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -1141,7 +1141,7 @@ void func_8012D2D0(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                func_8002E404((u8 *)obj);
+                Obj_SpawnType0DChild((u8 *)obj);
 #endif
             } else {
                 obj->active = 3;
@@ -1173,7 +1173,7 @@ void func_8012D2D0(Obj *obj) {
         }
         motion = (BounceState *)&obj->animSelect;
         if (obj->unk28) {
-            func_80022618(obj, 1 - obj->dirFlags);
+            Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         }
         if ((obj->unk9D & 2) && obj->dirFlags != (obj->unk9D & 1)) {
             obj->unk28 = NULL;
@@ -1183,7 +1183,7 @@ void func_8012D2D0(Obj *obj) {
         } else {
             motion->offset = -16;
         }
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i + motion->offset,
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + motion->offset,
                           obj->y.h.i, (s16)(1 - obj->dirFlags))) {
             obj->unk28 = NULL;
         }
@@ -1199,7 +1199,7 @@ void func_8012D2D0(Obj *obj) {
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
             landed = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -1240,7 +1240,7 @@ void func_8012D2D0(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                func_8002E404((u8 *)obj);
+                Obj_SpawnType0DChild((u8 *)obj);
 #endif
             } else if (state->remaining--) {
                 obj->unk28 = D_800771FC;
@@ -1265,7 +1265,7 @@ void func_8012D2D0(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                func_8002E404((u8 *)obj);
+                Obj_SpawnType0DChild((u8 *)obj);
 #endif
             }
         }
@@ -1292,7 +1292,7 @@ void func_8012D2D0(Obj *obj) {
             obj->unk69 = 0;
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -1339,7 +1339,7 @@ void func_8012D2D0(Obj *obj) {
             obj->unk69 = 0;
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -1384,7 +1384,7 @@ void func_8012D2D0(Obj *obj) {
             obj->unk69 = 0;
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -1423,7 +1423,7 @@ void func_8012D2D0(Obj *obj) {
             obj->unk69 = 0;
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -1498,7 +1498,7 @@ void func_8012DE20(Obj *obj) {
                 obj->xRef->h.i = D_1F800176 + 336;
             }
         }
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;
@@ -1506,7 +1506,7 @@ void func_8012DE20(Obj *obj) {
             *(s16 *)obj->padAE = -1;
             obj->unk9C = 0;
             landed = 1;
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
             slope = D_1F80027E;
@@ -1539,7 +1539,7 @@ void func_8012DE20(Obj *obj) {
         switch (obj->variant) {
         case 0:
             Obj_DispatchIfVisible(obj);
-            func_80022644(obj);
+            Obj_MoveByFacingTable(obj);
             func_8012AE50(obj);
             if (obj->unk69 == 1) {
                 obj->rot = 0;
@@ -1547,7 +1547,7 @@ void func_8012DE20(Obj *obj) {
                 obj->unk69 = 0;
                 *(s16 *)obj->padAE = -1;
                 obj->unk9C = 0;
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 s16 slope;
 
                 slope = D_1F80027E;
@@ -1841,7 +1841,7 @@ void func_8012E780(Obj *obj) {
             obj->substate = 1;
             obj->substate2 = 0;
             if (!obj->subtype) {
-                func_80029734(0, 6);
+                Event_SetFlagAndSpawnMarker(0, 6);
             }
             break;
         case 1:
@@ -1869,7 +1869,7 @@ void func_8012E780(Obj *obj) {
                 obj->substate2++;
                 break;
             case 1:
-                func_80022618(obj, 1 - obj->dirFlags);
+                Obj_MoveXByTable(obj, 1 - obj->dirFlags);
                 obj->velY += 64;
                 if (obj->velY > 1024) {
                     obj->velY = 1024;
@@ -1925,7 +1925,7 @@ void func_8012ECC0(Obj *obj) {
         switch (obj->substate) {
         case 0:
             obj->y.h.i += 4;
-            if (func_800436CC((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24)) {
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24)) {
                 obj->rot = (-D_1F80027E * 64) & 0xFC0;
                 obj->substate++;
             }
@@ -1939,8 +1939,8 @@ void func_8012ECC0(Obj *obj) {
                 }
             }
             obj->y.h.i += 2;
-            func_80043AB0((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i, 0);
-            if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i, 0);
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
                 obj->rot = (-D_1F80027E * 64) & 0xFC0;
             }
             if (obj->xRef->h.i < 720) {
@@ -1973,7 +1973,7 @@ void func_8012ECC0(Obj *obj) {
             }
             obj->xRef->w -= obj->velX * 256;
             obj->y.h.i += 3;
-            if (!func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
+            if (!Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
                 obj->unk69 = 0;
                 obj->velY = 0;
                 obj->substate++;
@@ -1992,7 +1992,7 @@ void func_8012ECC0(Obj *obj) {
             if (obj->timer) {
                 obj->xRef->h.i--;
                 if (!--obj->timer) {
-                    func_80020264(13, 1, -8, 180);
+                    Sound_QueuePitchEffect(13, 1, -8, 180);
                 }
             }
             obj->rot += 16;
@@ -2004,8 +2004,8 @@ void func_8012ECC0(Obj *obj) {
                 obj->velY = 1024;
             }
             obj->y.w += obj->velY * 256;
-            func_80043AB0((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i, 0);
-            if (obj->unk69 || func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i, 0);
+            if (obj->unk69 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
                 Sound_Play(5, 0);
                 obj->substate++;
                 D_8009C216 = 2;
@@ -2018,11 +2018,11 @@ void func_8012ECC0(Obj *obj) {
                 obj->substate++;
             }
             obj->y.h.i += 4;
-            func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 30);
+            Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 30);
             break;
         case 6:
             obj->y.h.i += 4;
-            func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 30);
+            Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 30);
             if (D_8009C216 == 4) {
                 obj->state++;
             }
@@ -2120,7 +2120,7 @@ void func_8012F44C(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 48;
-        if (obj->unk69 || func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk72 - obj->unk70)) {
+        if (obj->unk69 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk72 - obj->unk70)) {
             obj->velY2 = -768;
             obj->substate2 = 1;
         }
@@ -2137,7 +2137,7 @@ void func_8012F5D0(Obj *obj) {
     case 0:
         obj->dirFlags = 1;
         obj->y.h.i += 4;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             obj->unk84 = (-D_1F80027E * 4) & 255;
         }
         /* Clear rotation and mode before advancing the state. */
@@ -2150,7 +2150,7 @@ void func_8012F5D0(Obj *obj) {
         /* fall through */
     case 1:
         obj->y.h.i += 4;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             obj->unk84 = (-D_1F80027E * 4) & 255;
         }
         if (obj->inView) {
@@ -2189,20 +2189,20 @@ void func_8012F758(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        func_80022644(obj);
+        Obj_MoveByFacingTable(obj);
         facing = obj->dirFlags;
         offset = 16;
         if (facing & 1) {
             offset = -16;
         }
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing)) {
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing)) {
             work[1] = 0;
             obj->substate = 2;
             obj->substate2 = 0;
             obj->unkB0 = 0;
             break;
         }
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             ground = 1;
             obj->unk84 = (-D_1F80027E * 4) & 255;
         } else {

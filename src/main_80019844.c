@@ -30,15 +30,15 @@ void func_80017C14(void);
 void Player_Clear(void);
 void PoolEC_Init(void);
 void ActorPool_Init(void);
-void func_80017EEC(void);
-void func_80017F88(void);
-void func_80018094(void);
-void func_80018D7C(void);
+void ObjList2_Reset(void);
+void PoolStack470_Init(void);
+void PoolStack4F0_Init(void);
+void ImageSlots_Init(void);
 void func_80018DFC(void);
 void func_80019244(void);
 
 void Startup_IntroMovie(s32 *unused);
-void func_80019CA4(void);
+void Startup_AdvanceSequence(void);
 void Title_OptionsMenu(void);
 void Movie_PlayAndWait(void);
 void Title_MenuUpdate(s32 *paused);
@@ -75,7 +75,7 @@ void Startup_RouteTask(void) {
             Startup_IntroMovie(&paused);
             break;
         case 1:
-            func_80019CA4();
+            Startup_AdvanceSequence();
             break;
         case 2:
             Title_OptionsMenu();
@@ -179,7 +179,7 @@ void Startup_IntroMovie(s32 *unused) {
     case 6:
         if (D_1F8001CE) {
             sp_CurThread->mode++;
-            func_8001F158(0);
+            Movie_SeekAndStartCd(0);
         }
         break;
     case 7:
@@ -190,7 +190,7 @@ void Startup_IntroMovie(s32 *unused) {
 }
 
 /* Advance the display startup sequence and reset the task state. */
-void func_80019CA4(void) {
+void Startup_AdvanceSequence(void) {
     STask *task = sp_CurThread;
     u16 state = task->mode;
 
@@ -209,7 +209,7 @@ void func_80019CA4(void) {
     case 1:
         if (D_1F8001CE != 0) {
             task->mode = state + 1;
-            func_8001F158(0);
+            Movie_SeekAndStartCd(0);
         }
         break;
     case 2:

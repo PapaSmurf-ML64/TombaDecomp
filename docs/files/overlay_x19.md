@@ -13,7 +13,7 @@ and shares a single return across all states. Its C implementation matches.
 ## Main-executable dispatch
 
 The [stage-driven coordinate update](main_8002B704.md#stage-driven-coordinate-update)
-selects `func_8002D714` for stage 19 when object byte 4 is 1 or 2.
+selects `Area_DispatchSlot6` for stage 19 when object byte 4 is 1 or 2.
 The wrapper forwards the object to `func_801151F8` in the loaded
 area overlay for area 1, calls `func_800E84BC` for areas 0 and 2,
 and returns for other values.
@@ -23,12 +23,12 @@ and returns for other values.
 - State 0 advances to state 1 when `D_8009BCA2` is nonzero.
   Either way, it clears the halfword at offset 2 through the
   pointer stored at object offset `0x38`, then calls
-  `func_8002A334(obj)`.
+  `Camera_ClampTrackedPos(obj)`.
 - State 1 uses object byte 3 to select a handler from the
   function pointer table at `D_8007C5D4` and passes it the object.
   After the handler returns, the routine checks the two
   conditions below in order.
-- State 2 calls `func_8002CFF4(obj)`. Higher values return.
+- State 2 calls `Area_ApplyTransition(obj)`. Higher values return.
 
 All halfword comparisons in the state 1 checks are signed.
 
@@ -52,7 +52,7 @@ they were at the call.
 The seven entries at `D_8007C5D4` match the
 [x08 callback table](overlay_x08.md#state-1-callback-table)
 except at index 0. In `x19`, index 0 calls
-`func_8002A334`, the same helper used in state 0.
+`Camera_ClampTrackedPos`, the same helper used in state 0.
 
 Entry 2 contains the fixed address `0x80115C84`. The `x19` split
 ends at `0x80115A5C` exclusive, so the callback address lies beyond

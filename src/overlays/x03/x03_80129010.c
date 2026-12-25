@@ -17,7 +17,7 @@ static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
     case 1:
         switch (obj->substate2) {
         case 0:
-            func_8001F158((s16)a1);
+            Movie_SeekAndStartCd((s16)a1);
             g_Player.state = 5;
             g_Player.substate = 98;
             D_8009BCA7 = 1;
@@ -41,7 +41,7 @@ static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
         switch (obj->substate2) {
         case 0:
             g_GameState.unk3D = 4;
-            func_8002065C();
+            Seq_StartStageDefault();
             obj->substate2++;
             /* fall through */
         case 1:
@@ -51,7 +51,7 @@ static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
                 D_8009BCA7 = 0;
-                func_8001E31C(22, 0);
+                Audio_InvalidateAndRestart(22, 0);
                 obj->substate = 0;
             }
             break;
@@ -185,7 +185,7 @@ void func_80129010(Obj *obj) {
         obj->substate2 = 70;
         break;
     case 50:
-        func_8001E220(35, 0, 0);
+        Audio_StartUncachedEntry(35, 0, 0);
 #ifndef VERSION_JP
         obj->timer = 200;
 #endif
@@ -293,7 +293,7 @@ void func_80129010(Obj *obj) {
         if (!obj->inView) {
             if (D_8009C12F != 0xFF) {
                 g_Player.inView = 0;
-                func_8001E31C(35, 0);
+                Audio_InvalidateAndRestart(35, 0);
 #ifdef VERSION_JP
                 obj->substate2 = 120;
 #else
@@ -489,7 +489,7 @@ void func_80129BE0(Obj *obj) {
         case 0:
             obj->substate++;
             obj->substate2 = 0;
-            func_8001F158(7);
+            Movie_SeekAndStartCd(7);
             break;
         case 1:
             switch (obj->substate2) {
@@ -546,7 +546,7 @@ void func_80129974(Obj *obj, s32 a1) {
     case 1:
         switch (obj->substate2) {
         case 0:
-            func_8001F158((s16)a1);
+            Movie_SeekAndStartCd((s16)a1);
             g_Player.state = 5;
             g_Player.substate = 98;
             D_8009BCA7 = 1;
@@ -570,7 +570,7 @@ void func_80129974(Obj *obj, s32 a1) {
         switch (obj->substate2) {
         case 0:
             g_GameState.unk3D = 4;
-            func_8002065C();
+            Seq_StartStageDefault();
             obj->substate2++;
             /* fall through */
         case 1:
@@ -580,7 +580,7 @@ void func_80129974(Obj *obj, s32 a1) {
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
                 D_8009BCA7 = 0;
-                func_8001E31C(22, 0);
+                Audio_InvalidateAndRestart(22, 0);
                 obj->substate = 0;
             }
             break;

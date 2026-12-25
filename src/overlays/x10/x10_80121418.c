@@ -537,8 +537,8 @@ void func_801223F0(Obj *obj) {
         obj->y.w += (g_SinTable[obj->unk84] * obj->velX >> 4);
         obj->y.w -= 0x8000;
         obj->unk84 = (obj->unk84 + 2) & 255;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16, (s16)obj->dirFlags);
-        func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16, (s16)obj->dirFlags);
+        Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8);
         if (!obj->unk84 && --obj->timer == -1) {
             obj->timer = 8;
             obj->substate2++;
@@ -592,7 +592,7 @@ void func_80122650(Obj *obj) {
             g_Player.rot = 0;
             g_Player.xRef->h.i = obj->xRef->h.i;
             obj->y.h.i = g_Player.y.h.i + 8;
-            func_8001E220(178, 0, 0);
+            Audio_StartUncachedEntry(178, 0, 0);
             obj->timer = 250;
             obj->substate2++;
         }
@@ -733,7 +733,7 @@ void func_80122A28(Obj *obj) {
         obj->unk30 += obj->velX2 << 8;
         obj->xRef->w = obj->unk30 + x;
         obj->unk84 = (obj->unk84 + 2) & 255;
-        obj->y.w = obj->unk34 + y + (func_8002293C(obj->unk84, obj->velY2) << 8);
+        obj->y.w = obj->unk34 + y + (Math_SinScale(obj->unk84, obj->velY2) << 8);
         if (obj->y.h.i < parent->y.h.i - parent->unk70) {
             obj->y.h.i = parent->y.h.i - parent->unk70;
             obj->unk34 = obj->y.w - parent->y.w;
@@ -906,7 +906,7 @@ void func_80123038(Obj *obj) {
                 Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
                 if (D_8009C217 == 1 && !D_8009C41C) {
-                    func_8001E220(178, 0, 0);
+                    Audio_StartUncachedEntry(178, 0, 0);
                 }
 #endif
                 D_8009BCC1--;

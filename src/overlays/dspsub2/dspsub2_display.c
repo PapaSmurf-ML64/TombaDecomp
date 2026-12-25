@@ -436,7 +436,7 @@ void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
             func_800EA6B8(0xA8, 0x80);
         }
         D_800F5D48.kind = 1;
-        func_8004F24C(1, 1);
+        Gfx_AddDrawMode(1, 1);
         w.unk10 = -1;
         w.x = 0x60;
         w.y = 0x60;
@@ -455,7 +455,7 @@ void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
             func_800EA6B8(0xA8, 0x70);
         }
         D_800F5D48.kind = 1;
-        func_8004F24C(1, 1);
+        Gfx_AddDrawMode(1, 1);
         w.unk10 = -1;
         w.x = 0x60;
         w.y = 0x68;
@@ -631,7 +631,7 @@ void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright) {
         sp_NextPrim = cursor + sizeof(CardSprite);
     } while (next != -1);
     D_800F5D48.kind = 1;
-    func_8004F24C(1, depth + 4);
+    Gfx_AddDrawMode(1, depth + 4);
 }
 
 extern s16 D_800F5850[];
@@ -666,7 +666,7 @@ void func_800EAA50(s32 depth, s32 posX, s32 posY) {
     *prim = (*prim & 0xFF000000) | (ot[depth] & mask);
     ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & mask);
     sp_NextPrim += sizeof(CardSprite);
-    func_8004F24C(D_800F5D48.kind, depth);
+    Gfx_AddDrawMode(D_800F5D48.kind, depth);
 #else
     s16 x = posX;
     s16 y = posY;
@@ -701,7 +701,7 @@ void func_800EAA50(s32 depth, s32 posX, s32 posY) {
         next = *p;
         sp_NextPrim = cursor + sizeof(CardSprite);
     } while (next != -1);
-    func_8004F24C(D_800F5D48.kind, depth);
+    Gfx_AddDrawMode(D_800F5D48.kind, depth);
 #endif
 }
 
@@ -743,7 +743,7 @@ void func_800EAC00(s32 row, s32 depth, s32 x, s32 y) {
     *prim = (*prim & 0xFF000000) | (ot[depth] & mask);
     ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & mask);
     sp_NextPrim += sizeof(CardSprite);
-    func_8004F24C(D_800F5D48.kind, depth);
+    Gfx_AddDrawMode(D_800F5D48.kind, depth);
 }
 
 extern s16 D_800F5880[][4];
@@ -891,7 +891,7 @@ void func_800EB0DC(s32 depth, s32 newline) {
     u32 *ot;
 
     GetDrawEnv(&env);
-    func_8004F24C((u16)env.tpage, depth);
+    Gfx_AddDrawMode((u16)env.tpage, depth);
     s = D_800F5D48.data;
     x = D_800F5D48.x;
     y = D_800F5D48.y;
@@ -991,7 +991,7 @@ void func_800EB0DC(s32 depth, s32 newline) {
         D_1F8003D4 = lineW;
     }
 #endif
-    func_8004F24C(D_800F5D48.kind, depth);
+    Gfx_AddDrawMode(D_800F5D48.kind, depth);
 }
 
 extern u8 D_800F5938[], D_800F593A[];

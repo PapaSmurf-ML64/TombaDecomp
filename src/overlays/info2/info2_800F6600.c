@@ -124,14 +124,14 @@ void func_800F6600(Obj *obj) {
         func_800EDBE8(second, 3, 0);
         if (*progress == 255) {
             pos = *(SPos *)&second->x;
-            second->parent = func_800307AC(2, 18, &pos);
+            second->parent = Text_CreateDefault(2, 18, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             obj->substate2 = 19;
         }
         if (*progress == 1) {
             if (D_8009C25E[0] >= 5) {
-                func_8001E31C(0x26, 0);
+                Audio_InvalidateAndRestart(0x26, 0);
                 obj->unk8 = 200;
                 obj->substate2 = 13;
             } else {
@@ -145,7 +145,7 @@ void func_800F6600(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&first->x;
             first->dirFlags = 3;
-            first->parent = func_800307AC(2, 4, &pos);
+            first->parent = Text_CreateDefault(2, 4, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -156,7 +156,7 @@ void func_800F6600(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
-            second->parent = func_800307AC(2, 5, &pos);
+            second->parent = Text_CreateDefault(2, 5, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             obj->substate2++;
@@ -166,7 +166,7 @@ void func_800F6600(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 6, &pos);
+            first->parent = Text_CreateDefault(2, 6, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -177,7 +177,7 @@ void func_800F6600(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
-            second->parent = func_800307AC(2, 7, &pos);
+            second->parent = Text_CreateDefault(2, 7, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             obj->substate2++;
@@ -187,7 +187,7 @@ void func_800F6600(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 8, &pos);
+            first->parent = Text_CreateDefault(2, 8, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -198,7 +198,7 @@ void func_800F6600(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
-            second->parent = func_800307AC(2, 9, &pos);
+            second->parent = Text_CreateDefault(2, 9, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             obj->substate2++;
@@ -207,7 +207,7 @@ void func_800F6600(Obj *obj) {
     case 7:
         if (second->parent->state == 2) {
             second->parent->state = 3;
-            func_8001E220(0x26, 0, 0);
+            Audio_StartUncachedEntry(0x26, 0, 0);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 3, 0);
             obj->unk8 = 200;
@@ -217,7 +217,7 @@ void func_800F6600(Obj *obj) {
     case 8:
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 10, &pos);
+            first->parent = Text_CreateDefault(2, 10, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -236,7 +236,7 @@ void func_800F6600(Obj *obj) {
     case 10:
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&second->x;
-            second->parent = func_800307AC(2, 11, &pos);
+            second->parent = Text_CreateDefault(2, 11, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             obj->substate2++;
@@ -246,7 +246,7 @@ void func_800F6600(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 12, &pos);
+            first->parent = Text_CreateDefault(2, 12, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -264,7 +264,7 @@ void func_800F6600(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&first->x;
             first->dirFlags = 3;
-            first->parent = func_800307AC(2, 13, &pos);
+            first->parent = Text_CreateDefault(2, 13, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -274,7 +274,7 @@ void func_800F6600(Obj *obj) {
         if (first->parent->state == 2) {
             first->parent->state = 3;
             pos = *(SPos *)&first->x;
-            second->parent = func_800307AC(2, 14, &pos);
+            second->parent = Text_CreateDefault(2, 14, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             obj->substate2++;
@@ -284,7 +284,7 @@ void func_800F6600(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 15, &pos);
+            first->parent = Text_CreateDefault(2, 15, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -294,7 +294,7 @@ void func_800F6600(Obj *obj) {
         if (first->parent->state == 2) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->parent = func_800307AC(2, 16, &pos);
+            second->parent = Text_CreateDefault(2, 16, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             Inventory_Add(7, 1, 1);
@@ -305,7 +305,7 @@ void func_800F6600(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 17, &pos);
+            first->parent = Text_CreateDefault(2, 17, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             Health_Refill();
@@ -317,7 +317,7 @@ void func_800F6600(Obj *obj) {
         if (first->parent->state == 2) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
-            second->parent = func_800307AC(2, 18, &pos);
+            second->parent = Text_CreateDefault(2, 18, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             D_8009C292 = 1;
@@ -383,7 +383,7 @@ void func_800F70D8(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.x += 16;
             speaker->dirFlags = speaker->unk69 - 1;
-            speaker->parent = func_800307AC(2, 0x30, &pos);
+            speaker->parent = Text_CreateDefault(2, 0x30, &pos);
             func_800EDBE8(speaker, 11, 0);
             obj->substate2 = 15;
 #ifdef VERSION_JP
@@ -398,7 +398,7 @@ void func_800F70D8(Obj *obj) {
             pos.x -= 80;
             pos.y += 160;
             speaker->dirFlags = 3;
-            speaker->parent = func_800307AC(2, 0x2C, &pos);
+            speaker->parent = Text_CreateDefault(2, 0x2C, &pos);
             func_800EDBE8(speaker, 11, 0);
             obj->substate2 = 4;
         } else {
@@ -411,7 +411,7 @@ void func_800F70D8(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
-            speaker->parent = func_800307AC(2, 0x2A, &pos);
+            speaker->parent = Text_CreateDefault(2, 0x2A, &pos);
             func_800EDBE8(speaker, 11, 0);
             obj->substate2++;
         }
@@ -424,7 +424,7 @@ void func_800F70D8(Obj *obj) {
             pos.x -= 80;
             pos.y += 160;
             speaker->dirFlags = 3;
-            speaker->parent = func_800307AC(2, 0x2B, &pos);
+            speaker->parent = Text_CreateDefault(2, 0x2B, &pos);
             func_800EDBE8(speaker, 11, 0);
             obj->substate2++;
         }
@@ -436,7 +436,7 @@ void func_800F70D8(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
-            speaker->parent = func_800307AC(2, 0x2C, &pos);
+            speaker->parent = Text_CreateDefault(2, 0x2C, &pos);
             speaker->dirFlags = 3;
             func_800EDBE8(speaker, 11, 0);
             obj->substate2++;
@@ -447,11 +447,11 @@ void func_800F70D8(Obj *obj) {
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
 #ifdef VERSION_JP
-            func_8001E118(0x2F, 0, 0);
+            Audio_CheckCacheStatus(0x2F, 0, 0);
             D_8009C13B = 1;
             obj->substate2 = 9;
 #else
-            func_8001E220(0x2F, 0, 0);
+            Audio_StartUncachedEntry(0x2F, 0, 0);
             obj->unk8 = 330;
             obj->substate2 = 10;
 #endif
@@ -462,11 +462,11 @@ void func_800F70D8(Obj *obj) {
         pos.x -= 80;
         pos.y += 160;
 #ifdef VERSION_JP
-        *(Obj *volatile *)&speaker->parent = func_800307AC(2, 0x2D, &pos);
+        *(Obj *volatile *)&speaker->parent = Text_CreateDefault(2, 0x2D, &pos);
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
 #else
-        speaker->parent = func_800307AC(2, 0x2D, &pos);
+        speaker->parent = Text_CreateDefault(2, 0x2D, &pos);
 #endif
         speaker->dirFlags = speaker->unk69 - 1;
         func_800EDBE8(speaker, speaker->dirFlags + 8, 0);
@@ -483,10 +483,10 @@ void func_800F70D8(Obj *obj) {
             if (D_8009C443 < 10) {
                 obj->substate2 = 9;
             } else if (D_8009C443 >= 15) {
-                speaker->parent = func_800307AC(2, 0x2F, &pos);
+                speaker->parent = Text_CreateDefault(2, 0x2F, &pos);
                 obj->substate2 = 8;
             } else {
-                speaker->parent = func_800307AC(2, 0x2E, &pos);
+                speaker->parent = Text_CreateDefault(2, 0x2E, &pos);
                 obj->substate2 = 7;
             }
 #else
@@ -496,18 +496,18 @@ void func_800F70D8(Obj *obj) {
                     obj->substate2 = 9;
                 } else if (D_8009C443 >= 15) {
                     Inventory_Remove(0x37, 15);
-                    speaker->parent = func_800307AC(2, 0x2F, &pos);
+                    speaker->parent = Text_CreateDefault(2, 0x2F, &pos);
                     obj->substate2 = 8;
                 } else {
                     Inventory_Remove(0x37, 10);
-                    speaker->parent = func_800307AC(2, 0x2E, &pos);
+                    speaker->parent = Text_CreateDefault(2, 0x2E, &pos);
                     obj->substate2 = 7;
                 }
                 break;
             case 1:
                 if (D_8009C443 >= 5) {
                     Inventory_Remove(0x37, 5);
-                    speaker->parent = func_800307AC(2, 0x2F, &pos);
+                    speaker->parent = Text_CreateDefault(2, 0x2F, &pos);
                     obj->substate2 = 8;
                 } else {
                     obj->substate2 = 9;
@@ -529,7 +529,7 @@ void func_800F70D8(Obj *obj) {
             Inventory_Add(0x1F, 1, 1);
             Inventory_Add(0x1F, 1, 1);
             Inventory_Remove(0x37, D_8009C443);
-            func_8001E31C(0x2F, 0);
+            Audio_InvalidateAndRestart(0x2F, 0);
             obj->substate2 = 9;
 #else
             u8 *progress = &D_8009C374;
@@ -539,7 +539,7 @@ void func_800F70D8(Obj *obj) {
             Inventory_Add(0x1F, 1, 1);
             *progress |= 1;
             if (D_8009C13B != 255) {
-                func_8001E31C(0x2F, 0);
+                Audio_InvalidateAndRestart(0x2F, 0);
                 obj->unk8 = 330;
                 obj->substate2 = 10;
             } else {
@@ -555,7 +555,7 @@ void func_800F70D8(Obj *obj) {
             speaker->parent->state = 3;
             Inventory_Add(0x5E, 1, 1);
             Inventory_Remove(0x37, D_8009C443);
-            func_8001E31C(0x2F, 0);
+            Audio_InvalidateAndRestart(0x2F, 0);
             obj->substate2 = 9;
 #else
             u8 *progress = &D_8009C374;
@@ -564,7 +564,7 @@ void func_800F70D8(Obj *obj) {
             Inventory_Add(0x5E, 1, 1);
             *progress |= 2;
             if (D_8009C13B != 255) {
-                func_8001E31C(0x2F, 0);
+                Audio_InvalidateAndRestart(0x2F, 0);
                 obj->unk8 = 330;
                 obj->substate2 = 10;
             } else {
@@ -630,7 +630,7 @@ void func_800F78A0(Obj *obj) {
         break;
     case 1:
         pos = *(SPos *)&speaker->x;
-        speaker->parent = func_800307AC(2, 0x5D, &pos);
+        speaker->parent = Text_CreateDefault(2, 0x5D, &pos);
         func_800EDBE8(speaker, 8, 0);
         obj->substate2++;
         break;
@@ -642,7 +642,7 @@ void func_800F78A0(Obj *obj) {
             speaker->onFlaggedCell = 0;
             func_800EDBE8(speaker, 0, 0);
             if (!*progress) {
-                func_8001E118(0x32, 0, 0);
+                Audio_CheckCacheStatus(0x32, 0, 0);
                 *progress = 1;
                 obj->unk8 = 120;
             } else {
@@ -672,7 +672,7 @@ void func_800F78A0(Obj *obj) {
     case 10:
         pos = *(SPos *)&speaker->x;
         func_800EDBE8(speaker, 8, 0);
-        speaker->parent = func_800307AC(2, 0x5E, &pos);
+        speaker->parent = Text_CreateDefault(2, 0x5E, &pos);
         obj->substate2++;
         break;
     case 11:
@@ -788,7 +788,7 @@ void func_800F7D5C(Obj *obj) {
         break;
     case 18:
         pos = *(SPos *)&speaker->x;
-        speaker->parent = func_800307AC(2, 0x60, &pos);
+        speaker->parent = Text_CreateDefault(2, 0x60, &pos);
         obj->substate2++;
         break;
     case 19:
@@ -839,9 +839,9 @@ void func_800F7F30(Obj *obj) {
     case 1:
         pos = *(SPos *)&speaker->x;
         if (D_8009C13D == 0xFF) {
-            speaker->parent = func_800307AC(2, 0x48, &pos);
+            speaker->parent = Text_CreateDefault(2, 0x48, &pos);
         } else {
-            speaker->parent = func_800307AC(2, 0x36, &pos);
+            speaker->parent = Text_CreateDefault(2, 0x36, &pos);
         }
         obj->substate2++;
         break;
@@ -934,9 +934,9 @@ void func_800F81D8(Obj *obj) {
     case 1:
         pos = *(SPos *)&speaker->x;
         if (D_8009C13D == 0xFF) {
-            speaker->parent = func_800307AC(2, 0x49, &pos);
+            speaker->parent = Text_CreateDefault(2, 0x49, &pos);
         } else {
-            speaker->parent = func_800307AC(2, 0x37, &pos);
+            speaker->parent = Text_CreateDefault(2, 0x37, &pos);
         }
         obj->substate2++;
         break;
@@ -1027,14 +1027,14 @@ void func_800F8480(Obj *obj) {
     case 2:
         func_800EDBE8(speaker, 11, 0);
         pos = *(SPos *)&speaker->x;
-        speaker->parent = func_800307AC(2, 0x1F, &pos);
+        speaker->parent = Text_CreateDefault(2, 0x1F, &pos);
         obj->substate2++;
         /* fall through */
     case 3:
         helper = speaker->parent;
         if (helper->state == 2) {
             helper->state = 3;
-            func_8001E31C(0x2B, 1);
+            Audio_InvalidateAndRestart(0x2B, 1);
             func_800EDBE8(speaker, 3, 0);
             obj->unk8 = 200;
             obj->substate2 = 8;
@@ -1061,14 +1061,14 @@ void func_800F8480(Obj *obj) {
         break;
     case 2:
         pos = *(SPos *)&speaker->x;
-        speaker->parent = func_800307AC(2, 0x1F, &pos);
+        speaker->parent = Text_CreateDefault(2, 0x1F, &pos);
         obj->substate2++;
         /* fall through */
     case 3:
         helper = speaker->parent;
         if (helper->state == 2) {
             helper->state = 3;
-            func_8001E31C(0x2B, 0);
+            Audio_InvalidateAndRestart(0x2B, 0);
             speaker->dirFlags = 3;
             func_800EDC3C(speaker, 0, 0);
             obj->unk8 = 200;
@@ -1143,14 +1143,14 @@ void func_800F869C(Obj *obj) {
         break;
     case 2:
         pos = *(SPos *)&speaker->x;
-        speaker->parent = func_800307AC(2, 0x21, &pos);
+        speaker->parent = Text_CreateDefault(2, 0x21, &pos);
         obj->substate2++;
         /* fall through */
     case 3:
         helper = speaker->parent;
         if (helper->state == 2) {
             helper->state = 3;
-            func_8001E31C(0xA7, 1);
+            Audio_InvalidateAndRestart(0xA7, 1);
             Inventory_Add(0x68, 1, 1);
 #ifdef VERSION_JP
             func_800EDBE8(speaker, 0, 0);
@@ -1328,7 +1328,7 @@ void func_800F8BDC(Obj *obj) {
     case 2:
         pos = *(SPos *)&first->x;
         first->dirFlags = 3;
-        first->parent = func_800307AC(2, 19, &pos);
+        first->parent = Text_CreateDefault(2, 19, &pos);
         func_800EDBE8(first, 11, 0);
         func_800EDBE8(second, 3, 0);
         obj->substate2++;
@@ -1338,7 +1338,7 @@ void func_800F8BDC(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
-            second->parent = func_800307AC(2, 20, &pos);
+            second->parent = Text_CreateDefault(2, 20, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             obj->substate2++;
@@ -1348,7 +1348,7 @@ void func_800F8BDC(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 21, &pos);
+            first->parent = Text_CreateDefault(2, 21, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -1359,7 +1359,7 @@ void func_800F8BDC(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
-            second->parent = func_800307AC(2, 22, &pos);
+            second->parent = Text_CreateDefault(2, 22, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             obj->substate2++;
@@ -1369,7 +1369,7 @@ void func_800F8BDC(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 23, &pos);
+            first->parent = Text_CreateDefault(2, 23, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -1380,7 +1380,7 @@ void func_800F8BDC(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->dirFlags = 3;
-            second->parent = func_800307AC(2, 24, &pos);
+            second->parent = Text_CreateDefault(2, 24, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
             obj->substate2++;
@@ -1390,7 +1390,7 @@ void func_800F8BDC(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 25, &pos);
+            first->parent = Text_CreateDefault(2, 25, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -1403,7 +1403,7 @@ void func_800F8BDC(Obj *obj) {
             obj->substate2++;
             if (D_8009C1B7 != 255) {
                 obj->unk8 = 200;
-                func_8001E220(0xAB, 0, 0);
+                Audio_StartUncachedEntry(0xAB, 0, 0);
             } else {
                 obj->substate2 = 11;
             }
@@ -1417,7 +1417,7 @@ void func_800F8BDC(Obj *obj) {
     case 11:
         pos = *(SPos *)&second->x;
         second->dirFlags = 3;
-        second->parent = func_800307AC(2, 26, &pos);
+        second->parent = Text_CreateDefault(2, 26, &pos);
         func_800EDBE8(first, 3, 0);
         func_800EDBE8(second, 11, 0);
         obj->substate2++;
@@ -1426,7 +1426,7 @@ void func_800F8BDC(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
-            first->parent = func_800307AC(2, 27, &pos);
+            first->parent = Text_CreateDefault(2, 27, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
             obj->substate2++;
@@ -1462,12 +1462,12 @@ void func_800F8BDC(Obj *obj) {
 }
 
 /* Waits until D_8009C141 is clear and game-state byte 2 is set, then calls
-   func_8001E220(0x35, 0, 0) (probably plays a sound); then resets. */
+   Audio_StartUncachedEntry(0x35, 0, 0) (probably plays a sound); then resets. */
 void func_800F91E4(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_8009C141 == 0 && g_GameState.unk2 != 0) {
-            func_8001E220(0x35, 0, 0);
+            Audio_StartUncachedEntry(0x35, 0, 0);
             obj->substate2++;
         }
         break;
@@ -1507,7 +1507,7 @@ void func_800F9278(Obj *obj) {
         func_800EDC3C(speaker, 8, 0);
 #endif
         pos = *(SPos *)&speaker->x;
-        speaker->parent = func_800307AC(2, 53, &pos);
+        speaker->parent = Text_CreateDefault(2, 53, &pos);
         obj->substate2++;
         break;
     case 1:
@@ -1578,7 +1578,7 @@ void func_800F9424(Obj *obj) {
         switch (obj->substate2) {
         case 0:
             if (D_8009C141 == 0 && g_GameState.unk2 != 0) {
-                func_8001E220(0x35, 0, 0);
+                Audio_StartUncachedEntry(0x35, 0, 0);
                 obj->substate2++;
             }
             break;

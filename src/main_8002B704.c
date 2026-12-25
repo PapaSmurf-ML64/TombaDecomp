@@ -241,7 +241,7 @@ void Player_MovementSetup(u8 *o)
 #endif
 
 /* Probably starts a left/right turn from the pad state (sp_PadPressed bits 0x10/0x40) via +0x6C..0x6F; returns 1 when nothing new was started. */
-s32 func_8002BAB8(TurnA *o) {
+s32 Player_StartTurnFromPad(TurnA *o) {
     if ((sp_PadPressed & CAM_PAD_UP) && D_800A5438 != 4) {
         if (o->unk6E == 1) return 1;
         if (o->unk6E == 0) {
@@ -275,7 +275,7 @@ s32 func_8002BAB8(TurnA *o) {
 }
 
 extern u8 D_8009BCCC, D_8009BCCD;
-extern void func_8002B3E8(u8 *, s32);
+extern void Camera_UpdateVerticalLook(u8 *, s32);
 
 /* Update turn movement and apply the current stage's camera limits. */
 void Player_MovementDispatch(u8 *o) {
@@ -324,9 +324,9 @@ void Player_MovementDispatch(u8 *o) {
                             o[0x6F] = 10;
                         }
                     }
-                    func_8002B3E8(o, 0);
+                    Camera_UpdateVerticalLook(o, 0);
                 } else if (player[0xA0] == 0x12) {
-                    if (func_8002BAB8((TurnA *)o)) {
+                    if (Player_StartTurnFromPad((TurnA *)o)) {
                         if (D_1F8000E6 != 0) {
                             if (D_1F8000E6 > 0) {
                                 D_1F8000E6 -= 2;
@@ -452,8 +452,8 @@ void Player_MovementDispatch(u8 *o) {
                     }
                 }
             } else if (g_PadHeld[0] & CAM_PAD_LR) {
-                func_8002BAB8((TurnA *)o);
-                func_8002B3E8(o, 0);
+                Player_StartTurnFromPad((TurnA *)o);
+                Camera_UpdateVerticalLook(o, 0);
             } else {
                 if (D_1F8000E6 != 0) {
                     if (D_1F8000E6 > 0) {
@@ -490,7 +490,7 @@ void Player_MovementDispatch(u8 *o) {
             break;
         default:
             if ((player[0xA0] & 0x12) || (g_PadHeld[0] & CAM_PAD_LR)) {
-                func_8002B3E8(o, 1);
+                Camera_UpdateVerticalLook(o, 1);
             } else {
                 if (D_1F8000E6 != 0) {
                     if (D_1F8000E6 > 0) {
@@ -730,7 +730,7 @@ void Player_MovementDispatch(u8 *o) {
         }
         break;
     case 7:
-        func_8002B3E8(o, 0);
+        Camera_UpdateVerticalLook(o, 0);
         {
             s32 *v = (s32 *)(o + 0x20);
             s32 reached;
@@ -864,7 +864,7 @@ void Player_MovementDispatch(u8 *o) {
         }
         break;
     }
-    func_8002467C((u16 *)o);
+    Stage_CopyAreaBound3ToObj((u16 *)o);
     switch (g_Stage) {
     case 0:
         func_80115AA8(o);
@@ -942,7 +942,7 @@ void Camera_UpdateAndClamp(u8 *o) {
     Player_MovementDispatch(o);
     D_1F800286 = -*(s32 *)(o + 0x24) >> 6;
     c = g_Player.active;
-    /* As in func_8002CEF8, keep the player pointer separate from the class load. */
+    /* As in Camera_TrackAndClampPlayer, keep the player pointer separate from the class load. */
     pl = (Obj *)((u8 *)&D_800A53D8 - 0x40);
 #ifdef VERSION_JP
     if (c < 4) {
@@ -985,8 +985,8 @@ void Camera_UpdateAndClamp(u8 *o) {
     }
 }
 
-/* Probably the player's slide/stop step: decays speed +0x24 (clearing +0x71..0x73 at rest), +0x20 and D_1F8000E6 toward zero (inlined func_8002B0D4/func_8002B06C); when both were already zero clears +0x6E/0x6F; then Camera_ApproachX and Camera_ApproachY. */
-void func_8002CA40(u8 *o) {
+/* Probably the player's slide/stop step: decays speed +0x24 (clearing +0x71..0x73 at rest), +0x20 and D_1F8000E6 toward zero (inlined Player_DecayOffset20/Camera_DecayPitchOffset); when both were already zero clears +0x6E/0x6F; then Camera_ApproachX and Camera_ApproachY. */
+void Player_SlideStopStep(u8 *o) {
     s32 v;
     s32 a;
     s32 b;
@@ -1035,7 +1035,7 @@ void func_8002CA40(u8 *o) {
 }
 
 /* Probably the player's idle/recover step: decays D_1F8000E6 by 2 and speed +0x24 by 0x80 toward zero (clearing +0x71..0x73 once stopped), then Camera_ApproachX and Camera_AdvanceY. */
-void func_8002CB58(u8 *o) {
+void Player_IdleRecoverStep(u8 *o) {
     s32 v;
     if (D_1F8000E6 != 0) {
         if (D_1F8000E6 > 0) {
@@ -1063,7 +1063,7 @@ void func_8002CB58(u8 *o) {
 }
 
 /* Probably the "near the camera target" check: clears +0x44, decays D_1F8000E6, runs Camera_TrackPlayerX/Camera_TrackPlayerY, then if the object is within range of the camera (sp_CameraX/D_1F80016E) or flagged in +0x44 sets +3 (unless D_8009BCCE == 3 or D_8009C10E == 0xFF) and clears D_8009BCA6/A7/AA. */
-void func_8002CC20(u8 *o) {
+void Camera_CheckNearTarget(u8 *o) {
     *(u16 *)(o + 0x44) = 0;
     if (D_1F8000E6 != 0) {
         if (D_1F8000E6 > 0) {
@@ -1089,8 +1089,8 @@ void func_8002CC20(u8 *o) {
     }
 }
 
-/* Variant of func_8002CC20 with a tighter range: also saves the camera position D_1F800168/16C into D_1F80018C/190 and uses Camera_ApproachX/Camera_ApproachY. */
-void func_8002CD7C(u8 *o) {
+/* Variant of Camera_CheckNearTarget with a tighter range: also saves the camera position D_1F800168/16C into D_1F80018C/190 and uses Camera_ApproachX/Camera_ApproachY. */
+void Camera_CheckNearTargetTight(u8 *o) {
     *(u16 *)(o + 0x44) = 0;
     if (D_1F8000E6 != 0) {
         if (D_1F8000E6 > 0) {
@@ -1119,7 +1119,7 @@ void func_8002CD7C(u8 *o) {
 }
 
 /* Probably the camera/player clamp step: runs Camera_TrackPlayerX/Camera_TrackPlayerY, then (player class < 4 or 7) keeps the player's x within +-0x90 of the camera target and its y above a stage-dependent limit. */
-void func_8002CEF8(u8 *o) {
+void Camera_TrackAndClampPlayer(u8 *o) {
     u8 c;
     Obj *pl;
     Camera_TrackPlayerX(o);
@@ -1182,7 +1182,7 @@ extern s32 Camera_TurnQuarter(Obj *);
 #define AREA_RECORD(obj) (*(AreaTransition **)((u8 *)(obj) + 0x68))
 
 /* Apply an area transition and notify the current task when ready. */
-void func_8002CFF4(Obj *obj)
+void Area_ApplyTransition(Obj *obj)
 {
     Obj *player = &g_Player;
     u16 *stage;
@@ -1400,7 +1400,7 @@ void Area_Dispatch6(Obj *obj)
 }
 
 /* Dispatch on g_Area (probably current area/mode): 0/2 -> func_800E7E70, 1/3 -> func_80115234 (overlay code). */
-void func_8002D534(void) {
+void Area_DispatchSlot0(void) {
     switch (g_Area) {
     case 0:
     case 2:
@@ -1414,7 +1414,7 @@ void func_8002D534(void) {
 }
 
 /* Dispatch on g_Area (probably current area/mode): 0/2 -> func_800E7FE0, 1/3 -> func_801151F8 (overlay code). */
-void func_8002D5AC(void) {
+void Area_DispatchSlot1(void) {
     switch (g_Area) {
     case 0:
     case 2:
@@ -1428,7 +1428,7 @@ void func_8002D5AC(void) {
 }
 
 /* Dispatch on g_Area (probably current area/mode): 0 -> func_800E80E0, else func_80115310 (overlay code). */
-void func_8002D624(void) {
+void Area_DispatchSlot2(void) {
     if (g_Area == 0) {
         func_800E80E0();
     } else {
@@ -1437,7 +1437,7 @@ void func_8002D624(void) {
 }
 
 /* Dispatch on g_Area (probably current area/mode): 0 -> func_800E821C, else func_801152D8 (overlay code). */
-void func_8002D660(void) {
+void Area_DispatchSlot3(void) {
     if (g_Area == 0) {
         func_800E821C();
     } else {
@@ -1446,7 +1446,7 @@ void func_8002D660(void) {
 }
 
 /* Dispatch on g_Area (probably current area/mode): 0 -> func_800E8388, else func_8011546C (overlay code). */
-void func_8002D69C(void) {
+void Area_DispatchSlot4(void) {
     if (g_Area == 0) {
         func_800E8388();
     } else {
@@ -1455,7 +1455,7 @@ void func_8002D69C(void) {
 }
 
 /* Dispatch on g_Area (probably current area/mode): 0 -> func_80115584, else func_80115628 (overlay code). */
-void func_8002D6D8(void) {
+void Area_DispatchSlot5(void) {
     if (g_Area == 0) {
         func_80115584();
     } else {
@@ -1464,7 +1464,7 @@ void func_8002D6D8(void) {
 }
 
 /* Dispatch on g_Area (probably current area/mode): 1 -> func_801151F8, 0/2 -> func_800E84BC (overlay code). */
-void func_8002D714(void) {
+void Area_DispatchSlot6(void) {
     switch (g_Area) {
     case 1:
         func_801151F8();
@@ -1484,7 +1484,7 @@ extern s32 sp_RandSeed;
 #endif
 
 /* Initialize the camera or run the stage callback and publish its coordinates. */
-void func_8002D784(u8 *obj) {
+void Camera_UpdateController(u8 *obj) {
     u16 flags;
 
     switch (obj[4]) {
@@ -1600,7 +1600,7 @@ void func_8002D784(u8 *obj) {
 
 /* Scaled table lookup of D_800A38DC (8.8 fixed, wrapped by 360); result
    *567/4096, biased by -20 when positive, +20 otherwise. */
-s32 func_8002D964(void) {
+s32 Math_CameraAngleBias(void) {
     s32 t = D_800A38DC;
     s32 v = g_SinTable[(t >> 8) / 360] * 567 >> 12;
     if (t > 0) {
@@ -1612,7 +1612,7 @@ s32 func_8002D964(void) {
 }
 
 /* Table lookup g_SinTable[(D_800A38DC >> 8) / 360] scaled by 1027/4096 (probably a sine/angle table). */
-s32 func_8002D9D4(void) {
+s32 Math_CameraAngleSin(void) {
     return (g_SinTable[(D_800A38DC >> 8) / 360] * 1027) >> 12;
 }
 

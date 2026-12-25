@@ -177,7 +177,7 @@ void func_800EBB6C(Obj *obj) {
                 if (subtype == 7) {
                     Text_AllocObject(0x4E, 0);
                     Score_Update(300000);
-                    func_8001E31C(0xA1, 1);
+                    Audio_InvalidateAndRestart(0xA1, 1);
                 } else {
                     Inventory_Add(D_800EE048[subtype][0], D_800EE048[subtype][1], 1);
                 }
@@ -495,55 +495,55 @@ s16 func_800EC838(Obj *obj) {
     *(s16 *)((u8 *)obj + 0xAC) = 0;
     switch (obj->unkBA) {
     case 0:
-        obj->parent = func_800307AC(6, 0, &pos);
+        obj->parent = Text_CreateDefault(6, 0, &pos);
         count++;
         break;
     case 1:
-        obj->parent = func_800307AC(6, 1, &pos);
+        obj->parent = Text_CreateDefault(6, 1, &pos);
         count++;
         break;
     case 2:
-        obj->parent = func_800307AC(6, 2, &pos);
+        obj->parent = Text_CreateDefault(6, 2, &pos);
         count++;
         break;
     case 3:
         if (D_8009C189 == 0) {
-            obj->parent = func_800307AC(6, 3, &pos);
+            obj->parent = Text_CreateDefault(6, 3, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0x7D;
         } else if (D_8009C189 == 0xFF) {
-            obj->parent = func_800307AC(6, 5, &pos);
+            obj->parent = Text_CreateDefault(6, 5, &pos);
         } else {
-            obj->parent = func_800307AC(6, 4, &pos);
+            obj->parent = Text_CreateDefault(6, 4, &pos);
         }
         count++;
         break;
     case 4:
         if (D_8009C19D == 0) {
-            obj->parent = func_800307AC(6, 6, &pos);
+            obj->parent = Text_CreateDefault(6, 6, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0x91;
         } else {
-            obj->parent = func_800307AC(6, 7, &pos);
+            obj->parent = Text_CreateDefault(6, 7, &pos);
         }
         count++;
         break;
     case 5:
-        obj->parent = func_800307AC(6, 8, &pos);
+        obj->parent = Text_CreateDefault(6, 8, &pos);
         count++;
         break;
     case 6:
-        obj->parent = func_800307AC(6, 3, &pos);
+        obj->parent = Text_CreateDefault(6, 3, &pos);
         count++;
         break;
     case 7: {
         u8 *seen = &D_8009C3DC;
 
         if (*seen == 0) {
-            obj->parent = func_800307AC(6, 9, &pos);
+            obj->parent = Text_CreateDefault(6, 9, &pos);
             *seen = 1;
         } else {
-            obj->parent = func_800307AC(6, 10, &pos);
+            obj->parent = Text_CreateDefault(6, 10, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0x80;
         }
@@ -552,41 +552,41 @@ s16 func_800EC838(Obj *obj) {
     }
     case 8:
         if (D_8009C1AD == 0) {
-            obj->parent = func_800307AC(6, 15, &pos);
+            obj->parent = Text_CreateDefault(6, 15, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0xA1;
         } else {
-            obj->parent = func_800307AC(6, 17, &pos);
+            obj->parent = Text_CreateDefault(6, 17, &pos);
         }
         count++;
         break;
     case 9:
         if (D_8009C19E == 0) {
-            obj->parent = func_800307AC(6, 12, &pos);
+            obj->parent = Text_CreateDefault(6, 12, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0x92;
         } else {
-            obj->parent = func_800307AC(6, 12, &pos);
+            obj->parent = Text_CreateDefault(6, 12, &pos);
         }
         count++;
         break;
     case 10:
         if (D_8009C19E != 0xFF) {
-            obj->parent = func_800307AC(5, 0, &pos);
+            obj->parent = Text_CreateDefault(5, 0, &pos);
             obj->substate2 = 4;
         } else if ((u32)D_8009BCD4 > 500000) {
 #ifdef VERSION_JP
             if (D_8009C354 == 0) {
-                obj->parent = func_800307AC(5, 2, &pos);
+                obj->parent = Text_CreateDefault(5, 2, &pos);
             } else {
-                obj->parent = func_800307AC(5, 3, &pos);
+                obj->parent = Text_CreateDefault(5, 3, &pos);
             }
 #else
-            obj->parent = func_800307AC(5, 2, &pos);
+            obj->parent = Text_CreateDefault(5, 2, &pos);
 #endif
             obj->substate2 = 5;
         } else {
-            obj->parent = func_800307AC(5, 1, &pos);
+            obj->parent = Text_CreateDefault(5, 1, &pos);
         }
         count++;
         break;
@@ -640,7 +640,7 @@ void func_800ECAF4(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (g_EventFlags[*(s16 *)((u8 *)obj + 0xAC)] == 0) {
-                func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
+                Audio_StartUncachedEntry(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
                 obj->timer = 200;
             } else {
                 obj->timer = 2;
@@ -669,7 +669,7 @@ void func_800ECAF4(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (D_8009C19E != 0xFF) {
-                func_8001E31C(0x92, 0);
+                Audio_InvalidateAndRestart(0x92, 0);
                 obj->timer = 200;
             } else {
                 obj->timer = 2;
@@ -700,7 +700,7 @@ void func_800ECAF4(Obj *obj) {
 #ifndef VERSION_JP
     case 6:
         if (--obj->timer <= 0) {
-            obj->parent = func_800307AC(5, 3, &pos);
+            obj->parent = Text_CreateDefault(5, 3, &pos);
             obj->substate2++;
         }
         break;
@@ -861,7 +861,7 @@ void func_800ED274(Obj *obj) {
 
             if (mode == 2 && (D_800A53C6 & 7) == mode) {
                 /* Store the dialogue pointer before locking control. */
-                *(Obj *volatile *)&obj->parent = func_80030734(D_800EE0CC[obj->subtype][0],
+                *(Obj *volatile *)&obj->parent = Text_CreateAtPos(D_800EE0CC[obj->subtype][0],
                                                              D_800EE0CE[obj->subtype][0], 160, 140);
                 D_8009C618 = 2;
                 D_8009BCAA = 1;
@@ -1049,7 +1049,7 @@ void func_800ED760(Obj *obj) {
             *pending = 1;
             D_8009BCAA = 1;
             *request = 0;
-            g_Player.parent = func_800307AC(6, 0, &pos);
+            g_Player.parent = Text_CreateDefault(6, 0, &pos);
             obj->substate2++;
         } else {
             obj->substate = 0;
@@ -1060,7 +1060,7 @@ void func_800ED760(Obj *obj) {
         text = g_Player.parent;
         if (text->state == 2) {
             text->state = 3;
-            func_8001E31C(0x7D, 0);
+            Audio_InvalidateAndRestart(0x7D, 0);
             obj->unk8 = 200;
             obj->substate2 = 9;
         }
@@ -1081,7 +1081,7 @@ void func_800ED760(Obj *obj) {
 }
 
 /* Event sub-state: once game-state byte 2 is set, lock the game for 200
-   frames (probably a cutscene) with func_8001E31C(0x4F, 0); then unlock and
+   frames (probably a cutscene) with Audio_InvalidateAndRestart(0x4F, 0); then unlock and
    restore the player. */
 void func_800ED8F0(Obj *obj) {
     switch (obj->substate2) {
@@ -1092,7 +1092,7 @@ void func_800ED8F0(Obj *obj) {
             g_GameState.eventLock = 1;
             g_Player.substate2 = 0;
             obj->unk8 = 200;
-            func_8001E31C(0x4F, 0);
+            Audio_InvalidateAndRestart(0x4F, 0);
             obj->substate2++;
         }
         break;
@@ -1297,7 +1297,7 @@ void func_800EDDBC(Obj *obj) {
                 g_GameState.eventLock = 1;
                 g_Player.substate2 = 0;
                 obj->unk8 = 200;
-                func_8001E31C(0x4F, 0);
+                Audio_InvalidateAndRestart(0x4F, 0);
                 obj->substate2++;
             }
             break;

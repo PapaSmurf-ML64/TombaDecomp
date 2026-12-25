@@ -12,7 +12,7 @@ void func_800E73A4(void)
     sp_ViewCam.h[3] = 0;
     sp_ViewCam.h[9] = -0x78;
     sp_ViewCam.h[11] = 0;
-    func_80024AEC(&sp_ViewCam.mat);
+    Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
     sp_ViewCam.mat.t[0] = -*p;
     sp_ViewCam.mat.t[1] = -sp_ViewCam.h[3];
     sp_ViewCam.mat.t[2] = -sp_ViewCam.h[5];
@@ -40,7 +40,7 @@ void func_800E74F4(void)
     GoverVec out;
     GteMatrix *m = &sp_GoverLight.light;
 
-    func_80024AEC(&sp_GoverLight.color);
+    Gte_CopyBaseCameraMatrix(&sp_GoverLight.color);
     sp_GoverLight.color.m[0][0] = 0x1000;
     sp_GoverLight.color.m[1][0] = 0x1000;
     sp_GoverLight.color.m[2][0] = 0x1000;
@@ -53,7 +53,7 @@ void func_800E74F4(void)
     sp_GoverLight.ang[0] = 0x638;
     sp_GoverLight.ang[1] = 0x800;
     sp_GoverLight.ang[2] = 0;
-    func_80024AEC(m);
+    Gte_CopyBaseCameraMatrix(m);
     RotMatrixX(sp_GoverLight.ang[0], m);
     RotMatrixY(sp_GoverLight.ang[1], m);
     v.x = 0;
@@ -202,9 +202,9 @@ void func_800E7764(Obj *o, s32 mode) {
 
 extern void RotMatrix(void *, void *);
 extern void SetTransMatrix(void *);
-extern u8 *func_8002564C(void *, void *, void *);
-extern u8 *func_80025810(void *, void *, void *);
-extern u8 *func_80025A38(void *, void *, void *);
+extern u8 *Gte_SubmitLitPolyF3(void *, void *, void *);
+extern u8 *Gte_SubmitLitPolyF4(void *, void *, void *);
+extern u8 *Gte_SubmitLitPolyG3(void *, void *, void *);
 
 /* Draws the 8 game-over letter actors: builds each one's rotation/translation
    relative to the camera and renders its model through the four primitive
@@ -218,7 +218,7 @@ void func_800E7B00(void)
 
     for (i = 0; i < 8; i++) {
         a = (Obj *)g_ActorPool[i];
-        func_80024AEC(&D_1F800020);
+        Gte_CopyBaseCameraMatrix(&D_1F800020);
         D_1F800060.x = a->unk84;
         D_1F800060.y = a->unk88;
         D_1F800060.z = a->rot;
@@ -234,10 +234,10 @@ void func_800E7B00(void)
         SetRotMatrix(&D_1F800000);
         SetTransMatrix(&D_1F800000);
         ot = sp_CurFrameBuffer + 0x10;
-        p = func_8002564C(*(u8 **)((u8 *)a + 0xA0) + 0x10, *(u8 **)((u8 *)a + 0xA0) + 0x14, ot); /* 0xA0: model data (word over Obj's unkA2/unkA3 bytes) */
-        p = func_80025810(p, p + 4, ot);
-        p = func_80025A38(p, p + 4, ot);
-        func_80025C14(p, p + 4, ot);
+        p = Gte_SubmitLitPolyF3(*(u8 **)((u8 *)a + 0xA0) + 0x10, *(u8 **)((u8 *)a + 0xA0) + 0x14, ot); /* 0xA0: model data (word over Obj's unkA2/unkA3 bytes) */
+        p = Gte_SubmitLitPolyF4(p, p + 4, ot);
+        p = Gte_SubmitLitPolyG3(p, p + 4, ot);
+        Gte_SubmitLitPolyG4(p, p + 4, ot);
     }
 }
 

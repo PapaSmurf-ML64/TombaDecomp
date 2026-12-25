@@ -10,7 +10,7 @@ void func_801211A0(Obj *obj) {
     case 1:
         if ((u32)D_8009BCD4 < 100000) {
             if (!g_EventFlags[16]) {
-                func_8001E220(16, 0, 0);
+                Audio_StartUncachedEntry(16, 0, 0);
                 obj->substate++;
                 D_8009BCA7 = 1;
                 D_8009BCAA = 1;
@@ -19,7 +19,7 @@ void func_801211A0(Obj *obj) {
                 obj->substate--;
             }
         } else if (g_EventFlags[16] != 255) {
-            func_8001E31C(16, 0);
+            Audio_InvalidateAndRestart(16, 0);
             obj->substate++;
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
@@ -122,10 +122,10 @@ void func_80121468(Obj *obj) {
                 break;
             case 1:
                 if ((u32)D_8009BCD4 < 100000) {
-                    func_8001E220(16, 0, 0);
+                    Audio_StartUncachedEntry(16, 0, 0);
                     obj->substate--;
                 } else {
-                    func_8001E31C(16, 0);
+                    Audio_InvalidateAndRestart(16, 0);
                     obj->state = 2;
                     obj->substate = 0;
                 }
@@ -151,7 +151,7 @@ void func_80121468(Obj *obj) {
                 pos[0].h.i = obj->xRef->h.i;
                 pos[1].h.i = obj->y.h.i - 32;
                 pos[2].h.i = obj->xRef2->h.i;
-                func_80042104(D_80138248, (s16 *)pos, 0, -1024, (u8 *)obj);
+                Obj_SpawnClass4Kind9(D_80138248, (s16 *)pos, 0, -1024, (u8 *)obj);
                 parts[0]->state = 2;
                 parts[1]->state = 2;
                 parts[2]->state = 2;
@@ -212,7 +212,7 @@ void func_801216BC(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }
@@ -294,7 +294,7 @@ void func_80121810(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }
@@ -339,7 +339,7 @@ void func_80121A74(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }
@@ -387,7 +387,7 @@ void func_80121D5C(Obj *obj) {
     obj->velY2 += 8;
     if (obj->velY2 > 0x680) obj->velY2 = 0x680;
     if (obj->velY2 < -0x680) obj->velY2 = -0x680;
-    func_80022924(obj);
+    Obj_ApplyVelY2(obj);
     aligned = 0;
     obj->y.h.i += 8;
     if (obj->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
@@ -413,7 +413,7 @@ void func_80121D5C(Obj *obj) {
             }
         }
     }
-    if (func_800431CC(obj, 270, 1)) {
+    if (Coll_ProbeGroundThreePoints(obj, 270, 1)) {
         func_800EDEBC(obj, 13);
         obj->unkAC = 3;
         obj->unk9C = 0;
@@ -459,7 +459,7 @@ void func_80121F54(Obj *obj) {
         if (obj->velY2 > 0x680) {
             obj->velY2 = 0x680;
         }
-        if (obj->unk69 || func_800431CC(obj, 0, 0)) {
+        if (obj->unk69 || Coll_ProbeGroundThreePoints(obj, 0, 0)) {
             obj->substate2++;
         }
         break;
@@ -487,7 +487,7 @@ void func_80121F54(Obj *obj) {
             obj->y.h.i += 2;
             obj->velY2 = 0;
         }
-        if (func_800431CC(obj, 0, 0)) {
+        if (Coll_ProbeGroundThreePoints(obj, 0, 0)) {
             obj->velY2 = 0;
         }
         break;
@@ -567,7 +567,7 @@ void func_80122258(Obj *obj) {
             obj->rot = D_80114638[obj->unkB0];
             break;
         }
-        func_800431CC(obj, 0, 0);
+        Coll_ProbeGroundThreePoints(obj, 0, 0);
         if (!(obj->unk69 | obj->unk9C | obj->unk9E | obj->pad9F[0] | obj->unkBE)) {
             obj->unkAD = 1;
             obj->velY2 += 0x223;
@@ -806,7 +806,7 @@ void func_80122A34(Obj *obj) {
             if (obj->velY > 0) {
                 obj->unk9C = 0;
             }
-            if ((obj->unk69 & 1) || func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+            if ((obj->unk69 & 1) || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
                 if (obj->velY <= 256) {
                     obj->velY = 0;
                     obj->active = 2;
@@ -948,7 +948,7 @@ void func_80122F64(Obj *obj) {
         obj->unk22 += 16;
         break;
     case 2:
-        func_8001E31C(0x77, 0);
+        Audio_InvalidateAndRestart(0x77, 0);
         Text_AllocObject(50, 2);
         D_8009C100[0] = 9;
         D_8009C104[0] = 60;
@@ -1031,7 +1031,7 @@ void func_80123148(Obj *obj) {
     quad->y2 = quad->y0 + frame[11] + obj->unkBA * 2 - 1;
     quad->x3 = quad->x1;
     quad->y3 = quad->y2;
-    func_80045BA4(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+    Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
     sp_NextPrim += sizeof(X00Quad);
 }
 
@@ -1126,9 +1126,9 @@ void func_80123314(Obj *obj) {
             quad->tpage = obj->unk1E;
             quad->clut = obj->unk8;
             if (obj->unkB) {
-                func_80045C00(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+                Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
             } else {
-                func_80045BA4(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+                Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
             }
             sp_NextPrim += sizeof(X00Quad);
         }
@@ -1178,9 +1178,9 @@ void func_80123AC4(Obj *obj) {
     frame = (u8 *)obj->model + *(s16 *)(base + 2);
     Gfx_SetPolyFT4((u8 *)obj, (u8 *)quad, frame);
     if (obj->unkB) {
-        func_80045C00(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+        Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
     } else {
-        func_80045BA4(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+        Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
     }
     sp_NextPrim += sizeof(X00Quad);
     if (obj->unkE == 1) {
@@ -1197,9 +1197,9 @@ void func_80123AC4(Obj *obj) {
         flat->x3 = flat->x2 + 360;
         flat->y3 = flat->y2;
         if (obj->unkB) {
-            func_80045C00(&flat->tag, sp_CurFrameBuffer + 16, D_1F800070, obj->depth, 0x5000000);
+            Gfx_AddPrimAtZ(&flat->tag, sp_CurFrameBuffer + 16, D_1F800070, obj->depth, 0x5000000);
         } else {
-            func_80045BA4(&flat->tag, sp_CurFrameBuffer + 16, D_1F800070, obj->depth, 0x5000000);
+            Gfx_AddPrimAtOffsetZ(&flat->tag, sp_CurFrameBuffer + 16, D_1F800070, obj->depth, 0x5000000);
         }
         sp_NextPrim += sizeof(X00FlatQuad);
     }
@@ -1317,38 +1317,38 @@ void func_80124054(Obj *obj, Obj *other) {
     }
 }
 
-s16 func_80051090(void *, void *);
-s32 func_80051C98(u8 *, u8 *);
+s16 Contact_ResolveHorizOrTop(void *, void *);
+s32 Contact_PushOutSolidX(u8 *, u8 *);
 
 /* Select the object-pair handler based on whether the second object has a child. */
 void func_80124200(Obj *obj, Obj *other) {
     if (other->child == 0) {
 #ifdef VERSION_JP
-        func_80051284(obj, other);
+        Contact_SeparateMinAxis(obj, other);
 #else
-        func_80051090(obj, other);
+        Contact_ResolveHorizOrTop(obj, other);
 #endif
     } else {
-        func_80051C98((u8 *)obj, (u8 *)other);
+        Contact_PushOutSolidX((u8 *)obj, (u8 *)other);
     }
 }
 
 
 /* Run the object-pair handler. */
 void func_80124240(Obj *obj, Obj *other) {
-    func_80051284(obj, other);
+    Contact_SeparateMinAxis(obj, other);
 }
 
 /* Run the object-pair handler. */
 void func_80124260(Obj *obj, Obj *other) {
-    func_80051284(obj, other);
+    Contact_SeparateMinAxis(obj, other);
 }
 
 
 /* Select the second object's facing from the contact result. */
 void func_80124280(Obj *obj, Obj *other) {
     if (other->child == NULL) {
-        s32 contact = (s16)func_80051A18(obj, other);
+        s32 contact = (s16)Contact_SeparateSideOrTopImpulse(obj, other);
         u16 facing;
 
         if (contact > 0) {
@@ -1368,13 +1368,13 @@ void func_80124280(Obj *obj, Obj *other) {
 /* Run the object-pair handler when the second object has no child. */
 void func_801242E8(Obj *obj, Obj *other) {
     if (other->child == NULL) {
-        func_80051804(obj, other);
+        Contact_ClassifyTopFirst(obj, other);
     }
 }
 
 /* Run the object-pair handler. */
 void func_80124318(Obj *obj, Obj *other) {
-    func_80051A18(obj, other);
+    Contact_SeparateSideOrTopImpulse(obj, other);
 }
 
 /* Land on the slope or push the object below its underside.
@@ -1505,7 +1505,7 @@ void func_801248A0(Obj *obj, Obj *other) {
     u16 test;
 
     if (other->subtype == 0) {
-        func_80051C98((u8 *)obj, (u8 *)other);
+        Contact_PushOutSolidX((u8 *)obj, (u8 *)other);
         return;
     }
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) {
@@ -1557,7 +1557,7 @@ void func_801248A0(Obj *obj, Obj *other) {
                 obj->state = 2;
                 obj->substate = 1;
                 obj->substate2 = 0;
-                func_800505B0((u8 *)obj, 1);
+                Contact_DecTimer98((u8 *)obj, 1);
 #ifndef VERSION_JP
             }
 #endif
@@ -1586,7 +1586,7 @@ void func_801248A0(Obj *obj, Obj *other) {
 
 /* Set the contact reaction according to the object mode and hit result. */
 void func_80124B38(Obj *obj, Obj *other) {
-    s32 hit = (s16)func_80051604(obj, other);
+    s32 hit = (s16)Contact_ClassifyWithMargin(obj, other);
 
     if (hit == -1) {
         return;
@@ -1623,7 +1623,7 @@ void func_80124B38(Obj *obj, Obj *other) {
                 obj->substate = 0;
                 obj->substate2 = 0;
                 obj->dirFlags = x < otherX;
-                func_800505B0((u8 *)obj, 1);
+                Contact_DecTimer98((u8 *)obj, 1);
             }
         }
         break;
@@ -1644,15 +1644,15 @@ void func_80124B38(Obj *obj, Obj *other) {
     }
 }
 
-s32 func_80052624(u8 *, u8 *);
+s32 Contact_TestBoxOverlapC(u8 *, u8 *);
 
 /* Run the contact reaction and update facing for eligible object types. */
 void func_80124CC8(Obj *obj, Obj *other) {
-    if (other->child == NULL && (s16)func_80052624((u8 *)obj, (u8 *)other) >= 0) {
+    if (other->child == NULL && (s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) >= 0) {
         u16 facing;
         u8 type;
 
-        func_800508E4((u8 *)obj, (u8 *)other);
+        Contact_ApplyResponseA((u8 *)obj, (u8 *)other);
         type = obj->type;
         if (type == 10) {
             return;
@@ -1675,8 +1675,8 @@ void func_80124CC8(Obj *obj, Obj *other) {
 
 /* On a hit, copy facing and frame information to the affected object. */
 void func_80124D6C(Obj *obj, Obj *other) {
-    if ((s16)func_8005242C((u8 *)obj, (u8 *)other) >= 0 &&
-        func_800508E4((u8 *)obj, (u8 *)other)) {
+    if ((s16)Contact_ClassifyShallowXOrY((u8 *)obj, (u8 *)other) >= 0 &&
+        Contact_ApplyResponseA((u8 *)obj, (u8 *)other)) {
         Obj *target = other;
         u16 frame;
 
@@ -1692,7 +1692,7 @@ void func_80124D6C(Obj *obj, Obj *other) {
 
 /* Apply type-specific contact changes and trigger the second object's reaction. */
 void func_80124DF0(Obj *obj, Obj *other) {
-    if ((s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
+    if ((s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
         switch (obj->type) {
         case 0:
         case 9:
@@ -1752,7 +1752,7 @@ void func_80124DF0(Obj *obj, Obj *other) {
 
 /* Activate the second object on overlap unless the first has type 8. */
 void func_80124F60(Obj *obj, Obj *other) {
-    if (other->state == 0 && (s16)func_80052624((u8 *)obj, (u8 *)other) >= 0 &&
+    if (other->state == 0 && (s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) >= 0 &&
         obj->type != 8) {
         other->state = 1;
         other->substate = 0;
@@ -1763,7 +1763,7 @@ void func_80124F60(Obj *obj, Obj *other) {
 void func_80124FC8(Obj *obj, Obj *other) {
     s32 hit;
 
-    if ((s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
+    if ((s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
         if (other->scriptControl == 2) {
             g_Player.active = 1;
             g_Player.state = 1;
@@ -1771,7 +1771,7 @@ void func_80124FC8(Obj *obj, Obj *other) {
             g_Player.substate2 = 0;
         }
         other->scriptControl = 0;
-        hit = func_80050BBC((u8 *)obj, (u8 *)other);
+        hit = Contact_ApplyReactionWithSfx((u8 *)obj, (u8 *)other);
         if (hit) {
 #ifdef VERSION_JP
             if (hit == 1) {
@@ -1798,7 +1798,7 @@ void func_80124FC8(Obj *obj, Obj *other) {
             if (hit == 1) {
                 other->active = 3;
                 other->dirFlags = 1 - (obj->dirFlags & 1);
-                if (other->state != 2) func_8002E404((u8 *)other);
+                if (other->state != 2) Obj_SpawnType0DChild((u8 *)other);
                 other->state = 2;
                 other->substate = 0;
                 other->substate2 = 0;
@@ -1818,7 +1818,7 @@ void func_80124FC8(Obj *obj, Obj *other) {
 
 /* Emit a type-specific effect on contact when the second object lacks flag 2. */
 void func_801250E8(Obj *obj, Obj *other) {
-    if (!(other->active & 2) && (s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
+    if (!(other->active & 2) && (s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
         switch (obj->type) {
         case 0:
         case 9:
@@ -1872,7 +1872,7 @@ void func_801250E8(Obj *obj, Obj *other) {
 
 /* On contact, reduce the magnitude of values outside the signed 256-unit range. */
 void func_80125274(Obj *obj, Obj *other) {
-    if ((s16)func_80050FE0((u8 *)obj, (u8 *)other)) {
+    if ((s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
         other->unk69 = 1;
         if (obj->unk9C == 1 && *(u16 *)(D_8009B698 + 0x20) == 1) {
             *(u16 *)(D_8009B698 + 0x20) = 14;
@@ -1934,7 +1934,7 @@ void func_8012543C(Obj *obj, Obj *other) {
 
 /* Update the collision flags and start an effect on an eligible hit. */
 void func_801254DC(Obj *obj, Obj *other) {
-    s16 hit = func_80051284(obj, other);
+    s16 hit = Contact_SeparateMinAxis(obj, other);
 
     if (hit != 0) {
         u8 flags = obj->unkA6;
@@ -2021,7 +2021,7 @@ void func_80125584(Obj *obj, Obj *other) {
 
 /* Link the target or update the player and object reactions on contact. */
 void func_801257A8(Obj *obj, Obj *other) {
-    s32 hit = func_80051604(obj, other);
+    s32 hit = Contact_ClassifyWithMargin(obj, other);
 
     if ((s16)hit == -1) {
         return;
@@ -2065,7 +2065,7 @@ void func_801257A8(Obj *obj, Obj *other) {
                 obj->state = 2;
                 obj->substate = 0;
                 obj->substate2 = 0;
-                func_800505B0((u8 *)obj, 1);
+                Contact_DecTimer98((u8 *)obj, 1);
             }
         }
         break;
@@ -2146,7 +2146,7 @@ void func_80125AB4(Obj *obj) {
                     obj->state = 2;
                     obj->substate = 0;
                     obj->substate2 = 0;
-                    func_800505B0((u8 *)obj, 1);
+                    Contact_DecTimer98((u8 *)obj, 1);
                 }
             }
         }
@@ -2166,7 +2166,7 @@ void func_80125AB4(Obj *obj) {
                 obj->state = 2;
                 obj->substate = 0;
                 obj->substate2 = 0;
-                func_800505B0((u8 *)obj, 1);
+                Contact_DecTimer98((u8 *)obj, 1);
             }
         }
     }
@@ -2175,7 +2175,7 @@ void func_80125AB4(Obj *obj) {
 
 /* Record a contact and set up the linked object’s facing and trigger. */
 void func_80125C84(Obj *obj, Obj *other) {
-    if (other->child == NULL && (s16)func_80059514((u8 *)obj, (u8 *)other)) {
+    if (other->child == NULL && (s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         u16 offset;
         u16 facing;
 
@@ -2196,7 +2196,7 @@ void func_80125C84(Obj *obj, Obj *other) {
 
 /* Record contact and set the linked object's reaction and facing. */
 void func_80125D14(Obj *obj, Obj *other) {
-    if (other->child == NULL && (s16)func_80059638((u8 *)obj, (u8 *)other)) {
+    if (other->child == NULL && (s16)Contact_TestPointPushOutB((u8 *)obj, (u8 *)other)) {
         Obj *linked;
         u16 offset;
         u16 facing;
@@ -2240,7 +2240,7 @@ void func_80125E94(Obj *obj, Obj *other) {
     u16 facing;
 
     if (!other->child) {
-        s16 hit = func_80056284(obj, other);
+        s16 hit = Contact_SeparateMinAxisStateful(obj, other);
 
         if (!hit) return;
         if (hit == 2) {
@@ -2252,7 +2252,7 @@ void func_80125E94(Obj *obj, Obj *other) {
             return;
         }
     } else {
-        if ((s16)func_800566E4((u8 *)obj, (u8 *)other) != 2 || !obj->onFlaggedCell) return;
+        if ((s16)Contact_PushOutMirroredX((u8 *)obj, (u8 *)other) != 2 || !obj->onFlaggedCell) return;
         target = other;
         if (!target->unk2C) return;
         target = target->unk28;
@@ -2267,35 +2267,35 @@ void func_80125E94(Obj *obj, Obj *other) {
 
 /* Clear the scratch counter on a successful check when the second object has no child. */
 void func_80125FA4(Obj *obj, Obj *other) {
-    if (other->child == 0 && (s16)func_80056284(obj, other)) {
+    if (other->child == 0 && (s16)Contact_SeparateMinAxisStateful(obj, other)) {
         D_1F80019E = 0;
     }
 }
 
-void func_80056804(Obj *, Obj *);
+void Contact_ResolveDepthOverlap(Obj *, Obj *);
 
 /* Select the object-pair handler by type when the second object has no child. */
 void func_80125FE8(Obj *obj, Obj *other) {
     if (other->child == 0) {
         u8 type = obj->dispatchList;
         if (type == 2 && obj->type == type) {
-            func_80056804(obj, other);
+            Contact_ResolveDepthOverlap(obj, other);
         } else {
-            func_80056284(obj, other);
+            Contact_SeparateMinAxisStateful(obj, other);
         }
     }
 }
 
 /* Clear the scratch counter on a successful check when the second object has no child. */
 void func_80126048(Obj *obj, Obj *other) {
-    if (other->child == 0 && (s16)func_80056284(obj, other)) {
+    if (other->child == 0 && (s16)Contact_SeparateMinAxisStateful(obj, other)) {
         D_1F80019E = 0;
     }
 }
 
 /* Clear the scratch counter on a successful object-pair check. */
 void func_8012608C(Obj *obj, Obj *other) {
-    if ((s16)func_80056284(obj, other)) {
+    if ((s16)Contact_SeparateMinAxisStateful(obj, other)) {
         D_1F80019E = 0;
     }
 }
@@ -2307,7 +2307,7 @@ void func_801260C0(Obj *obj, Obj *other) {
     s16 edge;
 
     if (other->subtype != 2) {
-        func_80056804(obj, other);
+        Contact_ResolveDepthOverlap(obj, other);
         return;
     }
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) return;
@@ -2342,14 +2342,14 @@ void func_801260C0(Obj *obj, Obj *other) {
     }
 }
 
-s32 func_80056F94(u8 *, u8 *);
+s32 Contact_TestBoxOverlapE(u8 *, u8 *);
 
 /* On overlap, update the linked objects and trigger the second object's state. */
 void func_801262AC(void *a, void *b) {
     Obj *obj = a;
     Obj *other = b;
 
-    if ((s16)func_80056F94(a, b)) {
+    if ((s16)Contact_TestBoxOverlapE(a, b)) {
         Obj *parent = obj->parent;
         Obj *child = obj->child;
 
@@ -2571,7 +2571,7 @@ s32 func_80126810(Obj *obj) {
         obj->unk9C = 0;
         return 1;
     }
-    if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+    if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
         obj->unk69 = 0;
         {
             typedef struct { u8 pad[0xAE]; u16 contact; } State;
@@ -2616,7 +2616,7 @@ s32 func_80126928(Obj *obj) {
         dy = 0;
         dx = work->offset;
     }
-    return func_80043AB0((u8 *)obj, obj->xRef->h.i + dx, obj->y.h.i + dy, (s16)obj->dirFlags) != 0;
+    return Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + dx, obj->y.h.i + dy, (s16)obj->dirFlags) != 0;
 }
 
 extern u8 *D_80138424[];
@@ -2679,7 +2679,7 @@ void func_80126B64(Obj *obj) {
         if (!obj->unk28) obj->unk28 = D_80077214;
         break;
     case 1:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 32;
         if (obj->velY > 1280) obj->velY = 1280;
         obj->y.w += obj->velY * 256;
@@ -2702,7 +2702,7 @@ void func_80126B64(Obj *obj) {
         }
         break;
     case 2:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 32;
         if (obj->velY > 1280) obj->velY = 1280;
         obj->y.w += obj->velY * 256;
@@ -2760,7 +2760,7 @@ void func_80126B64(Obj *obj) {
         }
         break;
     case 4:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         if (obj->velY > 1280) obj->velY = 1280;
         obj->y.w += obj->velY * 256;
@@ -2816,7 +2816,7 @@ void func_80126B64(Obj *obj) {
         }
         break;
     case 6:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         if (obj->velY > 1280) obj->velY = 1280;
         obj->y.w += obj->velY * 256;
@@ -2917,7 +2917,7 @@ void func_801271F4(Obj *obj) {
         }
         break;
     case 2:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         func_80126558(obj);
         obj->velY += 32;
         obj->y.w += obj->velY * 256;
@@ -2930,7 +2930,7 @@ void func_801271F4(Obj *obj) {
         break;
     case 3:
         if (obj->velY < 1024) {
-            func_80022684(obj);
+            Obj_MoveXByFacingTable(obj);
         }
         func_80126558(obj);
         obj->velY += 32;
@@ -2997,7 +2997,7 @@ void func_801274D4(Obj *obj) {
         obj->unk9D = 0;
         obj->unk9C = 0;
         obj->unk7++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         obj->timer = 40;
         obj->unk28 = D_800771FC;
         *(u16 *)&obj->unkAC = 9;
@@ -3040,7 +3040,7 @@ void func_801274D4(Obj *obj) {
     case 2:
         if (--obj->timer == -1) obj->unk7++;
         func_80126558(obj);
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (obj->dirFlags) {
             obj->xRef->w -= obj->velX * 256;
         } else {
@@ -3080,7 +3080,7 @@ void func_801274D4(Obj *obj) {
         /* fall through */
     case 4:
         func_80126558(obj);
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         obj->y.w += obj->velY * 256;
         if (obj->velY > 0) {
@@ -3095,7 +3095,7 @@ void func_801274D4(Obj *obj) {
         break;
     case 5:
         func_80126558(obj);
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         obj->y.w += obj->velY * 256;
         if (func_80126810(obj)) {
@@ -3116,7 +3116,7 @@ void func_801274D4(Obj *obj) {
     case 6:
         if (--obj->timer == -1) obj->unk7++;
         func_80126558(obj);
-        func_80022644(obj);
+        Obj_MoveByFacingTable(obj);
         if (!func_80126810(obj)) {
             saved->action = 1;
             saved->step = 2;
@@ -3142,7 +3142,7 @@ void func_801274D4(Obj *obj) {
         /* fall through */
     case 8:
         func_80126558(obj);
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (obj->dirFlags) {
             obj->xRef->w -= obj->velX * 256;
         } else {
@@ -3257,7 +3257,7 @@ void func_80127BFC(Obj *obj) {
         {
             X00Spin *step = (X00Spin *)&obj->animSelect;
 
-            if (obj->unk28) func_80022618(obj, 1 - obj->dirFlags);
+            if (obj->unk28) Obj_MoveXByTable(obj, 1 - obj->dirFlags);
             if (obj->unk9D) {
                 if (obj->dirFlags != (obj->unk9D & 1)) obj->unk28 = NULL;
                 obj->unk9D = 0;
@@ -3267,7 +3267,7 @@ void func_80127BFC(Obj *obj) {
             } else {
                 step->dx = -16;
             }
-            if (func_80043AB0((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
+            if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
                 obj->unk28 = NULL;
             }
             obj->velY += 64;
@@ -3283,7 +3283,7 @@ void func_80127BFC(Obj *obj) {
         {
             X00Spin *step = (X00Spin *)&obj->animSelect;
 
-            if (obj->unk28) func_80022618(obj, 1 - obj->dirFlags);
+            if (obj->unk28) Obj_MoveXByTable(obj, 1 - obj->dirFlags);
             if (obj->unk9D) {
                 if (obj->dirFlags != (obj->unk9D & 1)) obj->unk28 = NULL;
                 obj->unk9D = 0;
@@ -3293,7 +3293,7 @@ void func_80127BFC(Obj *obj) {
             } else {
                 step->dx = -16;
             }
-            if (func_80043AB0((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
+            if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
                 obj->unk28 = NULL;
             }
             obj->velY += 64;
@@ -3346,7 +3346,7 @@ void func_80127BFC(Obj *obj) {
         {
             X00Spin *step = (X00Spin *)&obj->animSelect;
 
-            if (obj->unk28) func_80022618(obj, 1 - obj->dirFlags);
+            if (obj->unk28) Obj_MoveXByTable(obj, 1 - obj->dirFlags);
             if (obj->unk9D) {
                 if (obj->dirFlags != (obj->unk9D & 1)) obj->unk28 = NULL;
                 obj->unk9D = 0;
@@ -3356,7 +3356,7 @@ void func_80127BFC(Obj *obj) {
             } else {
                 step->dx = -16;
             }
-            if (func_80043AB0((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
+            if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
                 obj->unk28 = NULL;
             }
             obj->velY += 48;
@@ -3501,7 +3501,7 @@ void func_801282F0(Obj *obj) {
         obj->unk9C = 0;
         saved->unkE = 0;
         obj->unk7++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         obj->timer = 40;
         *(u16 *)&obj->unkAC = 9;
         obj->anim = D_801394A8[9];
@@ -3542,7 +3542,7 @@ void func_801282F0(Obj *obj) {
         break;
     case 2:
         func_80126558(obj);
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (obj->dirFlags) {
             obj->xRef->w -= obj->velX * 256;
         } else {
@@ -3598,7 +3598,7 @@ checkMargin:
         /* fall through */
     case 4:
         func_80126558(obj);
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (obj->dirFlags) {
             obj->xRef->w -= obj->velX * 256;
         } else {
@@ -3685,7 +3685,7 @@ void func_80128840(Obj *obj) {
         saved->repeats = 0;
         obj->timer = 60;
         obj->unk7++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         obj->unk28 = D_80077214;
         *(u16 *)&obj->unkAC = 15;
         obj->anim = D_801394A8[15];
@@ -3729,7 +3729,7 @@ void func_80128840(Obj *obj) {
         break;
     case 2:
         func_80126558(obj);
-        func_80022644(obj);
+        Obj_MoveByFacingTable(obj);
         if (!func_80126810(obj) && saved->unkE++ >= 4) {
             saved->action = 1;
             saved->step = 2;
@@ -3801,12 +3801,12 @@ void func_80128840(Obj *obj) {
         } else {
             saved->dx = -16;
         }
-        if (func_80044694(obj, obj->xRef->h.i + saved->dx, obj->y.h.i)) {
+        if (Coll_ClassifySideContact(obj, obj->xRef->h.i + saved->dx, obj->y.h.i)) {
             obj->timer = 0;
         }
         if (--obj->timer == -1) {
             obj->unk7++;
-            func_80022474(obj);
+            Obj_SetFacingByX(obj);
             obj->timer = 60;
             *(u16 *)&obj->unkAC = 15;
             obj->anim = D_801394A8[15];
@@ -3884,7 +3884,7 @@ void func_80128EF4(Obj *obj) {
         saved->unkE = 0;
         obj->unk69 = 0;
         obj->unk7++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         obj->unk28 = D_8007722C;
         *(u16 *)&obj->unkAC = 8;
         obj->anim = D_801394A8[8];
@@ -3900,7 +3900,7 @@ void func_80128EF4(Obj *obj) {
         /* fall through */
     case 1:
         func_80126558(obj);
-        func_80022644(obj);
+        Obj_MoveByFacingTable(obj);
         if (!func_80126810(obj) && saved->unkE++ >= 4) {
             saved->action = 1;
             saved->step = 2;
@@ -4109,7 +4109,7 @@ void func_801292F8(Obj *obj) {
         }
         break;
     case 4:
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         func_80126810(obj);
         if (obj->unk2C == 1) {
             hit = func_80126558(obj);
@@ -4145,7 +4145,7 @@ void func_801292F8(Obj *obj) {
         }
         break;
     case 5:
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         func_80126810(obj);
         if (obj->unk2C == 1) {
             hit = func_80126558(obj);
@@ -4182,7 +4182,7 @@ void func_801292F8(Obj *obj) {
         break;
     case 7:
         if (--obj->timer == -1) {
-            func_80022474(obj);
+            Obj_SetFacingByX(obj);
             obj->substate2 = 0;
             obj->unk7 = 0;
             action = func_80126A64(obj);
@@ -4190,7 +4190,7 @@ void func_801292F8(Obj *obj) {
             obj->substate2 = action;
         }
         func_80126558(obj);
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         func_80126810(obj);
         break;
     case 8:
@@ -4216,7 +4216,7 @@ void func_801292F8(Obj *obj) {
             hit = func_80126558(obj);
         }
         if (hit) obj->unk7++;
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         func_80126810(obj);
         break;
     case 10:
@@ -4244,7 +4244,7 @@ void func_801292F8(Obj *obj) {
             obj->unk7 = 0;
         }
         func_80126558(obj);
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         func_80126810(obj);
         break;
     case 13:
@@ -4293,7 +4293,7 @@ void func_801299E8(Obj *obj) {
         }
         break;
     case 1:
-        func_80022618(obj, 1 - obj->dirFlags);
+        Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         obj->velY += 64;
         if (obj->velY > 1024) obj->velY = 1024;
         obj->y.w += obj->velY * 256;
@@ -4315,7 +4315,7 @@ void func_80129B64(Obj *obj) {
         if ((u32)(obj->subtype - 9) < 2) {
             StageFlags_Set(obj->brightness);
         }
-        func_80029734(0, 6);
+        Event_SetFlagAndSpawnMarker(0, 6);
         obj->unk28 = D_80077214;
         obj->depth = -7;
         obj->onFlaggedCell = 0;
@@ -4326,8 +4326,8 @@ void func_80129B64(Obj *obj) {
     case 1:
         obj->velY += 64;
         if (obj->velY > 1280) obj->velY = 1280;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
         obj->y.w += obj->velY * 256;
         if (func_80126810(obj)) obj->velY = 0;
         break;
@@ -4346,9 +4346,9 @@ void func_80129B64(Obj *obj) {
             obj->unk72 = *bounds;
             obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
-        func_800226B0(obj);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
+        Obj_MoveYByFacingTable(obj);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
         func_80126810(obj);
         break;
     case 3:
@@ -4378,9 +4378,9 @@ void func_80129B64(Obj *obj) {
                 effect->dirFlags = obj->dirFlags & 1;
             }
         }
-        func_800226B0(obj);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
+        Obj_MoveYByFacingTable(obj);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
         func_80126810(obj);
         break;
     case 4:
@@ -4399,16 +4399,16 @@ void func_80129B64(Obj *obj) {
             obj->substate2++;
             obj->timer = 14;
         }
-        func_800226B0(obj);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
+        Obj_MoveYByFacingTable(obj);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
         func_80126810(obj);
         break;
     case 5:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->y.h.i += 3;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
         if (func_80126810(obj)) {
             {
                 typedef struct { u8 pad[0xAE]; u16 contact; } State;
@@ -4454,9 +4454,9 @@ void func_80129B64(Obj *obj) {
             obj->unk72 = *bounds;
             obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
-        func_800226B0(obj);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
-        func_80043AB0((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
+        Obj_MoveYByFacingTable(obj);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
         func_80126810(obj);
         break;
     case 7:
@@ -4510,7 +4510,7 @@ void func_8012A160(Obj *obj) {
         {
             X00Spin *step = (X00Spin *)&obj->animSelect;
 
-            if (obj->unk28) func_80022618(obj, 1 - obj->dirFlags);
+            if (obj->unk28) Obj_MoveXByTable(obj, 1 - obj->dirFlags);
             if (obj->unk9D) {
                 if (obj->dirFlags != (obj->unk9D & 1)) obj->unk28 = NULL;
                 obj->unk9D = 0;
@@ -4520,7 +4520,7 @@ void func_8012A160(Obj *obj) {
             } else {
                 step->dx = -16;
             }
-            if (func_80043AB0((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
+            if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
                 obj->unk28 = NULL;
             }
             obj->velY += 64;
@@ -4536,7 +4536,7 @@ void func_8012A160(Obj *obj) {
         {
             X00Spin *step = (X00Spin *)&obj->animSelect;
 
-            if (obj->unk28) func_80022618(obj, 1 - obj->dirFlags);
+            if (obj->unk28) Obj_MoveXByTable(obj, 1 - obj->dirFlags);
             if (obj->unk9D) {
                 if (obj->dirFlags != (obj->unk9D & 1)) obj->unk28 = NULL;
                 obj->unk9D = 0;
@@ -4546,7 +4546,7 @@ void func_8012A160(Obj *obj) {
             } else {
                 step->dx = -16;
             }
-            if (func_80043AB0((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
+            if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
                 obj->unk28 = NULL;
             }
             obj->velY += 64;
@@ -4569,7 +4569,7 @@ void func_8012A160(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                func_8002E404((u8 *)obj);
+                Obj_SpawnType0DChild((u8 *)obj);
 #endif
                 break;
             }
@@ -4600,7 +4600,7 @@ void func_8012A160(Obj *obj) {
         {
             X00Spin *step = (X00Spin *)&obj->animSelect;
 
-            if (obj->unk28) func_80022618(obj, 1 - obj->dirFlags);
+            if (obj->unk28) Obj_MoveXByTable(obj, 1 - obj->dirFlags);
             if (obj->unk9D) {
                 if (obj->dirFlags != (obj->unk9D & 1)) obj->unk28 = NULL;
                 obj->unk9D = 0;
@@ -4610,7 +4610,7 @@ void func_8012A160(Obj *obj) {
             } else {
                 step->dx = -16;
             }
-            if (func_80043AB0((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
+            if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step->dx, obj->y.h.i, (s16)(1 - obj->dirFlags))) {
                 obj->unk28 = NULL;
             }
             obj->velY += 48;
@@ -4635,7 +4635,7 @@ void func_8012A160(Obj *obj) {
                         obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                     }
 #ifndef VERSION_JP
-                    func_8002E404((u8 *)obj);
+                    Obj_SpawnType0DChild((u8 *)obj);
 #endif
                     break;
                 }
@@ -4660,7 +4660,7 @@ void func_8012A160(Obj *obj) {
                         obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                     }
 #ifndef VERSION_JP
-                    func_8002E404((u8 *)obj);
+                    Obj_SpawnType0DChild((u8 *)obj);
 #endif
                 }
             }
@@ -4777,7 +4777,7 @@ void func_8012A914(Obj *obj) {
         break;
     case 1:
         func_80126558(obj);
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (func_80126810(obj)) {
             obj->rot = saved->unk2;
             obj->timer = 0;
@@ -4838,7 +4838,7 @@ void func_8012A914(Obj *obj) {
             } else {
                 obj->timer = 120;
                 obj->substate2++;
-                func_80022474(obj);
+                Obj_SetFacingByX(obj);
                 obj->unk28 = D_800771FC;
                 *(u16 *)&obj->unkAC = 47;
                 obj->anim = D_801394A8[47];
@@ -4856,7 +4856,7 @@ void func_8012A914(Obj *obj) {
         break;
     case 5:
         func_80126558(obj);
-        func_80022644(obj);
+        Obj_MoveByFacingTable(obj);
         if (func_80126928(obj)) obj->timer = 0;
         func_80126810(obj);
         if (--obj->timer == -1) {
@@ -4914,7 +4914,7 @@ void func_8012A914(Obj *obj) {
     case 7:
         if (func_80126558(obj)) {
             obj->substate++;
-            func_80022474(obj);
+            Obj_SetFacingByX(obj);
             obj->substate2 = 0;
             obj->unk7 = 0;
             action = func_80126A64(obj);
@@ -4976,7 +4976,7 @@ void func_8012ADD8(Obj *obj) {
         }
         break;
     case 3:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         if (obj->velY > 1280) obj->velY = 1280;
         obj->y.w += obj->velY * 256;
@@ -5000,14 +5000,14 @@ void func_8012ADD8(Obj *obj) {
         }
         break;
     case 4:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         if (obj->velY > 1280) obj->velY = 1280;
         obj->y.w += obj->velY * 256;
         obj->rot += 5;
         if (obj->rot > 255) obj->rot = 256;
         if (obj->unk69 == 1 || (obj->unk69 & 8) ||
-            func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             if (((sp_GroundAttr >> 5) & 15) == 15) obj->health = 0;
             if (!(obj->unk69 & 8)) {
                 effect = Actor_AllocType3();
@@ -5060,13 +5060,13 @@ void func_8012ADD8(Obj *obj) {
         }
         break;
     case 6:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         if (obj->velY > 1280) obj->velY = 1280;
         obj->y.w += obj->velY * 256;
         if (obj->velY > 0) obj->unk9C = 2;
         if (obj->unk69 == 1 || (obj->unk69 & 8) ||
-            func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             if (((sp_GroundAttr >> 5) & 15) == 15) obj->health = 0;
             if (!(obj->unk69 & 8)) {
                 effect = Actor_AllocType3();
@@ -5117,7 +5117,7 @@ void func_8012ADD8(Obj *obj) {
         }
         break;
     case 8:
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         if (obj->velY > 1280) obj->velY = 1280;
         obj->y.w += obj->velY * 256;
@@ -5143,7 +5143,7 @@ void func_8012ADD8(Obj *obj) {
             obj->rot += 4;
             if (obj->rot > 255) obj->rot = 256;
         }
-        if (obj->unk69 == 1 || func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             if (((sp_GroundAttr >> 5) & 15) == 15) obj->health = 0;
             effect = Actor_AllocType3();
             if (effect) {
@@ -5209,7 +5209,7 @@ void func_8012B60C(Obj *obj) {
         break;
     case 1:
         func_80126558(obj);
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (func_80126810(obj)) {
             obj->rot = saved->unk2;
             obj->timer = 0;
@@ -5493,7 +5493,7 @@ void func_8012BE28(Obj *obj) {
         break;
     case 1:
         func_80126558(obj);
-        func_800226B0(obj);
+        Obj_MoveYByFacingTable(obj);
         if (func_80126810(obj)) {
             obj->timer = 0;
             obj->substate2++;
@@ -5675,8 +5675,8 @@ void func_8012C03C(Obj *obj) {
                 x = obj->xRef->w;
                 D_1F800190 = obj->y.w;
                 D_1F80018C = x;
-                func_800322A4(1, px, py, pz);
-                func_800322A4(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                Effect_SpawnType32(1, px, py, pz);
+                Effect_SpawnType32(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
                 next = Actor_AllocType2();
                 if (next) {
                     next->active = 1;
@@ -5746,7 +5746,7 @@ void func_8012C5D8(Obj *obj) {
                 obj->y.w += obj->velY * 256;
                 obj->velY += 32;
                 if (obj->velY > 1024) obj->velY = 1024;
-                if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+                if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
                     obj->substate2 = 3;
                     obj->unk28 = D_80077244;
                     obj->timer = 30;
@@ -5769,7 +5769,7 @@ void func_8012C5D8(Obj *obj) {
                     *(u16 *)&obj->unkAC = 1;
                     obj->anim = D_80139F00[1];
                     Anim_ReloadCountdown(obj);
-                    func_80022474(obj);
+                    Obj_SetFacingByX(obj);
                     break;
                 case 1:
                     obj->substate2 = 1;
@@ -5808,7 +5808,7 @@ void func_8012C5D8(Obj *obj) {
                 /* fall through */
             case 1:
                 Anim_Tick(obj);
-                func_80022644(obj);
+                Obj_MoveByFacingTable(obj);
                 dx = obj->x.h.i - 83;
                 if ((u16)dx > 1037) {
                     if (dx < 0) obj->dirFlags = 0;
@@ -5823,9 +5823,9 @@ void func_8012C5D8(Obj *obj) {
                 goto ground;
             case 3:
                 Anim_Tick(obj);
-                func_800226B0(obj);
+                Obj_MoveYByFacingTable(obj);
             ground:
-                if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+                if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
                     obj->rot = (-D_1F80027E * 4) & 255;
                 }
                 if (--obj->timer == -1) obj->substate2 = 0;
@@ -5847,7 +5847,7 @@ void func_8012C5D8(Obj *obj) {
             Anim_Tick(obj);
             break;
         case 2:
-            func_8001E220(0xA7, 0, 1);
+            Audio_StartUncachedEntry(0xA7, 0, 1);
             Inventory_Add(35, 1, 1);
             StageFlags_Set(obj->brightness);
             obj->state = 3;
@@ -5965,14 +5965,14 @@ void func_8012CD40(Obj *obj) {
         /* fall through */
     case 3:
         Anim_Tick(obj);
-        func_80022644(obj);
+        Obj_MoveByFacingTable(obj);
         if (obj->xRef->h.i > obj->velX + 8) {
             obj->xRef->h.i = obj->velX + 8;
         }
         if (obj->xRef->h.i < obj->velX - 8) {
             obj->xRef->h.i = obj->velX - 8;
         }
-        func_800436CC((u8 *)obj, obj->xRef->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->variant * 16)));
+        Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->variant * 16)));
         if (!(D_1F8001F8 & 15) && !(Rand() & 3)) {
             Sound_Play(0x3A, 0);
         }
@@ -5992,7 +5992,7 @@ void func_8012CD40(Obj *obj) {
         Anim_Tick(obj);
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 32;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->variant * 16)))) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->variant * 16)))) {
             obj->substate2 = 0;
         }
         break;
@@ -6043,7 +6043,7 @@ void func_8012D040(Obj *obj) {
         Anim_Tick(obj);
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 32;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->variant * 16)))) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->variant * 16)))) {
             if (obj->unk7A == 0) {
                 obj->active = 1;
             }
@@ -6291,10 +6291,10 @@ void func_8012D808(Obj *obj) {
                     func_80119D80(player->x.h.i, player->y.h.i - 16, player->z.h.i);
                     Sound_Play(0x39, 10);
                     if (obj->subtype == 0) {
-                        func_800238B0(22, 340, -190, 0);
-                        func_800238B0(22, 380, -190, 0);
+                        Actor_SpawnType3Fixed(22, 340, -190, 0);
+                        Actor_SpawnType3Fixed(22, 380, -190, 0);
                     } else {
-                        func_800238B0(22, 850, -150, 90);
+                        Actor_SpawnType3Fixed(22, 850, -150, 90);
                     }
                     obj->timer = 120;
                     obj->substate++;
@@ -6319,10 +6319,10 @@ void func_8012D808(Obj *obj) {
                             func_80119D80(other->x.h.i, other->y.h.i, other->z.h.i);
                             Sound_Play(0x39, 10);
                             if (obj->subtype == 0) {
-                                func_800238B0(22, 340, -190, 0);
-                                func_800238B0(22, 380, -190, 0);
+                                Actor_SpawnType3Fixed(22, 340, -190, 0);
+                                Actor_SpawnType3Fixed(22, 380, -190, 0);
                             } else {
-                                func_800238B0(22, 850, -150, 90);
+                                Actor_SpawnType3Fixed(22, 850, -150, 90);
                             }
                             obj->timer = 120;
                             obj->substate++;
@@ -6419,7 +6419,7 @@ void func_8012DC08(Obj *obj) {
                     pos[0].h.i = obj->xRef->h.i - 40;
                     pos[1].h.i = obj->y.h.i - 24;
                     pos[2].h.i = 0;
-                    func_80041820(0, 0, (s32)pos, -256, -256);
+                    Obj_SpawnVelMode3(0, 0, (s32)pos, -256, -256);
                 }
                 obj->anim = D_80138498[obj->subtype][obj->animSelect];
                 Anim_Step(obj, 0);

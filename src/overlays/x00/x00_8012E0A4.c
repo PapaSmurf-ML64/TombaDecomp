@@ -986,7 +986,7 @@ void func_8012FEF4(Obj *obj) {
     case 2:
         obj->y.w += obj->velY << 8;
         obj->velY -= 16;
-        if (obj->velY <= -512 || func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
+        if (obj->velY <= -512 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
             *(u16 *)&obj->unkAC = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
@@ -1002,7 +1002,7 @@ void func_8012FEF4(Obj *obj) {
     case 3:
         obj->y.w += obj->velY << 8;
         obj->velY += 16;
-        if (obj->velY >= 0 || func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
+        if (obj->velY >= 0 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
             *(u16 *)&obj->unkAC = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
@@ -1073,7 +1073,7 @@ void func_8012FEF4(Obj *obj) {
         step = obj->dirFlags ? -32 : 32;
         dx = ((obj->xRef->w - obj->unk30) >> 16) + obj->unkBA;
         if (--obj->unk22 == 0 || (u16)dx > obj->unkBA * 2 ||
-            func_80044620((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
+            Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
             *(volatile s16 *)&obj->unk22 = 60;
             *(u16 *)&obj->unkAC = 2;
             obj->anim = D_8013A080;
@@ -1088,7 +1088,7 @@ void func_8012FEF4(Obj *obj) {
                 obj->unk7 = 9;
             }
         }
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         if (--FLAP_TIMER(obj) == 0) {
             FLAP_TIMER(obj) = 56;
             if (AUDIBLE(obj)) Sound_PlayGetChannel(18);
@@ -1147,19 +1147,19 @@ advance:
             Anim_ReloadCountdown(obj);
             if (AUDIBLE(obj)) Sound_PlayGetChannel(18);
         }
-        func_800225F0(obj, FLAP_DIR(obj));
+        Obj_MoveYByTable(obj, FLAP_DIR(obj));
         break;
     case 8:
         step = obj->dirFlags ? -32 : 32;
         dx = ((obj->x.w - obj->unk30) >> 16) + 4;
-        if ((u16)dx < 8 || func_80044620((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
+        if ((u16)dx < 8 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
             *(volatile s16 *)&obj->unk22 = 60;
             *(u16 *)&obj->unkAC = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
             obj->unk7++;
         }
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         break;
     case 9:
         from.x = obj->xRef->h.i;
@@ -1169,8 +1169,8 @@ advance:
         if (from.x > to.x) obj->dirFlags = 1;
         else obj->dirFlags = 0;
         angle = (Math_AngleBetween(from, to) + 256) & 248;
-        obj->xRef->w += func_8002296C(angle, 512) << 8;
-        obj->y.w += func_8002293C(angle, 512) << 8;
+        obj->xRef->w += Math_CosScale(angle, 512) << 8;
+        obj->y.w += Math_SinScale(angle, 512) << 8;
         dz = (s16)(obj->xRef2->h.i % 90);
 
         if (dz >= 80) obj->xRef2->h.i += 90 - dz;
@@ -1342,8 +1342,8 @@ void func_80130D14(Obj *obj) {
         to.x = D_800A53D8[1];
         to.y = g_PlayerY;
         *(u16 *)&obj->unkCC = Math_AngleBetween(from, to) + 256;
-        obj->xRef->w += func_8002296C(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
-        obj->y.w += func_8002293C(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
+        obj->xRef->w += Math_CosScale(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
+        obj->y.w += Math_SinScale(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
         if (obj->unkB6 < 1024) obj->unkB6 += 32;
         if (obj->scriptControl == 2) {
             *(u16 *)&obj->unkAC = 18;
@@ -1364,8 +1364,8 @@ void func_80130D14(Obj *obj) {
         } else {
             s32 blocked;
 
-            if (func_80044620((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24) ||
-                func_80044620((u8 *)obj, obj->xRef->h.i - 32, obj->y.h.i + 24)) blocked = 1;
+            if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24) ||
+                Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i - 32, obj->y.h.i + 24)) blocked = 1;
             else blocked = 0;
             if (blocked) {
                 obj->scriptControl = 0;
@@ -1426,7 +1426,7 @@ void func_80130D14(Obj *obj) {
             D_800A539C = 2;
             D_800A539D = 0;
             D_800A539E = 1;
-            func_800505B0((u8 *)player, 1);
+            Contact_DecTimer98((u8 *)player, 1);
             *(u16 *)&obj->unkAC = 19;
             obj->anim = D_8013A0C4;
             Anim_ReloadCountdown(obj);
@@ -1478,7 +1478,7 @@ void func_801313EC(Obj *obj) {
         obj->depth = -7;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
-        func_80029734(0, 6);
+        Event_SetFlagAndSpawnMarker(0, 6);
         obj->substate2++;
         break;
     case 3:
@@ -1603,7 +1603,7 @@ void func_801314B8(Obj *obj) {
 #else
                 step = obj->dirFlags ? -8 : 8;
 #endif
-                if (!func_80044620((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
+                if (!Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
                     Obj_MoveByTable(obj, 0);
                     obj->unk22++;
                 }
@@ -1656,7 +1656,7 @@ void func_801314B8(Obj *obj) {
                 Anim_ReloadCountdown(obj);
                 break;
             case 1:
-                func_80022618(obj, 1 - obj->dirFlags);
+                Obj_MoveXByTable(obj, 1 - obj->dirFlags);
                 obj->velY += 64;
                 if (obj->velY > 1024) obj->velY = 1024;
                 obj->y.w += obj->velY << 8;
@@ -1912,7 +1912,7 @@ void func_801322C4(Obj *obj) {
             side = origin + 8;
             x = side;
         }
-        if (!func_80043AB0((u8 *)obj, x, obj->y.h.i, 0)) func_80022684(obj);
+        if (!Coll_ProbeCeiling((u8 *)obj, x, obj->y.h.i, 0)) Obj_MoveXByFacingTable(obj);
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 32;
         if (obj->velY2 > 0) {
@@ -1930,10 +1930,10 @@ void func_801322C4(Obj *obj) {
             side = origin + 8;
             x = side;
         }
-        if (!func_80043AB0((u8 *)obj, x, obj->y.h.i, 0)) func_80022684(obj);
+        if (!Coll_ProbeCeiling((u8 *)obj, x, obj->y.h.i, 0)) Obj_MoveXByFacingTable(obj);
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 32;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
             obj->anim = D_8013A4C4[0];
             Anim_ReloadCountdown(obj);
             obj->substate2 = 0;

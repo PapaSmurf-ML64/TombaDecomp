@@ -16,7 +16,7 @@ void func_801152D8(Obj *obj) {
         if (D_8009BCA2) {
             obj->substate++;
         }
-        func_8002A334(obj);
+        Camera_ClampTrackedPos(obj);
 #ifndef VERSION_JP
         ((s16 *)obj->unk38)[1] = 0;
 #endif
@@ -63,7 +63,7 @@ void func_801152D8(Obj *obj) {
         }
         break;
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     case 3:
         cameraY = &D_1F8000F2;

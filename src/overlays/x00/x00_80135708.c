@@ -69,7 +69,7 @@ void func_80135728(Obj *obj) {
             if (D_800A53D8[1] > 600 && D_800A5401) {
                 actor->anim = D_8013A490;
                 Anim_ReloadCountdown(actor);
-                D_800A5428 = func_80030734(7, D_8009C227, 208, 108);
+                D_800A5428 = Text_CreateAtPos(7, D_8009C227, 208, 108);
                 actor->anim = D_8013A47C;
                 Anim_ReloadCountdown(actor);
                 obj->unk8 = 48;
@@ -120,7 +120,7 @@ void func_80135728(Obj *obj) {
 #ifdef VERSION_JP
                 if (--obj->unk8 == 0) {
                     ((struct { Obj *v; } *)&D_800A5428)->v->state = 3;
-                    D_800A5428 = func_80030734(7, ++*message, 288, 108);
+                    D_800A5428 = Text_CreateAtPos(7, ++*message, 288, 108);
                     actor->anim = D_8013A480;
                     Anim_ReloadCountdown(actor);
                     obj->substate2 = 0;
@@ -129,7 +129,7 @@ void func_80135728(Obj *obj) {
                 if (*(u16 *)D_800A53BC == 61) Pad_StartVibration(0, 0, 255, 4);
                 if (--obj->unk8 == 0) {
                     D_800A5428->state = 3;
-                    D_800A5428 = func_80030734(7, ++*message, 288, 108);
+                    D_800A5428 = Text_CreateAtPos(7, ++*message, 288, 108);
                     actor->anim = D_8013A480;
                     Anim_ReloadCountdown(actor);
                     obj->substate2 = 0;
@@ -167,7 +167,7 @@ void func_80135728(Obj *obj) {
         if (--obj->unk8 == 0) {
             u8 *next = &D_8009C227;
 
-            D_800A5428 = func_80030734(7, ++*next, 288, 108);
+            D_800A5428 = Text_CreateAtPos(7, ++*next, 288, 108);
             actor->anim = D_8013A480;
             Anim_ReloadCountdown(actor);
             obj->substate = 3;
@@ -181,7 +181,7 @@ void func_80135728(Obj *obj) {
             Inventory_Add(3, 1, 1);
         }
         if (--obj->unk8 == 0) {
-            D_800A5428 = func_80030734(7, D_8009C227, 288, 108);
+            D_800A5428 = Text_CreateAtPos(7, D_8009C227, 288, 108);
             actor->anim = D_8013A480;
             Anim_ReloadCountdown(actor);
             obj->substate = 3;
@@ -318,7 +318,7 @@ void func_80136024(Obj *obj) {
                     *message = 5;
                 }
             }
-            D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
             D_8009BCEC |= 128;
             obj->substate++;
         }
@@ -337,7 +337,7 @@ void func_80136024(Obj *obj) {
         case 1:
             D_800A5428->state = 3;
             D_8009C226 = 2;
-            func_8001E220(5, 0, 0);
+            Audio_StartUncachedEntry(5, 0, 0);
             *(u16 *)&obj->dispatchList = 1;
             obj->unk8 = 360;
             obj->substate = 4;
@@ -346,7 +346,7 @@ void func_80136024(Obj *obj) {
             D_800A5428->state = 3;
             if (D_8009BCEC & 24) {
                 D_8009C226 = 3;
-                D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+                D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
@@ -363,7 +363,7 @@ void func_80136024(Obj *obj) {
             } else {
                 D_8009C226 = 5;
             }
-            D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
             *(u16 *)&obj->dispatchList = 1;
             obj->substate = 2;
             break;
@@ -371,7 +371,7 @@ void func_80136024(Obj *obj) {
             D_800A5428->state = 3;
             if (D_8009BCEC & 16) {
                 D_8009C226 = 3;
-                D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+                D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
@@ -392,7 +392,7 @@ void func_80136024(Obj *obj) {
             D_800A5428->state = 3;
             if (D_8009BCEC & 8) {
                 D_8009C226 = 3;
-                D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+                D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
@@ -412,13 +412,13 @@ void func_80136024(Obj *obj) {
         case 6:
             D_800A5428->state = 3;
             D_8009C226 = 7;
-            D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
             *(u16 *)&obj->dispatchList = 1;
             obj->substate = 2;
             break;
         case 7:
             D_800A5428->state = 3;
-            func_8001E31C(5, 0);
+            Audio_InvalidateAndRestart(5, 0);
             D_8009C226 = 8;
             obj->unk8 = 360;
             obj->substate = 5;
@@ -427,7 +427,7 @@ void func_80136024(Obj *obj) {
         case 8:
             D_800A5428->state = 3;
             D_8009C226 = 9;
-            D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
             *(u16 *)&obj->dispatchList = 1;
             obj->substate = 2;
             break;
@@ -475,14 +475,14 @@ void func_80136024(Obj *obj) {
         break;
     case 4:
         if (--obj->unk8 == 0) {
-            D_800A5428 = func_80030734(6, D_8009C226, 224, 108);
+            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
             obj->substate = 2;
             *(u16 *)&obj->dispatchList = 1;
         }
         break;
     case 5:
         if (--obj->unk8 == 0) {
-            func_8001E220(7, 0, 0);
+            Audio_StartUncachedEntry(7, 0, 0);
             obj->unk8 = 300;
             obj->substate = 4;
             *(u16 *)&obj->dispatchList = 1;
@@ -674,7 +674,7 @@ void func_80136AFC(Obj *obj) {
             D_800A539D = 0;
             D_800A539E = 0;
             D_8009C618 = 0;
-            D_800A5428 = func_80030734(4, D_8009C225, 128, 108);
+            D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
             actor->anim = D_80139F68;
             Anim_ReloadCountdown(actor);
             actor->state = 2;
@@ -682,7 +682,7 @@ void func_80136AFC(Obj *obj) {
             actor->substate2 = 0;
         } else {
             D_8009C225 = 0;
-            D_800A5428 = func_80030734(4, D_8009C225, 128, 108);
+            D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
         }
         obj->substate++;
         break;
@@ -717,7 +717,7 @@ void func_80136AFC(Obj *obj) {
             actor->substate = 0;
             actor->substate2 = 0;
             if (!D_8009C1B2) {
-                func_8001E220(166, 0, 0);
+                Audio_StartUncachedEntry(166, 0, 0);
                 obj->unk8 = 300;
                 obj->substate = 6;
                 obj->substate2 = 0;
@@ -793,7 +793,7 @@ void func_80136AFC(Obj *obj) {
         }
         case 10: case 11: case 12: case 13: case 14: case 15:
             D_800A5428->state = 3;
-            func_8001E31C(166, 0);
+            Audio_InvalidateAndRestart(166, 0);
             obj->substate = 5;
 #ifdef VERSION_JP
             Text_AllocObject(12, 3);
@@ -827,7 +827,7 @@ void func_80136AFC(Obj *obj) {
             D_800A53BC = (s16 *)D_800108A8;
             Anim_ReloadCountdown(&g_Player);
             D_8009C225 = 1;
-            D_800A5428 = func_80030734(4, D_8009C225, 128, 108);
+            D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
             obj->substate = 1;
         }
         break;
@@ -835,7 +835,7 @@ void func_80136AFC(Obj *obj) {
     case 4:
         if (obj->unk8 == 10) Sound_PlayGetChannel(9);
         if (--obj->unk8 <= 0) {
-            D_800A5428 = func_80030734(4, D_8009C225, 128, 108);
+            D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
             obj->substate = 1;
         }
         break;
@@ -882,7 +882,7 @@ void func_80136AFC(Obj *obj) {
     case 7:
         if (obj->unk8 == 10) Sound_PlayGetChannel(9);
         if (--obj->unk8 <= 0) {
-            D_800A5428 = func_80030734(4, 3, 128, 108);
+            D_800A5428 = Text_CreateAtPos(4, 3, 128, 108);
             obj->substate = 1;
         }
         break;

@@ -9,12 +9,12 @@ s32 func_801231EC(Obj *obj, u8 angle) {
     case 1:
     case 2:
     case 3:
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i, 0)) {
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i, 0)) {
             flags = 1;
         }
         goto ceiling;
     case 4:
-        if (func_80043D2C((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
+        if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
             flags = 8;
         } else {
             goto checkHeight;
@@ -23,11 +23,11 @@ s32 func_801231EC(Obj *obj, u8 angle) {
     case 5:
     case 6:
     case 7:
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i, 1)) {
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i, 1)) {
             flags = 2;
         }
     ceiling:
-        if (func_80043D2C((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
+        if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
             goto hitCeiling;
         }
     checkHeight:
@@ -41,7 +41,7 @@ s32 func_801231EC(Obj *obj, u8 angle) {
     case 9:
     case 10:
     case 11:
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i, 1)) {
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i, 1)) {
             flags = 2;
         }
         goto ground;
@@ -49,11 +49,11 @@ s32 func_801231EC(Obj *obj, u8 angle) {
     case 13:
     case 14:
     case 15:
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i, 0)) {
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i, 0)) {
             flags = 1;
         }
     ground:
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             flags |= 4;
         }
         break;
@@ -68,7 +68,7 @@ s32 func_801233D8(Obj *obj) {
     if (obj->unk69 == 1) {
         return 1;
     }
-    if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 18)) {
+    if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 18)) {
         obj->unk69 = 0;
         return 1;
     }
@@ -79,8 +79,8 @@ s32 func_801233D8(Obj *obj) {
 #endif
         return 1;
     }
-    if (!func_80043AB0((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i, 1)) {
-        func_80043AB0((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i, 0);
+    if (!Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i, 1)) {
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i, 0);
     }
     return 0;
 }
@@ -459,7 +459,7 @@ void func_8012422C(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        func_80022618(obj, 1 - obj->dirFlags);
+        Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         obj->velY += 0x40;
         if (obj->velY > 0x400) {
             obj->velY = 0x400;

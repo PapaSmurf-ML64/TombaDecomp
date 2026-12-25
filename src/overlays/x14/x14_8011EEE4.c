@@ -36,7 +36,7 @@ void func_8011EEE4(Obj *obj) {
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            func_80022474(obj);
+            Obj_SetFacingByX(obj);
             if (work->variant == 0) {
                 func_80123760(obj, (u8)work->angle);
             } else {

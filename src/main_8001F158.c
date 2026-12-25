@@ -81,7 +81,7 @@ s32 StFreeRing(void *data);
 s32 Seq_ReplacePrimary(s32 i);
 
 /* Poll for a streamed movie frame with retries and submit it to the decoder. */
-s32 func_8001D4B0(MovieBuffer *buf) {
+s32 Movie_AcquireFrameJp(MovieBuffer *buf) {
     /* Keep the descriptor in s1 while s0 holds poll count / frame pointer. */
     register MovieBuffer *b __asm__("s1") = buf;
     u32 *data;
@@ -129,7 +129,7 @@ done:;
 #endif
 
 /* Set the indexed movie location and issue CD command 0x15 on success. */
-void func_8001F158(s16 i)
+void Movie_SeekAndStartCd(s16 i)
 {
 #ifdef VERSION_JP
     if (CdControl(2, D_800791A0[*D_80071D70[i]], 0))
@@ -193,7 +193,7 @@ init:
         Movie_InitBuffer(&D_8009B010, 384, 272, 704, 272);
         Movie_Start(D_800791A0[D_80078F80[D_8007775C[D_1F8001CD]]]);
         (*(u16 *)((u8 *)sp_CurThread + 0x48))++;
-        while (func_8001D4B0(&D_8009B010) == fail) {}
+        while (Movie_AcquireFrameJp(&D_8009B010) == fail) {}
 
 begin:
         D_1F8001CC = run;
@@ -208,7 +208,7 @@ decode:
         /* Index from the descriptor first to preserve the address addition order. */
         DecDCTout(((MovieBuffer *)((u32)b + (D_8009B024 << 2)))->output[0],
                   b->strip.w * b->strip.h / 2);
-        while (func_8001D4B0(&D_8009B010) == fail) {}
+        while (Movie_AcquireFrameJp(&D_8009B010) == fail) {}
         if (!*complete) {
             s32 timeout = 0x800000;
             s32 d = D_1F8001F4;
@@ -411,9 +411,9 @@ void SpuGetAllKeysStatus(u8 *);
 s16 SsIsEos(s16, s16);
 s32 Sound_StartQueued(s32 command);
 s32 Sound_KeyOffVoice(u16 voice);
-s32 func_8001FD80(s32 command);
-s32 func_8001FDC4(s32 command);
-s32 func_8001FE60(s32 command);
+s32 Sound_SetVoiceParam(s32 command);
+s32 Seq_SetPrimaryParam(s32 command);
+s32 Seq_SetSecondaryParam(s32 command);
 #ifndef VERSION_JP
 void Seq_Unmute(void);
 #endif
@@ -439,13 +439,13 @@ void Sound_Update(void) {
             Sound_KeyOffVoice(command & 0xFF);
             break;
         case 0x8000:
-            func_8001FD80(command);
+            Sound_SetVoiceParam(command);
             break;
         case 0x9000:
-            func_8001FDC4(command);
+            Seq_SetPrimaryParam(command);
             break;
         case 0xA000:
-            func_8001FE60(command);
+            Seq_SetSecondaryParam(command);
             break;
         }
         D_800A32F8 = (D_800A32F8 + 1) & 0x7F;
@@ -575,7 +575,7 @@ s32 Sound_KeyOffVoice(u16 v)
 }
 
 /* Set one of two sound params by command class (x & 0xF00). */
-s32 func_8001FD80(s32 x)
+s32 Sound_SetVoiceParam(s32 x)
 {
     switch (x & 0xF00) {
     case 0: D_800A2818 = x & 0xFF; break;
@@ -585,7 +585,7 @@ s32 func_8001FD80(s32 x)
 }
 
 /* Set sequence params by command class (x & 0xF00); class 0x100 is sign-extended. */
-s32 func_8001FDC4(s32 x)
+s32 Seq_SetPrimaryParam(s32 x)
 {
     switch (x & 0xF00) {
     case 0:
@@ -606,7 +606,7 @@ s32 func_8001FDC4(s32 x)
 
 extern s32 D_8009B070;
 /* Set sequence params (second set) by command class (x & 0xF00). */
-s32 func_8001FE60(s32 x)
+s32 Seq_SetSecondaryParam(s32 x)
 {
     switch (x & 0xF00) {
     case 0:
@@ -748,7 +748,7 @@ found:
 }
 
 /* Set both sound parameters and start playback on the selected channel. */
-s32 func_80020180(s32 id, s32 first, s32 second) {
+s32 Sound_PlayWithParams(s32 id, s32 first, s32 second) {
 #ifdef VERSION_JP
     /* Keep sound id in s1, first in a0, and second in s3 across the free-voice scan. */
     register s32 sid __asm__("s1") = id;
@@ -798,7 +798,7 @@ found:
 }
 
 /* Stop the previous pitch change and queue a new timed effect on an allocated voice. */
-s32 func_80020264(s32 id, s32 interval, s32 step, s32 duration) {
+s32 Sound_QueuePitchEffect(s32 id, s32 interval, s32 step, s32 duration) {
 #ifdef VERSION_JP
     u8 *entry;
     s32 channel;
@@ -938,7 +938,7 @@ found:
 }
 
 /* Send sound command 0x1000|x. */
-void func_8002059C(s32 x) { Sound_QueueCommand((x & 0xFF) | 0x1000, x); }
+void Sound_SendCommand1000(s32 x) { Sound_QueueCommand((x & 0xFF) | 0x1000, x); }
 
 extern s16 D_800A3050[], D_8009BC48[];
 /* Key off all active voices 0x10..0x17. */
@@ -955,13 +955,13 @@ void Sound_KeyOffAll(void)
 }
 
 /* Seq_StartStage(-1). */
-void func_8002065C(void) { Seq_StartStage(-1); }
+void Seq_StartStageDefault(void) { Seq_StartStage(-1); }
 
 /* Seq_StartStage(x). */
-void func_8002067C(s16 x) { Seq_StartStage(x); }
+void Seq_StartStageById(s16 x) { Seq_StartStage(x); }
 
 /* Apply the stage and area volume adjustments to a supplied value. */
-s32 func_800206A0(s32 value) {
+s32 Seq_AdjustVolumeForStage(s32 value) {
     switch (g_Stage) {
     case 0:
     case 2:
@@ -1369,7 +1369,7 @@ void Seq_Unmute(void) { D_8009B074 = 0; SsSeqSetVol(D_800A2790, D_8009B078, D_80
 #endif
 
 /* Key off SPU voices 16 through 23. */
-void func_80021180(s32 unused) { SpuSetKey(0, 0xFF0000); }
+void Sound_KeyOffSfxVoices(s32 unused) { SpuSetKey(0, 0xFF0000); }
 
 extern u8 D_800A15D8[];
 extern s32 D_8009B048[], D_8009B060;

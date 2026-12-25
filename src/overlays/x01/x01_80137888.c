@@ -66,7 +66,7 @@ void func_80137888(Obj *obj) {
             if (obj->velY2 < 0x600) {
                 obj->velY2 += 32;
             }
-            func_80022924(obj);
+            Obj_ApplyVelY2(obj);
             if (obj->scriptControl && !g_Player.unk69 && D_800A5444 < 2 &&
                 g_Player.unk9C && (u32)(D_800A5436 - 5) >= 2) {
                 D_800A53AC += obj->velY2 * 256;
@@ -76,7 +76,7 @@ void func_80137888(Obj *obj) {
                 Anim_ReloadCountdown(obj);
                 obj->unk69 = 0;
                 obj->substate++;
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
                 obj->rot = 0;
                 obj->active = 2;
                 obj->anim = D_8013DA88[6];
@@ -113,8 +113,8 @@ void func_80137888(Obj *obj) {
                         obj->dirFlags = 0;
                     }
                     angle &= 255;
-                    dx = -func_8002293C((obj->rot * 2) & 0x7E, 0x300);
-                    dy = -func_8002293C(obj->rot & 0x7F, 0x400);
+                    dx = -Math_SinScale((obj->rot * 2) & 0x7E, 0x300);
+                    dy = -Math_SinScale(obj->rot & 0x7F, 0x400);
                     obj->xRef->w += (D_8007DB88[angle] * dx) >> 4;
                     obj->y.w += (D_8007D788[angle] * dy) >> 4;
                     if (obj->scriptControl) {

@@ -13,7 +13,7 @@ void func_80115930(Obj *obj) {
         u8 *flag = &D_8009C10A;
 
         if (*flag) {
-            if (func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj)) {
+            if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
                 *flag = 0;
             }
         } else {
@@ -28,13 +28,13 @@ void func_80115930(Obj *obj) {
         }
         Camera_TrackPlayerX((u8 *)obj);
         Camera_TrackPlayerY((u8 *)obj);
-        func_8002A31C((u8 *)obj);
+        Obj_CopyPlayerCoordHi((u8 *)obj);
         Player_MovementDispatch((u8 *)obj);
         break;
     case 2:
 #ifndef VERSION_JP
         if (g_Area == 8) {
-            func_8002A334(obj);
+            Camera_ClampTrackedPos(obj);
         } else {
             D_8007C59C[obj->subtype](obj);
         }
@@ -47,7 +47,7 @@ void func_80115930(Obj *obj) {
             if (player->unkA2 == 2) {
                 s16 *z = &D_1F800172;
                 if (*z >= 90 && (u32)((u16)sp_CameraX - 1390) < 96) {
-                    func_80029C80(1438);
+                    Player_ApproachAxisBy3(1438);
                     if (*z >= 136) {
                         Event_TryStart((u8 *)obj, 1, 0);
                     }
@@ -123,7 +123,7 @@ void func_80115930(Obj *obj) {
         }
         break;
     case 3:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     }
 }

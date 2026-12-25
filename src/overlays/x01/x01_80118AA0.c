@@ -84,11 +84,11 @@ void func_80118BC4(Obj *obj) {
         case 5:
             D_8009C3E9 = 4;
             g_GameState.unk3D = 4;
-            func_8002065C();
+            Seq_StartStageDefault();
             obj->substate++;
             break;
         case 6:
-            func_8001E220(164, 0, 0);
+            Audio_StartUncachedEntry(164, 0, 0);
             obj->timer = 480;
             obj->substate++;
             break;
@@ -285,7 +285,7 @@ void func_8011923C(Obj *obj) {
                 obj->timer = 4;
                 break;
             case 1:
-                func_80022684(obj);
+                Obj_MoveXByFacingTable(obj);
                 obj->y.w += (g_SinTable[obj->unk88 & 255] * obj->velY) >> 4;
                 obj->unk88 = (obj->unk88 + 2) & 255;
                 if (!obj->unk88 && !--obj->timer) {
@@ -641,7 +641,7 @@ void func_80119BAC(Obj *obj) {
             switch (obj->variant) {
             case 1:
                 if (!obj->health) {
-                    part = func_80023928(D_8013B7AC);
+                    part = Stage_SpawnFlaggedEntry(D_8013B7AC);
                     if (!part) {
                         obj->health = 1;
                         break;
@@ -1599,13 +1599,13 @@ void func_8011B6A4(Obj *obj) {
                     }
                 }
 #ifdef VERSION_JP
-                offset = func_800229CC(((obj->rot >> 4) + 64) & 255, 410);
+                offset = Math_CosScale2(((obj->rot >> 4) + 64) & 255, 410);
 #else
-                offset = func_800229CC(((obj->rot >> 4) + 64) & 255, 410) + 16;
+                offset = Math_CosScale2(((obj->rot >> 4) + 64) & 255, 410) + 16;
 #endif
                 obj->unk30 = obj->xRef->h.i + offset;
                 /* Store Y before reading the player depth. */
-                *(s32 *)((u8 *)obj + 0x34) = obj->y.h.i + func_8002299C(((obj->rot >> 4) + 64) & 255, 410);
+                *(s32 *)((u8 *)obj + 0x34) = obj->y.h.i + Math_SinTableScale(((obj->rot >> 4) + 64) & 255, 410);
                 obj->unk38 = D_800A53DC[1];
             }
             if (D_800A53D8[1] < 1340) {
@@ -1682,8 +1682,8 @@ void func_8011B8C4(Obj *obj) {
             prev = obj;
             for (j = 0; j < 6; j++) {
                 D_800A37DC[j][0] = D_800A37E2[j][0];
-                D_800A37DA[j][0] = D_800A37E0[j][0] - func_8002296C((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
-                D_800A37D8[j].x = D_800A37DE[j][0] + func_8002293C((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
+                D_800A37DA[j][0] = D_800A37E0[j][0] - Math_CosScale((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
+                D_800A37D8[j].x = D_800A37DE[j][0] + Math_SinScale((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
                 for (i = 0; i < D_800A37E6[j][0]; i++) {
                     if (i == 0 && j == 0) {
                         obj->unkA = 17;
@@ -1741,7 +1741,7 @@ void func_8011B8C4(Obj *obj) {
                         }
                         /* The original assumes the last allocation succeeded here. */
                         if (j == 3 && i == D_800A384C - 1) {
-                            extra = func_80023928(D_8013B7C8);
+                            extra = Stage_SpawnFlaggedEntry(D_8013B7C8);
                             if (extra) {
                                 extra->active = 1;
                                 extra->x.w = part->x.w;
@@ -1885,7 +1885,7 @@ void func_8011C218(SwingSample *sample) {
         } else {
             phase = (sample->step - sample->pivot) * 64 / (sample->count - sample->pivot);
         }
-        offset += func_800229CC(phase & 255, point->amplitude);
+        offset += Math_CosScale2(phase & 255, point->amplitude);
     }
     sample->y = sample->step * dy / sample->count + offset * point->tilt / 100;
     sample->z = 0;
@@ -2122,7 +2122,7 @@ void func_8011CA8C(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 D_8009BCDD = 4;
-                func_8002065C();
+                Seq_StartStageDefault();
                 obj->substate2++;
                 /* fall through */
             case 1:
@@ -2134,7 +2134,7 @@ void func_8011CA8C(Obj *obj) {
                     D_800A539E = 0;
 #endif
                     D_8009BCA7 = 0;
-                    func_8001E31C(22, 0);
+                    Audio_InvalidateAndRestart(22, 0);
                     obj->substate = 0;
                 }
                 break;

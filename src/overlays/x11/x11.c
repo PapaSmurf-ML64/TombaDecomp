@@ -10,7 +10,7 @@ void func_80115310(Obj *obj) {
             obj->substate = state + 1;
         }
         ((Fix32 *)obj->unk38)->h.i = 0;
-        func_8002A334(obj);
+        Camera_ClampTrackedPos(obj);
         break;
     case 1: {
         s32 area;
@@ -41,7 +41,7 @@ void func_80115310(Obj *obj) {
         break;
     }
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     }
 }
@@ -271,7 +271,7 @@ typedef struct {
     ((X11Model *)obj)->target = ((s32 *)header)[1] + target; \
     ((X11Model *)obj)->work = D_800E3188; \
     ((X11Model *)obj)->current = D_800E3188; \
-    func_80028638(source, ((X11Model *)obj)->work); \
+    Model_CopyVertexBlocks(source, ((X11Model *)obj)->work); \
 }
 
 /* Blend three model pairs, overshoot the last, then restore the first model. */
@@ -314,7 +314,7 @@ s32 func_801159D8(Obj *obj) {
         }
     blend:
         ((X11Model *)obj)->amount = obj->velY;
-        func_80028638(((X11Model *)obj)->source, ((X11Model *)obj)->work);
+        Model_CopyVertexBlocks(((X11Model *)obj)->source, ((X11Model *)obj)->work);
         Model_ApplyVertexDeltas(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
         break;
     case 8:
@@ -352,7 +352,7 @@ s32 func_80115C74(Obj *obj) {
             obj->unk7++;
         }
         ((X11Model *)obj)->amount = obj->velY;
-        func_80028638(((X11Model *)obj)->source, ((X11Model *)obj)->work);
+        Model_CopyVertexBlocks(((X11Model *)obj)->source, ((X11Model *)obj)->work);
         Model_ApplyVertexDeltas(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
         break;
     case 6:
@@ -480,7 +480,7 @@ void func_801161A4(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         goto move;
     case 2:
         Anim_Tick(obj);

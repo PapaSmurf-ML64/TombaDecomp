@@ -1171,17 +1171,17 @@ void func_80110E90(Obj *o) {
     if (*entry == 255) {
         list = D_8011508C[entry[1]];
         for (i = 0; *list != 255; i++, list += 6)
-            func_80042104(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
+            Obj_SpawnClass4Kind9(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
     } else if (*entry == 254) {
         switch (entry[1]) {
         case 0:
             /* Keep the comparison signed after masking the random roll. */
             if ((s16)(Rand() & 7) < 4) {
-                func_80042104(D_8011508C[1], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(D_8011508C[1], pos, 0, -1024, (u8 *)o);
             } else {
                 list = D_8011508C[0];
                 for (i = 0; *list != 255; i++, list += 6)
-                    func_80042104(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
+                    Obj_SpawnClass4Kind9(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
             }
             break;
         case 1:
@@ -1190,19 +1190,19 @@ void func_80110E90(Obj *o) {
 #else
             if (D_8009C1B2 == 255)
 #endif
-                func_80042104(D_8011508C[8], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(D_8011508C[8], pos, 0, -1024, (u8 *)o);
             else
-                func_80042104(D_8011508C[7], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(D_8011508C[7], pos, 0, -1024, (u8 *)o);
             break;
         case 2:
             if (!D_8009C420)
-                func_80042104(D_8011508C[9], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(D_8011508C[9], pos, 0, -1024, (u8 *)o);
             else
-                func_80042104(D_8011508C[10], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(D_8011508C[10], pos, 0, -1024, (u8 *)o);
             break;
         }
     } else {
-        func_80042104(entry, pos, 0, -1024, (u8 *)o);
+        Obj_SpawnClass4Kind9(entry, pos, 0, -1024, (u8 *)o);
     }
 }
 
@@ -1355,8 +1355,8 @@ void func_80111554(Obj *o) {
         pos[1] = o->xRef->h.i;
         pos[3] = o->y.h.i;
         pos[5] = o->xRef2->h.i;
-        func_80042104(D_80114E4A, pos, -64, -1024, (u8 *)o);
-        func_80042104(D_80114E4A, pos, 64, -1024, (u8 *)o);
+        Obj_SpawnClass4Kind9(D_80114E4A, pos, -64, -1024, (u8 *)o);
+        Obj_SpawnClass4Kind9(D_80114E4A, pos, 64, -1024, (u8 *)o);
         o->substate = 3;
         /* Keep the timer and state stores in order before the stage check. */
         ((volatile Obj *)o)->timer = 10;
@@ -1414,7 +1414,7 @@ void func_80111554(Obj *o) {
     }
 }
 
-/* Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. */
+/* Probably: falling debris: accelerate down (max 0x400) until Coll_ProbeSideA hits ground, then flag and advance. */
 void func_80111870(Obj *o) {
     Obj_DispatchIfVisible(o);
     switch (o->substate) {
@@ -1424,7 +1424,7 @@ void func_80111870(Obj *o) {
             o->velY = 0x400;
         }
         o->y.w += o->velY << 8;
-        if (func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10))) {
+        if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10))) {
             o->active = 1;
             o->substate++;
         }
@@ -1446,11 +1446,11 @@ void func_80111938(Obj *o) {
         if (o->velY > 1024)
             o->velY = 1024;
         o->y.w += o->velY * 256;
-        func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i + 16);
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + 16);
         break;
     case 1:
-        func_80042104(D_80115078[0], (s16 *)&o->x, -64, -1024, (u8 *)o);
-        func_80042104(D_80115078[1], (s16 *)&o->x, 64, -1024, (u8 *)o);
+        Obj_SpawnClass4Kind9(D_80115078[0], (s16 *)&o->x, -64, -1024, (u8 *)o);
+        Obj_SpawnClass4Kind9(D_80115078[1], (s16 *)&o->x, 64, -1024, (u8 *)o);
         o->substate = 3;
         /* Keep the timer store ahead of the stage lookup. */
         *(s16 *)((u8 *)o + 32) = 10;
@@ -1479,7 +1479,7 @@ void func_80111938(Obj *o) {
         if (o->velY > 1024)
             o->velY = 1024;
         o->y.w += o->velY * 256;
-        func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i + 16);
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + 16);
         Obj_CullOffscreen(o);
         break;
     case 7:
@@ -1535,13 +1535,13 @@ void func_80111C48(Obj *o) {
 }
 
 
-/* Probably: rise 4 px per frame until func_800436CC reports ground; then take angle from D_1F80027E. */
+/* Probably: rise 4 px per frame until Coll_ProbeSideA reports ground; then take angle from D_1F80027E. */
 void func_80111C68(Obj *o) {
     switch (o->substate) {
     case 0: {
         u16 y = o->y.h.i;
         o->y.h.i = y + 4;
-        if (func_800436CC((u8 *)o, o->xRef->h.i, (s16)(y + 0x14))) {
+        if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(y + 0x14))) {
             o->rot = (u8)(-*(s16 *)((u8 *)&D_1F800000 + 0x27E) * 4);
             o->substate++;
         }
@@ -1584,7 +1584,7 @@ void func_80111D20(Obj *o) {
             }
             Anim_ReloadCountdown(o);
         }
-        if (func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i + 16))
+        if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + 16))
             o->substate++;
         /* fall through */
     case 1:
@@ -1664,7 +1664,7 @@ void func_80111F74(Obj *o) {
         Anim_ReloadCountdown(o);
         Sound_Play(24, 8);
         if (o->subtype == 6)
-            func_8001E31C(25, 0);
+            Audio_InvalidateAndRestart(25, 0);
         break;
     case 2:
         o->substate = 6;
@@ -1677,7 +1677,7 @@ void func_80111F74(Obj *o) {
         if ((o->velY += 32) > 1024)
             o->velY = 1024;
         o->y.w += o->velY * 256;
-        if (func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16))) {
+        if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16))) {
             func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
             o->state = 3;
         } else {
@@ -1995,7 +1995,7 @@ void func_80112B0C(Obj *o) {
     case 1:
         Anim_Tick(o);
         o->y.w += 0x40000;
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
         if (--o->timer == 0) {
             o->scriptControl = 0;
             o->substate = 0;
@@ -2024,7 +2024,7 @@ void func_80112BD8(Obj *o) {
             if (o->xRef->h.i > 304)
                 o->xRef->h.i = 304;
         }
-        func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i + o->unk72 - o->unk70);
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + o->unk72 - o->unk70);
         if (--o->timer == 0) {
             o->scriptControl = 0;
             o->substate = 0;
@@ -2051,7 +2051,7 @@ void func_80112D04(Obj *o) {
     case 0:
         pos = *(OvlPos16 *)&o->x;
         pos.y -= 0x40;
-        o->parent = func_800307D4(0xD, 2, &pos, o->timer);
+        o->parent = Text_CreateWithArg(0xD, 2, &pos, o->timer);
         o->substate2++;
         break;
     case 1:
@@ -2119,7 +2119,7 @@ void func_80112EBC(Obj *o) {
         o->xRef->w += o->velX2 * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 32;
-        if (o->unk69 || func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
+        if (o->unk69 || Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
             o->scriptControl = 0;
             o->substate = 0;
             o->substate2 = 0;
@@ -2173,7 +2173,7 @@ void func_80113018(Obj *o) {
         }
         o->y.w += o->velY2 * 256;
         o->velY2 += 32;
-        if (func_800436CC((u8 *)o, o->xRef->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
+        if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
             o->scriptControl = 0;
             o->substate = 0;
             o->substate2 = 0;
@@ -2221,7 +2221,7 @@ void func_80113288(Obj *o) {
         case 1:
             Anim_Tick(o);
             o->y.w += 0x40000;
-            func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+            Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
             if (--o->timer == 0) {
                 o->scriptControl = 0;
                 o->substate = 0;
@@ -2240,7 +2240,7 @@ void func_80113288(Obj *o) {
         case 0:
             pos = *(OvlPos16 *)&o->x;
             pos.y -= 0x40;
-            o->parent = func_800307D4(0xD, 2, &pos, o->timer);
+            o->parent = Text_CreateWithArg(0xD, 2, &pos, o->timer);
             o->substate2++;
             break;
         case 1:
@@ -2316,31 +2316,31 @@ void func_80113610(Obj *o) {
         if (*stage == 2) {
             switch (D_8009C119) {
             case 1:
-                o->parent = func_800307D4(2, 0, &pos, 120);
+                o->parent = Text_CreateWithArg(2, 0, &pos, 120);
                 break;
             case 2:
-                o->parent = func_800307D4(2, 1, &pos, 120);
+                o->parent = Text_CreateWithArg(2, 1, &pos, 120);
                 break;
             case 3:
-                o->parent = func_800307D4(2, 1, &pos, 120);
+                o->parent = Text_CreateWithArg(2, 1, &pos, 120);
                 break;
             case 4:
-                o->parent = func_800307D4(2, 2, &pos, 120);
+                o->parent = Text_CreateWithArg(2, 2, &pos, 120);
                 break;
             }
         } else {
             switch (D_8009C119) {
             case 1:
-                o->parent = func_800307D4(2, 0, &pos, 120);
+                o->parent = Text_CreateWithArg(2, 0, &pos, 120);
                 break;
             case 2:
-                o->parent = func_800307D4(2, 1, &pos, 120);
+                o->parent = Text_CreateWithArg(2, 1, &pos, 120);
                 break;
             case 3:
-                o->parent = func_800307D4(2, 1, &pos, 120);
+                o->parent = Text_CreateWithArg(2, 1, &pos, 120);
                 break;
             case 4:
-                o->parent = func_800307D4(2, 2, &pos, 120);
+                o->parent = Text_CreateWithArg(2, 2, &pos, 120);
                 break;
             }
         }
@@ -2364,7 +2364,7 @@ void func_80113610(Obj *o) {
         else if (g_Stage == 2)
             o->xRef->h.i -= 4;
         o->y.w += 0x80000;
-        func_800436CC((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
         Anim_Tick(o);
         if (D_800A5401) {
             if (g_Stage == 2) {

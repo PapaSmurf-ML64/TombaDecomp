@@ -25,10 +25,10 @@ void func_8012CC04(Obj *obj) {
             obj->anim = D_8012E850[obj->subtype].anims[1];
             Anim_ReloadCountdown(obj);
             if (D_8009C1A3 == 1) {
-                obj->parent = func_800307AC(3, 0, &pos);
+                obj->parent = Text_CreateDefault(3, 0, &pos);
                 obj->substate2 = 10;
             } else {
-                obj->parent = func_800307AC(3, 0, &pos);
+                obj->parent = Text_CreateDefault(3, 0, &pos);
                 obj->substate2 = 1;
             }
         }
@@ -59,7 +59,7 @@ void func_8012CC04(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
             obj->anim = D_8012E850[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             obj->velX2 = -0x180;
@@ -95,13 +95,13 @@ void func_8012CC04(Obj *obj) {
                 obj->anim = D_8012E850[obj->subtype].anims[0];
                 Anim_ReloadCountdown(obj);
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(3, 2, &pos);
+                obj->parent = Text_CreateDefault(3, 2, &pos);
                 obj->substate2 = 11;
             } else {
                 obj->anim = D_8012E850[obj->subtype].anims[0];
                 Anim_ReloadCountdown(obj);
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(3, 1, &pos);
+                obj->parent = Text_CreateDefault(3, 1, &pos);
                 obj->substate2 = 12;
             }
         }
@@ -124,7 +124,7 @@ void func_8012CC04(Obj *obj) {
         break;
     case 14:
         obj->timer = 200;
-        func_8001E31C(0x97, 0);
+        Audio_InvalidateAndRestart(0x97, 0);
         obj->substate2++;
         break;
     case 15:
@@ -277,7 +277,7 @@ void func_8012D648(Obj *obj) {
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             g_GameState.unk6 = 1;
-            func_8001E220(0xB7, 0, 0);
+            Audio_StartUncachedEntry(0xB7, 0, 0);
             obj->unk8 = 200;
             obj->substate2++;
             break;
@@ -404,7 +404,7 @@ void func_8012DA48(Obj *obj) {
                 D_8009BCA7 = 1;
                 D_8009BCAA = 1;
                 g_GameState.unk6 = 1;
-                func_8001E31C(0xB7, 0);
+                Audio_InvalidateAndRestart(0xB7, 0);
                 obj->unk8 = 200;
                 obj->substate2 = 1;
                 break;
@@ -590,7 +590,7 @@ void func_8012DEC0(Obj *obj) {
         }
         break;
     case 2:
-        func_8001E220(0x7B, 0, 0);
+        Audio_StartUncachedEntry(0x7B, 0, 0);
         obj->unk8 = 200;
         obj->substate2++;
         break;

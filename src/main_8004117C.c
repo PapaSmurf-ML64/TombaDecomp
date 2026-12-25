@@ -7,8 +7,8 @@ void func_8012298C(Obj *, s16 *, s32);
 void func_8011D79C(Obj *, s16 *, s32);
 extern u8 *D_8007EB44[];
 void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
-s16 func_80044B0C(void *, s32, s32, s32);
-s32 func_80043740(void *, s32, s32, s32);
+s16 Coll_ResolveSlopedSideB(void *, s32, s32, s32);
+s32 Coll_ResolveSlopedSideA(void *, s32, s32, s32);
 extern s16 D_800A38E8;
 typedef struct {
     s32 x, y, z;
@@ -18,8 +18,8 @@ typedef struct {
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
 s32 Coll_SelectStrip(s32, s32);
 s16 Coll_SnapToGround(void *, s32, s32);
-s16 func_80043B3C(void *, s32, s32);
-s16 func_800443CC(void *, s32, s32);
+s16 Coll_SnapToCeiling(void *, s32, s32);
+s16 Coll_CacheMatchingRecord(void *, s32, s32);
 
 extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
 
@@ -123,9 +123,9 @@ void Item_Update(Obj *obj) {
                     obj->velY = -obj->velY / 4;
                 }
 #ifdef VERSION_JP
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
 #else
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + offset)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + offset)) {
 #endif
                 if (obj->velY <= 0x100) {
                     if (obj->type == 4) {
@@ -137,8 +137,8 @@ void Item_Update(Obj *obj) {
                 } else {
                     obj->velY = -obj->velY / 4;
                 }
-            } else if (func_80043AB0((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i, 0) ||
-                       func_80043AB0((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i, 1)) {
+            } else if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i, 0) ||
+                       Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i, 1)) {
                 obj->velX = -obj->velX;
             }
             if (obj->animSelect) {
@@ -193,37 +193,37 @@ void Item_Update(Obj *obj) {
 }
 
 /* Thin wrapper: Obj_SpawnWithVelocity with mode 0 and zeroed extra args. */
-void func_80041754(s16 a0, s16 a1, s32 a2) {
+void Obj_SpawnVelMode0(s16 a0, s16 a1, s32 a2) {
     Obj_SpawnWithVelocity(0, a0, a1, a2, 0, 0);
 }
 
 /* Thin wrapper: Obj_SpawnWithVelocity with mode 1 and zeroed extra args. */
-void func_80041790(s16 a0, s16 a1, s32 a2) {
+void Obj_SpawnVelMode1(s16 a0, s16 a1, s32 a2) {
     Obj_SpawnWithVelocity(1, a0, a1, a2, 0, 0);
 }
 
 /* Thin wrapper: Obj_SpawnWithVelocity with mode 2. */
-void func_800417CC(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
+void Obj_SpawnVelMode2(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
     Obj_SpawnWithVelocity(2, a0, a1, a2, a3, a4);
 }
 
 /* Thin wrapper: Obj_SpawnWithVelocity with mode 3. */
-void func_80041820(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
+void Obj_SpawnVelMode3(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
     Obj_SpawnWithVelocity(3, a0, a1, a2, a3, a4);
 }
 
 /* Thin wrapper: Obj_SpawnWithVelocity with mode 4. */
-void func_80041874(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
+void Obj_SpawnVelMode4(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
     Obj_SpawnWithVelocity(4, a0, a1, a2, a3, a4);
 }
 
 /* Thin wrapper: Obj_SpawnWithVelocity with mode 5 and zeroed extra args. */
-void func_800418C8(s16 a0, s16 a1, s32 a2) {
+void Obj_SpawnVelMode5(s16 a0, s16 a1, s32 a2) {
     Obj_SpawnWithVelocity(5, a0, a1, a2, 0, 0);
 }
 
 /* Thin wrapper: Obj_SpawnWithVelocity with mode 8 and zeroed extra args. */
-void func_80041904(s16 a0, s16 a1, s32 a2) {
+void Obj_SpawnVelMode8(s16 a0, s16 a1, s32 a2) {
     Obj_SpawnWithVelocity(8, a0, a1, a2, 0, 0);
 }
 
@@ -374,7 +374,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
 }
 
 /* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
-void func_80041D24(void) {
+void Stage_DispatchItemOverlayA(void) {
     if (g_Stage == 0) {
         func_80122688();
     } else if (g_Stage == 4) {
@@ -383,7 +383,7 @@ void func_80041D24(void) {
 }
 
 /* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
-void func_80041D6C(Obj *parent, s16 *position, s32 variant) {
+void Stage_DispatchItemOverlayB(Obj *parent, s16 *position, s32 variant) {
     if (g_Stage == 0) {
         func_8012298C(parent, position, variant);
     } else if (g_Stage == 4) {
@@ -394,7 +394,7 @@ void func_80041D6C(Obj *parent, s16 *position, s32 variant) {
 extern s16 D_8007E90C[][2], D_8007E90E[][2];
 
 /* Move and bounce a launched object, then run its type callback or release it. */
-void func_80041DB4(Obj *obj) {
+void Item_BounceAndCallback(Obj *obj) {
 #ifndef VERSION_JP
     s32 offset;
 #endif
@@ -435,9 +435,9 @@ void func_80041DB4(Obj *obj) {
                     obj->velY = -obj->velY / 4;
                 }
 #ifdef VERSION_JP
-            } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+            } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
 #else
-            } else if (obj->velY >= 0 && func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + offset)) {
+            } else if (obj->velY >= 0 && Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + offset)) {
 #endif
                 if (obj->velY <= 0x100) {
                     obj->active = 2;
@@ -483,7 +483,7 @@ void func_80041DB4(Obj *obj) {
 
 /* Spawns an object (Actor_AllocType5) of class 4, kind 9 from spawn record src (+1 type, +2 param),
  * placing it at pos (x/z/y halves at +2/+6/+0xA as 16.16) and copying +0x6B from parent. */
-void func_80042104(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
+void Obj_SpawnClass4Kind9(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
     u8 *o = Actor_AllocType5();
     if (o != NULL) {
         o[0] = 4;
@@ -504,7 +504,7 @@ void func_80042104(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
 extern s16 D_8007E918[][2], D_8007E91A[][2];
 
 /* Handle launch and bounce in phase 1, the type callback in phase 2 and release in phase 3. */
-void func_80042204(Obj *obj) {
+void Item_UpdateLaunchBounce(Obj *obj) {
     switch (obj->state) {
     case 0:
         Item_InitFromDesc(obj);
@@ -537,7 +537,7 @@ void func_80042204(Obj *obj) {
             } else {
                 obj->velY = -obj->velY / 4;
             }
-        } else if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+        } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
             obj->active = 2;
             if (obj->velY <= 0x100) {
                 obj->animSelect = 0;
@@ -570,7 +570,7 @@ void func_80042204(Obj *obj) {
 /* Spawns a child object (class 4, kind 3) of the given type at pos (16.16 from s16 x/z/y at
  * +2/+6/+0xA), saves its initial position words (+0x10..+0x18) into +0x30..+0x38 and links it
  * from parent+0x94. */
-void func_80042478(parent, type, param, pos, a4, a5) u8 *parent; s16 type; s16 param; s16 *pos; u16 a4; u16 a5; {
+void Obj_SpawnFromParentWithPos(parent, type, param, pos, a4, a5) u8 *parent; s16 type; s16 param; s16 *pos; u16 a4; u16 a5; {
 
     u8 *o = Actor_AllocType5();
     if (o != NULL) {
@@ -591,7 +591,7 @@ void func_80042478(parent, type, param, pos, a4, a5) u8 *parent; s16 type; s16 p
 }
 
 /* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
-void func_80042598(void) {
+void Stage_DispatchItemOverlayC(void) {
     if (g_Stage == 0) {
         func_80122F64();
     } else if (g_Stage == 4) {
@@ -604,7 +604,7 @@ void func_80042598(void) {
 }
 
 /* Find the collision strip for the horizontal coordinate in the selected table. */
-u8 *func_80042610(x, table)
+u8 *Coll_FindStripForX(x, table)
     s16 x;
     u8 table;
 {
@@ -703,7 +703,7 @@ s32 Coll_SelectStrip(x, z)
 }
 
 /* Probably reads floor/terrain attribute bits from sp_GroundAttr and caches a type code (1..3) in obj+0xA1; returns 0 if flags 0x3000 set. */
-u8 func_80042978(u8 *a0) {
+u8 Coll_CacheTerrainType(u8 *a0) {
     u16 v = sp_GroundAttr;
     s32 idx = (v >> 5) & 0xF;
     if (!(v & 0x3000)) {
@@ -724,13 +724,13 @@ u8 func_80042978(u8 *a0) {
 }
 
 /* Probe right, left and center for a terrain type and cache it on the object. */
-s32 func_800429EC(arg, offset)
+s32 Coll_ProbeThreePoints(arg, offset)
     Obj *arg;
     s16 offset;
 {
     Obj *obj = arg;
     obj->pad9F[2] = 0;
-    if (func_80044620((u8 *)obj, obj->xRef->h.i + 8, offset + (obj->y.h.i + obj->unk70))) {
+    if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + 8, offset + (obj->y.h.i + obj->unk70))) {
         s32 type;
         u16 v = sp_GroundAttr;
         s32 idx = (v >> 5) & 0xF;
@@ -754,7 +754,7 @@ s32 func_800429EC(arg, offset)
             return 1;
         }
     }
-    if (func_80044620((u8 *)obj, obj->xRef->h.i - 8, offset + (obj->y.h.i + obj->unk70))) {
+    if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i - 8, offset + (obj->y.h.i + obj->unk70))) {
         s32 type;
         u16 v = sp_GroundAttr;
         s32 idx = (v >> 5) & 0xF;
@@ -778,7 +778,7 @@ s32 func_800429EC(arg, offset)
             return 1;
         }
     }
-    if (func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+    if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
         s32 type;
         u16 v = sp_GroundAttr;
         s32 idx = (v >> 5) & 0xF;
@@ -806,7 +806,7 @@ s32 func_800429EC(arg, offset)
 }
 
 /* Probe the side facing away from the camera center, then the opposite side. */
-s16 func_80042C20(Obj *obj) {
+s16 Coll_ProbeAwayFromCam(Obj *obj) {
     s16 distance, first, second, other, hit;
     s32 initial;
     /* Load a0 before saving the side for each group of probes. */
@@ -857,7 +857,7 @@ s16 func_80042C20(Obj *obj) {
     }
     target = (u8 *)obj;
     side = initial;
-    hit = func_80043AB0(target, obj->xRef->h.i + first, obj->y.h.i - near, initial);
+    hit = Coll_ProbeCeiling(target, obj->xRef->h.i + first, obj->y.h.i - near, initial);
     if (hit) {
         if (side == (obj->dirFlags & 1)) {
             if (!side) {
@@ -867,7 +867,7 @@ s16 func_80042C20(Obj *obj) {
             }
         }
     } else {
-        hit = func_80043AB0((u8 *)obj, obj->xRef->h.i + first, obj->y.h.i + far, side);
+        hit = Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + first, obj->y.h.i + far, side);
         if (hit) {
             if (side == (obj->dirFlags & 1)) {
                 if (!side) {
@@ -877,7 +877,7 @@ s16 func_80042C20(Obj *obj) {
                 }
             }
         } else {
-            hit = func_80043AB0((u8 *)obj, obj->xRef->h.i + first, obj->y.h.i + near, side);
+            hit = Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + first, obj->y.h.i + near, side);
             if (hit) {
                 if (side == (obj->dirFlags & 1)) {
                     if (!side) {
@@ -891,7 +891,7 @@ s16 func_80042C20(Obj *obj) {
     }
     target = (u8 *)obj;
     side = other;
-    if (func_80043AB0(target, obj->xRef->h.i + second, obj->y.h.i + far, side)) {
+    if (Coll_ProbeCeiling(target, obj->xRef->h.i + second, obj->y.h.i + far, side)) {
         if (side == (obj->dirFlags & 1)) {
             if (!side) {
                 obj->unkA6 = 2;
@@ -899,7 +899,7 @@ s16 func_80042C20(Obj *obj) {
                 obj->unkA6 = 3;
             }
         }
-    } else if (func_80043AB0((u8 *)obj, obj->xRef->h.i + second, obj->y.h.i + near, side)) {
+    } else if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + second, obj->y.h.i + near, side)) {
         if (side == (obj->dirFlags & 1)) {
             if (!side) {
                 obj->unkA6 = 2;
@@ -911,10 +911,10 @@ s16 func_80042C20(Obj *obj) {
     return hit;
 }
 
-s16 func_80043D2C();
+s16 Coll_ProbeSurfaceBelow();
 
 /* Clamp the vertical position or probe for collisions on both sides above the object. */
-s32 func_80042F20(Obj *obj) {
+s32 Coll_ClampOrProbeCeiling(Obj *obj) {
     /* Keep the original pointer available for the clamp and first probe. */
     Obj *saved = obj;
     s16 y = obj->y.h.i;
@@ -932,11 +932,11 @@ s32 func_80042F20(Obj *obj) {
         return 1;
     }
 #endif
-    hit = func_80043D2C((u8 *)obj, (s16)(obj->xRef->h.i + 4), (s16)(y - 21));
+    hit = Coll_ProbeSurfaceBelow((u8 *)obj, (s16)(obj->xRef->h.i + 4), (s16)(y - 21));
     if (hit) {
         return hit;
     }
-    hit = func_80043D2C((u8 *)saved, (s16)(saved->xRef->h.i - 4), (s16)(saved->y.h.i - 21));
+    hit = Coll_ProbeSurfaceBelow((u8 *)saved, (s16)(saved->xRef->h.i - 4), (s16)(saved->y.h.i - 21));
     if (hit) {
         return hit;
     }
@@ -946,7 +946,7 @@ s32 func_80042F20(Obj *obj) {
 extern u8 D_1F8001D2;
 
 /* Apply the current slope and terrain attributes to the grounded object. */
-void func_80042FE4(Obj *obj) {
+void Coll_ApplyGroundSlope(Obj *obj) {
     u8 unused[8]; /* Preserve the original stack frame. */
     s16 slope;
     /* Preserve the terrain flags in a1 and the unshifted type in a3. */
@@ -1040,7 +1040,7 @@ void func_80042FE4(Obj *obj) {
 }
 
 /* Try the center and both sides, then apply the ground attributes on a hit. */
-s16 func_800431CC(Obj *obj, s32 yOffset, s32 keepY) {
+s16 Coll_ProbeGroundThreePoints(Obj *obj, s32 yOffset, s32 keepY) {
     s16 *bounds = D_80114670[((s16 *)obj->anim)[1]];
     s16 first, second, hit;
     s32 mode = keepY;
@@ -1080,11 +1080,11 @@ s16 func_800431CC(Obj *obj, s32 yOffset, s32 keepY) {
             second = 8;
         }
     }
-    hit = func_800436CC((u8 *)obj, obj->xRef->h.i, offset + (obj->y.h.i + obj->unk70));
+    hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, offset + (obj->y.h.i + obj->unk70));
     if (!hit) {
-        hit = func_800436CC((u8 *)obj, obj->xRef->h.i + first, offset + (obj->y.h.i + obj->unk70));
+        hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + first, offset + (obj->y.h.i + obj->unk70));
         if (!hit) {
-            hit = func_800436CC((u8 *)obj, obj->xRef->h.i + second, offset + (obj->y.h.i + obj->unk70));
+            hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + second, offset + (obj->y.h.i + obj->unk70));
             if (!hit) {
                 return 0;
             }
@@ -1093,7 +1093,7 @@ s16 func_800431CC(Obj *obj, s32 yOffset, s32 keepY) {
     if (!mode) {
         obj->y.h.i += offset;
     }
-    func_80042FE4(obj);
+    Coll_ApplyGroundSlope(obj);
     return hit;
 }
 
@@ -1207,13 +1207,13 @@ checkHeight:
 }
 
 /* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
-s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
+s16 Coll_ProbeSideA(u8 *a0, s16 a1, s16 a2) {
     sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return Coll_SnapToGround(a0, a1, a2);
 }
 
 /* Resolve side contact with sloped spans and retry in neighbouring strips. */
-s32 func_80043740(p, x, y, mode)
+s32 Coll_ResolveSlopedSideA(p, x, y, mode)
     void *p;
     s16 x;
     s16 y;
@@ -1341,13 +1341,13 @@ loop_top:
 }
 
 /* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
-s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3) {
+s16 Coll_ProbeCeiling(u8 *a0, s16 a1, s16 a2, s32 a3) {
     sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
-    return func_80043740(a0, a1, a2, (s16)((a3 & 1) | 0xFF00));
+    return Coll_ResolveSlopedSideA(a0, a1, a2, (s16)((a3 & 1) | 0xFF00));
 }
 
 /* Raise the object to the first blocking span above the probe. */
-s16 func_80043B3C(p, x, y)
+s16 Coll_SnapToCeiling(p, x, y)
     void *p;
     s16 x;
     s16 y;
@@ -1428,17 +1428,17 @@ skip:
 }
 
 /* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
-s16 func_80043D2C(a0, a1, a2)
+s16 Coll_ProbeSurfaceBelow(a0, a1, a2)
     u8 *a0;
     s16 a1;
     s16 a2;
 {
     sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
-    return func_80043B3C(a0, a1, a2);
+    return Coll_SnapToCeiling(a0, a1, a2);
 }
 
 /* Accept a surface at or below the probe height. */
-s32 func_80043DA0(s32 x, s32 y) {
+s32 Coll_AcceptSurfaceBelow(s32 x, s32 y) {
     s16 height, lo, width, column;
     u16 top, packed;
     /* Reuse a0 for the surface after the last use of x. */
@@ -1483,7 +1483,7 @@ s32 func_80043DA0(s32 x, s32 y) {
 }
 
 /* Check the point against the left edge of the sloped span. */
-s32 func_80043F14(x, y) s16 x; s16 y; {
+s32 Coll_TestSlopeLeftEdge(x, y) s16 x; s16 y; {
     s16 top, height, lo, width, column, gap, delta;
     u16 packed;
 
@@ -1515,7 +1515,7 @@ s32 func_80043F14(x, y) s16 x; s16 y; {
 }
 
 /* Check the point against the right edge of the sloped span. */
-s32 func_80044050(x, y) s16 x; s16 y; {
+s32 Coll_TestSlopeRightEdge(x, y) s16 x; s16 y; {
     s16 top, height, lo, width, column, gap, delta;
     u16 packed;
 
@@ -1547,7 +1547,7 @@ s32 func_80044050(x, y) s16 x; s16 y; {
 }
 
 /* Accept a surface at or above the probe height. */
-s32 func_80044184(s32 x, s32 y) {
+s32 Coll_AcceptSurfaceAbove(s32 x, s32 y) {
     s16 height, lo, width, column;
     u16 top, packed;
     /* Reuse a0 for the surface after the last use of x. */
@@ -1592,7 +1592,7 @@ s32 func_80044184(s32 x, s32 y) {
 }
 
 /* Check whether the point lies inside the next descending span. */
-s32 func_800442FC(x, y) s16 x; s16 y; {
+s32 Coll_TestNextDescendingSpan(x, y) s16 x; s16 y; {
     u16 h, w, top;
     s16 lo, hi, bot;
     top = *sp_CollRecords++;
@@ -1614,7 +1614,7 @@ s32 func_800442FC(x, y) s16 x; s16 y; {
 /* The two vertical span tests receive sign-extended coordinates. */
 
 /* Test each active collision record and cache the first matching attributes. */
-s16 func_800443CC(void *obj, s32 x, s32 y) {
+s16 Coll_CacheMatchingRecord(void *obj, s32 x, s32 y) {
     s16 count;
     u16 flags;
     /* Share a0 between the point test and the four directional results. */
@@ -1660,16 +1660,16 @@ s16 func_800443CC(void *obj, s32 x, s32 y) {
             D_1F800284 = (flags & 0xE00) >> 9;
             switch (flags & 15) {
             case 1:
-                hit = func_80043DA0((s16)x, (s16)y);
+                hit = Coll_AcceptSurfaceBelow((s16)x, (s16)y);
                 break;
             case 2:
-                hit = func_80044184((s16)x, (s16)y);
+                hit = Coll_AcceptSurfaceAbove((s16)x, (s16)y);
                 break;
             case 4:
-                hit = func_80043F14((s16)x, (s16)y);
+                hit = Coll_TestSlopeLeftEdge((s16)x, (s16)y);
                 break;
             case 8:
-                hit = func_80044050((s16)x, (s16)y);
+                hit = Coll_TestSlopeRightEdge((s16)x, (s16)y);
                 break;
             }
         }
@@ -1682,13 +1682,13 @@ s16 func_800443CC(void *obj, s32 x, s32 y) {
 }
 
 /* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
-s16 func_80044620(u8 *a0, s16 a1, s16 a2) {
+s16 Coll_ProbeSideB(u8 *a0, s16 a1, s16 a2) {
     sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
-    return func_800443CC(a0, a1, a2);
+    return Coll_CacheMatchingRecord(a0, a1, a2);
 }
 
 /* Classify side contact and cache the terrain type. */
-s16 func_80044694(Obj *obj, s16 x, s16 y) {
+s16 Coll_ClassifySideContact(Obj *obj, s16 x, s16 y) {
     u8 unused[8]; /* Preserve the original frame size. */
     /* Load the depth pointer into v1 so X can pass through v0. */
     register Fix32 *depth asm("v1") = obj->xRef2;
@@ -1779,7 +1779,7 @@ check:;
 }
 
 /* Classify side contact while skipping flagged edges. */
-s16 func_800448D4(Obj *obj, s16 x, s16 y) {
+s16 Coll_ClassifySideSkipFlagged(Obj *obj, s16 x, s16 y) {
     u8 unused[8]; /* Preserve the original frame size. */
     /* Load the depth pointer into v1 so X can pass through v0. */
     register Fix32 *depth asm("v1") = obj->xRef2;
@@ -1871,7 +1871,7 @@ check:;
 extern s16 D_1F80027C;
 
 /* Resolve side collisions with sloped spans and follow adjacent terrain strips. */
-s16 func_80044B0C(p, xArg, yArg, modeArg)
+s16 Coll_ResolveSlopedSideB(p, xArg, yArg, modeArg)
     void *p;
     s32 xArg;
     s16 yArg;
@@ -2145,13 +2145,13 @@ loop_top:
 }
 
 /* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
-s16 func_800450FC(u8 *a0, s16 a1, s16 a2) {
+s16 Coll_ProbeFloor(u8 *a0, s16 a1, s16 a2) {
     sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
-    return func_80044B0C(a0, a1, a2, -1);
+    return Coll_ResolveSlopedSideB(a0, a1, a2, -1);
 }
 
 /* Report contact with a sloped span and store its adjusted direction. */
-s32 func_80045174(Obj *obj, s32 x, s32 y) {
+s32 Coll_ReportSlopedContact(Obj *obj, s32 x, s32 y) {
     s32 count, test;
     u8 unused[8]; /* Preserve the original stack frame. */
     u16 flags, packed;
@@ -2206,7 +2206,7 @@ check:
 }
 
 /* Record the first ground span with a surface at or below the probe. */
-s16 func_80045310(obj, x, y)
+s16 Coll_RecordFirstGroundSpan(obj, x, y)
     Obj *obj;
     s32 x;
     s16 y;
@@ -2343,7 +2343,7 @@ s16 Coll_TestBlocking(obj, x, y)
 }
 
 /* Check the vertical collision spans at the given position. */
-s32 func_80045780(s32 x, s32 y, s32 z) {
+s32 Coll_CheckVerticalSpansA(s32 x, s32 y, s32 z) {
     s32 count, test;
     /* Keep the classification in the return register on all exits. */
     register s32 result __asm__("$2");
@@ -2399,7 +2399,7 @@ done:
 }
 
 /* Second entry point for the same span classification. */
-s32 func_800458B0(s32 x, s32 y, s32 z) {
+s32 Coll_CheckVerticalSpansB(s32 x, s32 y, s32 z) {
     s32 count, test;
     /* Keep the classification in the return register on all exits. */
     register s32 result __asm__("$2");
@@ -2456,7 +2456,7 @@ done:
 
 #ifdef VERSION_JP
 /* Probe column records below the object and flag special surface type 13. */
-s32 func_jp_80043154(Obj *obj) {
+s32 Coll_ProbeSpecialSurfaceJp(Obj *obj) {
     s32 unused;
     s16 count;
 

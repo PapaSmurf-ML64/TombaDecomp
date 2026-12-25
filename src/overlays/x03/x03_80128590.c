@@ -22,7 +22,7 @@ void func_80128590(Obj *obj) {
         Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->unk84 = (obj->unk84 + 4) & 0xFFF;
-        obj->y.h.i = func_8002293C(obj->rot, 64) + obj->unk34;
+        obj->y.h.i = Math_SinScale(obj->rot, 64) + obj->unk34;
         if (obj->xRef->h.i < 4860) {
             obj->xRef->h.i = 4860;
             obj->velY2 = 64;
@@ -78,7 +78,7 @@ void func_80128780(Obj *obj) {
         Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->unk84 = (obj->unk84 + 4) & 0xFFF;
-        obj->y.w = obj->unk34 + ((u32)func_8002293C(obj->rot, 64) << 16);
+        obj->y.w = obj->unk34 + ((u32)Math_SinScale(obj->rot, 64) << 16);
         obj->unk34 += obj->velY2 * 256;
         obj->velY2 -= 16;
         if (obj->velY2 < -384) {
@@ -121,7 +121,7 @@ void func_8012897C(Obj *obj) {
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(2, 15, &pos);
+            obj->parent = Text_CreateDefault(2, 15, &pos);
             obj->anim = D_801350CC[obj->subtype].anims[9];
             Anim_Step(obj, 0);
 #ifdef VERSION_JP

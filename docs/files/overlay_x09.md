@@ -179,7 +179,7 @@ upper bound in v1 preserves the order of the clamp and index copy.
   of 16 is in a single-pass `do` block. Volatile stores keep the two
   sizes ahead of the two offsets and animation index.
 
-- `func_8011FFAC` keeps the full result of `func_80051604` in a1 before
+- `func_8011FFAC` keeps the full result of `Contact_ClassifyWithMargin` in a1 before
   assigning it to a signed halfword. In mode 2 comparing against 3 and
   immediately setting the new state to 3 preserves the comparison.
 - `func_8011CB24` deliberately leaves the frame unset in step 1. The
@@ -205,18 +205,18 @@ state, clears contact, and resets the interaction.
 
 ## Collision probe wrappers
 
-Each wrapper selects a collision strip with `func_80042610` using
+Each wrapper selects a collision strip with `Coll_FindStripForX` using
 signed 16-bit X and the unsigned low byte of the mode. It writes
 the strip pointer to `sp_CollRecords` before calling the probe with
 signed 16-bit X and Y.
 
 | Wrapper | Probe | Additional probe argument |
 |---|---|---|
-| `func_80120778` | `func_80043740` | Mode in the high byte and the low bit of the flag in bit 0 |
-| `func_80120814` | `func_80043B3C` | |
-| `func_80120884` | `func_80044B0C` | Unsigned low byte of the mode |
+| `func_80120778` | `Coll_ResolveSlopedSideA` | Mode in the high byte and the low bit of the flag in bit 0 |
+| `func_80120814` | `Coll_SnapToCeiling` | |
+| `func_80120884` | `Coll_ResolveSlopedSideB` | Unsigned low byte of the mode |
 | `func_80120904` | `Coll_SnapToGround` | |
-| `func_80120974` | `func_800443CC` | |
+| `func_80120974` | `Coll_CacheMatchingRecord` | |
 
 ## Paired rotation
 

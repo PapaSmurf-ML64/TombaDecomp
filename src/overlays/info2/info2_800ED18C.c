@@ -316,7 +316,7 @@ void func_800ED8B0(Obj *obj) {
 
             if (mode == 2 && (D_800A53C6 & 7) == mode) {
                 /* Store the dialogue pointer before locking control. */
-                *(Obj *volatile *)&obj->parent = func_80030734(D_800FDD54[obj->subtype][0],
+                *(Obj *volatile *)&obj->parent = Text_CreateAtPos(D_800FDD54[obj->subtype][0],
                                                              D_800FDD56[obj->subtype][0], 160, 140);
                 D_8009C618 = 2;
                 D_8009BCAA = 1;
@@ -666,19 +666,19 @@ extern u8 D_8009C30C, D_8009C32D;
 /* Separate expansions keep the two switch targets and defer taking the address of pos. */
 #define CYCLE_LINE(obj, pos) { \
     if (D_8009C13D == 255) { \
-        obj->parent = func_800307AC(1, 4, &pos); \
+        obj->parent = Text_CreateDefault(1, 4, &pos); \
     } else { \
         switch (D_8009C32D) { \
         case 0: \
-            obj->parent = func_800307AC(1, 1, &pos); \
+            obj->parent = Text_CreateDefault(1, 1, &pos); \
             D_8009C32D = 1; \
             break; \
         case 1: \
-            obj->parent = func_800307AC(1, 2, &pos); \
+            obj->parent = Text_CreateDefault(1, 2, &pos); \
             D_8009C32D = 2; \
             break; \
         case 2: \
-            obj->parent = func_800307AC(1, 3, &pos); \
+            obj->parent = Text_CreateDefault(1, 3, &pos); \
             D_8009C32D = 0; \
             *(s16 *)&obj->unkAC = 0x2C; \
             obj->substate2 = 2; \
@@ -701,10 +701,10 @@ s16 func_800EE68C(Obj *obj) {
         *(volatile u16 *)&obj->dirFlags = obj->unk69 - 1;
         if (D_8009C131 != 255) {
             if (!D_8009C24D) {
-                obj->parent = func_800307AC(2, 1, &pos);
+                obj->parent = Text_CreateDefault(2, 1, &pos);
                 D_8009C24D = 1;
             } else {
-                obj->parent = func_800307AC(2, 3, &pos);
+                obj->parent = Text_CreateDefault(2, 3, &pos);
             }
         } else if (D_8009C132 != 255) {
             D_8009C24F = 1;
@@ -716,10 +716,10 @@ s16 func_800EE68C(Obj *obj) {
     case 1:
         if (D_8009C131 != 255) {
             if (!D_8009C24E) {
-                obj->parent = func_800307AC(2, 2, &pos);
+                obj->parent = Text_CreateDefault(2, 2, &pos);
                 D_8009C24E = 1;
             } else {
-                obj->parent = func_800307AC(2, 3, &pos);
+                obj->parent = Text_CreateDefault(2, 3, &pos);
             }
         } else if (D_8009C132 != 255) {
             D_8009C24F = 1;
@@ -740,53 +740,53 @@ s16 func_800EE68C(Obj *obj) {
         break;
     case 5:
         if (D_8009C62B & 0x10) {
-            obj->parent = func_800307AC(2, 84, &pos);
+            obj->parent = Text_CreateDefault(2, 84, &pos);
         } else if (D_8009C13D == 255) {
-            obj->parent = func_800307AC(2, 74, &pos);
+            obj->parent = Text_CreateDefault(2, 74, &pos);
         } else if (D_8009C255 >= 2) {
-            obj->parent = func_800307AC(2, 63, &pos);
+            obj->parent = Text_CreateDefault(2, 63, &pos);
         } else {
-            obj->parent = func_800307AC(2, 56, &pos);
+            obj->parent = Text_CreateDefault(2, 56, &pos);
         }
         count++;
         break;
     case 6:
         if (D_8009C62B & 0x10) {
-            obj->parent = func_800307AC(2, 85, &pos);
+            obj->parent = Text_CreateDefault(2, 85, &pos);
         } else if (D_8009C145 == 255) {
-            obj->parent = func_800307AC(2, 80, &pos);
+            obj->parent = Text_CreateDefault(2, 80, &pos);
         } else if (D_8009C13D == 255) {
-            obj->parent = func_800307AC(2, 75, &pos);
+            obj->parent = Text_CreateDefault(2, 75, &pos);
         } else if (D_8009C255 >= 2) {
-            obj->parent = func_800307AC(2, 64, &pos);
+            obj->parent = Text_CreateDefault(2, 64, &pos);
         } else {
-            obj->parent = func_800307AC(2, 57, &pos);
+            obj->parent = Text_CreateDefault(2, 57, &pos);
         }
         count++;
         break;
     case 7:
         if (D_8009C62B & 0x10) {
-            obj->parent = func_800307AC(2, 86, &pos);
+            obj->parent = Text_CreateDefault(2, 86, &pos);
         } else if (D_8009C13D == 255) {
-            obj->parent = func_800307AC(2, 76, &pos);
+            obj->parent = Text_CreateDefault(2, 76, &pos);
         } else if (D_8009C255 >= 2) {
-            obj->parent = func_800307AC(2, 65, &pos);
+            obj->parent = Text_CreateDefault(2, 65, &pos);
         } else {
-            obj->parent = func_800307AC(2, 58, &pos);
+            obj->parent = Text_CreateDefault(2, 58, &pos);
         }
         count++;
         break;
     case 8:
         if (D_8009C62B & 0x10) {
-            obj->parent = func_800307AC(2, 87, &pos);
+            obj->parent = Text_CreateDefault(2, 87, &pos);
         } else if (D_8009C145 == 255) {
-            obj->parent = func_800307AC(2, 81, &pos);
+            obj->parent = Text_CreateDefault(2, 81, &pos);
         } else if (D_8009C13D == 255) {
-            obj->parent = func_800307AC(2, 77, &pos);
+            obj->parent = Text_CreateDefault(2, 77, &pos);
         } else if (D_8009C255 >= 2) {
-            obj->parent = func_800307AC(2, 66, &pos);
+            obj->parent = Text_CreateDefault(2, 66, &pos);
         } else {
-            obj->parent = func_800307AC(2, 59, &pos);
+            obj->parent = Text_CreateDefault(2, 59, &pos);
         }
         count++;
         break;
@@ -800,7 +800,7 @@ s16 func_800EE68C(Obj *obj) {
         break;
     case 11:
         if (D_8009C62B & 0x10) {
-            obj->parent = func_800307AC(2, 0x5C, &pos);
+            obj->parent = Text_CreateDefault(2, 0x5C, &pos);
             count++;
         } else if (D_8009C13A == 255 && D_8009C13D == 255) {
             D_8009C30C = 1;
@@ -812,44 +812,44 @@ s16 func_800EE68C(Obj *obj) {
         }
         break;
     case 12:
-        obj->parent = func_800307AC(2, 0x3E, &pos);
+        obj->parent = Text_CreateDefault(2, 0x3E, &pos);
         count++;
         break;
     case 13:
-        obj->parent = func_800307AC(2, 0x24, &pos);
+        obj->parent = Text_CreateDefault(2, 0x24, &pos);
         count++;
         break;
     case 14:
-        obj->parent = func_800307AC(2, 0x25, &pos);
+        obj->parent = Text_CreateDefault(2, 0x25, &pos);
         count++;
         D_8009C13A = 2;
         obj->substate2 = 2;
         break;
     case 15:
-        obj->parent = func_800307AC(2, 0x26, &pos);
+        obj->parent = Text_CreateDefault(2, 0x26, &pos);
         count++;
         break;
     case 16:
         /* Volatile link stores keep the helper assignment before the counter load. */
         if (D_8009C137 == 255) {
-            obj->parent = func_800307AC(2, 0x20, &pos);
+            obj->parent = Text_CreateDefault(2, 0x20, &pos);
             count++;
         } else {
             switch (D_8009C256) {
             case 0:
-                *(Obj *volatile *)&obj->parent = func_800307AC(2, 0x1C, &pos);
+                *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 0x1C, &pos);
                 D_8009C256++;
                 count++;
                 break;
             case 1:
-                *(Obj *volatile *)&obj->parent = func_800307AC(2, 0x1D, &pos);
+                *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 0x1D, &pos);
                 D_8009C256++;
                 count++;
                 *(s16 *)&obj->unkAC = 0x2B;
                 obj->substate2 = 2;
                 break;
             case 2:
-                obj->parent = func_800307AC(2, 0x1E, &pos);
+                obj->parent = Text_CreateDefault(2, 0x1E, &pos);
                 count++;
                 break;
             }
@@ -857,18 +857,18 @@ s16 func_800EE68C(Obj *obj) {
         break;
     case 17:
         if (D_8009C145 == 255) {
-            obj->parent = func_800307AC(2, 0x53, &pos);
+            obj->parent = Text_CreateDefault(2, 0x53, &pos);
         } else {
-            obj->parent = func_800307AC(2, 0x44, &pos);
+            obj->parent = Text_CreateDefault(2, 0x44, &pos);
         }
         count++;
         break;
     case 18:
         if (D_8009C62B & 0x10) {
-            obj->parent = func_800307AC(2, 0x5A, &pos);
+            obj->parent = Text_CreateDefault(2, 0x5A, &pos);
             count++;
         } else {
-            obj->parent = func_800307AC(2, 0x45, &pos);
+            obj->parent = Text_CreateDefault(2, 0x45, &pos);
             count++;
             *(s16 *)&obj->unkAC = 11;
             obj->substate2 = 2;
@@ -884,11 +884,11 @@ s16 func_800EE68C(Obj *obj) {
         break;
     case 22:
         if (D_8009C62B & 0x10) {
-            obj->parent = func_800307AC(2, 0x5B, &pos);
+            obj->parent = Text_CreateDefault(2, 0x5B, &pos);
         } else if (D_8009C13D == 255) {
-            obj->parent = func_800307AC(2, 0x4F, &pos);
+            obj->parent = Text_CreateDefault(2, 0x4F, &pos);
         } else {
-            obj->parent = func_800307AC(2, 0x46, &pos);
+            obj->parent = Text_CreateDefault(2, 0x46, &pos);
         }
         count++;
         break;
@@ -960,7 +960,7 @@ void func_800EED68(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (!g_EventFlags[*(s16 *)&obj->unkAC]) {
-                func_8001E220(*(s16 *)&obj->unkAC, 0, 0);
+                Audio_StartUncachedEntry(*(s16 *)&obj->unkAC, 0, 0);
                 obj->timer = 200;
             } else {
                 obj->timer = 2;
@@ -990,16 +990,16 @@ void func_800EED68(Obj *obj) {
     case 4:
         pos = *(SPos *)&obj->x;
         pos.y += 80;
-        obj->parent = func_800307AC(2, 0x61, &pos);
-        func_8002E3B0(0);
+        obj->parent = Text_CreateDefault(2, 0x61, &pos);
+        Obj_SpawnType0D(0);
         obj->substate2++;
         break;
     case 6:
         pos = *(SPos *)&obj->x;
         if (D_8009C138 < 2) {
-            obj->parent = func_800307AC(2, 0x22, &pos);
+            obj->parent = Text_CreateDefault(2, 0x22, &pos);
         } else {
-            obj->parent = func_800307AC(2, 0x23, &pos);
+            obj->parent = Text_CreateDefault(2, 0x23, &pos);
         }
         obj->substate2++;
         break;
@@ -1013,14 +1013,14 @@ void func_800EED68(Obj *obj) {
             obj->substate2 = 3;
             switch (*progress) {
             case 0:
-                func_8001E220(0x2C, 1, 1);
+                Audio_StartUncachedEntry(0x2C, 1, 1);
                 obj->timer = 200;
                 break;
             case 1:
                 *progress = 2;
                 break;
             case 2:
-                func_8001E31C(0x2C, 1);
+                Audio_InvalidateAndRestart(0x2C, 1);
                 obj->timer = 200;
                 break;
             }
@@ -1031,7 +1031,7 @@ void func_800EED68(Obj *obj) {
 
         pos = *(SPos *)&obj->x;
         pos.y += 80;
-        obj->parent = func_800307AC(2, 0x63, &pos);
+        obj->parent = Text_CreateDefault(2, 0x63, &pos);
         progress = &D_8009C346;
         if (!*progress) {
             *progress = 1;

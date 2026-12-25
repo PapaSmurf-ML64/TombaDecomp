@@ -43,7 +43,7 @@ void func_801212D4(Obj *obj) {
             obj->substate++;
         } else if (obj->xRef->h.i < D_800A38E6 + 160) {
             obj->y.h.i += 4;
-            if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk70)) {
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk70)) {
                 obj->unkB2 = D_1F80027E;
             } else {
                 obj->unkB2 = 0;
@@ -92,7 +92,7 @@ void func_801212D4(Obj *obj) {
             obj->substate++;
         } else if (obj->xRef->h.i > D_800A38E4 - 160) {
             obj->y.h.i += 4;
-            if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk70)) {
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk70)) {
                 obj->unkB2 = D_1F80027E;
             } else {
                 obj->unkB2 = 0;
@@ -240,7 +240,7 @@ void func_8012175C(Obj *obj) {
             break;
         case 3:
         case 4:
-            func_80024AEC(obj->pad48);
+            Gte_CopyBaseCameraMatrix(obj->pad48);
             angles.x = obj->unk84;
             angles.y = obj->unk88;
             angles.z = obj->rot;

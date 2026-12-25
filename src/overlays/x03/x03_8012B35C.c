@@ -36,7 +36,7 @@ void func_8012B35C(Obj *obj) {
             }
             if (ready) {
                 pos = *(SPos *)&obj->x;
-                obj->parent = func_800307AC(2, 3, &pos);
+                obj->parent = Text_CreateDefault(2, 3, &pos);
                 obj->substate2 = 90;
                 NEXT_PHASE(obj) = 70;
                 break;
@@ -47,30 +47,30 @@ void func_8012B35C(Obj *obj) {
             }
         }
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(2, 3, &pos);
+        obj->parent = Text_CreateDefault(2, 3, &pos);
         obj->substate2 = 90;
         NEXT_PHASE(obj) = 122;
         break;
     case 30:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(2, 0, &pos);
+        obj->parent = Text_CreateDefault(2, 0, &pos);
         obj->substate2 = 90;
         NEXT_PHASE(obj) = 31;
         break;
     case 31:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(2, 1, &pos);
+        obj->parent = Text_CreateDefault(2, 1, &pos);
         obj->substate2 = 90;
         NEXT_PHASE(obj) = 50;
         break;
     case 50:
-        func_8001E220(33, 0, 0);
+        Audio_StartUncachedEntry(33, 0, 0);
         obj->substate2 = 90;
         NEXT_PHASE(obj) = 51;
         break;
     case 51:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(2, 2, &pos);
+        obj->parent = Text_CreateDefault(2, 2, &pos);
         obj->substate2 = 90;
         NEXT_PHASE(obj) = 52;
         break;
@@ -84,12 +84,12 @@ void func_8012B35C(Obj *obj) {
         break;
     case 71:
         obj->xRef->w += obj->velX2 * 256;
-        if (func_80043AB0((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags) == 2) {
+        if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags) == 2) {
             obj->substate2 = 72;
         }
         break;
     case 72:
-        func_8001E31C(33, 0);
+        Audio_InvalidateAndRestart(33, 0);
         obj->anim = D_80135138[obj->subtype].anims[4];
         Anim_Step(obj, 0);
         /* fall through */
@@ -325,11 +325,11 @@ void func_8012BCCC(Obj *obj) {
         {
             s32 ground;
             {
-                if (func_800436CC((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 16)) {
+                if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 16)) {
                     ground = 1;
                     goto groundChecked;
                 }
-                ground = func_800436CC((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 16) != 0;
+                ground = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 16) != 0;
             }
         groundChecked:
             if (ground) {
@@ -383,7 +383,7 @@ void func_8012BF60(Obj *obj) {
             obj->anim = D_80138D70;
             Anim_ReloadCountdown(obj);
             D_8009C26B = 2;
-            obj->parent = func_800307AC(6, 5, &pos);
+            obj->parent = Text_CreateDefault(6, 5, &pos);
         }
         break;
     case 2:
@@ -437,7 +437,7 @@ void func_8012C110(Obj *obj) {
             g_GameState.unk7 = 1;
             g_GameState.eventLock = 1;
             /* Keep the message pointer store ahead of the animation change. */
-            *(Obj **)((u8 *)obj + 0x90) = func_800307AC(6, 6, &pos);
+            *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(6, 6, &pos);
             *(s16 *)((u8 *)obj + 0xAC) = 5;
             obj->substate2++;
             *(u16 *)((u8 *)obj + 0x2E) = obj->onFlaggedCell & 1;
@@ -456,7 +456,7 @@ void func_8012C110(Obj *obj) {
             g_Player.substate2 = 0;
             g_GameState.unk7 = 0;
             g_GameState.eventLock = 0;
-            func_8001E220(173, 0, 1);
+            Audio_StartUncachedEntry(173, 0, 1);
         }
         break;
     }

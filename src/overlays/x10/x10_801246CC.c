@@ -6,11 +6,11 @@ extern SBoxAttr D_8012E6D0[];
 extern u8 D_8009C4AB;
 
 #ifdef VERSION_JP
-extern void func_8001F158(s16);
+extern void Movie_SeekAndStartCd(s16);
 extern void Seq_PrepareStage(s32);
 extern void Movie_Thread(void);
 extern void Thread_Open(s32, void *);
-extern void func_8002065C(void);
+extern void Seq_StartStageDefault(void);
 
 /* JP-only transition sequence handler for stage exit/fade and event 22. */
 void func_jp_x10_80123744(Obj *obj, s32 arg) {
@@ -22,7 +22,7 @@ void func_jp_x10_80123744(Obj *obj, s32 arg) {
     case 1:
         switch (obj->substate2) {
         case 0:
-            func_8001F158((s16)arg);
+            Movie_SeekAndStartCd((s16)arg);
             D_800A539C = 5;
             D_800A539D = 98;
             D_8009BCA7 = 1;
@@ -46,7 +46,7 @@ void func_jp_x10_80123744(Obj *obj, s32 arg) {
         switch (obj->substate2) {
         case 0:
             g_GameState.unk3D = 4;
-            func_8002065C();
+            Seq_StartStageDefault();
             obj->substate2++;
             /* fall through */
         case 1:
@@ -56,7 +56,7 @@ void func_jp_x10_80123744(Obj *obj, s32 arg) {
                 D_800A539D = 0;
                 D_800A539E = 0;
                 D_8009BCA7 = 0;
-                func_8001E31C(22, 0);
+                Audio_InvalidateAndRestart(22, 0);
                 obj->substate = 0;
             }
             break;
@@ -111,37 +111,37 @@ void func_801246CC(Obj *obj) {
         }
         if (available) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 3, &pos);
+            obj->parent = Text_CreateDefault(4, 3, &pos);
             Inventory_Remove(0x9F, 1);
             D_8009BCA8 = 0;
             obj->substate2 = 90;
             X10_NEXT_STATE(obj) = 70;
         } else if (!progress) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 0, &pos);
+            obj->parent = Text_CreateDefault(4, 0, &pos);
             obj->substate2 = 90;
             X10_NEXT_STATE(obj) = 50;
         } else if (obj->onFlaggedCell && D_8009C4AB) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 2, &pos);
+            obj->parent = Text_CreateDefault(4, 2, &pos);
             obj->substate2 = 90;
             X10_NEXT_STATE(obj) = 122;
         } else {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 1, &pos);
+            obj->parent = Text_CreateDefault(4, 1, &pos);
             obj->substate2 = 90;
             X10_NEXT_STATE(obj) = 122;
         }
         break;
     case 50:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(4, 1, &pos);
+        obj->parent = Text_CreateDefault(4, 1, &pos);
         obj->substate2 = 90;
         X10_NEXT_STATE(obj) = 51;
         break;
     case 51:
         if (!D_8009C15A) {
-            func_8001E220(0x4E, 0, 0);
+            Audio_StartUncachedEntry(0x4E, 0, 0);
         }
         obj->substate2 = 120;
         X10_NEXT_STATE(obj) = 251;
@@ -154,7 +154,7 @@ void func_801246CC(Obj *obj) {
         obj->timer = 200;
         obj->anim = D_8012E6D0[obj->subtype].anims[1];
         Anim_Step(obj, 0);
-        func_8001E31C(0x4E, 0);
+        Audio_InvalidateAndRestart(0x4E, 0);
         break;
     case 71:
         obj->xRef2->w += obj->velX2 * 256;

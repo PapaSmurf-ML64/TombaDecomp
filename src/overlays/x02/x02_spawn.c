@@ -43,7 +43,7 @@ void func_801193D0(Obj *obj) {
 }
 
 void func_8011703C(Obj *obj, s16 animation, s16 frame);
-void func_8004FB54(s32);
+void Gfx_DrawScreenFade(s32);
 extern u8 D_800A5401, D_8009BCA4, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A;
 
 /* Run the progress sequence with orbiting sprites and timed dialogue. */
@@ -142,14 +142,14 @@ void func_8011943C(Obj *obj) {
         }
         if (++falling->y.h.i > g_Player.y.h.i - 32) {
             falling->state = 3;
-            func_8001E31C(0x9F, 0);
+            Audio_InvalidateAndRestart(0x9F, 0);
             obj->unk8 = 350;
             obj->substate2++;
         }
         break;
     case 3:
         if (--obj->unk8 <= 0) {
-            func_8001E31C(0x90, 0);
+            Audio_InvalidateAndRestart(0x90, 0);
             obj->unk8 = 300;
             obj->substate2++;
         }
@@ -162,11 +162,11 @@ void func_8011943C(Obj *obj) {
 #else
             obj->x.w = (obj->x.w + 4) & 255;
 #endif
-            x = func_8002296C(255 - obj->x.w, 64) + 160;
+            x = Math_CosScale(255 - obj->x.w, 64) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(255 - obj->x.w, 64) + 144;
+            y = Math_SinScale(255 - obj->x.w, 64) + 144;
 #else
-            y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+            y = -(Math_SinScale(255 - obj->x.w, 64) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -187,11 +187,11 @@ void func_8011943C(Obj *obj) {
                     child->y.h.i += offset[1];
                 }
             }
-            x = func_8002296C(obj->x.w, 32) + 160;
+            x = Math_CosScale(obj->x.w, 32) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(obj->x.w, 64) + 144;
+            y = Math_SinScale(obj->x.w, 64) + 144;
 #else
-            y = -(func_8002293C(obj->x.w, 64) + 96);
+            y = -(Math_SinScale(obj->x.w, 64) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -212,11 +212,11 @@ void func_8011943C(Obj *obj) {
                     child->y.h.i += offset[1];
                 }
             }
-            x = func_8002296C(obj->x.w, 64) + 160;
+            x = Math_CosScale(obj->x.w, 64) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(obj->x.w, 32) + 144;
+            y = Math_SinScale(obj->x.w, 32) + 144;
 #else
-            y = -(func_8002293C(obj->x.w, 32) + 96);
+            y = -(Math_SinScale(obj->x.w, 32) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -250,11 +250,11 @@ void func_8011943C(Obj *obj) {
 #else
             obj->x.w = (obj->x.w + 4) & 255;
 #endif
-            x = func_8002296C(255 - obj->x.w, 64) + 160;
+            x = Math_CosScale(255 - obj->x.w, 64) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(255 - obj->x.w, 64) + 144;
+            y = Math_SinScale(255 - obj->x.w, 64) + 144;
 #else
-            y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+            y = -(Math_SinScale(255 - obj->x.w, 64) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -275,11 +275,11 @@ void func_8011943C(Obj *obj) {
                     child->y.h.i += offset[1];
                 }
             }
-            x = func_8002296C(obj->x.w, 32) + 160;
+            x = Math_CosScale(obj->x.w, 32) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(obj->x.w, 64) + 144;
+            y = Math_SinScale(obj->x.w, 64) + 144;
 #else
-            y = -(func_8002293C(obj->x.w, 64) + 96);
+            y = -(Math_SinScale(obj->x.w, 64) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -300,11 +300,11 @@ void func_8011943C(Obj *obj) {
                     child->y.h.i += offset[1];
                 }
             }
-            x = func_8002296C(obj->x.w, 64) + 160;
+            x = Math_CosScale(obj->x.w, 64) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(obj->x.w, 32) + 144;
+            y = Math_SinScale(obj->x.w, 32) + 144;
 #else
-            y = -(func_8002293C(obj->x.w, 32) + 96);
+            y = -(Math_SinScale(obj->x.w, 32) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -341,11 +341,11 @@ void func_8011943C(Obj *obj) {
 #else
             obj->x.w = (obj->x.w + 4) & 255;
 #endif
-            x = func_8002296C(255 - obj->x.w, 64) + 160;
+            x = Math_CosScale(255 - obj->x.w, 64) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(255 - obj->x.w, 64) + 144;
+            y = Math_SinScale(255 - obj->x.w, 64) + 144;
 #else
-            y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+            y = -(Math_SinScale(255 - obj->x.w, 64) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -366,11 +366,11 @@ void func_8011943C(Obj *obj) {
                     child->y.h.i += offset[1];
                 }
             }
-            x = func_8002296C(obj->x.w, 32) + 160;
+            x = Math_CosScale(obj->x.w, 32) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(obj->x.w, 64) + 144;
+            y = Math_SinScale(obj->x.w, 64) + 144;
 #else
-            y = -(func_8002293C(obj->x.w, 64) + 96);
+            y = -(Math_SinScale(obj->x.w, 64) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -391,11 +391,11 @@ void func_8011943C(Obj *obj) {
                     child->y.h.i += offset[1];
                 }
             }
-            x = func_8002296C(obj->x.w, 64) + 160;
+            x = Math_CosScale(obj->x.w, 64) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(obj->x.w, 32) + 144;
+            y = Math_SinScale(obj->x.w, 32) + 144;
 #else
-            y = -(func_8002293C(obj->x.w, 32) + 96);
+            y = -(Math_SinScale(obj->x.w, 32) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -418,7 +418,7 @@ void func_8011943C(Obj *obj) {
             }
         }
         obj->unk8 = (obj->unk8 + 8) & 255;
-        func_8004FB54((s16)(func_8002296C(obj->unk8, 64) + 64));
+        Gfx_DrawScreenFade((s16)(Math_CosScale(obj->unk8, 64) + 64));
         if (--*(s16 *)&obj->unkA <= 0) {
             obj->unk8 = 128;
             obj->substate2++;
@@ -432,11 +432,11 @@ void func_8011943C(Obj *obj) {
 #else
             obj->x.w = (obj->x.w + 4) & 255;
 #endif
-            x = func_8002296C(255 - obj->x.w, 64) + 160;
+            x = Math_CosScale(255 - obj->x.w, 64) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(255 - obj->x.w, 64) + 144;
+            y = Math_SinScale(255 - obj->x.w, 64) + 144;
 #else
-            y = -(func_8002293C(255 - obj->x.w, 64) + 96);
+            y = -(Math_SinScale(255 - obj->x.w, 64) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -457,11 +457,11 @@ void func_8011943C(Obj *obj) {
                     child->y.h.i += offset[1];
                 }
             }
-            x = func_8002296C(obj->x.w, 32) + 160;
+            x = Math_CosScale(obj->x.w, 32) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(obj->x.w, 64) + 144;
+            y = Math_SinScale(obj->x.w, 64) + 144;
 #else
-            y = -(func_8002293C(obj->x.w, 64) + 96);
+            y = -(Math_SinScale(obj->x.w, 64) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -482,11 +482,11 @@ void func_8011943C(Obj *obj) {
                     child->y.h.i += offset[1];
                 }
             }
-            x = func_8002296C(obj->x.w, 64) + 160;
+            x = Math_CosScale(obj->x.w, 64) + 160;
 #ifdef VERSION_JP
-            y = func_8002293C(obj->x.w, 32) + 144;
+            y = Math_SinScale(obj->x.w, 32) + 144;
 #else
-            y = -(func_8002293C(obj->x.w, 32) + 96);
+            y = -(Math_SinScale(obj->x.w, 32) + 96);
 #endif
             {
                 register s16 z asm("s3") = 300;
@@ -509,7 +509,7 @@ void func_8011943C(Obj *obj) {
             }
         }
         obj->unk8 -= 16;
-        func_8004FB54(obj->unk8);
+        Gfx_DrawScreenFade(obj->unk8);
         if (obj->unk8 <= 0) {
             obj->unk8 = 120;
             func_80115C78(sprite, 1, 0);
@@ -521,7 +521,7 @@ void func_8011943C(Obj *obj) {
             obj->unk8 = 60;
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
-            speaker->parent = func_800307AC(7, 3, &pos);
+            speaker->parent = Text_CreateDefault(7, 3, &pos);
             func_8011703C(speaker, 2, 0);
             obj->substate2++;
         }
@@ -539,7 +539,7 @@ void func_8011943C(Obj *obj) {
         Anim_Tick(speaker);
         speaker->xRef->h.i++;
         if (--obj->unk8 <= 0) {
-            func_8001E220(0xA0, 0, 0);
+            Audio_StartUncachedEntry(0xA0, 0, 0);
             obj->unk8 = 200;
             obj->substate2++;
         }
@@ -552,13 +552,13 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 12:
-        func_8004FB54(obj->unk8);
+        Gfx_DrawScreenFade(obj->unk8);
         D_8009C352 = 1;
         obj->substate2++;
         break;
     case 13:
         obj->unk8 -= 16;
-        func_8004FB54(obj->unk8);
+        Gfx_DrawScreenFade(obj->unk8);
         if (obj->unk8 <= 0) {
             obj->unk8 = 120;
             obj->substate2++;
@@ -568,7 +568,7 @@ void func_8011943C(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos.x = 160;
             pos.y = -80;
-            speaker->parent = func_800307AC(9, 0, &pos);
+            speaker->parent = Text_CreateDefault(9, 0, &pos);
             obj->substate2++;
         }
         break;
@@ -591,7 +591,7 @@ void func_8011943C(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             func_80115C78(sprite, 3, 0);
-            speaker->parent = func_800307AC(7, 4, &pos);
+            speaker->parent = Text_CreateDefault(7, 4, &pos);
             func_8011703C(speaker, 2, 0);
             obj->substate2++;
         }
@@ -610,7 +610,7 @@ void func_8011943C(Obj *obj) {
         if (--obj->unk8 <= 0) {
             func_8011703C(speaker, 0, 0);
             g_GameState.unk6 = 1;
-            func_8001E220(0x9D, 0, 0);
+            Audio_StartUncachedEntry(0x9D, 0, 0);
             obj->unk8 = 200;
             obj->substate2++;
         }
@@ -619,7 +619,7 @@ void func_8011943C(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
-            speaker->parent = func_800307AC(7, 5, &pos);
+            speaker->parent = Text_CreateDefault(7, 5, &pos);
             func_8011703C(speaker, 2, 0);
             obj->substate2++;
         }
@@ -631,19 +631,19 @@ void func_8011943C(Obj *obj) {
             func_8011703C(speaker, 0, 0);
             if (D_8009C17D == 0xFF) {
                 /* This path passes the position without initializing it. */
-                speaker->parent = func_800307AC(7, 6, &pos);
+                speaker->parent = Text_CreateDefault(7, 6, &pos);
                 func_8011703C(speaker, 2, 0);
                 obj->substate2 = 25;
             } else if (D_8009C123) {
                 pos = *(SPos *)&speaker->x;
                 pos.y -= 80;
-                speaker->parent = func_800307AC(7, 7, &pos);
+                speaker->parent = Text_CreateDefault(7, 7, &pos);
                 func_8011703C(speaker, 2, 0);
                 obj->substate2 = 22;
             } else {
                 pos = *(SPos *)&speaker->x;
                 pos.y -= 80;
-                speaker->parent = func_800307AC(7, 8, &pos);
+                speaker->parent = Text_CreateDefault(7, 8, &pos);
                 func_8011703C(speaker, 2, 0);
                 obj->substate2 = 22;
             }
@@ -676,7 +676,7 @@ void func_8011943C(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
-            speaker->parent = func_800307AC(7, 6, &pos);
+            speaker->parent = Text_CreateDefault(7, 6, &pos);
             func_8011703C(speaker, 2, 0);
             obj->substate2 = 25;
         }
@@ -733,7 +733,7 @@ void func_8011B0D0(Obj *obj) {
         obj->unk8 = 60;
         pos = *(SPos *)&speaker->x;
         pos.y -= 80;
-        speaker->parent = func_800307AC(7, 9, &pos);
+        speaker->parent = Text_CreateDefault(7, 9, &pos);
         func_8011703C(speaker, 2, 0);
         obj->substate2++;
         break;
@@ -783,7 +783,7 @@ void func_8011B0D0(Obj *obj) {
             actor->y.h.i++;
         }
         if (--obj->unk8 <= 0) {
-            func_8001E31C(0x9D, 0);
+            Audio_InvalidateAndRestart(0x9D, 0);
             obj->unk8 = 200;
             obj->substate2++;
         }
@@ -792,7 +792,7 @@ void func_8011B0D0(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
-            speaker->parent = func_800307AC(7, 10, &pos);
+            speaker->parent = Text_CreateDefault(7, 10, &pos);
             func_8011703C(speaker, 2, 0);
             obj->substate2++;
         }
@@ -803,7 +803,7 @@ void func_8011B0D0(Obj *obj) {
             speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
-            speaker->parent = func_800307AC(3, 3, &pos);
+            speaker->parent = Text_CreateDefault(3, 3, &pos);
             obj->substate2++;
         }
         break;
@@ -813,7 +813,7 @@ void func_8011B0D0(Obj *obj) {
             speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
-            speaker->parent = func_800307AC(3, 4, &pos);
+            speaker->parent = Text_CreateDefault(3, 4, &pos);
             obj->substate2++;
         }
         break;

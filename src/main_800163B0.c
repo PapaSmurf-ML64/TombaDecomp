@@ -21,7 +21,7 @@ void Gfx_Init(void);
 void GsSetOrign(s32, s32);
 void Sound_Init(void);
 void Card_Init(void);
-void func_80028728(void);
+void Game_ResetFlagsAndReinit(void);
 void Thread_InitSlots(void);
 void Thread_SetEntryAndOpen(s32, void (*)(void));
 void Startup_TaskLoop(void);
@@ -135,7 +135,7 @@ void Game_Main(void) {
     SetDefDispEnv(D_8009AFE8, 0, 0, 512, 240);
 #endif
     Card_Init();
-    func_80028728();
+    Game_ResetFlagsAndReinit();
     Thread_InitSlots();
     Thread_SetEntryAndOpen(0, Startup_TaskLoop);
     EnterCriticalSection();

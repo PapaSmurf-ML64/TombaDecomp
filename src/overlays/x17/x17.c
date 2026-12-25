@@ -12,7 +12,7 @@ void func_8011546C(Obj *obj) {
         if (D_8009BCA2) {
             obj->substate++;
         }
-        func_8002A334(obj);
+        Camera_ClampTrackedPos(obj);
         ((Fix32 *)obj->unk38)->h.i = 0;
         break;
     case 1:
@@ -48,7 +48,7 @@ void func_8011546C(Obj *obj) {
                 player->pad9F[1] = 1;
                 player->padA8[0] = 8;
                 if (player->z.h.i > 0) {
-                    func_80029C80(86);
+                    Player_ApproachAxisBy3(86);
                     if (player->z.h.i > 90) {
                         Event_TryStart((u8 *)obj, 1, 1);
                         break;
@@ -59,7 +59,7 @@ void func_8011546C(Obj *obj) {
                 player->pad9F[1] = 1;
                 player->padA8[0] = 8;
                 if (player->z.h.i > 0) {
-                    func_80029C80(560);
+                    Player_ApproachAxisBy3(560);
                     if (player->z.h.i > 90) {
                         Event_TryStart((u8 *)obj, 1, 3);
                         break;
@@ -68,12 +68,12 @@ void func_8011546C(Obj *obj) {
             }
             if ((u32)((u16)player->x.h.i - 272) < 96) {
                 if (player->z.h.i > 0) {
-                    func_80029C80(320);
+                    Player_ApproachAxisBy3(320);
                     if (player->z.h.i > 90) {
                         Event_TryStart((u8 *)obj, 1, 2);
                     }
                 } else if (player->z.h.i < 0) {
-                    func_80029C80(320);
+                    Player_ApproachAxisBy3(320);
                     if (player->z.h.i < -90) {
                         Event_TryStart((u8 *)obj, 1, 0);
                     }
@@ -98,7 +98,7 @@ void func_8011546C(Obj *obj) {
         }
         break;
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     case 3:
         y = &D_1F8000F2;

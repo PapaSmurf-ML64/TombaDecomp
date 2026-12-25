@@ -6,7 +6,7 @@ extern u8 *D_1F80008C;
 typedef struct { u16 unk0; u16 unk2; } Unk53DC;
 extern Frame8 *D_8007B680[];
 extern u8 D_800A38B8[];
-extern void func_8002D784(u8 *);
+extern void Camera_UpdateController(u8 *);
 extern u8 *D_8007C110[];
 extern s16 D_1F8000E6;
 typedef struct { u16 a, b, c, d; } Quad16;
@@ -218,7 +218,7 @@ s32 Math_AngleBetween(SVec2 a, SVec2 b)
 }
 
 /* Set up the double-buffer pointer pair of an object for the current frame parity. */
-void func_8002337C(u8 *a)
+void Obj_SetDoubleBufPointers(u8 *a)
 {
     if (!(D_1F8001C8 & 1)) {
         *(u8 **)(a + 0x40) = a + 0x10;
@@ -448,7 +448,7 @@ void Sort_U32Insertion(s32 n, u32 *a)
 }
 
 /* Spawn a type-3 actor at (x,y,z) (16.16 fixed). */
-void func_800238B0(u8 a, s16 x, s16 y, s16 z)
+void Actor_SpawnType3Fixed(u8 a, s16 x, s16 y, s16 z)
 {
     u8 *p = Actor_AllocType3();
     if (p) {
@@ -463,7 +463,7 @@ void func_800238B0(u8 a, s16 x, s16 y, s16 z)
 extern u32 D_8009BEFC[];
 
 /* Spawn an object for an entry with byte 4 equal to 2 and its area flag clear. */
-Obj *func_80023928(u8 *entry) {
+Obj *Stage_SpawnFlaggedEntry(u8 *entry) {
     s32 n = entry[3];
     s32 i;
     s32 index = 0;
@@ -505,7 +505,7 @@ Obj *func_80023928(u8 *entry) {
 }
 
 /* Copy the 4 u16 params of entry D_8009E744 to the scratchpad. */
-void func_80023A3C(void)
+void Camera_CopyStageParamsToScratch(void)
 {
     s16 i = D_8009E744;
     D_1F8003C4 = D_8007B2C4[i].a;
@@ -586,7 +586,7 @@ typedef struct {
 
 #ifndef VERSION_JP
 extern void Menu_DrawScaledRect(s16, s16, s16, s16, s16);
-void func_80023ED0(s16 x, s16 y, s16 index);
+void Gfx_DrawFrontSprite(s16 x, s16 y, s16 index);
 
 /* Draw a seven-by-six checkerboard of alternating sprites. */
 void Gfx_DrawCheckerboard(s32 first, s16 angle)
@@ -605,9 +605,9 @@ void Gfx_DrawCheckerboard(s32 first, s16 angle)
     for (row = 0; row < 6; row++) {
         for (col = 0; col < 7; col++) {
             if ((col + row) & 1) {
-                func_80023ED0(col * 48, row * 48, 1 - first);
+                Gfx_DrawFrontSprite(col * 48, row * 48, 1 - first);
             } else {
-                func_80023ED0(col * 48, row * 48, first);
+                Gfx_DrawFrontSprite(col * 48, row * 48, first);
             }
         }
     }
@@ -620,7 +620,7 @@ void Gfx_DrawCheckerboard(s32 first, s16 angle)
 }
 
 /* Draw two items with a height depending on video mode (GetGraphType). */
-void func_80023E44(s16 v)
+void Gfx_DrawVideoModeBars(s16 v)
 {
 #ifdef VERSION_EU
     Menu_DrawScaledRect(0x68, 0x60, 1, 0x14, v);
@@ -638,7 +638,7 @@ extern u16 D_8007B2F4[], D_8007B2F6[], D_8007B2F8[], D_8007B2FA[];
 extern s16 D_8007B2FC[], D_8007B2FE[];
 
 /* Draw the selected sprite at the start of the ordering table. */
-void func_80023ED0(s16 x, s16 y, s16 index)
+void Gfx_DrawFrontSprite(s16 x, s16 y, s16 index)
 {
     MenuSprite *sprite = (MenuSprite *)D_8009C8A8;
     MenuTag *ot;
@@ -742,7 +742,7 @@ void Menu_DrawScaledRect(s16 x, s16 y, s16 index, s16 page, s16 angle) {
 #endif
 
 /* Set the stage/area flag bit given by the current stage/area table. */
-void func_80024254(void)
+void Stage_MarkCurrentAreaFlag(void)
 {
     u8 *base = (u8 *)&g_Stage;
     u8 *p = D_8007C110[*(u16 *)base] + g_Area * 2;
@@ -753,7 +753,7 @@ void func_80024254(void)
 extern s16 **D_8007BF78[];
 
 /* Load three fixed-point coordinates and apply area-specific X overrides. */
-void func_800242AC(u8 *data)
+void Stage_LoadEntryCoords(u8 *data)
 {
     u16 *stage = &g_Stage;
     /* Read the adjacent stage and area pair, then reload stage after the stores. */
@@ -845,7 +845,7 @@ void Player_SetEntryPosition(void) {
         marked[area[0]] |= 1 << area[1];
     } while (0);
     if (D_8009C618 == 3 || !D_8009C617) {
-        func_800242AC((u8 *)player);
+        Stage_LoadEntryCoords((u8 *)player);
 #ifdef VERSION_JP
         player->x.h.i = *(s16 *)((u8 *)player + 0xDE);
 #else
@@ -859,7 +859,7 @@ void Player_SetEntryPosition(void) {
 }
 
 /* Copy the 4 u16 params for the current stage/area into obj+0x2C..0x32. */
-void func_80024624(u16 *a)
+void Stage_CopyAreaBoundsToObj(u16 *a)
 {
     u16 *p = (u16 *)(D_8007B680[g_Stage] + g_Area);
     a[0x16] = *p++;
@@ -869,7 +869,7 @@ void func_80024624(u16 *a)
 }
 
 /* Copy the 4th u16 param for the current stage/area into obj+0x32. */
-void func_8002467C(u16 *a) { Frame8 *p = D_8007B680[g_Stage] + g_Area; a[0x19] = p->unk6; }
+void Stage_CopyAreaBound3ToObj(u16 *a) { Frame8 *p = D_8007B680[g_Stage] + g_Area; a[0x19] = p->unk6; }
 
 extern s32 D_1F8000E0, D_1F8000E8, D_1F8000EC, D_1F8000F4, D_1F800188;
 
@@ -1023,14 +1023,14 @@ void Camera_InitArea(void)
 }
 
 /* Copy a 32-byte block. */
-void func_80024AA8(Blk32 *s, Blk32 *d) { *d = *s; }
+void Mem_CopyBlk32(Blk32 *s, Blk32 *d) { *d = *s; }
 
 /* Copy the 32-byte scratchpad block D_1F8000F8 (probably a matrix) to d. */
-void func_80024AEC(void *d) { *(Blk32 *)d = D_1F8000F8; }
+void Gte_CopyBaseCameraMatrix(void *d) { *(Blk32 *)d = D_1F8000F8; }
 
 extern void Gte_SetLighting(u8 *);
 /* Init the object matrix/light parameters. */
-void func_80024B3C(u8 *o)
+void Gte_InitObjLighting(u8 *o)
 {
     *(s16 *)(o + 0x44) = 0x638;
     *(s16 *)(o + 0x46) = 0x800;
@@ -1081,15 +1081,15 @@ void Gte_SetLighting(u8 *obj) {
 }
 
 /* Return immediately. */
-void func_80024CE4(void) {
+void Gte_Nop1(void) {
 }
 
 /* Return immediately. */
-void func_80024CEC(void) {
+void Gte_Nop2(void) {
 }
 
 /* Return immediately. */
-void func_80024CF4(void) {
+void Gte_Nop3(void) {
 }
 
 typedef struct {
@@ -1200,7 +1200,7 @@ typedef struct {
 } Blk8;
 
 /* Subtract two bytes, clamping at zero. */
-u8 func_80022B00(u8 a, u8 b) {
+u8 Math_SubClampU8Jp(u8 a, u8 b) {
     s16 d = a - b;
     if (d < 0) {
         d = 0;
@@ -1211,7 +1211,7 @@ u8 func_80022B00(u8 a, u8 b) {
 #define JP_CLAMP_SUB(a, b) ({ s16 _d = (a) - (b); if (_d < 0) _d = 0; (u8)_d; })
 
 /* Project, cull, and submit counted flat-textured triangles (POLY_FT3) to the ordering table. */
-void *func_80022B20(u8 *src, u32 *ot) {
+void *Gte_SubmitPolyFT3Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1259,7 +1259,7 @@ void *func_80022B20(u8 *src, u32 *ot) {
 }
 
 /* Project, cull, and submit counted flat-textured quads (POLY_FT4) to the ordering table. */
-void *func_80022CF0(u8 *src, u32 *ot) {
+void *Gte_SubmitPolyFT4Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1313,7 +1313,7 @@ void *func_80022CF0(u8 *src, u32 *ot) {
 }
 
 /* Project, cull, and submit counted Gouraud-textured triangles (POLY_GT3) to the ordering table. */
-void *func_80022F34(u8 *src, u32 *ot) {
+void *Gte_SubmitPolyGT3Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1363,7 +1363,7 @@ void *func_80022F34(u8 *src, u32 *ot) {
 }
 
 /* Project, cull, and submit counted Gouraud-textured quads (POLY_GT4) to the ordering table. */
-void *func_8002311C(u8 *src, u32 *ot) {
+void *Gte_SubmitPolyGT4Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1420,7 +1420,7 @@ void *func_8002311C(u8 *src, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted flat triangles (POLY_F3) to the ordering table. */
-void *func_80023384(u8 *src, u32 *ot) {
+void *Gte_SubmitLitPolyF3Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1465,7 +1465,7 @@ void *func_80023384(u8 *src, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted flat quads (POLY_F4) to the ordering table. */
-void *func_80023534(u8 *src, u32 *ot) {
+void *Gte_SubmitLitPolyF4Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1516,7 +1516,7 @@ void *func_80023534(u8 *src, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted Gouraud triangles (POLY_G3) to the ordering table. */
-void *func_8002374C(u8 *src, u32 *ot) {
+void *Gte_SubmitLitPolyG3Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1562,7 +1562,7 @@ void *func_8002374C(u8 *src, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted Gouraud quads (POLY_G4) to the ordering table. */
-void *func_80023914(u8 *src, u32 *ot) {
+void *Gte_SubmitLitPolyG4Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1616,7 +1616,7 @@ void *func_80023914(u8 *src, u32 *ot) {
 }
 
 /* Project, cull, and submit counted unlit flat triangles (POLY_F3) to the ordering table. */
-void *func_80023B64(u8 *src, u32 *ot) {
+void *Gte_SubmitUnlitPolyF3Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1660,7 +1660,7 @@ void *func_80023B64(u8 *src, u32 *ot) {
 }
 
 /* Project, cull, and submit counted unlit flat quads (POLY_F4) to the ordering table. */
-void *func_80023D04(u8 *src, u32 *ot) {
+void *Gte_SubmitUnlitPolyF4Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1710,7 +1710,7 @@ void *func_80023D04(u8 *src, u32 *ot) {
 }
 
 /* Project, cull, and submit counted unlit Gouraud triangles (POLY_G3) to the ordering table. */
-void *func_80023F0C(u8 *src, u32 *ot) {
+void *Gte_SubmitUnlitPolyG3Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1756,7 +1756,7 @@ void *func_80023F0C(u8 *src, u32 *ot) {
 }
 
 /* Project, cull, and submit counted unlit Gouraud quads (POLY_G4) to the ordering table. */
-void *func_800240CC(u8 *src, u32 *ot) {
+void *Gte_SubmitUnlitPolyG4Jp(u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -1809,7 +1809,7 @@ void *func_800240CC(u8 *src, u32 *ot) {
 }
 
 /* Project, light with optional fade, cull, and submit counted flat triangles (POLY_F3). */
-void *func_80024300(u8 *obj, u8 *src, u32 *ot) {
+void *Gte_SubmitFadePolyF3Jp(u8 *obj, u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
     u32 col;
@@ -1867,7 +1867,7 @@ void *func_80024300(u8 *obj, u8 *src, u32 *ot) {
 }
 
 /* Project, light with optional fade, cull, and submit counted flat quads (POLY_F4). */
-void *func_8002457C(u8 *obj, u8 *src, u32 *ot) {
+void *Gte_SubmitFadePolyF4Jp(u8 *obj, u8 *src, u32 *ot) {
     s32 count;
     u32 *ot_slot;
     u32 col;
@@ -1930,38 +1930,38 @@ void *func_8002457C(u8 *obj, u8 *src, u32 *ot) {
 }
 
 /* Render all eight polygon groups of a static model (lit when lit is nonzero, else unlit). */
-void func_80026694(u8 *model, u32 *ot, u8 *obj, u8 lit) {
-    model = func_80022B20(model, ot);
-    model = func_80022CF0(model, ot);
-    model = func_80022F34(model, ot);
-    model = func_8002311C(model, ot);
+void Model_RenderStatic(u8 *model, u32 *ot, u8 *obj, u8 lit) {
+    model = Gte_SubmitPolyFT3Jp(model, ot);
+    model = Gte_SubmitPolyFT4Jp(model, ot);
+    model = Gte_SubmitPolyGT3Jp(model, ot);
+    model = Gte_SubmitPolyGT4Jp(model, ot);
     if (lit != 0) {
-        model = func_80024300(obj, model, ot);
-        model = func_8002457C(obj, model, ot);
-        model = func_8002374C(model, ot);
-        func_80023914(model, ot);
+        model = Gte_SubmitFadePolyF3Jp(obj, model, ot);
+        model = Gte_SubmitFadePolyF4Jp(obj, model, ot);
+        model = Gte_SubmitLitPolyG3Jp(model, ot);
+        Gte_SubmitLitPolyG4Jp(model, ot);
     } else {
-        model = func_80023B64(model, ot);
-        model = func_80023D04(model, ot);
-        model = func_80023F0C(model, ot);
-        func_800240CC(model, ot);
+        model = Gte_SubmitUnlitPolyF3Jp(model, ot);
+        model = Gte_SubmitUnlitPolyF4Jp(model, ot);
+        model = Gte_SubmitUnlitPolyG3Jp(model, ot);
+        Gte_SubmitUnlitPolyG4Jp(model, ot);
     }
 }
 
 /* Render all eight polygon groups of a lit static model with no object overrides. */
-void func_80027600(u8 *model, u32 *ot) {
-    model = func_80022B20(model, ot);
-    model = func_80022CF0(model, ot);
-    model = func_80022F34(model, ot);
-    model = func_8002311C(model, ot);
-    model = func_80023384(model, ot);
-    model = func_80023534(model, ot);
-    model = func_8002374C(model, ot);
-    func_80023914(model, ot);
+void Model_RenderStaticLit(u8 *model, u32 *ot) {
+    model = Gte_SubmitPolyFT3Jp(model, ot);
+    model = Gte_SubmitPolyFT4Jp(model, ot);
+    model = Gte_SubmitPolyGT3Jp(model, ot);
+    model = Gte_SubmitPolyGT4Jp(model, ot);
+    model = Gte_SubmitLitPolyF3Jp(model, ot);
+    model = Gte_SubmitLitPolyF4Jp(model, ot);
+    model = Gte_SubmitLitPolyG3Jp(model, ot);
+    Gte_SubmitLitPolyG4Jp(model, ot);
 }
 
 /* Project and submit counted FT4 quads with object UVs, then submit trailing G4 quads. */
-void func_800279E8(u8 *src, s32 b, s32 c) {
+void Model_RenderObjFT4G4(u8 *src, s32 b, s32 c) {
     u32 *ot = (u32 *)b;
     u8 *obj = (u8 *)c;
     s32 count;
@@ -2011,11 +2011,11 @@ void func_800279E8(u8 *src, s32 b, s32 c) {
             count--;
         } while (count != 0);
     }
-    func_80023914(src + 0x14, ot);
+    Gte_SubmitLitPolyG4Jp(src + 0x14, ot);
 }
 
 /* Render all eight polygon groups of an animated model using a separate vertex buffer. */
-void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
+void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
     s32 count;
     u32 *ot_slot;
     u32 col;
@@ -2495,7 +2495,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
 #endif
 
 /* Project, cull, and submit counted flat-textured triangles (POLY_FT3) to the ordering table. */
-void *func_80024CFC(u8 *src, u8 *verts, u32 *ot) {
+void *Gte_SubmitPolyFT3(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -2544,7 +2544,7 @@ void *func_80024CFC(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, cull, and submit counted flat-textured quads (POLY_FT4) to the ordering table. */
-void *func_80024EEC(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
+void *Gte_SubmitPolyFT4(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -2642,7 +2642,7 @@ typedef struct {
 } MdlGT4;
 
 /* Project, cull, and submit counted Gouraud-textured triangles (POLY_GT3) to the ordering table. */
-void *func_800251C0(u8 *src, u8 *verts, u32 *ot) {
+void *Gte_SubmitPolyGT3(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -2693,7 +2693,7 @@ void *func_800251C0(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, cull, and submit counted Gouraud-textured quads (POLY_GT4) to the ordering table. */
-void *func_800253C8(u8 *src, u8 *verts, u32 *ot) {
+void *Gte_SubmitPolyGT4(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -2752,7 +2752,7 @@ void *func_800253C8(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted flat triangles (POLY_F3) to the ordering table. */
-inline void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
+inline void *Gte_SubmitLitPolyF3(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -2799,7 +2799,7 @@ inline void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted flat quads (POLY_F4) to the ordering table. */
-void *func_80025810(u8 *src, u8 *verts, u32 *ot) {
+void *Gte_SubmitLitPolyF4(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -2852,7 +2852,7 @@ void *func_80025810(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted Gouraud triangles (POLY_G3) to the ordering table. */
-inline void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
+inline void *Gte_SubmitLitPolyG3(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -2899,7 +2899,7 @@ inline void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, light, cull, and submit counted Gouraud quads (POLY_G4) to the ordering table. */
-void *func_80025C14(void *a0, void *a1, void *a2) {
+void *Gte_SubmitLitPolyG4(void *a0, void *a1, void *a2) {
     u8 *src = a0;
     u8 *verts = a1;
     u32 *ot = a2;
@@ -3026,7 +3026,7 @@ inline void *Gte_ProjectClipTriangles(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, cull, and submit counted unlit flat quads (POLY_F4) to the ordering table. */
-void *func_8002601C(u8 *src, u8 *verts, u32 *ot) {
+void *Gte_SubmitUnlitPolyF4(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -3076,7 +3076,7 @@ void *func_8002601C(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, cull, and submit counted unlit Gouraud triangles (POLY_G3) to the ordering table. */
-inline void *func_80026228(u8 *src, u8 *verts, u32 *ot) {
+inline void *Gte_SubmitUnlitPolyG3(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -3122,7 +3122,7 @@ inline void *func_80026228(u8 *src, u8 *verts, u32 *ot) {
 }
 
 /* Project, cull, and submit counted unlit Gouraud quads (POLY_G4) to the ordering table. */
-void *func_800263F0(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
+void *Gte_SubmitUnlitPolyG4(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -3185,63 +3185,63 @@ void *func_800263F0(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
 #undef MDL_CLIP_H
 
 /* Render all eight polygon groups of a static model (lit when lit is nonzero, else unlit). */
-void func_80026694(u8 *model, u32 *ot, u8 *obj, u8 lit) {
-    model = func_80024CFC(model, model + 4, ot);
-    model = func_80024EEC(obj, model, model + 4, ot);
-    model = func_800251C0(model, model + 4, ot);
-    model = func_800253C8(model, model + 4, ot);
+void Model_RenderStatic(u8 *model, u32 *ot, u8 *obj, u8 lit) {
+    model = Gte_SubmitPolyFT3(model, model + 4, ot);
+    model = Gte_SubmitPolyFT4(obj, model, model + 4, ot);
+    model = Gte_SubmitPolyGT3(model, model + 4, ot);
+    model = Gte_SubmitPolyGT4(model, model + 4, ot);
     if (lit != 0) {
-        model = func_8002564C(model, model + 4, ot);
-        model = func_80025810(model, model + 4, ot);
-        model = func_80025A38(model, model + 4, ot);
-        func_80025C14(model, model + 4, ot);
+        model = Gte_SubmitLitPolyF3(model, model + 4, ot);
+        model = Gte_SubmitLitPolyF4(model, model + 4, ot);
+        model = Gte_SubmitLitPolyG3(model, model + 4, ot);
+        Gte_SubmitLitPolyG4(model, model + 4, ot);
     } else {
         model = Gte_ProjectClipTriangles(model, model + 4, ot);
-        model = func_8002601C(model, model + 4, ot);
-        model = func_80026228(model, model + 4, ot);
-        func_800263F0(obj, model, model + 4, ot);
+        model = Gte_SubmitUnlitPolyF4(model, model + 4, ot);
+        model = Gte_SubmitUnlitPolyG3(model, model + 4, ot);
+        Gte_SubmitUnlitPolyG4(obj, model, model + 4, ot);
     }
 }
 
 /* Render all eight polygon groups of an animated model using a separate vertex buffer. */
-void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
+void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
     /* Cast via u32 to keep &D_1F80008C CSE'd in a base register while preserving alias ordering. */
-    model = func_80024CFC(model, verts, ot);
-    model = func_80024EEC(obj, model, *(u8 **)((u32)&D_1F80008C), ot);
-    model = func_800251C0(model, *(u8 **)((u32)&D_1F80008C), ot);
-    model = func_800253C8(model, *(u8 **)((u32)&D_1F80008C), ot);
+    model = Gte_SubmitPolyFT3(model, verts, ot);
+    model = Gte_SubmitPolyFT4(obj, model, *(u8 **)((u32)&D_1F80008C), ot);
+    model = Gte_SubmitPolyGT3(model, *(u8 **)((u32)&D_1F80008C), ot);
+    model = Gte_SubmitPolyGT4(model, *(u8 **)((u32)&D_1F80008C), ot);
     if (lit != 0) {
-        model = func_8002564C(model, *(u8 **)((u32)&D_1F80008C), ot);
-        model = func_80025810(model, *(u8 **)((u32)&D_1F80008C), ot);
-        model = func_80025A38(model, *(u8 **)((u32)&D_1F80008C), ot);
-        func_80025C14(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = Gte_SubmitLitPolyF3(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = Gte_SubmitLitPolyF4(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = Gte_SubmitLitPolyG3(model, *(u8 **)((u32)&D_1F80008C), ot);
+        Gte_SubmitLitPolyG4(model, *(u8 **)((u32)&D_1F80008C), ot);
     } else {
         model = Gte_ProjectClipTriangles(model, *(u8 **)((u32)&D_1F80008C), ot);
-        model = func_8002601C(model, *(u8 **)((u32)&D_1F80008C), ot);
-        model = func_80026228(model, *(u8 **)((u32)&D_1F80008C), ot);
-        func_800263F0(obj, model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = Gte_SubmitUnlitPolyF4(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = Gte_SubmitUnlitPolyG3(model, *(u8 **)((u32)&D_1F80008C), ot);
+        Gte_SubmitUnlitPolyG4(obj, model, *(u8 **)((u32)&D_1F80008C), ot);
     }
 }
 
 /* Render all eight polygon groups of an unlit static model with no object overrides. */
-void func_80027600(u8 *model, u32 *ot) {
-    model = func_80024CFC(model, model + 4, ot);
-    model = func_80024EEC(NULL, model, model + 4, ot);
-    model = func_800251C0(model, model + 4, ot);
-    model = func_800253C8(model, model + 4, ot);
+void Model_RenderStaticLit(u8 *model, u32 *ot) {
+    model = Gte_SubmitPolyFT3(model, model + 4, ot);
+    model = Gte_SubmitPolyFT4(NULL, model, model + 4, ot);
+    model = Gte_SubmitPolyGT3(model, model + 4, ot);
+    model = Gte_SubmitPolyGT4(model, model + 4, ot);
     model = Gte_ProjectClipTriangles(model, model + 4, ot);
-    model = func_8002601C(model, model + 4, ot);
-    model = func_80026228(model, model + 4, ot);
-    func_800263F0(NULL, model, model + 4, ot);
+    model = Gte_SubmitUnlitPolyF4(model, model + 4, ot);
+    model = Gte_SubmitUnlitPolyG3(model, model + 4, ot);
+    Gte_SubmitUnlitPolyG4(NULL, model, model + 4, ot);
 }
 
-/* Helper: call func_80024EEC on the object fields then func_80025C14 on the result. */
-void func_800279E8(u8 *a, s32 b, s32 c)
+/* Helper: call Gte_SubmitPolyFT4 on the object fields then Gte_SubmitLitPolyG4 on the result. */
+void Model_RenderObjFT4G4(u8 *a, s32 b, s32 c)
 {
     u8 *r;
     a += 4;
-    r = (u8 *)func_80024EEC(c, a, a + 4, b);
-    func_80025C14(r + 0x14, r + 0x18, (void *)b);
+    r = (u8 *)Gte_SubmitPolyFT4(c, a, a + 4, b);
+    Gte_SubmitLitPolyG4(r + 0x14, r + 0x18, (void *)b);
 }
 #endif /* VERSION_JP */
 
@@ -3300,7 +3300,7 @@ void Model_ApplyVertexDeltas(u8 *dest, u8 *target, s32 amount)
 
 
 /* Copy eight counted blocks using their respective record sizes. */
-void func_80028638(u8 *source, u8 *dest) {
+void Model_CopyVertexBlocks(u8 *source, u8 *dest) {
 #ifdef VERSION_JP
     s32 count;
 
@@ -3441,7 +3441,7 @@ s32 func_80068B68(s32, s32, s32);
 void func_800693B8(s32, s32, s32);
 
 /* Switch port 0 controller to analog mode when the EU analog pad is ready. */
-void func_80025B4C(void)
+void Pad_EnableAnalogModeEu(void)
 {
     if (!D_8009EB58[0] && func_80068B68(0, 2, 0) && D_1F8003DA == 7) {
         func_800693B8(0, 1, 0);
@@ -3451,7 +3451,7 @@ void func_80025B4C(void)
 
 #ifndef VERSION_JP
 /* Reset some event flags and re-init. */
-void func_80028728(void)
+void Game_ResetFlagsAndReinit(void)
 {
     D_8009C97A = 1;
     D_8009C97C = 0;
@@ -3465,7 +3465,7 @@ void func_80028728(void)
 }
 
 /* Return a threshold for byte *p depending on mode (0: 0x80/0x20, 1: 0x10/0x40). */
-s16 func_80028794(u8 *p, s16 mode)
+s16 Pad_GetAxisThreshold(u8 *p, s16 mode)
 {
     s16 v = 0;
     s16 lo, hi;
@@ -3656,7 +3656,7 @@ void Pad_UpdateVibration(void) {
 }
 
 /* Probably: register the controller port buffer and configure port 0 in state 6. */
-void func_80028CE4(void) {
+void Pad_ConfigPort0(void) {
     PadSetup setup = D_80010368;
 
     D_8009C97C = 0;
@@ -3793,7 +3793,7 @@ void Hud_Init(void) {
 }
 
 /* Per-frame update for D_800B0770 (countdown in stage 6, otherwise Hud_UpdateGauges). */
-void func_80029008(void)
+void Hud_UpdatePerFrame(void)
 {
     u8 *p = D_800B0770;
     if (*p) {
@@ -3985,7 +3985,7 @@ void Hud_UpdateGauges(u8 *p)
 
 #ifdef VERSION_JP
 /* Reset the score counter to zero. */
-void func_8002780C(void) {
+void Score_ResetJp(void) {
     D_8009BCD4 = 0;
 }
 #endif
@@ -4031,7 +4031,7 @@ void Score_Update(s32 value) {
 }
 
 /* Set byte table entry i and spawn a type-3 marker actor for it. */
-void func_80029734(s32 i, u8 v)
+void Event_SetFlagAndSpawnMarker(s32 i, u8 v)
 {
     u8 *p;
     D_800B07CC[i] = v;
@@ -4192,10 +4192,10 @@ s32 Event_TryStart(u8 *o, u8 b, s32 c)
 }
 
 /* Update D_800A38B8 if active. */
-void func_80029C48(void) { u8 *p = D_800A38B8; if (*p) func_8002D784(p); }
+void Camera_UpdateWorkIfActive(void) { u8 *p = D_800A38B8; if (*p) Camera_UpdateController(p); }
 
 /* Move D_800A53D8->unk2 toward target by 3; returns 1 when reached. */
-s32 func_80029C80(s16 target)
+s32 Player_ApproachAxisBy3(s16 target)
 {
     Unk53DC *o = (Unk53DC *)D_800A53D8;
     u16 cur = o->unk2;
@@ -4337,9 +4337,9 @@ s32 Camera_TurnQuarter(Obj *obj) {
 }
 
 /* Stage-specific object update dispatch (stages 0, 1/7, 3). */
-void func_8002A008(u8 *o)
+void Stage_DispatchCameraHook(u8 *o)
 {
-    func_8002467C((u16 *)o);
+    Stage_CopyAreaBound3ToObj((u16 *)o);
     switch (g_Stage) {
     case 0: func_80115AA8(o); break;
     case 1:
@@ -4357,7 +4357,7 @@ void Camera_SetMatrix(u8 *cam) {
     *(s32 *)(cam + 0xC) = *(s32 *)&sp_ViewCam.h[8] + (120 << 16);
 #endif
     *(s32 *)(cam + 0x10) = **(s32 **)(cam + 0x38);
-    func_80024AEC(&sp_ViewCam);
+    Gte_CopyBaseCameraMatrix(&sp_ViewCam);
     RotMatrixY((((*(s32 *)(cam + 0x24) >> 8) + (*(s32 *)(cam + 0x7C) >> 8)) << 12) / 360, &sp_ViewCam);
     RotMatrixX((((*(s32 *)(cam + 0x20) >> 8) + (*(s32 *)(cam + 0x78) >> 8)) << 12) / 360, &sp_ViewCam);
     sp_ViewCam.mat.t[0] = -sp_ViewCam.h[1];
@@ -4373,7 +4373,7 @@ void Camera_SetMatrix(u8 *cam) {
 }
 
 /* Clamp the player’s x and y relative to the supplied reference object. */
-void func_8002A240(u8 *o) {
+void Player_ClampToRefObj(u8 *o) {
     u8 c;
     Obj *pl;
 
@@ -4423,11 +4423,11 @@ void func_8002A240(u8 *o) {
 }
 
 /* Copy the high halfword of the player coordinate into the object position buffer. */
-void func_8002A31C(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = ((Unk53DC *)D_800A53DC)->unk2; }
+void Obj_CopyPlayerCoordHi(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = ((Unk53DC *)D_800A53DC)->unk2; }
 
 
 /* Clamp the tracked position and limit horizontal overshoot to 150 pixels. */
-void func_8002A334(Obj *obj)
+void Camera_ClampTrackedPos(Obj *obj)
 {
     s32 *x;
     Obj *player;
@@ -4834,7 +4834,7 @@ void Camera_AdvanceY(u8 *data) {
             *(s32 *)(data + 0x18) = 0x40000;
         }
         if (*(s32 *)(data + 0x18) > 0x12000) {
-            func_8002AFFC(data);
+            Player_ApproachOffset20(data);
         }
         y = &D_1F8000F0;
         *y += *(s32 *)(data + 0x18);
@@ -4868,7 +4868,7 @@ void Camera_AdvanceY(u8 *data) {
 }
 
 /* Decay value at +0x24 toward 0 by 0x80; returns 1 (and clears flags) when zero. */
-s32 func_8002AF44(u8 *a)
+s32 Player_DecaySpeed24(u8 *a)
 {
     s32 v = *(s32 *)(a + 0x24);
     if (v != 0) {
@@ -4883,7 +4883,7 @@ s32 func_8002AF44(u8 *a)
 }
 
 /* Move value at +0x24 toward target (+0x73 << 8) by 0x80 depending on direction (+0x71); returns 1 when reached. */
-s32 func_8002AF8C(u8 *o)
+s32 Player_ApproachSpeed24(u8 *o)
 {
     s32 *v = (s32 *)(o + 0x24);
     switch ((s8)o[0x71]) {
@@ -4899,7 +4899,7 @@ s32 func_8002AF8C(u8 *o)
 }
 
 /* Move value at +0x20 toward target (+0x6F << 8) by 0x100 depending on direction (+0x6D); returns 1 when reached. */
-s32 func_8002AFFC(u8 *o)
+s32 Player_ApproachOffset20(u8 *o)
 {
     s32 *v = (s32 *)(o + 0x20);
     switch ((s8)o[0x6D]) {
@@ -4915,7 +4915,7 @@ s32 func_8002AFFC(u8 *o)
 }
 
 /* Decay D_1F8000E6 toward 0 by 2; returns 1 if it was non-zero. */
-s32 func_8002B06C(u8 *obj)
+s32 Camera_DecayPitchOffset(u8 *obj)
 {
     s16 *p = &D_1F8000E6;
     s16 v = *p;
@@ -4933,7 +4933,7 @@ s32 func_8002B06C(u8 *obj)
 }
 
 /* Decay value at +0x20 toward 0 by 0x100; returns 1 if it was non-zero. */
-s32 func_8002B0D4(u8 *a)
+s32 Player_DecayOffset20(u8 *a)
 {
     s32 v = *(s32 *)(a + 0x20);
     if (v != 0) {
@@ -4945,7 +4945,7 @@ s32 func_8002B0D4(u8 *a)
 }
 
 /* Approach a vertical displacement of -80 without passing the lower bound. */
-void func_8002B110(u8 *obj) {
+void Camera_LookUp(u8 *obj) {
     /* Keep the common result in v0 before adjusting delta. */
     register s16 initial __asm__("v0");
     s16 delta;
@@ -4995,7 +4995,7 @@ void func_8002B110(u8 *obj) {
 }
 
 /* Approach a vertical displacement of 58 without passing the upper bound. */
-void func_8002B278(u8 *obj) {
+void Camera_LookDown(u8 *obj) {
     /* Keep the common result in v0 before adjusting delta. */
     register s16 initial __asm__("v0");
     s16 delta;
@@ -5045,7 +5045,7 @@ void func_8002B278(u8 *obj) {
 }
 
 /* Follow vertical input when allowed or relax the offset toward zero. */
-void func_8002B3E8(u8 *obj, s32 force) {
+void Camera_UpdateVerticalLook(u8 *obj, s32 force) {
     if (D_800A5434) {
         s16 v = D_1F8000E6;
 
@@ -5069,7 +5069,7 @@ void func_8002B3E8(u8 *obj, s32 force) {
     } else if (g_PadHeld[0] & 0x10) {
 #endif
         if (force || *(s32 *)(obj + 0x20) <= -0xA00) {
-            func_8002B110(obj);
+            Camera_LookUp(obj);
         } else {
             s16 v = D_1F8000E6;
 
@@ -5094,7 +5094,7 @@ void func_8002B3E8(u8 *obj, s32 force) {
     } else if (g_PadHeld[0] & 0x40) {
 #endif
         if (force || *(s32 *)(obj + 0x20) >= 0xA00) {
-            func_8002B278(obj);
+            Camera_LookDown(obj);
         } else {
             s16 v = D_1F8000E6;
 
@@ -5133,8 +5133,8 @@ void func_8002B3E8(u8 *obj, s32 force) {
     }
 }
 
-/* Decay +0x20 and D_1F8000E6 toward zero (inlined func_8002B0D4 + func_8002B06C); returns 1 and clears flags when both were already zero. */
-s32 func_8002B5A4(u8 *a)
+/* Decay +0x20 and D_1F8000E6 toward zero (inlined Player_DecayOffset20 + Camera_DecayPitchOffset); returns 1 and clears flags when both were already zero. */
+s32 Camera_DecayLookAndOffset(u8 *a)
 {
     s32 r1, r2;
     s32 v = *(s32 *)(a + 0x20);
@@ -5167,7 +5167,7 @@ s32 func_8002B5A4(u8 *a)
 }
 
 /* Decay value at +0x20 toward 0 by 0x100; returns 1 (and clears flags) when zero. */
-s32 func_8002B664(u8 *a)
+s32 Player_DecayOffset20AndClear(u8 *a)
 {
     s32 v = *(s32 *)(a + 0x20);
     if (v != 0) {

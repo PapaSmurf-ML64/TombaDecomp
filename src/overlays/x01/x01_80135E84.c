@@ -61,8 +61,8 @@ void func_80135E84(Obj *obj) {
             value = (s8)base + D_800A5424;
         }
         angle = wrapped = value & 255;
-        dx = func_8002296C(angle, offset->distance);
-        dy = func_8002293C(angle, offset->distance);
+        dx = Math_CosScale(angle, offset->distance);
+        dy = Math_SinScale(angle, offset->distance);
         /* Scalar accesses preserve the coordinate load order. */
         *(s16 *)((u8 *)obj->xRef + 2) = D_800A53D8[1] + dx;
         playerY = &g_PlayerY;
@@ -144,7 +144,7 @@ released:
             obj->substate2++;
             /* fall through */
         case 1:
-            func_80022684(obj);
+            Obj_MoveXByFacingTable(obj);
             Anim_Tick(obj);
             obj->y.w += obj->velY2 << 8;
             obj->velY2 += 32;
@@ -153,22 +153,22 @@ released:
             }
             break;
         case 2:
-            func_80022684(obj);
+            Obj_MoveXByFacingTable(obj);
             Anim_Tick(obj);
             obj->y.w += obj->velY2 << 8;
             obj->velY2 += 32;
-            if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 32)) {
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 32)) {
                 obj->anim = D_8013D8E0[0];
                 Anim_ReloadCountdown(obj);
                 obj->substate2++;
             }
             break;
         case 3:
-            func_80022684(obj);
+            Obj_MoveXByFacingTable(obj);
             Anim_Tick(obj);
             obj->y.w += obj->velY2 << 8;
             obj->velY2 += 32;
-            if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 obj->substate2++;
             }
             break;
@@ -187,7 +187,7 @@ released:
             obj->substate2++;
             break;
         case 6:
-            func_80022684(obj);
+            Obj_MoveXByFacingTable(obj);
             Anim_Tick(obj);
             obj->y.w += obj->velY2 << 8;
             obj->velY2 += 32;
@@ -196,11 +196,11 @@ released:
             }
             break;
         case 7:
-            func_80022684(obj);
+            Obj_MoveXByFacingTable(obj);
             Anim_Tick(obj);
             obj->y.w += obj->velY2 << 8;
             obj->velY2 += 32;
-            if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 obj->anim = D_8013D8E0[0];
                 Anim_ReloadCountdown(obj);
                 obj->substate2 = 5;
@@ -412,8 +412,8 @@ void func_80136A4C(Obj *obj) {
         obj->xRef->w += obj->velX << 8;
         obj->y.w = obj->y.w + ((g_SinTable[obj->unk84] * obj->velX) >> 4) - 0x8000;
         obj->unk84 = (obj->unk84 + 2) & 255;
-        func_80043AB0((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
-        func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8);
+        Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
+        Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8);
         if (!obj->unk84 && --obj->timer == -1) {
             obj->timer = 8;
             obj->substate2++;
@@ -468,7 +468,7 @@ void func_80136CA0(Obj *obj) {
             g_Player.rot = 0;
             g_Player.xRef->h.i = obj->xRef->h.i;
             obj->y.h.i = g_Player.y.h.i + 8;
-            func_8001E220(178, 0, 0);
+            Audio_StartUncachedEntry(178, 0, 0);
             obj->timer = 250;
             obj->substate2++;
         }
@@ -617,7 +617,7 @@ void func_801370C4(Obj *obj) {
         obj->unk30 += obj->velX2 * 256;
         obj->xRef->w = obj->unk30 + x;
         obj->unk84 = (obj->unk84 + 2) & 255;
-        obj->y.w = obj->unk34 + y + (func_8002293C(obj->unk84, obj->velY2) * 256);
+        obj->y.w = obj->unk34 + y + (Math_SinScale(obj->unk84, obj->velY2) * 256);
         if (obj->y.h.i < parent->y.h.i - parent->unk70) {
             obj->y.h.i = parent->y.h.i - parent->unk70;
             obj->unk34 = obj->y.w - parent->y.w;
@@ -764,7 +764,7 @@ void func_801376D4(Obj *obj) {
                 Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
                 if (D_8009C217 == 1 && !D_8009C41C) {
-                    func_8001E220(178, 0, 0);
+                    Audio_StartUncachedEntry(178, 0, 0);
                 }
 #endif
                 D_8009BCC1--;

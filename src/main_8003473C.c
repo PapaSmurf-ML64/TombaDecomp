@@ -8,7 +8,7 @@ extern u8 *D_1F800354;
 #define DECOMP_BUF ((void *)0x801FBE00) /* fixed scratch buffer for unpacked data, no symbol in the original */
 #define TEXLOAD_BUF ((void *)0x801FB000) /* fixed staging buffer for texture/CLUT loads, no symbol in the original */
 extern void Thrown_Update(u8 *);
-extern void func_800384F0(u8 *, s32);
+extern void Thrown_StartAtPlayer(u8 *, s32);
 extern u8 D_800A5435;
 extern void PoolEC_Free(u8 *);
 extern s8 D_800A547B;
@@ -73,7 +73,7 @@ extern s16 D_80011058[], D_80011060[], D_80011068[];
 extern s16 D_800110E8[], D_800110F0[], D_800110F8[];
 
 /* Choose the player's animation sequence by object mode and direction. */
-void func_8003481C(Obj *obj) {
+void Player_SelectAnimSeqA(Obj *obj) {
     switch (obj->substate) {
     case 0:
         switch (obj->dirFlags) {
@@ -123,7 +123,7 @@ extern s16 D_80010FE0[], D_80011000[], D_80011020[];
 extern s16 D_80011070[], D_80011090[], D_800110B0[];
 
 /* Choose the player's animation sequence by object mode and direction. */
-void func_800348FC(Obj *obj) {
+void Player_SelectAnimSeqB(Obj *obj) {
     switch (obj->substate) {
     case 0:
         switch (obj->dirFlags) {
@@ -169,21 +169,21 @@ void func_800348FC(Obj *obj) {
     }
 }
 
-/* Probably projects a point: (func_8002296C/293C of (r, c[0])) plus
-   (func_800229CC/299C of (2*c[2] - r, c[1])) into *ox / *oy. */
-void func_800349DC(s16 *c, s32 r, s16 *ox, s16 *oy) {
+/* Probably projects a point: (Math_CosScale/293C of (r, c[0])) plus
+   (Math_CosScale2/299C of (2*c[2] - r, c[1])) into *ox / *oy. */
+void Math_ProjectPolarOffset(s16 *c, s32 r, s16 *ox, s16 *oy) {
     s16 a;
     s16 b;
     s16 t;
-    a = func_8002296C(r, c[0]);
-    b = func_8002293C(r, c[0]);
+    a = Math_CosScale(r, c[0]);
+    b = Math_SinScale(r, c[0]);
     if ((s16)r < c[2]) {
         t = c[2] + (c[2] - r);
     } else {
         t = c[2] - (r - c[2]);
     }
-    *ox = a + func_800229CC(t, c[1]);
-    *oy = b + func_8002299C(t, c[1]);
+    *ox = a + Math_CosScale2(t, c[1]);
+    *oy = b + Math_SinTableScale(t, c[1]);
 }
 
 extern s16 D_8009C968;
@@ -193,7 +193,7 @@ extern s16 D_8009C96C;
 /* Probably sets up a dialogue/portrait window object (o+0xAC becomes the
    current window D_8009B6A0): texture mode by graph type, two CLUTs,
    window geometry (D_8009C968..C96C) and position above the player. */
-void func_80034AB8(u8 *o) {
+void Thrown_InitWindowAbovePlayer(u8 *o) {
 #ifdef VERSION_EU
     D_8009B6A0 = o + 0xAC;
     if (o[6] == 0) {
@@ -300,11 +300,11 @@ typedef struct {
         work.offset.x = D_8007D5E4[index] - (shift); \
     } \
     work.offset.y = D_8007D5E6[index]; \
-    result = func_8002296C((u8)work.offset.x, work.offset.y) + D_800A53D8[1]; \
+    result = Math_CosScale((u8)work.offset.x, work.offset.y) + D_800A53D8[1]; \
     angle = (u8)work.offset.x; \
     distance = work.offset.y; \
     obj->velX2 = result; \
-    obj->velY2 = func_8002293C(angle, distance) + g_PlayerY; \
+    obj->velY2 = Math_SinScale(angle, distance) + g_PlayerY; \
 }
 
 extern u8 D_800A543D;
@@ -354,18 +354,18 @@ typedef struct {
     facing = obj->dirFlags; \
     work.offset.y = length; \
     if (facing >= 6) { \
-        register s32 origin __asm__("$4") = D_800A53D8[1] + func_8002296C((u8)work.offset.x, work.offset.y); \
+        register s32 origin __asm__("$4") = D_800A53D8[1] + Math_CosScale((u8)work.offset.x, work.offset.y); \
         register s32 adjusted __asm__("$2") = (obj->dirFlags & 1) ? origin - 4 : origin + 4; \
         angle = (u8)work.offset.x; \
         distance = work.offset.y; \
         obj->velX2 = adjusted; \
     } else { \
-        result = func_8002296C((u8)work.offset.x, work.offset.y) + D_800A53D8[1]; \
+        result = Math_CosScale((u8)work.offset.x, work.offset.y) + D_800A53D8[1]; \
         angle = (u8)work.offset.x; \
         distance = work.offset.y; \
         obj->velX2 = result; \
     } \
-    obj->velY2 = func_8002293C(angle, distance) + g_PlayerY; \
+    obj->velY2 = Math_SinScale(angle, distance) + g_PlayerY; \
 }
 
 /* Swing the object, apply terrain effects on impact and finish the arc back at the player. */
@@ -420,9 +420,9 @@ void Thrown_Swing(u8 *raw) {
         }
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+            obj->xRef->h.i = obj->velX2 + Math_CosScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         } while (0);
-        *(volatile s16 *)&obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        *(volatile s16 *)&obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         obj->xRef2->h.i = D_800A53DC[1];
         obj->unkA5 = 1;
         obj->unk6C = 6;
@@ -442,14 +442,14 @@ void Thrown_Swing(u8 *raw) {
             obj->health = 2;
             break;
         }
-        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = Math_CosScale(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = Math_SinScale(THROW_ANGLE(obj), THROW_SPEED(obj));
         {
             u8 *flight = D_8009B698;
             *(u16 *)(flight + 0x28) = 0xFFFF;
             *(u16 *)(flight + 0x2A) = 0xFFFF;
         }
-        func_800348FC(obj);
+        Player_SelectAnimSeqB(obj);
         Anim_Step(&g_Player, 0);
         THROW_ANGLE(obj) += 128;
         obj->substate2++;
@@ -458,9 +458,9 @@ void Thrown_Swing(u8 *raw) {
         Anim_Tick(&g_Player);
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->xRef->h.i = obj->velX2 + func_8002296C(obj->unkAA, 16);
+            obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->unkAA, 16);
         } while (0);
-        obj->y.h.i = obj->velY2 + func_8002293C(obj->unkAA, 16);
+        obj->y.h.i = obj->velY2 + Math_SinScale(obj->unkAA, 16);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) += D_8007D60A[index];
         if (obj->dirFlags & 1) {
@@ -516,10 +516,10 @@ void Thrown_Swing(u8 *raw) {
             TRAIL_GAP(trail) = 0;
         }
         THROW_SPEED(obj) -= 0x200;
-        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = Math_CosScale(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = Math_SinScale(THROW_ANGLE(obj), THROW_SPEED(obj));
         Obj_ApplyVelocity(obj);
-        if (obj->active == 1 && func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+        if (obj->active == 1 && Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
             Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #ifndef VERSION_JP
             terrain = sp_GroundAttr;
@@ -537,8 +537,8 @@ void Thrown_Swing(u8 *raw) {
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) = D_8007D60C[index];
-        obj->velX2 = obj->xRef->h.i + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
-        obj->velY2 = obj->y.h.i + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        obj->velX2 = obj->xRef->h.i + Math_CosScale((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        obj->velY2 = obj->y.h.i + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 24);
         {
             u8 *where = D_8009B6A0;
             where[12] = 2;
@@ -553,7 +553,7 @@ void Thrown_Swing(u8 *raw) {
             x = obj->x.h.i;
             pos = x + ((obj->dirFlags & 1) ? -16 : 16);
             xpos = pos;
-            func_8002F05C(obj, xpos, obj->y.h.i, obj->z.h.i);
+            Obj_SpawnType12Child(obj, xpos, obj->y.h.i, obj->z.h.i);
         }
         obj->substate2++;
         break;
@@ -564,8 +564,8 @@ void Thrown_Swing(u8 *raw) {
         if (TRAIL_SIZE(trail) < 0) {
             TRAIL_SIZE(trail) = 0;
         }
-        obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
-        obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        obj->xRef->h.i = obj->velX2 + Math_CosScale((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         trail = D_8009B6A0;
         TRAIL_ANGLE(trail) += D_8007D60A[index] >> 1;
@@ -577,7 +577,7 @@ void Thrown_Swing(u8 *raw) {
             if (TRAIL_ANGLE(turn) < -64) {
                 THROW_ANGLE(obj) = (THROW_ANGLE(obj) + TRAIL_ANGLE(turn)) & 255;
                 turn[12] = 3;
-                func_8003481C(obj);
+                Player_SelectAnimSeqA(obj);
                 Anim_Step((Obj *)((u8 *)playerAngle - 0x8C), 0);
                 index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] - 64) & 255;
@@ -591,7 +591,7 @@ void Thrown_Swing(u8 *raw) {
             if (TRAIL_ANGLE(turn) > 64) {
                 THROW_ANGLE(obj) = (THROW_ANGLE(obj) + TRAIL_ANGLE(turn)) & 255;
                 turn[12] = 3;
-                func_8003481C(obj);
+                Player_SelectAnimSeqA(obj);
                 Anim_Step((Obj *)((u8 *)playerAngle - 0x8C), 0);
                 index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] + 64) & 255;
@@ -625,13 +625,13 @@ void Thrown_Swing(u8 *raw) {
             obj->velX2 = D_800A53D8[1] - 16;
         }
         obj->velY2 = g_PlayerY - 16;
-        work.target.x = obj->velX2 + func_8002296C(TRAIL_ANGLE(D_8009B6A0), 12);
-        work.target.y = obj->velY2 + func_8002293C(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.target.x = obj->velX2 + Math_CosScale(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.target.y = obj->velY2 + Math_SinScale(TRAIL_ANGLE(D_8009B6A0), 12);
         work.origin.x = obj->xRef->h.i;
         work.origin.y = obj->y.h.i;
         THROW_ANGLE(obj) = Math_AngleBetween(work.origin, work.target);
-        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = Math_CosScale(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = Math_SinScale(THROW_ANGLE(obj), THROW_SPEED(obj));
         Obj_ApplyVelocity(obj);
         work.offset.x = work.target.x - work.origin.x + 16;
         work.offset.y = work.target.y - work.origin.y + 16;
@@ -654,8 +654,8 @@ void Thrown_Swing(u8 *raw) {
             obj->velX2 = base - 16;
         }
         obj->velY2 = g_PlayerY - 16;
-        obj->xRef->h.i = obj->velX2 + func_8002296C(THROW_ANGLE(obj), 12);
-        obj->y.h.i = obj->velY2 + func_8002293C(THROW_ANGLE(obj), 12);
+        obj->xRef->h.i = obj->velX2 + Math_CosScale(THROW_ANGLE(obj), 12);
+        obj->y.h.i = obj->velY2 + Math_SinScale(THROW_ANGLE(obj), 12);
         trail = D_8009B6A0;
         TRAIL_GAP(trail) = 0;
         TRAIL_ANGLE(trail) = 0;
@@ -736,8 +736,8 @@ void Thrown_Swing(u8 *raw) {
                 }
             }
         }
-        obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 12);
-        obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 12);
+        obj->xRef->h.i = obj->velX2 + Math_CosScale((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 12);
+        obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 12);
         break;
     }
     case 7: {
@@ -745,7 +745,7 @@ void Thrown_Swing(u8 *raw) {
         u16 *direction;
         direction = &D_800A53C6; /* g_Player.unk2E */
         obj->dirFlags = *direction;
-        func_800348FC(obj);
+        Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
         if (!(D_1F8001F8 & 15)) {
@@ -779,7 +779,7 @@ void Thrown_Swing(u8 *raw) {
             }
         }
         SET_THROW_ORIGIN(obj, work, 0);
-        func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
@@ -801,7 +801,7 @@ void Thrown_Swing(u8 *raw) {
         u16 *direction;
         direction = &D_800A53C6; /* g_Player.unk2E */
         obj->dirFlags = *direction;
-        func_800348FC(obj);
+        Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
         if (!(D_1F8001F8 & 15)) {
@@ -838,7 +838,7 @@ void Thrown_Swing(u8 *raw) {
             }
         }
         SET_THROW_ORIGIN(obj, work, 0);
-        func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
@@ -880,7 +880,7 @@ void Thrown_Swing(u8 *raw) {
 }
 
 /* Run Thrown_Swing while obj[5] (mode) is 0, 1 or 2. */
-void func_80036440(u8 *obj) {
+void Thrown_RunSwingModes(u8 *obj) {
     switch (obj[5]) {
     case 0:
         Thrown_Swing(obj);
@@ -894,9 +894,9 @@ void func_80036440(u8 *obj) {
     }
 }
 
-/* Object update (like func_8003A4F8): init window (func_80034AB8), run
-   (anim + func_80036440 inlined), on D_800A545F tear down. */
-void func_80036494(u8 *o) {
+/* Object update (like Thrown_UpdateSwingChargeObj): init window (Thrown_InitWindowAbovePlayer), run
+   (anim + Thrown_RunSwingModes inlined), on D_800A545F tear down. */
+void Thrown_UpdateSwingObj(u8 *o) {
     if (D_800A545F != 0) {
         o[4] = 2;
     }
@@ -924,7 +924,7 @@ void func_80036494(u8 *o) {
             o[6] = 0;
         }
 #else
-        func_80034AB8(o);
+        Thrown_InitWindowAbovePlayer(o);
 #endif
         o[4]++;
         break;
@@ -956,11 +956,11 @@ void func_80036494(u8 *o) {
     }
 }
 
-/* If obj[6] == 0: clear halfword 0x22 and call func_800384F0(obj, D_8009C61A - 5). */
-void func_800365DC(u8 *obj) {
+/* If obj[6] == 0: clear halfword 0x22 and call Thrown_StartAtPlayer(obj, D_8009C61A - 5). */
+void Thrown_InitStateFromC61A(u8 *obj) {
     if (obj[6] == 0) {
         *(s16 *)(obj + 0x22) = 0;
-        func_800384F0(obj, D_8009C61A - 5);
+        Thrown_StartAtPlayer(obj, D_8009C61A - 5);
     }
 }
 
@@ -1088,7 +1088,7 @@ s16 Obj_PickNearestInAngle(u8 *arg) {
 }
 
 /* Check whether the player is within both coordinate bounds of the object. */
-s32 func_800369BC(Obj *obj, s16 rx, s16 ry) {
+s32 Obj_IsPlayerInBounds(Obj *obj, s16 rx, s16 ry) {
     if ((u16)(rx + (D_800A53D8[1] - obj->xRef->h.i)) <= rx * 2) {
         return (u16)(ry + (g_PlayerY - obj->y.h.i)) <= ry * 2;
     }
@@ -1097,7 +1097,7 @@ s32 func_800369BC(Obj *obj, s16 rx, s16 ry) {
 
 /* Probably the angle/direction from obj to the player in the x/pos.y plane
    (both points passed by value as packed s16 pairs). */
-s16 func_80036A28(Obj *obj) {
+s16 Obj_AngleToPlayer(Obj *obj) {
     SVec2 b;
     SVec2 a;
     a.x = obj->xRef->h.i;
@@ -1119,10 +1119,10 @@ s32 Thrown_Flight(Obj *obj) {
     obj->unk84 = 0x200;
     obj->unk88 = (obj->unk88 + 0x100) & 0xFFF;
     *(s16 *)obj->padA8 -= 0x200;
-    obj->velX = func_8002296C(obj->unkAA, *(s16 *)obj->padA8);
-    obj->velY = func_8002293C(obj->unkAA, *(s16 *)obj->padA8);
+    obj->velX = Math_CosScale(obj->unkAA, *(s16 *)obj->padA8);
+    obj->velY = Math_SinScale(obj->unkAA, *(s16 *)obj->padA8);
     Obj_ApplyVelocity(obj);
-    if (obj->active == 1 && func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+    if (obj->active == 1 && Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
         Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #ifndef VERSION_JP
         terrain = sp_GroundAttr;
@@ -1155,7 +1155,7 @@ s32 Thrown_Flight(Obj *obj) {
 extern s16 Obj_PickNearestInAngle(u8 *);
 
 /* Set the timer after target selection and return 1 for a target with greater Y. */
-s32 func_80036C14(u8 *obj) {
+s32 Thrown_SetTimerForTarget(u8 *obj) {
     s32 r = 0;
     switch (Obj_PickNearestInAngle(obj)) {
     case 0:
@@ -1171,7 +1171,7 @@ s32 func_80036C14(u8 *obj) {
 }
 
 /* Select a direction and start phase 3 for a target with greater Y, otherwise phase 2. */
-void func_80036C88(Obj *obj) {
+void Thrown_SelectPhaseByTargetY(Obj *obj) {
     u16 flags = obj->dirFlags;
     s16 index;
     s16 result;
@@ -1223,8 +1223,8 @@ void func_80036C88(Obj *obj) {
     }
 }
 
-/* Test whether the player's mode blocks the transition in func_80036DF8. */
-s16 func_80036DB0(void) {
+/* Test whether the player's mode blocks the transition in Thrown_SelectNextPlayerMode. */
+s16 Player_IsModeBlockingThrown(void) {
     s16 result = 0;
 
     switch (D_800A539D) {
@@ -1276,7 +1276,7 @@ s16 func_80036DB0(void) {
 }
 
 /* Select the next player mode or send this object to teardown. */
-void func_80036DF8(Obj *obj) {
+void Thrown_SelectNextPlayerMode(Obj *obj) {
     if (D_800A5436 == 4 || D_800A5436 == 7) {
         s8 *state = (s8 *)D_8009B698;
         if (!state[4]) {
@@ -1421,9 +1421,9 @@ void Thrown_Update(u8 *raw) {
             break;
         }
         SET_THROW_ORIGIN(obj, work, 32);
-        obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        obj->xRef->h.i = obj->velX2 + Math_CosScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         /* Store Y before fetching the player's other coordinate. */
-        *(volatile s16 *)&obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        *(volatile s16 *)&obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         obj->xRef2->h.i = D_800A53DC[1];
         obj->unkA5 = 1;
         obj->unk6C = 6;
@@ -1447,14 +1447,14 @@ void Thrown_Update(u8 *raw) {
             obj->health = 2;
             break;
         }
-        obj->velX = func_8002296C(obj->unkAA, THROW_SPEED(obj));
-        obj->velY = func_8002293C(obj->unkAA, THROW_SPEED(obj));
+        obj->velX = Math_CosScale(obj->unkAA, THROW_SPEED(obj));
+        obj->velY = Math_SinScale(obj->unkAA, THROW_SPEED(obj));
         {
             u8 *flight = D_8009B698;
             *(u16 *)(flight + 0x28) = 0xFFFF;
             *(u16 *)(flight + 0x2A) = 0xFFFF;
         }
-        func_800348FC(obj);
+        Player_SelectAnimSeqB(obj);
         Anim_Step(&g_Player, 0);
         obj->substate2++;
         state = D_8009B698;
@@ -1476,16 +1476,16 @@ void Thrown_Update(u8 *raw) {
         obj->rot = 0;
         Anim_Tick(&g_Player);
         SET_THROW_ORIGIN(obj, work, 32);
-        obj->xRef->h.i = obj->velX2 + func_8002296C(obj->unkAA, 16);
-        obj->y.h.i = obj->velY2 + func_8002293C(obj->unkAA, 16);
+        obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->unkAA, 16);
+        obj->y.h.i = obj->velY2 + Math_SinScale(obj->unkAA, 16);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) += D_8007D60A[index];
         if (obj->dirFlags & 1) {
             if (THROW_ANGLE(obj) < D_8007D60A[index + 1] + 64) {
-                func_80036C88(obj);
+                Thrown_SelectPhaseByTargetY(obj);
             }
         } else if (THROW_ANGLE(obj) > D_8007D60A[index + 1] + 192) {
-            func_80036C88(obj);
+            Thrown_SelectPhaseByTargetY(obj);
         }
 #ifdef VERSION_JP
         func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -1638,8 +1638,8 @@ void Thrown_Update(u8 *raw) {
         if (THROW_SPEED(obj) > 0x1A00) {
             THROW_SPEED(obj) = 0x1A00;
         }
-        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = Math_CosScale(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = Math_SinScale(THROW_ANGLE(obj), THROW_SPEED(obj));
         Obj_ApplyVelocity(obj);
         {
             s16 hit;
@@ -1673,8 +1673,8 @@ void Thrown_Update(u8 *raw) {
             obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
         }
         obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
-        obj->velX = func_8002296C(obj->unkAA, THROW_SPEED(obj));
-        obj->velY = func_8002293C(obj->unkAA, THROW_SPEED(obj));
+        obj->velX = Math_CosScale(obj->unkAA, THROW_SPEED(obj));
+        obj->velY = Math_SinScale(obj->unkAA, THROW_SPEED(obj));
         Obj_ApplyVelocity(obj);
         {
             s16 hit;
@@ -1719,7 +1719,7 @@ void Thrown_Update(u8 *raw) {
             obj->substate = 0;
             obj->substate2 = 0;
         } else {
-            func_80036DF8(obj);
+            Thrown_SelectNextPlayerMode(obj);
         }
 #ifdef VERSION_JP
         func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -1738,7 +1738,7 @@ void Thrown_Update(u8 *raw) {
         obj->unk84 = 0x200;
         direction = &D_800A53C6; /* g_Player.unk2E */
         obj->dirFlags = *direction;
-        func_800348FC(obj);
+        Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
         if (!(D_1F8001F8 & 15)) {
@@ -1772,7 +1772,7 @@ void Thrown_Update(u8 *raw) {
             }
         }
         SET_THROW_ORIGIN(obj, work, 0);
-        func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
@@ -1802,7 +1802,7 @@ void Thrown_Update(u8 *raw) {
         obj->unk84 = 0x200;
         direction = &D_800A53C6; /* g_Player.unk2E */
         obj->dirFlags = *direction;
-        func_800348FC(obj);
+        Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
         if (!(D_1F8001F8 & 15)) {
@@ -1839,7 +1839,7 @@ void Thrown_Update(u8 *raw) {
             }
         }
         SET_THROW_ORIGIN(obj, work, 0);
-        func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
@@ -1862,7 +1862,7 @@ void Thrown_Update(u8 *raw) {
 }
 
 /* Run Thrown_Update while obj[5] (mode) is 0, 1 or 2. */
-void func_80038358(u8 *obj) {
+void Thrown_RunUpdateModes(u8 *obj) {
     switch (obj[5]) {
     case 0:
         Thrown_Update(obj);
@@ -1876,10 +1876,10 @@ void func_80038358(u8 *obj) {
     }
 }
 
-/* Object update for another script-driven character: init (func_800365DC
-   inlined), run (anim + func_80038358 inlined), on D_800A545F decrement
+/* Object update for another script-driven character: init (Thrown_InitStateFromC61A
+   inlined), run (anim + Thrown_RunUpdateModes inlined), on D_800A545F decrement
    D_800A547B and free. */
-void func_800383AC(u8 *o) {
+void Thrown_UpdateAndTeardown(u8 *o) {
     if (D_800A545F != 0) {
         o[4] = 2;
     }
@@ -1887,7 +1887,7 @@ void func_800383AC(u8 *o) {
     case 0:
         if (o[6] == 0) {
             *(s16 *)(o + 0x22) = 0;
-            func_800384F0(o, D_8009C61A - 5);
+            Thrown_StartAtPlayer(o, D_8009C61A - 5);
         }
         o[4]++;
         break;
@@ -1920,7 +1920,7 @@ void func_800383AC(u8 *o) {
 extern u8 *D_1F800340;
 
 /* Start the animation at the player’s position and reset the motion fields. */
-void func_800384F0(u8 *obj, s32 animation) {
+void Thrown_StartAtPlayer(u8 *obj, s32 animation) {
     /* Keep both reads of the scratchpad table pointer. */
     u8 *volatile *table = &D_1F800340;
     u8 *offsets = *table;
@@ -1959,8 +1959,8 @@ s16 Obj_DistanceToPlayer(Obj *obj) {
     return (s16)(csqrt((horizontal + dy * dy) * 4096) >> 12);
 }
 
-/* Identical copy of func_80034AB8 (window setup for another object type). */
-void func_800385EC(u8 *o) {
+/* Identical copy of Thrown_InitWindowAbovePlayer (window setup for another object type). */
+void Thrown_InitWindowAbovePlayer2(u8 *o) {
 #ifdef VERSION_EU
     D_8009B6A0 = o + 0xAC;
     if (o[6] == 0) {
@@ -2022,7 +2022,7 @@ extern s32 D_8009BC9C;
 extern s16 D_800A544C, D_800A5412;
 
 /* Set the target position, distance and direction for the next motion phase. */
-void func_80038748(Obj *obj) {
+void Thrown_SetNextMotionTarget(Obj *obj) {
     D_8009B6A0[0xD] = 0;
     Sound_PlayGetChannel(0x26);
     g_Player.padC8[0] = 1; /* D_800A5460 */
@@ -2045,13 +2045,13 @@ void func_80038748(Obj *obj) {
     if (D_800A544C < 40) {
         D_800A544C = 40;
     }
-    D_800A5412 = func_80036A28(obj);
+    D_800A5412 = Obj_AngleToPlayer(obj);
     obj->parent = (Obj *)D_8009BC9C;
     obj->substate = 3;
     obj->substate2 = 0;
 }
 
-extern s16 func_80045310(Obj *, s32, s32);
+extern s16 Coll_RecordFirstGroundSpan(Obj *, s32, s32);
 
 /* Handle landing and start the next phase if the reach check fails. */
 s32 Thrown_LandOrCatch(Obj *obj) {
@@ -2060,7 +2060,7 @@ s32 Thrown_LandOrCatch(Obj *obj) {
     u16 terrain;
     s32 type;
 
-    if (obj->active == 1 && func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+    if (obj->active == 1 && Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
         obj->active = 2;
         obj->unkA5 = 0;
         obj->unk69 = 0;
@@ -2088,21 +2088,21 @@ s32 Thrown_LandOrCatch(Obj *obj) {
         switch ((s8)D_8009B698[7]) {
         case 0:
         case 2:
-            if (func_80045310(&g_Player, (s16)(D_800A53D8[1] + 16), (s16)(g_PlayerY + D_800A5408))) {
+            if (Coll_RecordFirstGroundSpan(&g_Player, (s16)(D_800A53D8[1] + 16), (s16)(g_PlayerY + D_800A5408))) {
                 obj->unk69 = 0;
                 reached++;
             }
             break;
         case 1:
         case 3:
-            if (func_80045310(&g_Player, (s16)(D_800A53D8[1] - 16), (s16)(g_PlayerY + D_800A5408))) {
+            if (Coll_RecordFirstGroundSpan(&g_Player, (s16)(D_800A53D8[1] - 16), (s16)(g_PlayerY + D_800A5408))) {
                 obj->unk69 = 0;
                 reached++;
             }
             break;
         }
         if (!reached) {
-            func_80038748(obj);
+            Thrown_SetNextMotionTarget(obj);
             return 1;
         }
     } else {
@@ -2161,9 +2161,9 @@ void Thrown_SwingCharge(u8 *raw) {
         }
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+            obj->xRef->h.i = obj->velX2 + Math_CosScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         } while (0);
-        *(volatile s16 *)&obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 16);
+        *(volatile s16 *)&obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         obj->xRef2->h.i = D_800A53DC[1];
         obj->unkA5 = 1;
         obj->unk6C = 6;
@@ -2191,14 +2191,14 @@ void Thrown_SwingCharge(u8 *raw) {
             }
             break;
         }
-        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = Math_CosScale(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = Math_SinScale(THROW_ANGLE(obj), THROW_SPEED(obj));
         {
             u8 *flight = D_8009B698;
             *(u16 *)(flight + 0x28) = 0xFFFF;
             *(u16 *)(flight + 0x2A) = 0xFFFF;
         }
-        func_800348FC(obj);
+        Player_SelectAnimSeqB(obj);
         Anim_Step(&g_Player, 0);
         THROW_ANGLE(obj) += 128;
         if (obj->dirFlags & 1) {
@@ -2212,9 +2212,9 @@ void Thrown_SwingCharge(u8 *raw) {
         Anim_Tick(&g_Player);
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->xRef->h.i = obj->velX2 + func_8002296C(obj->unkAA, 16);
+            obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->unkAA, 16);
         } while (0);
-        obj->y.h.i = obj->velY2 + func_8002293C(obj->unkAA, 16);
+        obj->y.h.i = obj->velY2 + Math_SinScale(obj->unkAA, 16);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) += D_8007D60A[index];
         if (obj->dirFlags & 1) {
@@ -2274,8 +2274,8 @@ void Thrown_SwingCharge(u8 *raw) {
             TRAIL_GAP(trail) = 0;
         }
         THROW_SPEED(obj) -= 0x280;
-        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = Math_CosScale(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = Math_SinScale(THROW_ANGLE(obj), THROW_SPEED(obj));
         Obj_ApplyVelocity(obj);
         if ((s16)Thrown_LandOrCatch(obj)) {
             break;
@@ -2286,8 +2286,8 @@ void Thrown_SwingCharge(u8 *raw) {
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) = D_8007D60C[index];
-        obj->velX2 = obj->xRef->h.i + func_8002296C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
-        obj->velY2 = obj->y.h.i + func_8002293C((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        obj->velX2 = obj->xRef->h.i + Math_CosScale((THROW_ANGLE(obj) + 128) & 0xFF, 24);
+        obj->velY2 = obj->y.h.i + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 24);
         {
             u8 *where = D_8009B6A0;
             where[12] = 2;
@@ -2302,7 +2302,7 @@ void Thrown_SwingCharge(u8 *raw) {
             x = obj->x.h.i;
             pos = x + ((obj->dirFlags & 1) ? -16 : 16);
             xpos = pos;
-            func_8002F05C(obj, xpos, obj->y.h.i, obj->z.h.i);
+            Obj_SpawnType12Child(obj, xpos, obj->y.h.i, obj->z.h.i);
         }
         obj->substate2 = 4;
         break;
@@ -2313,8 +2313,8 @@ void Thrown_SwingCharge(u8 *raw) {
         if (TRAIL_SIZE(trail) < 0) {
             TRAIL_SIZE(trail) = 0;
         }
-        obj->xRef->h.i = obj->velX2 + func_8002296C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
-        obj->y.h.i = obj->velY2 + func_8002293C((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        obj->xRef->h.i = obj->velX2 + Math_CosScale((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
+        obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + TRAIL_ANGLE(D_8009B6A0)) & 255, 24);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         trail = D_8009B6A0;
         TRAIL_ANGLE(trail) += D_8007D60A[index] >> 1;
@@ -2326,7 +2326,7 @@ void Thrown_SwingCharge(u8 *raw) {
             if (TRAIL_ANGLE(turn) < -64) {
                 THROW_ANGLE(obj) = (THROW_ANGLE(obj) + TRAIL_ANGLE(turn)) & 255;
                 turn[12] = 3;
-                func_8003481C(obj);
+                Player_SelectAnimSeqA(obj);
                 Anim_Step((Obj *)((u8 *)playerAngle - 0x8C), 0);
                 index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] - 64) & 255;
@@ -2338,7 +2338,7 @@ void Thrown_SwingCharge(u8 *raw) {
             if (TRAIL_ANGLE(turn) > 64) {
                 THROW_ANGLE(obj) = (THROW_ANGLE(obj) + TRAIL_ANGLE(turn)) & 255;
                 turn[12] = 3;
-                func_8003481C(obj);
+                Player_SelectAnimSeqA(obj);
                 Anim_Step((Obj *)((u8 *)playerAngle - 0x8C), 0);
                 index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(D_8009B6A0) = (D_8007D60A[index + 1] + 64) & 255;
@@ -2374,13 +2374,13 @@ void Thrown_SwingCharge(u8 *raw) {
             obj->velX2 = D_800A53D8[1] - 16;
         }
         obj->velY2 = g_PlayerY - 16;
-        work.target.x = obj->velX2 + func_8002296C(TRAIL_ANGLE(D_8009B6A0), 12);
-        work.target.y = obj->velY2 + func_8002293C(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.target.x = obj->velX2 + Math_CosScale(TRAIL_ANGLE(D_8009B6A0), 12);
+        work.target.y = obj->velY2 + Math_SinScale(TRAIL_ANGLE(D_8009B6A0), 12);
         work.origin.x = obj->xRef->h.i;
         work.origin.y = obj->y.h.i;
         THROW_ANGLE(obj) = Math_AngleBetween(work.origin, work.target);
-        obj->velX = func_8002296C(THROW_ANGLE(obj), THROW_SPEED(obj));
-        obj->velY = func_8002293C(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velX = Math_CosScale(THROW_ANGLE(obj), THROW_SPEED(obj));
+        obj->velY = Math_SinScale(THROW_ANGLE(obj), THROW_SPEED(obj));
         Obj_ApplyVelocity(obj);
         work.offset.x = work.target.x - work.origin.x + 16;
         work.offset.y = work.target.y - work.origin.y + 16;
@@ -2406,8 +2406,8 @@ void Thrown_SwingCharge(u8 *raw) {
             obj->velX2 = base - 16;
         }
         obj->velY2 = g_PlayerY - 16;
-        obj->xRef->h.i = obj->velX2 + func_8002296C(THROW_ANGLE(obj), 12);
-        obj->y.h.i = obj->velY2 + func_8002293C(THROW_ANGLE(obj), 12);
+        obj->xRef->h.i = obj->velX2 + Math_CosScale(THROW_ANGLE(obj), 12);
+        obj->y.h.i = obj->velY2 + Math_SinScale(THROW_ANGLE(obj), 12);
         trail = D_8009B6A0;
         TRAIL_GAP(trail) = 0;
         TRAIL_ANGLE(trail) = 0;
@@ -2437,7 +2437,7 @@ void Thrown_SwingCharge(u8 *raw) {
         u16 *direction;
         direction = &D_800A53C6; /* g_Player.unk2E */
         obj->dirFlags = *direction;
-        func_800348FC(obj);
+        Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
         if (!(D_1F8001F8 & 15)) {
@@ -2478,7 +2478,7 @@ void Thrown_SwingCharge(u8 *raw) {
         }
 #endif
         SET_THROW_ORIGIN(obj, work, 0);
-        func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
@@ -2500,7 +2500,7 @@ void Thrown_SwingCharge(u8 *raw) {
         u16 *direction;
         direction = &D_800A53C6; /* g_Player.unk2E */
         obj->dirFlags = *direction;
-        func_800348FC(obj);
+        Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
         if (!(D_1F8001F8 & 15)) {
@@ -2544,7 +2544,7 @@ void Thrown_SwingCharge(u8 *raw) {
         }
 #endif
         SET_THROW_ORIGIN(obj, work, 0);
-        func_800349DC(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
@@ -2664,7 +2664,7 @@ void Obj_RidePlatform(u8 *o) {
 }
 
 /* Set rotation from the direction outside phases 6 and 7. */
-void func_8003A310(Obj *obj) {
+void Thrown_SetRotFromDir(Obj *obj) {
 #ifndef VERSION_JP
     if ((u32)(obj->substate2 - 6) < 2) {
         return;
@@ -2693,7 +2693,7 @@ void func_8003A310(Obj *obj) {
 }
 
 /* Keep the three rotation switches separate, one per mode, then handle platforms. */
-void func_8003A384(u8 *obj) {
+void Thrown_UpdateRotAndPlatform(u8 *obj) {
     switch (obj[5]) {
     case 0:
         Thrown_SwingCharge(obj);
@@ -2786,12 +2786,12 @@ void func_8003A384(u8 *obj) {
     }
 }
 
-extern void func_800385EC(u8 *);
+extern void Thrown_InitWindowAbovePlayer2(u8 *);
 
-/* Object update: init (func_800385EC), run (anim + func_8003A384); when
+/* Object update: init (Thrown_InitWindowAbovePlayer2), run (anim + Thrown_UpdateRotAndPlatform); when
    D_800A545F is set go to state 2, which clears two linked entries and
    decrements counter D_800A547B (floored at 0) before freeing in state 3. */
-void func_8003A4F8(u8 *o) {
+void Thrown_UpdateSwingChargeObj(u8 *o) {
     if (D_800A545F != 0) {
         o[4] = 2;
     }
@@ -2819,13 +2819,13 @@ void func_8003A4F8(u8 *o) {
             o[6] = 0;
         }
 #else
-        func_800385EC(o);
+        Thrown_InitWindowAbovePlayer2(o);
 #endif
         o[4]++;
         break;
     case 1:
         Obj_DispatchIfVisible(o);
-        func_8003A384(o);
+        Thrown_UpdateRotAndPlatform(o);
         break;
     case 2:
         D_8009B6A0[0xC] = 0;
@@ -2842,7 +2842,7 @@ void func_8003A4F8(u8 *o) {
 }
 
 /* Setter for D_8007D6A0. */
-void func_8003A604(s32 a0) {
+void Archive_SetPointer7D6A0(s32 a0) {
     D_8007D6A0 = a0;
 }
 
@@ -3041,7 +3041,7 @@ void Portrait_Load(u8 *o) {
 }
 
 /* Project the origin, unpack its screen coordinates, and return the projection result. */
-s32 func_8003B214(void *unused, s16 *result) {
+s32 Gte_ProjectOriginToScreen(void *unused, s16 *result) {
     AgentC_SVECTOR origin;
     s32 projected, depth, flags;
     s32 point;

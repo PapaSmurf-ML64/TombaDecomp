@@ -43,7 +43,7 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 `func_800E7960` advances task step 0 to 1. In step 1, back takes
 precedence over select when both are pressed. Back resets the step
 and sets the task exit flag. Select advances `D_8009E744` through
-0–5, wraps to 0, and calls `func_80023A3C` to copy the selected
+0–5, wraps to 0, and calls `Camera_CopyStageParamsToScratch` to copy the selected
 parameters into scratchpad. Every call redraws page 1 and returns 0,
 including the call that sets the exit flag.
 
@@ -305,9 +305,9 @@ width and height from its five-byte record in `D_800E9348`.
 
 When the third argument's low halfword is −1, the left edge
 is 160 plus glyph width times the signed index, minus
-`func_8002299C(224, 90)`. The right edge is one glyph width
+`Math_SinTableScale(224, 90)`. The right edge is one glyph width
 farther right. Otherwise, it gets each edge by subtracting
-`func_8002299C(coordinate, 90)` from 160, using the low byte
+`Math_SinTableScale(coordinate, 90)` from 160, using the low byte
 of the second argument on the left and the low byte of the
 sum on the right. The top is Y 168 and the bottom is one
 glyph height below it.

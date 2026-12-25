@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 D_8009BCC0[], D_8009BCA6;
-s16 func_80045310(Obj *, s32, s32);
+s16 Coll_RecordFirstGroundSpan(Obj *, s32, s32);
 
 /* Accelerate from the saved position and reset after reaching the end of the path. */
 void func_80117A30(Obj *obj) {
@@ -59,7 +59,7 @@ void func_80117A30(Obj *obj) {
             if (obj->variant == 8) {
                 if (obj->x.h.i > 2670) {
                     obj->y.w += obj->velY << 8;
-                    if (func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 8))) {
+                    if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 8))) {
                         obj->substate++;
                     }
                 } else {
@@ -89,7 +89,7 @@ void func_80117A30(Obj *obj) {
         }
         obj->xRef->w += obj->velX << 8;
         obj->y.w += obj->velY << 8;
-        if (func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 8))) {
+        if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 8))) {
 #ifndef VERSION_JP
             obj->active = 2;
 #endif

@@ -52,14 +52,14 @@ void Hud_DrawDigits(s32 i, s32 mode);
 void Seq_Mute(void);
 
 /* Select one of two audio tables and return the entry's cache status. */
-u8 func_8001E118(s32 i, s32 alternate, s32 arg) {
+u8 Audio_CheckCacheStatus(s32 i, s32 alternate, s32 arg) {
     if (!alternate) {
         Score_Update(D_80077520[D_80077540[i]]);
         if (i != 10) {
             Stage_CreateAreaObjects(i, 0, 60, arg);
             Hud_DrawDigits(i, 0);
             Sound_PlayGetChannel(42);
-            func_8002E3B0(0);
+            Obj_SpawnType0D(0);
         }
     } else {
         Score_Update(D_80077520[D_80077608[i]]);
@@ -76,7 +76,7 @@ u8 func_8001E118(s32 i, s32 alternate, s32 arg) {
 }
 
 /* Start an uncached audio entry and record its activation. */
-u8 func_8001E220(s32 i, s32 unused, s32 arg) {
+u8 Audio_StartUncachedEntry(s32 i, s32 unused, s32 arg) {
     if (g_EventFlags[i] == 0) {
         if (i == 1) {
             if (*(s32 *)&g_Stage == 0) {
@@ -90,14 +90,14 @@ u8 func_8001E220(s32 i, s32 unused, s32 arg) {
             Stage_CreateAreaObjects(i, 0, 60, arg);
             Hud_DrawDigits(i, 0);
             Sound_PlayGetChannel(42);
-            func_8002E3B0(0);
+            Obj_SpawnType0D(0);
         }
     }
     return g_EventFlags[i];
 }
 
 /* Invalidate an audio entry and restart eligible streams in alternate mode. */
-u8 func_8001E31C(s32 i, s32 arg) {
+u8 Audio_InvalidateAndRestart(s32 i, s32 arg) {
     u8 index;
 
     if (g_EventFlags[i] != 0xFF) {
@@ -120,7 +120,7 @@ u8 func_8001E31C(s32 i, s32 arg) {
 }
 
 /* Lookup byte table g_EventFlags[i]. */
-u8 func_8001E3D8(s32 i) { return g_EventFlags[i]; }
+u8 EventFlags_Get(s32 i) { return g_EventFlags[i]; }
 
 extern s16 D_800A38C2;
 extern u8 *D_1F80039C;

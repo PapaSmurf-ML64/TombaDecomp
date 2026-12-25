@@ -99,7 +99,7 @@ void func_800E79F8(Obj *obj) {
         if (D_8009BCA2) {
             obj->substate++;
         }
-        func_8002A334(obj);
+        Camera_ClampTrackedPos(obj);
         break;
     case 1:
         func_800E77DC(player);
@@ -144,7 +144,7 @@ void func_800E79F8(Obj *obj) {
         }
         break;
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     }
 }
@@ -844,11 +844,11 @@ void func_800E8CE4(Obj *obj) {
             if (D_8009C19C != 0 && D_8009C19D != 0xFF) {
                 if ((u16)(obj->xRef->h.i - 0x546) < 0x64 &&
                     (u16)(obj->y.h.i + 0x2FF) < 0x20) {
-                    func_8001E31C(0x91, 1);
+                    Audio_InvalidateAndRestart(0x91, 1);
                 }
                 if ((u16)(obj->xRef->h.i - 0x334) < 0x46 &&
                     (u16)(obj->y.h.i + 0x190) < 0x20) {
-                    func_8001E31C(0x91, 1);
+                    Audio_InvalidateAndRestart(0x91, 1);
                 }
             }
             func_800EB858(obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
@@ -958,7 +958,7 @@ void func_800E8EF8(Obj *obj) {
         case 149:
             Inventory_Remove(D_8009BCA9, 1);
             Text_AllocObject(0x27, 2);
-            func_8001E31C(0x7D, 1);
+            Audio_InvalidateAndRestart(0x7D, 1);
             D_8009BCA8 = 0;
             break;
         case 14:
@@ -1057,7 +1057,7 @@ void func_800E935C(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 4;
-        func_800242AC((u8 *)obj);
+        Stage_LoadEntryCoords((u8 *)obj);
         obj->depth = -12;
         /* The pointer and the two animation values use v0 in succession.
            Distinct widths keep GCC from merging the two initializers. */
@@ -1118,7 +1118,7 @@ void func_800E935C(Obj *obj) {
         if (obj->velY2 < 0x200) {
             obj->velY2 = 0x200;
         }
-        func_80022924(obj);
+        Obj_ApplyVelY2(obj);
 #ifdef VERSION_JP
         target = *(s16 *)((u8 *)obj + 0xE2);
 #else
@@ -1754,7 +1754,7 @@ void func_800EA094(Obj *obj) {
         }
         dst = (Info3PolyFT4 *)sp_NextPrim;
         *dst = *poly;
-        func_80045BA4(&dst->tag, sp_CurFrameBuffer + 0x10, otz, obj->depth, 0x09000000);
+        Gfx_AddPrimAtOffsetZ(&dst->tag, sp_CurFrameBuffer + 0x10, otz, obj->depth, 0x09000000);
         sp_NextPrim += sizeof(Info3PolyFT4);
         part++;
     } while (--*count != 0);
@@ -1983,7 +1983,7 @@ void func_800EB218(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }

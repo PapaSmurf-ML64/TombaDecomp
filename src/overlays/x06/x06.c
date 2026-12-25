@@ -97,7 +97,7 @@ void func_801155A4(u8 *obj) {
     *(s32 *)(obj + 12) = *camera + (120 << 16);
 #endif
     *(s32 *)(obj + 16) = **(s32 **)(obj + 0x38);
-    func_80024AEC(&sp_ViewCam.mat);
+    Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
     RotMatrixY(*(s32 *)(obj + 0x24) + (*(s32 *)(obj + 0x7C) << 4) / 360, &sp_ViewCam.mat);
     RotMatrixX(*(s32 *)(obj + 0x20), &sp_ViewCam.mat);
     sp_ViewCam.mat.t[0] = -sp_ViewCam.h[1];
@@ -191,7 +191,7 @@ void func_8011590C(Obj *obj) {
             obj->substate = state + 1;
             obj->subtype = 0;
         }
-        func_8002A334(obj);
+        Camera_ClampTrackedPos(obj);
         ((Fix32 *)obj->unk38)->h.i = 0;
         break;
     case 1: {
@@ -222,7 +222,7 @@ void func_8011590C(Obj *obj) {
         break;
     }
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     }
 }
@@ -532,7 +532,7 @@ void func_80116498(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         Anim_Tick(obj);
         parent = obj->parent;
-        func_80024AEC(&D_1F800000);
+        Gte_CopyBaseCameraMatrix(&D_1F800000);
         D_1F800060.x = obj->unk30;
         D_1F800060.y = obj->unk34;
         D_1F800060.z = obj->unk38;

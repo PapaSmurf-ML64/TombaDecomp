@@ -90,10 +90,10 @@ void func_801179D4(Obj *obj) {
                 if (obj->xRef->h.i > 240) {
                     obj->dirFlags = 1;
                 }
-                func_80022618(obj, obj->dirFlags);
+                Obj_MoveXByTable(obj, obj->dirFlags);
                 player->x.w += player->velX2 * 256;
                 player->y.w += player->velX2 * 256;
-                func_800431CC(player, 0, 0);
+                Coll_ProbeGroundThreePoints(player, 0, 0);
                 if (obj->xRef->h.i - D_800A53D8[1] < 40) {
                     g_GameState.unk2 = 1;
                     obj->substate = 0;
@@ -117,7 +117,7 @@ void func_801179D4(Obj *obj) {
                 if (obj->xRef->h.i > 240) {
                     obj->dirFlags = 1;
                 }
-                func_80022618(obj, obj->dirFlags);
+                Obj_MoveXByTable(obj, obj->dirFlags);
 #ifdef VERSION_JP
                 if (obj->xRef->h.i - player->xRef->h.i < 40 &&
                     (sp_PadPressed & D_1F8003C8)) {
@@ -149,7 +149,7 @@ void func_801179D4(Obj *obj) {
             }
         message:
             Anim_ReloadCountdown(obj);
-            obj->parent = func_80030734(7, cmd->value, 220, 156);
+            obj->parent = Text_CreateAtPos(7, cmd->value, 220, 156);
             obj->unkB6++;
             break;
         case 6:
@@ -161,11 +161,11 @@ void func_801179D4(Obj *obj) {
             }
             break;
         case 7:
-            func_8001E220(cmd->value, 0, 0);
+            Audio_StartUncachedEntry(cmd->value, 0, 0);
             obj->unkB6++;
             break;
         case 8:
-            func_8001E31C(cmd->value, 0);
+            Audio_InvalidateAndRestart(cmd->value, 0);
             obj->unkB6++;
             break;
         case 9:
@@ -195,7 +195,7 @@ void func_801179D4(Obj *obj) {
             obj->unkB6++;
             break;
         case 14:
-            func_8002065C();
+            Seq_StartStageDefault();
             obj->unkB6++;
             break;
         case 15:
@@ -229,7 +229,7 @@ void func_801179D4(Obj *obj) {
                 obj->substate++;
                 /* fall through */
             case 1:
-                func_80022618(obj, 0);
+                Obj_MoveXByTable(obj, 0);
                 if (obj->x.h.i > 260) {
                     obj->anim = D_8011EBF4;
                     g_GameState.pad3 = 1;
@@ -244,7 +244,7 @@ void func_801179D4(Obj *obj) {
                     pos.x = obj->xRef->h.i;
                     pos.y = obj->y.h.i;
                     pos.z = obj->xRef2->h.i;
-                    func_80041D6C(obj, (s16 *)&pos, 1);
+                    Stage_DispatchItemOverlayB(obj, (s16 *)&pos, 1);
                     obj->substate = 0;
                     obj->dirFlags = 1;
                     obj->unkB6++;
@@ -263,7 +263,7 @@ void func_801179D4(Obj *obj) {
                 obj->substate++;
                 /* fall through */
             case 1:
-                func_80022618(obj, 1);
+                Obj_MoveXByTable(obj, 1);
                 if (obj->x.h.i < 176) {
                     obj->anim = D_8011EC00;
                     Anim_ReloadCountdown(obj);

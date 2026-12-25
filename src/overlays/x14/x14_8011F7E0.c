@@ -78,7 +78,7 @@ s32 func_8011F97C(Obj *obj) {
     return z;
 }
 
-s16 func_80044620(u8 *, s16, s16);
+s16 Coll_ProbeSideB(u8 *, s16, s16);
 extern void *D_80129344[];
 
 /* Carry and rotate the player, then release on contact or separation. */
@@ -159,7 +159,7 @@ void func_8011FA04(Obj *obj) {
         }
         obj->xRef->w += obj->velX << 8;
         obj->y.w -= obj->velY << 8;
-        if (func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+        if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
             obj->active = 2;
             obj->state = 2;
             obj->substate = 0;
@@ -230,7 +230,7 @@ void func_8011FA04(Obj *obj) {
             }
             player->xRef->h.i += dx;
             player->y.h.i += 6;
-            if (func_80044620((u8 *)player, player->xRef->h.i, player->y.h.i)) {
+            if (Coll_ProbeSideB((u8 *)player, player->xRef->h.i, player->y.h.i)) {
                 player->y.h.i -= 6;
                 obj->state = 2;
             }
@@ -332,7 +332,7 @@ s32 func_801200E4(Obj *obj) {
     if (obj->unk38 != 192)
 #endif
     {
-        collision = func_80044694(obj, obj->xRef->h.i + dx, obj->y.h.i);
+        collision = Coll_ClassifySideContact(obj, obj->xRef->h.i + dx, obj->y.h.i);
         if (collision && side == collision && !*(s16 *)&D_1F800284) {
             obj->unk38 = (128 - obj->unk38) & 255;
             Effect_Spawn(1, obj->x.h.i + dx, obj->y.h.i, obj->z.h.i);
@@ -372,11 +372,11 @@ s32 func_801200E4(Obj *obj) {
                     }
                 }
             }
-            func_800322A4(0, (s16)(obj->x.h.i + dx), obj->y.h.i, obj->z.h.i);
+            Effect_SpawnType32(0, (s16)(obj->x.h.i + dx), obj->y.h.i, obj->z.h.i);
             obj->velY -= obj->velY >> 2;
         }
     }
-    if (func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 36)) && !*(s16 *)&D_1F800284) {
+    if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 36)) && !*(s16 *)&D_1F800284) {
         {
             s32 i, facing = 0;
 
@@ -420,7 +420,7 @@ s32 func_801200E4(Obj *obj) {
                 }
             }
         }
-        func_800322A4(2, obj->x.h.i, (s16)(obj->y.h.i + 36), obj->z.h.i);
+        Effect_SpawnType32(2, obj->x.h.i, (s16)(obj->y.h.i + 36), obj->z.h.i);
         return 1;
     }
     return 0;
@@ -754,7 +754,7 @@ void func_80120E90(Obj *obj) {
         if (((obj->unk38 - 64) & 255) > 128) {
             side = 1;
         }
-        collision = func_80044694(obj, obj->xRef->h.i, obj->y.h.i);
+        collision = Coll_ClassifySideContact(obj, obj->xRef->h.i, obj->y.h.i);
         if (collision) {
             do {
                 hit = side;
@@ -765,7 +765,7 @@ void func_80120E90(Obj *obj) {
             hit = 1;
             goto checked;
         }
-        if (func_80045310(obj, obj->xRef->h.i, obj->y.h.i)) {
+        if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, obj->y.h.i)) {
             hit = 1;
             goto checked;
         }

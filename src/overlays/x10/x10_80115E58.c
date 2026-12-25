@@ -49,7 +49,7 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
                 hi = count - 1;
             }
         } else {
-            start = (D_1F800176 + func_8002D964() + 80) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 80) / 80;
             end = start + 12;
             lo = start + 44;
             hi = start + 54;
@@ -85,7 +85,7 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
                 hi = count - 1;
             }
         } else {
-            start = (D_1F800176 + func_8002D964() + 160) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 160) / 80;
             end = start + 7;
             lo = start + 48;
             hi = lo + 9;
@@ -149,7 +149,7 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
             end = start + 9;
 #endif
         } else {
-            start = (D_1F800176 + func_8002D964() - 260) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() - 260) / 80;
 #ifdef VERSION_JP
             end = start + 12;
 #else
@@ -174,7 +174,7 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
             start = (D_1F800176 + 80) / 80;
             end = start + 10;
         } else {
-            start = (D_1F800176 + func_8002D964() + 80) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 80) / 80;
             end = start + 12;
         }
         if (start < 0) {
@@ -857,7 +857,7 @@ void func_801174D8(Obj *obj) {
         break;
     case 1:
         if (obj->subtype == 2) {
-            offset = func_8002299C(obj->unk22, 2);
+            offset = Math_SinTableScale(obj->unk22, 2);
             obj->x.h.i = offset + (obj->unk30 - D_1F800176);
             obj->unk22 = (obj->unk22 + obj->timer) & 0xFF;
             obj->y.h.i = obj->unk34 - D_1F800186;

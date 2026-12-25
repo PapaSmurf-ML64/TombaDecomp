@@ -599,11 +599,11 @@ void func_80122DF0(Obj *obj) {
         if (((obj->unk38 - 64) & 255) > 128) {
             side = 1;
         }
-        hit = func_80044694(obj, obj->xRef->h.i, obj->y.h.i);
+        hit = Coll_ClassifySideContact(obj, obj->xRef->h.i, obj->y.h.i);
 
         if (hit && side == hit && !*(s16 *)&D_1F800284) {
             contact = side + 1;
-        } else if (func_80045310(obj, obj->xRef->h.i, obj->y.h.i) && !*(s16 *)&D_1F800284) {
+        } else if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, obj->y.h.i) && !*(s16 *)&D_1F800284) {
             contact = 1;
         } else {
             contact = 0;
@@ -707,11 +707,11 @@ void func_801230A8(Obj *obj) {
         if (((obj->unk38 - 64) & 255) > 128) {
             side = 1;
         }
-        hit = func_80044694(obj, obj->xRef->h.i, obj->y.h.i);
+        hit = Coll_ClassifySideContact(obj, obj->xRef->h.i, obj->y.h.i);
 
         if (hit && side == hit && !*(s16 *)&D_1F800284) {
             contact = side + 1;
-        } else if (func_80045310(obj, obj->xRef->h.i, obj->y.h.i) && !*(s16 *)&D_1F800284) {
+        } else if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, obj->y.h.i) && !*(s16 *)&D_1F800284) {
             contact = 1;
         } else {
             contact = 0;
@@ -858,7 +858,7 @@ s32 func_80123760(Obj *obj, u8 angle) {
     return z;
 }
 
-s16 func_80044620(u8 *, s16, s16);
+s16 Coll_ProbeSideB(u8 *, s16, s16);
 extern void *D_80129398;
 
 /* Accelerate along the starting angle and emit effects at random intervals. */
@@ -929,7 +929,7 @@ void func_80123814(Obj *obj) {
             if (obj->velX > 0x140) {
                 obj->velX2 = 16;
             }
-            if (func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+            if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
                 obj->active = 2;
                 obj->state = 2;
                 obj->substate = 0;
@@ -1019,7 +1019,7 @@ s32 func_80123C60(Obj *obj) {
             return 1;
         }
     }
-    return func_80043AB0((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing) != 0;
+    return Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing) != 0;
 }
 
 extern u8 D_80125A3C[], D_80125A4C[];
@@ -1118,7 +1118,7 @@ void func_80123E14(Obj *obj) {
         }
         obj->y.w += obj->velY << 8;
         obj->unkB2 = 0;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 10)) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 10)) {
             s16 flags = D_1F800284;
             s16 slope = D_1F80027E;
 
@@ -1126,8 +1126,8 @@ void func_80123E14(Obj *obj) {
             obj->unkB2 = slope;
             floorHit = 1;
         } else {
-            if (!func_80043AB0((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i, 1)) {
-                func_80043AB0((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i, 0);
+            if (!Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i, 1)) {
+                Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i, 0);
             }
             floorHit = 0;
         }
@@ -1147,7 +1147,7 @@ void func_80123E14(Obj *obj) {
     case 3:
         obj->y.h.i += 3;
         obj->unkB2 = 0;
-        if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 10)) {
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 10)) {
             s16 flags = D_1F800284;
             s16 slope = D_1F80027E;
 
@@ -1155,8 +1155,8 @@ void func_80123E14(Obj *obj) {
             obj->unkB2 = slope;
             floorHit = 1;
         } else {
-            if (!func_80043AB0((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i, 1)) {
-                func_80043AB0((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i, 0);
+            if (!Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i, 1)) {
+                Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i, 0);
             }
             floorHit = 0;
         }

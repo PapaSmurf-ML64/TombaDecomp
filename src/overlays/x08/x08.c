@@ -11,7 +11,7 @@ void func_801151F8(Obj *obj) {
         if (D_8009BCA2 != 0) {
             obj->substate = state + 1;
         }
-        func_8002CEF8((u8 *)obj);
+        Camera_TrackAndClampPlayer((u8 *)obj);
         break;
     case 1:
         D_8007C5B8[obj->subtype](obj);
@@ -20,7 +20,7 @@ void func_801151F8(Obj *obj) {
         }
         break;
     case 2:
-        func_8002CFF4(obj);
+        Area_ApplyTransition(obj);
         break;
     }
 }

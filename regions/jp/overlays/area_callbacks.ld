@@ -275,10 +275,10 @@ PROVIDE(D_800A544E = 0x800A7C2E);
 PROVIDE(D_800A545C = 0x800A7C3C);
 PROVIDE(D_800E3188 = 0x800E58F8);
 PROVIDE(Actor_SpawnGroups = 0x800311B0);
-PROVIDE(func_80045780 = 0x80042EF4);
-PROVIDE(func_800458B0 = 0x80043024);
-PROVIDE(func_80059A40 = 0x80056B58);
-PROVIDE(func_80059B58 = 0x80056C34);
+PROVIDE(Coll_CheckVerticalSpansA = 0x80042EF4);
+PROVIDE(Coll_CheckVerticalSpansB = 0x80043024);
+PROVIDE(Contact_ScanCandidatesUntilHit = 0x80056B58);
+PROVIDE(Contact_ProbeAheadAndDispatch = 0x80056C34);
 PROVIDE(memcpy = 0x80058768);
 
 /* Override JP raw-address main labels that collide with US animation table names. */

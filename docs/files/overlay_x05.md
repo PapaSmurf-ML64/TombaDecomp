@@ -43,7 +43,7 @@ They restore the player to state 1 only when `g_GameState.unk7` is clear.
 the same contact lifecycle with helper `0x62`. When the helper
 reaches state 2, the routine marks it for release by setting its
 state to 3. If `D_8009C17F` is clear, it calls
-`func_8001E220(0x73, 0, 0)` before clearing the interaction state.
+`Audio_StartUncachedEntry(0x73, 0, 0)` before clearing the interaction state.
 
 ## Subtype setup and task release
 

@@ -305,7 +305,7 @@ extern s32 D_1F8002C8[];
 extern u16 *sp_CollRecords; /* collision record stream */
 extern u32 D_1F8002D8;
 extern u16 D_1F8001F8;
-extern u8 D_800B0770[]; /* 0x68-byte block, cleared by func_800181F0 */
+extern u8 D_800B0770[]; /* 0x68-byte block, cleared by HudState_Clear */
 extern u8 *g_ItemDescs[]; /* item descriptors */
 extern void *g_ScriptObjSlots[]; /* object slot table, 64 entries */
 extern s16 *D_800A53D8; /* player +0x40 */
@@ -445,7 +445,7 @@ extern GteSVec D_1F800060;
 extern GteSVec D_1F800068;
 extern s32 D_1F8000F0;
 extern s16 D_1F8000F2;
-extern u8 D_800A3940[]; /* 0x70-byte block, cleared by func_8001821C */
+extern u8 D_800A3940[]; /* 0x70-byte block, cleared by CardMenu_Clear */
 extern u8 D_800A3D08[]; /* pool of 10 entries of 0x6C bytes */
 extern u8 g_ModelList[]; /* model list (ModelList in main_8004117C), 0x16C bytes */
 extern s16 g_PlayerHealth; /* player health (g_Player + 0x98) */

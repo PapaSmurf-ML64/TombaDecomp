@@ -70,7 +70,7 @@ void func_801167E4(Obj *obj) {
         u8 *flag = &D_8009C10A;
 
         if (*flag) {
-            if (func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj)) {
+            if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
                 *flag = 0;
             }
         } else {
@@ -84,7 +84,7 @@ void func_801167E4(Obj *obj) {
             obj->substate++;
         }
         Camera_TrackPlayerX((u8 *)obj);
-        func_8002A31C((u8 *)obj);
+        Obj_CopyPlayerCoordHi((u8 *)obj);
         Player_MovementDispatch((u8 *)obj);
         break;
     case 2:
@@ -111,13 +111,13 @@ void func_801167E4(Obj *obj) {
                     D_800A5438 = 1;
                     D_800A5440 = 10;
                     if (D_1F800172 > 0) {
-                        func_80029C80(1924);
+                        Player_ApproachAxisBy3(1924);
                     }
                 }
                 break;
             case 4:
                 if (D_8009C12B != 0xFF) {
-                    func_8001E31C(31, 0);
+                    Audio_InvalidateAndRestart(31, 0);
                 }
                 *transition = 0;
                 break;
@@ -135,29 +135,29 @@ void func_801167E4(Obj *obj) {
             if (!*transition) {
                 if (D_800A543A) {
                     if ((u32)((u16)sp_CameraX - 3244) < 96) {
-                        func_80029C80(3292);
+                        Player_ApproachAxisBy3(3292);
                     } else if ((u32)((u16)sp_CameraX - 4829) < 96) {
-                        func_80029C80(4877);
+                        Player_ApproachAxisBy3(4877);
                     } else if ((u32)((u16)sp_CameraX - 5467) < 96) {
-                        func_80029C80(5515);
+                        Player_ApproachAxisBy3(5515);
                     }
                 }
                 if (D_800A543A == 2 && (u32)((u16)sp_CameraX - 4218) < 64 &&
                     (u16)(D_1F80016E + 1934) < 32) {
-                    func_80029C80(4250);
+                    Player_ApproachAxisBy3(4250);
                 }
                 if (D_8009C12D == 0xFF && (u32)((u16)sp_CameraX - 3186) < 20 &&
                     (u16)(D_1F80016E + 1598) < 16) {
                     D_800A5438 = 1;
                     D_800A5440 = 12;
                     if (D_1F800172 > 0) {
-                        func_80029C80(3196);
+                        Player_ApproachAxisBy3(3196);
                     }
                 }
                 if ((u32)((u16)sp_CameraX - 4257) < 16 && (u16)(D_1F80016E + 1460) < 16) {
                     D_800A5438 = 1;
                     if (D_1F800172 > 0) {
-                        func_80029C80(4265);
+                        Player_ApproachAxisBy3(4265);
                         if (D_1F800172 > 80) {
                             obj->substate = 6;
                             g_Player.active = 5;
@@ -183,14 +183,14 @@ void func_801167E4(Obj *obj) {
                     Event_TryStart((u8 *)obj, 1, 0);
                 } else if (D_1F80016E < -2438) {
                     if ((u32)((u16)sp_CameraX - 5430) < 53 && D_1F800172 > 0) {
-                        func_80029C80(5456);
+                        Player_ApproachAxisBy3(5456);
                         if (D_1F800172 > 45) {
                             Event_TryStart((u8 *)obj, 1, 1);
                         }
                     }
                 } else if (D_1F80016E >= -2359 && (u32)((u16)sp_CameraX - 5438) < 29 &&
                            D_1F800172 >= -89) {
-                    func_80029C80(5453);
+                    Player_ApproachAxisBy3(5453);
                     if (D_1F800172 >= -44) {
                         Event_TryStart((u8 *)obj, 1, 2);
                     }
@@ -324,7 +324,7 @@ void func_80117134(X03PartList *list, X03PartFile *file) {
             start = (D_1F800176 + 320) / 80;
             end = start + 8;
         } else {
-            s32 delta = func_8002D964() + 320;
+            s32 delta = Math_CameraAngleBias() + 320;
             start = (D_1F800176 + delta) / 80;
             end = start + 9;
         }
@@ -345,7 +345,7 @@ void func_80117134(X03PartList *list, X03PartFile *file) {
             start = (D_1F800176 - 2600) / 80;
             end = start + 8;
         } else {
-            s32 delta = func_8002D964() - 2600;
+            s32 delta = Math_CameraAngleBias() - 2600;
             start = (D_1F800176 + delta) / 80;
             end = start + 9;
         }
@@ -366,7 +366,7 @@ void func_80117134(X03PartList *list, X03PartFile *file) {
         }
         break;
     case 2:
-        start = (D_1F800176 + func_8002D964()) / 80;
+        start = (D_1F800176 + Math_CameraAngleBias()) / 80;
         for (i = 0; i < 11; i++) {
             if (start + i >= count) {
                 break;
@@ -394,7 +394,7 @@ void func_80117134(X03PartList *list, X03PartFile *file) {
             list->copied++;
         }
 #endif
-        start = (D_1F800176 + func_8002D964()) / 80;
+        start = (D_1F800176 + Math_CameraAngleBias()) / 80;
         for (i = 0; i < 11; i++) {
             if (start + i >= count) {
                 break;

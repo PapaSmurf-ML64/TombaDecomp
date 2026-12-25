@@ -591,7 +591,7 @@ void func_80119158(Obj *obj) {
         } else {
             obj->velX2 = obj->parent->velX2;
         }
-        obj->velX = func_8002299C((u8)obj->velX2, 4096);
+        obj->velX = Math_SinTableScale((u8)obj->velX2, 4096);
         obj->rot = (obj->velX >> 8) & 4095;
         break;
     }
@@ -610,7 +610,7 @@ void func_80119158(Obj *obj) {
         obj->y.w = parent->y.w + out[1];
         obj->z.w = parent->z.w + out[2];
         if (!obj->child) {
-            obj->rot = func_8002299C((u8)obj->velX, 64);
+            obj->rot = Math_SinTableScale((u8)obj->velX, 64);
         }
     }
     Obj_DispatchIfVisible(obj);
@@ -899,9 +899,9 @@ void func_80119BC4(Obj *obj) {
             if (state == 1) {
                 if (D_800A5443 == 1) {
 #ifdef VERSION_JP
-                    func_8001E31C(41, 0);
+                    Audio_InvalidateAndRestart(41, 0);
                 } else {
-                    func_8001E220(41, 0, 0);
+                    Audio_StartUncachedEntry(41, 0, 0);
                 }
 #else
                     if (D_8009C135 != 255) {
@@ -983,9 +983,9 @@ void func_80119BC4(Obj *obj) {
 #ifdef VERSION_JP
             if (state) {
                 if (!(D_8009C62B & 2)) {
-                    func_8001E220(170, 0, 0);
+                    Audio_StartUncachedEntry(170, 0, 0);
                 } else {
-                    func_8001E31C(170, 0);
+                    Audio_InvalidateAndRestart(170, 0);
                 }
             }
 #else
@@ -1038,7 +1038,7 @@ void func_80119BC4(Obj *obj) {
                     obj->unk7 = 1;
                 }
             } else if (state == 1) {
-                func_8001E220(55, 0, 0);
+                Audio_StartUncachedEntry(55, 0, 0);
             }
             switch (obj->unk7) {
             case 0:
@@ -1048,7 +1048,7 @@ void func_80119BC4(Obj *obj) {
                     obj->unk7 = 0;
                     break;
                 }
-                func_8001E31C(55, 0);
+                Audio_InvalidateAndRestart(55, 0);
                 D_8009BCA7 = 1;
                 D_8009BCAA = 1;
                 D_8009BCA6 = 1;
@@ -1121,7 +1121,7 @@ void func_80119BC4(Obj *obj) {
             D_8009BCA6 = 1;
             obj->timer = 300;
             obj->unk7++;
-            func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
+            Audio_StartUncachedEntry(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
             break;
         case 4:
             D_8009BCA7 = 1;
@@ -1129,7 +1129,7 @@ void func_80119BC4(Obj *obj) {
             D_8009BCA6 = 1;
             obj->timer = 300;
             obj->unk7++;
-            func_8001E31C(*(s16 *)((u8 *)obj + 0xAC), 0);
+            Audio_InvalidateAndRestart(*(s16 *)((u8 *)obj + 0xAC), 0);
             break;
         case 2:
         case 5:

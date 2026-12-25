@@ -397,11 +397,11 @@ void func_801273C4(Obj *obj) {
 #endif
         pos = *(SPos *)&obj->x;
         if (D_8009C1A5 == 0xFF) {
-            obj->parent = func_800307AC(4, 9, &pos);
+            obj->parent = Text_CreateDefault(4, 9, &pos);
         } else if (D_8009C1A5) {
-            obj->parent = func_800307AC(4, 3, &pos);
+            obj->parent = Text_CreateDefault(4, 3, &pos);
         } else {
-            obj->parent = func_800307AC(4, 0, &pos);
+            obj->parent = Text_CreateDefault(4, 0, &pos);
         }
         obj->anim = D_80130424[obj->subtype].anims[2];
         Anim_Step(obj, 0);
@@ -456,7 +456,7 @@ void func_801275B4(Obj *obj) {
 #endif
     case 2:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(4, 1, &pos);
+        obj->parent = Text_CreateDefault(4, 1, &pos);
         obj->anim = D_80130424[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
@@ -466,7 +466,7 @@ void func_801275B4(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = D_80130424[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            func_8001E31C(0x70, 0);
+            Audio_InvalidateAndRestart(0x70, 0);
             obj->timer = 300;
             obj->substate2++;
         }
@@ -474,7 +474,7 @@ void func_801275B4(Obj *obj) {
     case 4:
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 2, &pos);
+            obj->parent = Text_CreateDefault(4, 2, &pos);
             obj->anim = D_80130424[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
@@ -485,7 +485,7 @@ void func_801275B4(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = D_80130424[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            func_8001E220(0x99, 0, 0);
+            Audio_StartUncachedEntry(0x99, 0, 0);
             obj->timer = 300;
             obj->substate2++;
         }
@@ -497,7 +497,7 @@ void func_801275B4(Obj *obj) {
         break;
     case 7:
         pos = *(SPos *)&obj->x;
-        obj->parent = func_800307AC(4, 3, &pos);
+        obj->parent = Text_CreateDefault(4, 3, &pos);
         obj->anim = D_80130424[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
@@ -546,7 +546,7 @@ void func_8012791C(Obj *obj) {
         }
         /* Only the integer x coordinate is initialized for this call. */
         pos.x = 0;
-        func_80041754(0x7E, 0, (s32)&pos);
+        Obj_SpawnVelMode0(0x7E, 0, (s32)&pos);
         g_GameState.unk7 = 1;
         g_GameState.eventLock = 1;
         g_GameState.unk6 = 0;
@@ -564,7 +564,7 @@ void func_8012791C(Obj *obj) {
     case 1:
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 4, &pos);
+            obj->parent = Text_CreateDefault(4, 4, &pos);
             obj->anim = D_80130424[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
@@ -574,7 +574,7 @@ void func_8012791C(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 5, &pos);
+            obj->parent = Text_CreateDefault(4, 5, &pos);
             obj->substate2++;
         }
         break;
@@ -597,7 +597,7 @@ void func_8012791C(Obj *obj) {
         if (g_Player.rot < 192) {
             g_Player.rot = 192;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 6, &pos);
+            obj->parent = Text_CreateDefault(4, 6, &pos);
             obj->anim = D_80130424[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
@@ -622,7 +622,7 @@ void func_8012791C(Obj *obj) {
             g_Player.rot = 256;
             obj->timer = 20;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 7, &pos);
+            obj->parent = Text_CreateDefault(4, 7, &pos);
             obj->anim = D_80130424[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
@@ -733,7 +733,7 @@ void func_8012791C(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 8, &pos);
+            obj->parent = Text_CreateDefault(4, 8, &pos);
             obj->anim = D_80130424[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
@@ -751,7 +751,7 @@ void func_8012791C(Obj *obj) {
     case 22:
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(4, 9, &pos);
+            obj->parent = Text_CreateDefault(4, 9, &pos);
             obj->anim = D_80130424[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
@@ -762,7 +762,7 @@ void func_8012791C(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = D_80130424[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            func_8001E220(0x77, 0, 0);
+            Audio_StartUncachedEntry(0x77, 0, 0);
             obj->timer = 200;
             obj->substate2++;
         }
@@ -989,7 +989,7 @@ void func_80128900(Obj *obj) {
             }
             Text_AllocObject(D_8009C35F + 50, 2);
             obj->dirFlags = obj->onFlaggedCell & 1;
-            obj->parent = func_800307AC(5, 1, &pos);
+            obj->parent = Text_CreateDefault(5, 1, &pos);
             obj->substate2++;
         }
         break;

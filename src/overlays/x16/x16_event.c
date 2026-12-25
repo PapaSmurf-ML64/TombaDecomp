@@ -29,14 +29,14 @@ void func_80116808(Obj *obj) {
         break;
     case 2:
         pos = *(SPos *)&g_Player.x;
-        g_Player.parent = func_800307AC(4, 0, &pos);
+        g_Player.parent = Text_CreateDefault(4, 0, &pos);
         obj->substate2++;
         break;
     case 3:
         if (g_Player.parent->state == 2) {
             g_Player.parent->state = 3;
             if (!D_8009C16E) {
-                func_8001E220(0x62, 0, 0);
+                Audio_StartUncachedEntry(0x62, 0, 0);
                 next = obj->substate2 + 1;
                 obj->unk8 = 200;
                 obj->substate2 = next;
@@ -80,7 +80,7 @@ void func_801169CC(Obj *obj) {
     case 1: {
         u8 next;
         g_GameState.unk6 = 1;
-        func_8001E31C(0x61, 0);
+        Audio_InvalidateAndRestart(0x61, 0);
         Inventory_Remove(0x3E, D_8009C44A);
         next = obj->substate2 + 1;
         obj->unk8 = 200;
@@ -244,7 +244,7 @@ void func_80116E90(Obj *obj) {
             obj->anim = D_80118064[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
             obj->dirFlags = obj->onFlaggedCell & 1;
-            obj->parent = func_800307AC(2, 12, &pos);
+            obj->parent = Text_CreateDefault(2, 12, &pos);
             obj->substate2 = 1;
         }
         break;
@@ -414,20 +414,20 @@ void func_8011744C(Obj *obj) {
             *(u16 *)((u8 *)obj + 0x2E) = facing;
             if (D_8009C114 != 0xFF) {
                 if (D_8009C497) {
-                    obj->parent = func_800307AC(2, 0x14, &pos);
+                    obj->parent = Text_CreateDefault(2, 0x14, &pos);
                 } else if (!D_8009C3DE) {
-                    obj->parent = func_800307AC(2, 0xD, &pos);
+                    obj->parent = Text_CreateDefault(2, 0xD, &pos);
                     D_8009C3DE = 1;
                 } else {
-                    obj->parent = func_800307AC(2, 0xE, &pos);
+                    obj->parent = Text_CreateDefault(2, 0xE, &pos);
                 }
                 obj->substate2 = 1;
             } else if (!D_8009C3DF) {
-                obj->parent = func_800307AC(2, 0xA, &pos);
+                obj->parent = Text_CreateDefault(2, 0xA, &pos);
                 D_8009C3DF = 1;
                 obj->substate2 = 1;
             } else {
-                obj->parent = func_800307AC(2, 0xB, &pos);
+                obj->parent = Text_CreateDefault(2, 0xB, &pos);
                 obj->substate2 = 3;
             }
         }
@@ -458,7 +458,7 @@ void func_8011744C(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x20) = 4;
             D_1F8001C6 = 0;
             if (!D_8009C155) {
-                func_8001E220(0x49, 1, 1);
+                Audio_StartUncachedEntry(0x49, 1, 1);
                 obj->timer = 200;
             }
             obj->substate2 = 2;
@@ -494,7 +494,7 @@ void func_801177A8(Obj *obj) {
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        obj->parent = func_800307AC(2, 0x11, &pos);
+        obj->parent = Text_CreateDefault(2, 0x11, &pos);
         {
             u16 index = obj->dirFlags + 2;
 
@@ -516,7 +516,7 @@ void func_801177A8(Obj *obj) {
             obj->parent->state = 3;
             obj->dirFlags ^= 1;
             pos = *(SPos *)&obj->x;
-            obj->parent = func_800307AC(2, 0x12, &pos);
+            obj->parent = Text_CreateDefault(2, 0x12, &pos);
             obj->anim = D_8011807C[obj->subtype].anims[5];
             Anim_Step(obj, 0);
             obj->timer = 120;
@@ -535,7 +535,7 @@ void func_801177A8(Obj *obj) {
             pos = *(SPos *)&obj->x;
             obj->anim = D_8011807C[obj->subtype].anims[2];
             Anim_Step(obj, 0);
-            obj->parent = func_800307AC(2, 0x13, &pos);
+            obj->parent = Text_CreateDefault(2, 0x13, &pos);
             obj->substate2++;
         }
         break;

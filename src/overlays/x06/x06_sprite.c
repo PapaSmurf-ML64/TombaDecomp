@@ -38,7 +38,7 @@ void func_80116A00(Obj *obj) {
         case 0:
             if (D_8009BCA2 && sp_CameraX >= 375) {
                 g_GameState.unk20 = 0;
-                func_8002059C(obj->unk30);
+                Sound_SendCommand1000(obj->unk30);
                 Sound_PlayGetChannel(254);
                 obj->timer = 30;
                 obj->substate++;
@@ -55,7 +55,7 @@ void func_80116A00(Obj *obj) {
             break;
         case 2:
             obj->substate++;
-            obj->parent = func_800307AC(2, 0, &obj->x);
+            obj->parent = Text_CreateDefault(2, 0, &obj->x);
             D_8009C336 = 1;
             obj->anim = D_8012235C[0];
             Anim_ReloadCountdown(obj);
@@ -69,7 +69,7 @@ void func_80116A00(Obj *obj) {
             }
             break;
         case 4:
-            func_8001E220(121, 0, 0);
+            Audio_StartUncachedEntry(121, 0, 0);
             obj->substate = 6;
             obj->timer = 350;
             break;
@@ -79,7 +79,7 @@ void func_80116A00(Obj *obj) {
             break;
         case 7:
             obj->substate++;
-            obj->parent = func_800307AC(2, 1, &obj->x);
+            obj->parent = Text_CreateDefault(2, 1, &obj->x);
             obj->anim = D_8012235C[0];
             Anim_ReloadCountdown(obj);
             break;
@@ -130,7 +130,7 @@ void func_80116A00(Obj *obj) {
                 func_80117654(4, 100, 120);
                 obj->state = 3;
             } else if (D_8009BCAA == 1) {
-                func_8002059C(obj->unk30);
+                Sound_SendCommand1000(obj->unk30);
                 Sound_PlayGetChannel(254);
                 obj->substate++;
             }
@@ -150,7 +150,7 @@ void func_80116A00(Obj *obj) {
         case 2:
             if (--obj->timer == -1) {
                 obj->substate++;
-                func_80030734(2, 11, 160, 110);
+                Text_CreateAtPos(2, 11, 160, 110);
                 obj->timer = 70;
             }
             break;
@@ -1590,7 +1590,7 @@ void func_80119BCC(Obj *obj) {
             {
                 GteMatrix *matrix = (GteMatrix *)obj->pad48;
 
-                func_80024AEC(matrix);
+                Gte_CopyBaseCameraMatrix(matrix);
                 angles.x = obj->unk84;
                 angles.y = obj->unk88;
                 angles.z = obj->rot;
@@ -1621,7 +1621,7 @@ void func_80119BCC(Obj *obj) {
                 register GteMatrix *rotation asm("a1");
 
                 work = &D_1F800000;
-                func_80024AEC(work);
+                Gte_CopyBaseCameraMatrix(work);
                 angles.x = obj->unk30 >> 16;
                 angles.y = obj->unk34 >> 16;
                 angles.z = obj->unk38 >> 16;
@@ -1647,7 +1647,7 @@ void func_80119BCC(Obj *obj) {
                 register GteMatrix *rotation asm("a1");
 
                 work = &D_1F800000;
-                func_80024AEC(work);
+                Gte_CopyBaseCameraMatrix(work);
                 rotation = &D_1F800000;
                 RotMatrixZ(parent->velX, rotation);
                 rotation = &D_1F800000;
@@ -1677,7 +1677,7 @@ void func_80119BCC(Obj *obj) {
                 register GteMatrix *rotation asm("a1");
 
                 work = &D_1F800000;
-                func_80024AEC(work);
+                Gte_CopyBaseCameraMatrix(work);
                 rotation = &D_1F800000;
                 RotMatrixZ(parent->velX, rotation);
                 angles.x = obj->unk30 >> 16;
@@ -1728,7 +1728,7 @@ void func_80119BCC(Obj *obj) {
             {
                 GteMatrix *matrix = (GteMatrix *)obj->pad48;
 
-                func_80024AEC(matrix);
+                Gte_CopyBaseCameraMatrix(matrix);
                 angles.x = obj->unk84;
                 angles.y = obj->unk88;
                 angles.z = obj->rot;
@@ -1777,7 +1777,7 @@ void func_80119BCC(Obj *obj) {
                 register GteMatrix *rotation asm("a1");
 
                 work = &D_1F800000;
-                func_80024AEC(work);
+                Gte_CopyBaseCameraMatrix(work);
                 angles.x = obj->unk30 >> 16;
                 angles.y = obj->unk34 >> 16;
                 angles.z = obj->unk38 >> 16;
@@ -1802,7 +1802,7 @@ void func_80119BCC(Obj *obj) {
                 register GteMatrix *rotation asm("a1");
 
                 work = &D_1F800000;
-                func_80024AEC(work);
+                Gte_CopyBaseCameraMatrix(work);
                 rotation = &D_1F800000;
                 RotMatrixZ(parent->velX, rotation);
                 rotation = &D_1F800000;
@@ -1831,7 +1831,7 @@ void func_80119BCC(Obj *obj) {
                 register GteMatrix *rotation asm("a1");
 
                 work = &D_1F800000;
-                func_80024AEC(work);
+                Gte_CopyBaseCameraMatrix(work);
                 rotation = &D_1F800000;
                 RotMatrixZ(parent->velX, rotation);
                 angles.x = obj->unk30 >> 16;
@@ -1950,7 +1950,7 @@ s32 func_8011A304(Obj *obj) {
         ((X06Model *)obj)->target = target + ((s32 *)header)[1];
         ((X06Model *)obj)->work = D_800E3188;
         ((X06Model *)obj)->current = D_800E3188;
-        func_80028638(((X06Model *)obj)->source, ((X06Model *)obj)->work);
+        Model_CopyVertexBlocks(((X06Model *)obj)->source, ((X06Model *)obj)->work);
         break;
     case 1:
         child = obj->child;
@@ -1996,7 +1996,7 @@ s32 func_8011A304(Obj *obj) {
             X06Model *m = (X06Model *)obj;
 
             m->amount = obj->animStartFrame;
-            func_80028638(m->source, m->work);
+            Model_CopyVertexBlocks(m->source, m->work);
             Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
@@ -2020,7 +2020,7 @@ s32 func_8011A304(Obj *obj) {
     ((X06Model *)obj)->target = target + ((s32 *)header)[1]; \
     ((X06Model *)obj)->work = D_800E3188; \
     ((X06Model *)obj)->current = D_800E3188; \
-    func_80028638(((X06Model *)obj)->source, ((X06Model *)obj)->work); \
+    Model_CopyVertexBlocks(((X06Model *)obj)->source, ((X06Model *)obj)->work); \
 }
 
 /* Blend to the next model in the sequence and adjust the camera offset. */
@@ -2062,7 +2062,7 @@ s32 func_8011A588(Obj *obj) {
             X06Model *m = (X06Model *)obj;
 
             m->amount = obj->animStartFrame;
-            func_80028638(m->source, m->work);
+            Model_CopyVertexBlocks(m->source, m->work);
             Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
@@ -2097,7 +2097,7 @@ s32 func_8011A588(Obj *obj) {
             X06Model *m = (X06Model *)obj;
 
             m->amount = obj->animStartFrame;
-            func_80028638(m->source, m->work);
+            Model_CopyVertexBlocks(m->source, m->work);
             Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
@@ -2132,7 +2132,7 @@ s32 func_8011A588(Obj *obj) {
             X06Model *m = (X06Model *)obj;
 
             m->amount = obj->animStartFrame;
-            func_80028638(m->source, m->work);
+            Model_CopyVertexBlocks(m->source, m->work);
             Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
@@ -2177,7 +2177,7 @@ s32 func_8011A8B0(Obj *obj) {
             X06Model *m = (X06Model *)obj;
 
             m->amount = obj->animStartFrame;
-            func_80028638(m->source, m->work);
+            Model_CopyVertexBlocks(m->source, m->work);
             Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
@@ -2202,7 +2202,7 @@ s32 func_8011A8B0(Obj *obj) {
             X06Model *m = (X06Model *)obj;
 
             m->amount = obj->animStartFrame;
-            func_80028638(m->source, m->work);
+            Model_CopyVertexBlocks(m->source, m->work);
             Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
@@ -2219,7 +2219,7 @@ s32 func_8011A8B0(Obj *obj) {
             X06Model *m = (X06Model *)obj;
 
             m->amount = obj->animStartFrame;
-            func_80028638(m->source, m->work);
+            Model_CopyVertexBlocks(m->source, m->work);
             Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
@@ -2233,7 +2233,7 @@ s32 func_8011A8B0(Obj *obj) {
             X06Model *m = (X06Model *)obj;
 
             m->amount = obj->animStartFrame;
-            func_80028638(m->source, m->work);
+            Model_CopyVertexBlocks(m->source, m->work);
             Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
@@ -2256,7 +2256,7 @@ s32 func_8011A8B0(Obj *obj) {
             X06Model *m = (X06Model *)obj;
 
             m->amount = obj->animStartFrame;
-            func_80028638(m->source, m->work);
+            Model_CopyVertexBlocks(m->source, m->work);
             Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
@@ -2310,7 +2310,7 @@ void func_8011ABF4(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }
@@ -2414,7 +2414,7 @@ void func_8011AFF0(u8 *context) {
     DrawEnvBuf env;
 
     GetDrawEnv(&env);
-    func_8004F24C((u16)env.tpage, 1);
+    Gfx_AddDrawMode((u16)env.tpage, 1);
     *(u32 *)(context + 0x18) = D_1F8002D4[0];
     func_8011B084(context, 16, 16);
     func_8011B7F0(context, 16, 26);
@@ -2633,7 +2633,7 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
             sp_NextPrim += sizeof(*sprite);
         }
     }
-    func_8004F24C(21, 1);
+    Gfx_AddDrawMode(21, 1);
 }
 
 /* Draw the threshold time label, separators and five digits. */
@@ -2839,7 +2839,7 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
             sp_NextPrim += sizeof(*sprite);
         }
     }
-    func_8004F24C(21, 1);
+    Gfx_AddDrawMode(21, 1);
 }
 
 extern u16 D_8011F5AC[];
@@ -2863,18 +2863,18 @@ void func_8011BF5C(u8 *context, s32 unused, s16 x, s16 y) {
     } else {
         icon = *D_801221C0;
     }
-    func_8004F3DC(context, x, y, icon);
-    func_8004F24C(7, 1);
+    Gfx_DrawTransSprtMultipart(context, x, y, icon);
+    Gfx_AddDrawMode(7, 1);
     rect.x = x - 64;
     rect.y = y - 4;
     rect.w = *(u16 *)((u8 *)task + 0xD0);
     rect.h = 8;
-    func_8004F510(&rect, 255, 255, 0);
+    Gfx_AddTileFront(&rect, 255, 255, 0);
     rect.x = x - 64;
     rect.y = y - 4;
     rect.w = 128;
     rect.h = 8;
-    func_8004F510(&rect, 32, 32, 32);
+    Gfx_AddTileFront(&rect, 32, 32, 32);
 }
 
 #ifdef VERSION_JP
@@ -2891,14 +2891,14 @@ void func_8011C0BC(u8 *context, s16 x, s16 y) {
 
     if (*count - 1 >= 10) {
         icon = *D_80012260[(*count - 1) / 10];
-        func_8004F2CC(context, x - 5, y, icon);
-        func_8004F2CC(context, x + 5, y, *D_80012260[(*count - 1) % 10]);
+        Gfx_DrawTransSprtFrame(context, x - 5, y, icon);
+        Gfx_DrawTransSprtFrame(context, x + 5, y, *D_80012260[(*count - 1) % 10]);
     } else {
         icon = *D_8001225C[*count];
-        func_8004F2CC(context, x, y, icon);
+        Gfx_DrawTransSprtFrame(context, x, y, icon);
     }
-    func_8004F2CC(context, x, y - 4, D_80012650);
-    func_8004F24C(21, 1);
+    Gfx_DrawTransSprtFrame(context, x, y - 4, D_80012650);
+    Gfx_AddDrawMode(21, 1);
 }
 
 typedef struct {
@@ -3505,13 +3505,13 @@ checked:
     }
 }
 
-extern void func_80055A44(Obj *obj);
-extern void func_8005548C(Obj *obj);
+extern void Contact_UpdateOverlappingQueued(Obj *obj);
+extern void Contact_DispatchPlayerQueue21C(Obj *obj);
 
 /* Run both player update routines. */
 void func_8011D858(void) {
     Obj *player = &g_Player;
 
-    func_80055A44(player);
-    func_8005548C(player);
+    Contact_UpdateOverlappingQueued(player);
+    Contact_DispatchPlayerQueue21C(player);
 }

@@ -28,7 +28,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             start = (D_1F800176 + 120) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + func_8002D964() + 120) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 120) / 80;
             end = start + 9;
         }
         break;
@@ -40,7 +40,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             start = (D_1F800176 + 100) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + func_8002D964() + 100) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 100) / 80;
             end = start + 10;
         }
         break;
@@ -52,7 +52,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             start = (D_1F800176 - 60) / 80;
             end = start + 15;
         } else {
-            start = (D_1F800176 + func_8002D9D4() - 220) / 80;
+            start = (D_1F800176 + Math_CameraAngleSin() - 220) / 80;
             end = start + 15;
         }
         break;
@@ -64,7 +64,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             start = (s16)*(u16 *)&D_1F800176 / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + func_8002D964()) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias()) / 80;
             end = start + 9;
         }
         break;
@@ -81,7 +81,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             start = (D_1F800176 - 1600) / 80;
             end = start + 12;
         } else {
-            start = (D_1F800176 + func_8002D964() - 1500) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() - 1500) / 80;
             end = start + 12;
         }
         break;
@@ -111,7 +111,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             start = (D_1F800176 + 120) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + func_8002D964() - 40) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() - 40) / 80;
             end = start + 12;
         }
         break;
@@ -123,7 +123,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             start = (D_1F800176 + 100) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + func_8002D964() + 100) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 100) / 80;
             end = start + 10;
         }
         break;
@@ -151,7 +151,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             }
         } else {
             /* Keep the adjusted offset separate and reuse the camera address across calls. */
-            s32 delta = func_8002D964() - 280;
+            s32 delta = Math_CameraAngleBias() - 280;
             register s16 *x asm("s5") = &D_1F800176;
 
             start = (*x + delta) / 80;
@@ -162,7 +162,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             if (end > 32) {
                 end = 32;
             }
-            lo = (*x + func_8002D964() - 160) / 80 + 33;
+            lo = (*x + Math_CameraAngleBias() - 160) / 80 + 33;
             hi = lo + 14;
             if (lo < 33) {
                 lo = 33;
@@ -199,7 +199,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             start = (s16)*(u16 *)&D_1F800176 / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + func_8002D964()) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias()) / 80;
             end = start + 9;
         }
         break;
@@ -216,7 +216,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
             start = (D_1F800176 - 1590) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + func_8002D964() - 1630) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() - 1630) / 80;
             end = start + 10;
         }
         break;

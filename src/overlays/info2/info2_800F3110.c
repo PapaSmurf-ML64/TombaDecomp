@@ -94,11 +94,11 @@ s16 func_800F3110(Obj *obj) {
     *(s16 *)((u8 *)obj + 0xAC) = 0;
     switch (obj->unkBA) {
     case 0:
-        obj->parent = func_800307AC(2, 10, &pos);
+        obj->parent = Text_CreateDefault(2, 10, &pos);
         count++;
         break;
     case 1:
-        obj->parent = func_800307AC(2, 7, &pos);
+        obj->parent = Text_CreateDefault(2, 7, &pos);
         count++;
         break;
     case 2:
@@ -113,20 +113,20 @@ s16 func_800F3110(Obj *obj) {
             } while (0);
             if (flag != 0) {
                 if (flag == 0xFF) {
-                    obj->parent = func_800307AC(2, 0xA, &pos2);
+                    obj->parent = Text_CreateDefault(2, 0xA, &pos2);
                 } else if (D_8009C16E != 0) {
                     if (D_8009C16F == 0) {
-                        obj->parent = func_800307AC(2, 6, &pos2);
+                        obj->parent = Text_CreateDefault(2, 6, &pos2);
                         obj->substate2 = 2;
                         *(s16 *)((u8 *)obj + 0xAC) = 0x63;
                     } else {
-                        obj->parent = func_800307AC(2, 9, &pos2);
+                        obj->parent = Text_CreateDefault(2, 9, &pos2);
                     }
                 } else {
-                    obj->parent = func_800307AC(2, 5, &pos2);
+                    obj->parent = Text_CreateDefault(2, 5, &pos2);
                 }
             } else {
-                obj->parent = func_800307AC(2, 5, &pos2);
+                obj->parent = Text_CreateDefault(2, 5, &pos2);
             }
         }
         count = 1;
@@ -137,77 +137,77 @@ s16 func_800F3110(Obj *obj) {
     case 4:
         break;
     case 5:
-        obj->parent = func_800307AC(5, 0, &pos);
+        obj->parent = Text_CreateDefault(5, 0, &pos);
         count++;
         break;
     case 6:
-        obj->parent = func_800307AC(5, D_8009C30D == 2 ? 0xF : 1, &pos);
+        obj->parent = Text_CreateDefault(5, D_8009C30D == 2 ? 0xF : 1, &pos);
         count++;
         break;
     case 7:
         switch (D_8009C30D) {
         case 0:
-            obj->parent = func_800307AC(5, 2, &pos);
+            obj->parent = Text_CreateDefault(5, 2, &pos);
             break;
         case 1:
-            obj->parent = func_800307AC(5, 11, &pos);
+            obj->parent = Text_CreateDefault(5, 11, &pos);
             break;
         case 2:
-            obj->parent = func_800307AC(5, 16, &pos);
+            obj->parent = Text_CreateDefault(5, 16, &pos);
             break;
         }
         count++;
         break;
     case 8:
-        obj->parent = func_800307AC(5, 3, &pos);
+        obj->parent = Text_CreateDefault(5, 3, &pos);
         count++;
         break;
     case 9:
         switch (D_8009C30D) {
         case 0:
-            obj->parent = func_800307AC(5, 4, &pos);
+            obj->parent = Text_CreateDefault(5, 4, &pos);
             break;
         case 1:
-            obj->parent = func_800307AC(5, 12, &pos);
+            obj->parent = Text_CreateDefault(5, 12, &pos);
             break;
         case 2:
-            obj->parent = func_800307AC(5, 17, &pos);
+            obj->parent = Text_CreateDefault(5, 17, &pos);
             break;
         }
         count++;
         break;
     case 10:
-        obj->parent = func_800307AC(5, 5, &pos);
+        obj->parent = Text_CreateDefault(5, 5, &pos);
         count++;
         break;
     case 11:
-        obj->parent = func_800307AC(5, 6, &pos);
+        obj->parent = Text_CreateDefault(5, 6, &pos);
         count++;
         break;
     case 12:
-        obj->parent = func_800307AC(5, D_8009C30D == 2 ? 0x12 : 7, &pos);
+        obj->parent = Text_CreateDefault(5, D_8009C30D == 2 ? 0x12 : 7, &pos);
         count++;
         break;
     case 13:
         switch (D_8009C30D) {
         case 0:
-            obj->parent = func_800307AC(5, 8, &pos);
+            obj->parent = Text_CreateDefault(5, 8, &pos);
             break;
         case 1:
-            obj->parent = func_800307AC(5, 13, &pos);
+            obj->parent = Text_CreateDefault(5, 13, &pos);
             break;
         case 2:
-            obj->parent = func_800307AC(5, 19, &pos);
+            obj->parent = Text_CreateDefault(5, 19, &pos);
             break;
         }
         count++;
         break;
     case 14:
-        obj->parent = func_800307AC(5, 9, &pos);
+        obj->parent = Text_CreateDefault(5, 9, &pos);
         count++;
         break;
     case 15:
-        obj->parent = func_800307AC(5, D_8009C30D != 0 ? 0xE : 0xA, &pos);
+        obj->parent = Text_CreateDefault(5, D_8009C30D != 0 ? 0xE : 0xA, &pos);
         count++;
         break;
     }
@@ -478,7 +478,7 @@ void func_800F3D3C(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (g_EventFlags[*(s16 *)((u8 *)obj + 0xAC)] == 0) {
-                func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
+                Audio_StartUncachedEntry(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
                 obj->timer = 200;
             } else {
                 obj->timer = 2;

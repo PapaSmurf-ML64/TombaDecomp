@@ -28,7 +28,7 @@ void func_801350F4(Obj *obj) {
         } else {
             Anim_Tick(obj);
         }
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         obj->unk88 = (obj->unk88 + 1) & 0xFF;
         obj->y.w -= (D_8007DB88[obj->unk88] * obj->velY) >> 4;
         if (obj->unk88 > 32) {
@@ -40,7 +40,7 @@ void func_801350F4(Obj *obj) {
     case 2:
     case 5:
         Anim_Tick(obj);
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         if (D_1F8001F8 & 1) {
             obj->unk88--;
         } else {
@@ -53,7 +53,7 @@ void func_801350F4(Obj *obj) {
     case 3:
     case 6:
         Anim_Tick(obj);
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         obj->unk88 = (obj->unk88 + 1) & 0xFF;
         obj->y.w -= (D_8007DB88[obj->unk88] * obj->velY) >> 4;
         if (obj->unk88 >= 128) {

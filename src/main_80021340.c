@@ -88,7 +88,7 @@ s32 CdRead(s32, void *, s32);
 s32 CdReadSync(s32, void *);
 #ifdef VERSION_JP
 s32 CdGetSector(void *, s32);
-void func_8001FD7C(u8 status, u8 *result);
+void Loader_CdReadyCallbackJp(u8 status, u8 *result);
 #endif
 void SsVabClose(s16);
 u32 SpuSetTransferStartAddr(u32);
@@ -171,7 +171,7 @@ void Loader_Thread(void) {
                     D_1F800290 = (void *)D_1F800288->b;
                     break;
                 }
-                CdReadyCallback(func_8001FD7C);
+                CdReadyCallback(Loader_CdReadyCallbackJp);
                 if (CdControlF(6, 0)) {
                     LOADER_STATE++;
                 }
@@ -437,7 +437,7 @@ void Loader_Thread(void) {
 
 #ifdef VERSION_JP
 /* JP CD ready callback: read one sector into D_1F800290 and pause on completion or error. */
-void func_8001FD7C(u8 status, u8 *result) {
+void Loader_CdReadyCallbackJp(u8 status, u8 *result) {
     if (status == 1) {
         CdGetSector(D_1F800290, 0x200);
         D_1F800294 = D_1F800294 - 1;
@@ -454,7 +454,7 @@ void func_8001FD7C(u8 status, u8 *result) {
 #endif
 
 /* Stub returning 0. */
-s32 func_80021B7C(void) {
+s32 Loader_NopStub(void) {
 #ifdef VERSION_JP
     D_1F8002A0 = 0;
     D_1F80029C = 0;
@@ -469,7 +469,7 @@ void Loader_RingAppend(s32 x, s32 y) { s32 i = D_1F80029C; D_8009E748[i].a = y; 
 extern u16 D_801FD8E0;
 
 /* JP synchronous CD file read with optional VRAM LoadImage upload. */
-s32 func_8001FE6C(void *dest, Resource *desc) {
+s32 Loader_ReadCdSyncJp(void *dest, Resource *desc) {
     TileRect rect;
 
     if (D_801FD8E0 != 0) {
@@ -538,7 +538,7 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
 {
 #ifdef VERSION_JP
     if (c == 0) {
-        func_80021180(1);
+        Sound_KeyOffSfxVoices(1);
     } else {
         Loader_PublishEntries((s32)D_80079150[a]);
         D_1F8002A4[0] = D_1F800298;
@@ -552,7 +552,7 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
 #else
     s32 *t;
     if (c == 0) {
-        func_80021180(1);
+        Sound_KeyOffSfxVoices(1);
     } else {
         t = D_80079150[a];
         Loader_PublishEntries(*t);

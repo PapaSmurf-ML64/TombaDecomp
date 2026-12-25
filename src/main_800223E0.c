@@ -80,7 +80,7 @@ void Pad_Read(void) {
 }
 
 /* Set actor unk2E according to the integer X threshold. */
-void func_80022474(Obj *a)
+void Obj_SetFacingByX(Obj *a)
 {
     Obj *b = a;
     if (((s16 *)a->xRef)[1] > sp_CameraX) {
@@ -91,10 +91,10 @@ void func_80022474(Obj *a)
 }
 
 /* Return whether the actor’s integer X exceeds sp_CameraX. */
-s32 func_800224B0(Obj *a) { return ((s16 *)a->xRef)[1] > sp_CameraX; }
+s32 Obj_IsRightOfCamera(Obj *a) { return ((s16 *)a->xRef)[1] > sp_CameraX; }
 
 /* Play sound x if p[1] is set. */
-void func_800224CC(u8 *p, s32 x) { if (p[1]) Sound_PlayGetChannel(x); }
+void Obj_PlaySoundIfVisible(u8 *p, s32 x) { if (p[1]) Sound_PlayGetChannel(x); }
 
 /* Spawn a type-3 effect actor with kind a and position (b,c,d). */
 void Effect_Spawn(u8 a, s16 b, s16 c, s16 d)
@@ -124,13 +124,13 @@ void Obj_MoveByTable(Obj *a, u16 i)
 }
 
 /* Move actor Y by velocity table entry i. */
-void func_800225F0(Obj *a, u16 i) { Pair16 *p = (Pair16 *)a->unk28 + i; a->y.w += p->unk2 << 8; }
+void Obj_MoveYByTable(Obj *a, u16 i) { Pair16 *p = (Pair16 *)a->unk28 + i; a->y.w += p->unk2 << 8; }
 
 /* Move actor X by velocity table entry i. */
-void func_80022618(Obj *a, u16 i) { Pair16 *p = (Pair16 *)a->unk28 + i; a->xRef->w += p->unk0 << 8; }
+void Obj_MoveXByTable(Obj *a, u16 i) { Pair16 *p = (Pair16 *)a->unk28 + i; a->xRef->w += p->unk0 << 8; }
 
 /* Move actor X and Y by velocity table entry unk2E. */
-void func_80022644(Obj *a)
+void Obj_MoveByFacingTable(Obj *a)
 {
     Pair16 *p = (Pair16 *)a->unk28 + a->dirFlags;
     Fix32 *x = a->xRef;
@@ -140,13 +140,13 @@ void func_80022644(Obj *a)
 }
 
 /* Move actor X by velocity table entry unk2E. */
-void func_80022684(Obj *a) { Pair16 *p = (Pair16 *)a->unk28 + a->dirFlags; a->xRef->w += p->unk0 << 8; }
+void Obj_MoveXByFacingTable(Obj *a) { Pair16 *p = (Pair16 *)a->unk28 + a->dirFlags; a->xRef->w += p->unk0 << 8; }
 
 /* Move actor Y by velocity table entry unk2E. */
-void func_800226B0(Obj *a) { Pair16 *p = (Pair16 *)a->unk28 + a->dirFlags; a->y.w += p->unk2 << 8; }
+void Obj_MoveYByFacingTable(Obj *a) { Pair16 *p = (Pair16 *)a->unk28 + a->dirFlags; a->y.w += p->unk2 << 8; }
 
 /* Move actor X and Y by entry unk2E of velocity table p. */
-void func_800226D8(Obj *a, Pair16 *p)
+void Obj_MoveByCustomTable(Obj *a, Pair16 *p)
 {
     Fix32 *x = a->xRef;
     s32 v;
@@ -156,13 +156,13 @@ void func_800226D8(Obj *a, Pair16 *p)
 }
 
 /* Move actor X by entry unk2E of table p. */
-void func_80022714(Obj *a, Pair16 *p) { p += a->dirFlags; a->xRef->w += p->unk0 << 8; }
+void Obj_MoveXByCustomTable(Obj *a, Pair16 *p) { p += a->dirFlags; a->xRef->w += p->unk0 << 8; }
 
 /* Set actor velocity (0x80/0x82) from angle/speed (sin/cos tables). */
 void Obj_SetVelocityFromAngle(Obj *a, s16 x, s16 y)
 {
-    s16 u = func_800229CC(x, y);
-    s16 v = func_8002299C(x, y);
+    s16 u = Math_CosScale2(x, y);
+    s16 v = Math_SinTableScale(x, y);
     a->velX = u;
     a->velY = v;
 }
@@ -170,8 +170,8 @@ void Obj_SetVelocityFromAngle(Obj *a, s16 x, s16 y)
 /* Set actor velocity (0x80/0x82) from angle/speed. */
 void Obj_SetVelocityFromAngle2(Obj *a, s32 x, s32 y)
 {
-    s16 u = func_8002296C(x, y);
-    s16 v = func_8002293C(x, y);
+    s16 u = Math_CosScale(x, y);
+    s16 v = Math_SinScale(x, y);
     a->velX = u;
     a->velY = v;
 }
@@ -179,8 +179,8 @@ void Obj_SetVelocityFromAngle2(Obj *a, s32 x, s32 y)
 /* Set actor velocity (0x7C/0x7E) from angle/speed. */
 void Obj_SetVelocity2FromAngle(Obj *a, s16 x, s16 y)
 {
-    s16 u = func_8002296C(x, y);
-    s16 v = func_8002293C(x, y);
+    s16 u = Math_CosScale(x, y);
+    s16 v = Math_SinScale(x, y);
     a->velX2 = u;
     a->velY2 = v;
 }
@@ -189,37 +189,37 @@ void Obj_SetVelocity2FromAngle(Obj *a, s16 x, s16 y)
 void Obj_ApplyVelocity(Obj *a) { a->xRef->w += a->velX << 8; a->y.w += a->velY << 8; }
 
 /* Apply X velocity 0x80. */
-void func_800228A4(Obj *a) { a->xRef->w += a->velX << 8; }
+void Obj_ApplyVelX(Obj *a) { a->xRef->w += a->velX << 8; }
 
 /* Apply Y velocity 0x82. */
-void func_800228C0(Obj *a) { a->y.w += a->velY << 8; }
+void Obj_ApplyVelY(Obj *a) { a->y.w += a->velY << 8; }
 
 /* Apply velocity (0x7C, 0x7E) to actor position. */
 void Obj_ApplyVelocity2(Obj *a) { a->xRef->w += a->velX2 << 8; a->y.w += a->velY2 << 8; }
 
 /* Apply X velocity 0x7C. */
-void func_80022908(Obj *a) { a->xRef->w += a->velX2 << 8; }
+void Obj_ApplyVelX2(Obj *a) { a->xRef->w += a->velX2 << 8; }
 
 /* Apply Y velocity 0x7E. */
-void func_80022924(Obj *a) { a->y.w += a->velY2 << 8; }
+void Obj_ApplyVelY2(Obj *a) { a->y.w += a->velY2 << 8; }
 
 /* (sin-ish table[a] * b) >> 12. */
-s16 func_8002293C(s16 a, s16 b) { return (D_8007D788[a] * b * 16) >> 16; }
+s16 Math_SinScale(s16 a, s16 b) { return (D_8007D788[a] * b * 16) >> 16; }
 
 /* (table D_8007DB88[a] * b) >> 12. */
-s16 func_8002296C(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
+s16 Math_CosScale(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
 /* (table g_SinTable[a] * b) >> 12. */
-s16 func_8002299C(s16 a, s16 b) { return (g_SinTable[a] * b * 16) >> 16; }
+s16 Math_SinTableScale(s16 a, s16 b) { return (g_SinTable[a] * b * 16) >> 16; }
 
 /* (table D_8007DB88[a] * b) >> 12. */
-s16 func_800229CC(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
+s16 Math_CosScale2(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
 /* Reload the animation countdown from the current frame. */
 void Anim_ReloadCountdown(Obj *a) { a->unk2C = ((Frame8 *)a->anim)->unk6 & 0x3FFF; }
 
 /* Reload the animation countdown from unk20. */
-void func_80022A18(Obj *a) { a->unk2C = a->timer; }
+void Anim_ReloadTimer(Obj *a) { a->unk2C = a->timer; }
 
 /* Step the animation pointer by n entries and reload the countdown. */
 void Anim_Step(Obj *a, s16 n) { a->unk2C = ((Frame8 *)a->anim)[n].unk6 & 0x3FFF; a->anim = (Frame8 *)a->anim + n; }
@@ -254,7 +254,7 @@ s32 Anim_Tick(Obj *obj) {
 }
 
 /* Step the animation using the object's fixed frame duration. */
-s32 func_80022B34(Obj *obj) {
+s32 Anim_TickFixedDuration(Obj *obj) {
     Frame8 *frame;
 
     if (--obj->unk2C == 0) {

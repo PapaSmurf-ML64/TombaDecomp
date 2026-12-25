@@ -18,7 +18,7 @@ void func_80119B90(Obj *obj) {
         obj->substate++;
         /* fall through */
     case 1:
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         obj->y.w -= obj->velY * 256;
         obj->scale += 32;
         if (--obj->timer == -1) {
@@ -32,7 +32,7 @@ void func_80119B90(Obj *obj) {
         obj->timer = 64;
         /* fall through */
     case 3:
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         obj->y.w -= obj->velY * 256;
         speed = obj->velY;
         if (speed > 0x4000) {
@@ -51,7 +51,7 @@ void func_80119B90(Obj *obj) {
         obj->timer = 160;
         /* fall through */
     case 5:
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         obj->y.w -= 0x4000;
         obj->scale += 32;
         if (--obj->timer == -1) {
@@ -190,7 +190,7 @@ void func_8011A074(Obj *obj) {
             }
         }
         if (Obj_DispatchIfVisible(obj)) {
-            func_80022B34(obj);
+            Anim_TickFixedDuration(obj);
         }
         break;
     case 2:
@@ -593,9 +593,9 @@ void func_8011AB14(Obj *obj) {
                 contact = func_8011A2F8(obj);
                 if (contact == 1 && D_1F800172 == 900) {
                     if (D_8009C442) {
-                        func_8001E31C(51, 0);
+                        Audio_InvalidateAndRestart(51, 0);
                     } else {
-                        func_8001E220(51, 0, 0);
+                        Audio_StartUncachedEntry(51, 0, 0);
                         obj->substate2 = 0;
                     }
                 } else if (contact == 2) {
@@ -627,9 +627,9 @@ void func_8011AB14(Obj *obj) {
                 contact = func_8011A568(obj);
                 if (contact == 1 && *z == 810) {
                     if (D_800A5443 == 1) {
-                        func_8001E31C(41, 0);
+                        Audio_InvalidateAndRestart(41, 0);
                     } else {
-                        func_8001E220(41, 0, 0);
+                        Audio_StartUncachedEntry(41, 0, 0);
                         obj->substate2 = 0;
                     }
                 } else if (contact == 2) {
@@ -642,9 +642,9 @@ void func_8011AB14(Obj *obj) {
                 contact = func_8011A568(obj);
                 if (contact == 1 && D_1F800172 == 1350) {
                     if (D_800A5443 == 2) {
-                        func_8001E31C(42, 0);
+                        Audio_InvalidateAndRestart(42, 0);
                     } else {
-                        func_8001E220(42, 0, 0);
+                        Audio_StartUncachedEntry(42, 0, 0);
                         obj->substate2 = 0;
                     }
                 } else if (contact == 2) {
@@ -657,9 +657,9 @@ void func_8011AB14(Obj *obj) {
                 contact = func_8011A568(obj);
                 if (contact == 1 && D_1F800172 == 450) {
                     if (D_8009C441) {
-                        func_8001E31C(55, 0);
+                        Audio_InvalidateAndRestart(55, 0);
                     } else {
-                        func_8001E220(55, 0, 0);
+                        Audio_StartUncachedEntry(55, 0, 0);
                         obj->substate2 = 0;
                     }
                 } else if (contact == 2) {
@@ -896,7 +896,7 @@ void func_8011AB14(Obj *obj) {
             D_8009BCA6 = 1;
             obj->timer = 300;
             obj->unk7++;
-            func_8001E220(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
+            Audio_StartUncachedEntry(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
             break;
         case 3:
             D_8009BCA7 = 0;
@@ -910,7 +910,7 @@ void func_8011AB14(Obj *obj) {
             D_8009BCA6 = 1;
             obj->timer = 300;
             obj->unk7++;
-            func_8001E31C(*(s16 *)((u8 *)obj + 0xAC), 0);
+            Audio_InvalidateAndRestart(*(s16 *)((u8 *)obj + 0xAC), 0);
             break;
         case 2:
         case 5:
@@ -1094,7 +1094,7 @@ void func_8011B508(Obj *obj) {
                     obj->y.w = *(s16 *)((u32)D_8012FF7C + obj->dirFlags * 4 + 2) * 65536;
                     obj->substate2++;
                     obj->scriptControl = 1;
-                    func_8002059C(obj->unkA7);
+                    Sound_SendCommand1000(obj->unkA7);
                     Sound_PlayGetChannel(0x84);
                 }
                 Obj_ApplyVelocity(obj);
@@ -1117,7 +1117,7 @@ void func_8011B508(Obj *obj) {
                     obj->y.h.i = *(s16 *)((u32)D_8012FF7C + obj->dirFlags * 4 + 2);
                     obj->substate2++;
                     obj->scriptControl = 1;
-                    func_8002059C(obj->unkA7);
+                    Sound_SendCommand1000(obj->unkA7);
                     Sound_PlayGetChannel(0x84);
                 }
                 Obj_ApplyVelocity(obj);
@@ -1704,7 +1704,7 @@ void func_8011C894(Obj *obj) {
                 }
                 break;
             case 1:
-                func_8004FB54((s16)obj->dirFlags);
+                Gfx_DrawScreenFade((s16)obj->dirFlags);
                 obj->dirFlags = (obj->dirFlags - 16) & 255;
                 if (!obj->dirFlags) {
                     Sound_PlayGetChannel(0x82);
@@ -1749,7 +1749,7 @@ void func_8011C894(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }
@@ -1918,7 +1918,7 @@ void func_8011CF50(Obj *obj) {
         if (obj->velX2 <= 0) {
             obj->substate2 = 9;
             func_800EDDDC(obj, 25, 2);
-            if (func_800431CC(obj, obj->animIndex, obj->animStartFrame) && (obj->pad9F[1] >> 4) == 4) {
+            if (Coll_ProbeGroundThreePoints(obj, obj->animIndex, obj->animStartFrame) && (obj->pad9F[1] >> 4) == 4) {
                 obj->velX2 = 90;
                 obj->velY2 = 90;
                 obj->substate2 = 1;
@@ -1948,7 +1948,7 @@ void func_8011CF50(Obj *obj) {
 }
 
 extern u32 *D_8013A44C;
-s16 func_80044620(u8 *, s16, s16);
+s16 Coll_ProbeSideB(u8 *, s16, s16);
 
 /* Spin and accelerate a dropped object until ground contact. */
 void func_8011D1A4(Obj *obj) {
@@ -1984,7 +1984,7 @@ void func_8011D1A4(Obj *obj) {
         }
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 32;
-        if (func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
+        if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
             obj->state = 2;
             obj->substate = 0;
         }
@@ -2261,7 +2261,7 @@ void func_8011D844(Obj *obj) {
         obj->unk22 += 16;
         break;
     case 2:
-        func_8001E31C(0x77, 0);
+        Audio_InvalidateAndRestart(0x77, 0);
         Text_AllocObject(50, 2);
         D_8009C101 = 9;
         D_8009C104[1] = 60;

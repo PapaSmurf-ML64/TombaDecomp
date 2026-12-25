@@ -3,7 +3,7 @@
 
 extern s16 D_800B0778;
 extern u8 D_1F8001BA;
-void func_8001D610(s32);
+void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
 /* Per-type sprite setup table (12-byte entries). */
@@ -21,13 +21,13 @@ extern s32 D_1F8002CC;
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
-void func_800316EC(u8 *, s16);
+void Text_AppendGlyphCommand(u8 *, s16);
 extern s32 D_80012368[];
 
 extern void (*D_8007C848[])(u8 *);
 
 /* Follow the parent at an eight-pixel offset selected by its direction. */
-void func_8002EBC4(u8 *o) {
+void Obj_FollowParentOffset(u8 *o) {
     Obj *obj = (Obj *)o;
     Obj *parent;
 
@@ -69,8 +69,8 @@ void func_8002EBC4(u8 *o) {
             obj->rot = 0xE0;
             break;
         }
-        obj->x.h.i = parent->x.h.i + func_8002296C(obj->unk88, 8);
-        obj->y.h.i = parent->y.h.i + func_8002293C(obj->unk88, 8);
+        obj->x.h.i = parent->x.h.i + Math_CosScale(obj->unk88, 8);
+        obj->y.h.i = parent->y.h.i + Math_SinScale(obj->unk88, 8);
         obj->z.h.i = parent->z.h.i;
         if (Anim_Tick(obj)) {
             obj->state = 2;
@@ -84,7 +84,7 @@ extern s8 D_80012014[];
 extern u8 D_80011F0D[][4];
 
 /* Follow the player and select the variant-1 sprite's frame and rotation. */
-void func_8002ED1C(u8 *o) {
+void Obj_FollowPlayerVariant1(u8 *o) {
     Obj *obj = (Obj *)o;
 
     obj->inView = g_Player.inView;
@@ -122,8 +122,8 @@ void func_8002ED1C(u8 *o) {
     }
 }
 
-/* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run Obj_DispatchIfVisible then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. */
-void func_8002EF20(u8 *o) {
+/* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. */
+void Obj_UpdateTwoVariantSprite(u8 *o) {
     switch (o[4]) {
     case 0:
         switch (o[3]) {
@@ -147,10 +147,10 @@ void func_8002EF20(u8 *o) {
         Obj_DispatchIfVisible(o);
         switch (o[3]) {
         case 0:
-            func_8002EBC4(o);
+            Obj_FollowParentOffset(o);
             break;
         case 1:
-            func_8002ED1C(o);
+            Obj_FollowPlayerVariant1(o);
             break;
         }
         break;
@@ -164,7 +164,7 @@ void func_8002EF20(u8 *o) {
 }
 
 /* Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. */
-void func_8002F05C(Obj *src, s32 x, s32 y, s32 z) {
+void Obj_SpawnType12Child(Obj *src, s32 x, s32 y, s32 z) {
     Obj *o = (Obj *)Actor_AllocType3();
     if (o != NULL) {
         s16 t;
@@ -196,7 +196,7 @@ void func_8002F05C(Obj *src, s32 x, s32 y, s32 z) {
 }
 
 /* If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). */
-void func_8002F138(void) {
+void Player_SpawnShadowEffect(void) {
     Obj *o;
     if (D_8009C260 != 0) {
         o = (Obj *)Actor_AllocType3();
@@ -226,7 +226,7 @@ void func_8002F138(void) {
 extern u8 D_80014CB4[];
 
 /* Track the player's position and choose the sprite height. */
-void func_8002F220(Obj *obj) {
+void Obj_TrackPlayerHeight(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (obj->substate == 0) {
@@ -285,7 +285,7 @@ void func_8002F220(Obj *obj) {
 
 #define HI16(p) (((s16 *)&(p))[1])
 /* Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. */
-void func_8002F404(Obj *o) {
+void Obj_UpdateFrontSprite(Obj *o) {
     switch (o->state) {
     case 0:
         if (o->substate == 0) {
@@ -330,7 +330,7 @@ void func_8002F404(Obj *o) {
 }
 
 /* Start the sprite near the player and oscillate it as it rises. */
-void func_8002F56C(Obj *obj) {
+void Obj_UpdateRisingOscSprite(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (!obj->substate) {
@@ -388,7 +388,7 @@ void func_8002F56C(Obj *obj) {
                 /* fall through */
             case 1:
                 obj->unk84 = (obj->unk84 + obj->unk88) & 0xFF;
-                obj->xRef->h.i = func_8002296C(obj->unk84, obj->velX2);
+                obj->xRef->h.i = Math_CosScale(obj->unk84, obj->velX2);
                 obj->y.w -= 0x10000;
                 if (--obj->timer == 0) {
                     obj->state = 2;
@@ -407,12 +407,12 @@ void func_8002F56C(Obj *obj) {
 }
 
 /* Call the handler in D_8007C848 selected by state byte [3]. */
-void func_8002F7C8(u8 *obj) {
+void Obj_DispatchSubtype7C848(u8 *obj) {
     D_8007C848[obj[3]](obj);
 }
 
 /* Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. */
-void func_8002F804(Obj *src, s16 mode, s32 param) {
+void Obj_SpawnType13Child(Obj *src, s16 mode, s32 param) {
     Obj *o = (Obj *)Actor_AllocType3();
     if (o != NULL) {
         o->active = 1;
@@ -751,7 +751,7 @@ void Text_ProcessCommands(Obj *obj) {
                 if (D_1F8001BA == 0 && (sp_PadPressed & 0x4000)) {
 #endif
                     Sound_Play(10, 10);
-                    func_8001D610(4);
+                    Task_SaveSubstatesAndTransition(4);
                     t->text.delay = 0;
                     t->obj.timer = 2;
                     ImageSlot_ReleaseList(t->text.list);
@@ -774,7 +774,7 @@ void Text_ProcessCommands(Obj *obj) {
             break;
         }
         if (t->obj.dirFlags != 0) {
-            func_80024AEC(m20);
+            Gte_CopyBaseCameraMatrix(m20);
             v40->x = t->obj.unk30;
             v40->y = t->obj.unk34;
             v40->z = t->obj.unk38;
@@ -874,7 +874,7 @@ void Text_ProcessCommands(Obj *obj) {
 #undef TEXT_RESET_PLAYER
 
 /* Build the position list and return the text object allocated by Text_Create. */
-void *func_80030734(s32 a0, s32 a1, s16 a2, s16 a3) {
+void *Text_CreateAtPos(s32 a0, s32 a1, s16 a2, s16 a3) {
     s16 buf[6];
     buf[1] = a2;
     buf[3] = a3;
@@ -882,8 +882,8 @@ void *func_80030734(s32 a0, s32 a1, s16 a2, s16 a3) {
     return Text_Create(a0, a1, buf, 0, -1);
 }
 
-/* Like func_80030734 but with a caller-supplied last argument. */
-void func_8003076C(s32 a0, s32 a1, s16 a2, s16 a3, s16 a4) {
+/* Like Text_CreateAtPos but with a caller-supplied last argument. */
+void Text_CreateAtPosWithArg(s32 a0, s32 a1, s16 a2, s16 a3, s16 a4) {
     s16 buf[6];
     buf[1] = a2;
     buf[3] = a3;
@@ -892,12 +892,12 @@ void func_8003076C(s32 a0, s32 a1, s16 a2, s16 a3, s16 a4) {
 }
 
 /* Wrapper: return Text_Create(a0, a1, a2, 1, -1). */
-void *func_800307AC(s32 a0, s32 a1, void *a2) {
+void *Text_CreateDefault(s32 a0, s32 a1, void *a2) {
     return Text_Create(a0, a1, a2, 1, -1);
 }
 
 /* Wrapper: return Text_Create(a0, a1, a2, 1, a3). */
-void *func_800307D4(s32 a0, s32 a1, void *a2, s16 a3) {
+void *Text_CreateWithArg(s32 a0, s32 a1, void *a2, s16 a3) {
     return Text_Create(a0, a1, a2, 1, a3);
 }
 

@@ -21,7 +21,7 @@ void func_8011ED30(Obj *obj) {
         g_Player.xRef->h.i = obj->xRef->h.i;
         child = obj->parent;
         child->xRef->h.i = g_Player.xRef->h.i - 6;
-        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
         Anim_Tick(obj);
         Anim_Tick(child);
         if (obj->xRef->h.i > 566 && g_Player.substate != 4) {
@@ -51,7 +51,7 @@ void func_8011ED30(Obj *obj) {
         child = obj->parent;
         Anim_Tick(obj);
         Anim_Tick(child);
-        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
         if (g_Player.unk69) {
             g_Player.state = 5;
             g_Player.substate = 0;
@@ -65,7 +65,7 @@ void func_8011ED30(Obj *obj) {
         child = obj->parent;
         Anim_Tick(obj);
         Anim_Tick(child);
-        offset = func_8002293C((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         obj->velX2++;
         if (--obj->timer > 0) {
@@ -84,7 +84,7 @@ void func_8011ED30(Obj *obj) {
         child = obj->parent;
         Anim_Tick(obj);
         Anim_Tick(child);
-        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
         if (g_Player.substate == 3) {
             obj->timer = 60;
             obj->substate2++;
@@ -101,12 +101,12 @@ void func_8011ED30(Obj *obj) {
     case 6:
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
-        offset = func_8002293C((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         obj->velX2--;
         if (--obj->timer > 0) {
             if (obj->timer == 40) {
-                func_8001E220(8, 0, 0);
+                Audio_StartUncachedEntry(8, 0, 0);
                 g_Player.state = 5;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -125,7 +125,7 @@ void func_8011ED30(Obj *obj) {
     case 7:
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
-        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
         if (D_8009C227 == 3) {
             obj->timer = 60;
             obj->substate2++;
@@ -134,7 +134,7 @@ void func_8011ED30(Obj *obj) {
     case 8:
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
-        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
         if (--obj->timer == 0) {
             g_Player.dirFlags ^= 1;
             child = obj->parent;
@@ -149,7 +149,7 @@ void func_8011ED30(Obj *obj) {
         g_Player.xRef->h.i = obj->xRef->h.i;
         child = obj->parent;
         child->xRef->h.i = g_Player.xRef->h.i + 6;
-        obj->y.h.i = obj->velX2 + func_8002293C((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
         if (obj->xRef->h.i <= 296) {
             g_Player.dirFlags = 1;
             D_8009B698[9] = 14;
@@ -168,7 +168,7 @@ void func_8011ED30(Obj *obj) {
         child = obj->parent;
         Anim_Tick(obj);
         Anim_Tick(child);
-        offset = func_8002293C((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         obj->velX2++;
         if (--obj->timer > 0) {
@@ -213,7 +213,7 @@ void func_8011F4B4(Obj *obj) {
             /* fall through */
         case 1:
             obj->xRef->h.i--;
-            obj->y.h.i = obj->velX2 + func_8002293C(++obj->unk88 & 0xFF, 4);
+            obj->y.h.i = obj->velX2 + Math_SinScale(++obj->unk88 & 0xFF, 4);
             Anim_Tick(obj);
             if (obj->xRef->h.i < 296) {
                 obj->xRef->h.i = 296;

@@ -206,7 +206,7 @@ void func_80116574(Obj *obj) {
             obj->dirFlags = obj->onFlaggedCell & 1;
             obj->anim = D_80118CE0[obj->subtype].anims[2];
             Anim_Step(obj, 0);
-            obj->parent = func_800307AC(2, 0x2C, &pos);
+            obj->parent = Text_CreateDefault(2, 0x2C, &pos);
             obj->substate2++;
         } else if (g_GameState.unk8) {
             if (g_GameState.unk9 == 60 && D_8009C172 == 1) {
@@ -228,7 +228,7 @@ void func_80116574(Obj *obj) {
             *(volatile s16 *)&obj->timer = 4;
             D_1F8001C6 = 0;
             if (D_8009C172 == 0) {
-                func_8001E220(0x66, 1, 1);
+                Audio_StartUncachedEntry(0x66, 1, 1);
                 obj->timer = 200;
             }
             obj->substate2 = 2;
@@ -277,10 +277,10 @@ void func_8011685C(Obj *obj) {
             /* Keep the facing store before the interaction flag check. */
             *(volatile u16 *)&obj->dirFlags = obj->onFlaggedCell & 1;
             if (D_8009C182 == 1) {
-                obj->parent = func_800307AC(2, 0x26, &pos);
+                obj->parent = Text_CreateDefault(2, 0x26, &pos);
                 obj->substate2 = 3;
             } else {
-                obj->parent = func_800307AC(2, 0x23, &pos);
+                obj->parent = Text_CreateDefault(2, 0x23, &pos);
                 obj->substate2++;
             }
         }
@@ -395,7 +395,7 @@ void func_80116D3C(Obj *obj) {
             obj->anim = D_80118CE0[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             /* Keep the pointer store before the flag check. */
-            *(Obj *volatile *)&obj->parent = func_800307AC(2, 0x30, &pos);
+            *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 0x30, &pos);
             if (!D_8009C349) {
                 D_8009C349 = 1;
                 D_8009C35F++;
@@ -480,7 +480,7 @@ void func_80116FD4(Obj *obj) {
                 g_Player.state = 5;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
-                func_8001E31C(0x66, 0);
+                Audio_InvalidateAndRestart(0x66, 0);
                 obj->timer = 300;
                 obj->substate2++;
             }
@@ -576,10 +576,10 @@ void func_80117460(Obj *obj) {
             obj->dirFlags = obj->onFlaggedCell & 1;
             switch (obj->subtype) {
             case 0:
-                obj->parent = func_800307AC(2, 0x23, &pos);
+                obj->parent = Text_CreateDefault(2, 0x23, &pos);
                 break;
             case 1:
-                obj->parent = func_800307AC(2, 0x27, &pos);
+                obj->parent = Text_CreateDefault(2, 0x27, &pos);
                 break;
             }
             obj->substate2 = 1;

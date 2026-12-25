@@ -7,8 +7,8 @@ void func_8012298C(Obj *, s16 *, s32);
 void func_8011D79C(Obj *, s16 *, s32);
 extern u8 *D_8007EB44[];
 void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
-s16 func_80044B0C(void *, s32, s32, s32);
-s32 func_80043740(void *, s32, s32, s32);
+s16 Coll_ResolveSlopedSideB(void *, s32, s32, s32);
+s32 Coll_ResolveSlopedSideA(void *, s32, s32, s32);
 extern s16 D_800A38E8;
 typedef struct {
     s32 x, y, z;
@@ -18,8 +18,8 @@ typedef struct {
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
 s32 Coll_SelectStrip(s32, s32);
 s16 Coll_SnapToGround(void *, s32, s32);
-s16 func_80043B3C(void *, s32, s32);
-s16 func_800443CC(void *, s32, s32);
+s16 Coll_SnapToCeiling(void *, s32, s32);
+s16 Coll_CacheMatchingRecord(void *, s32, s32);
 
 extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
 
@@ -95,7 +95,7 @@ s32 Gfx_IsQuadOnScreen(u8 *p) {
 }
 
 /* Insert prim into ordering table at depth a2+z (clamped >=0) if within OT bounds (0xCA0 bytes from sp_CurFrameBuffer). Returns 0 on success, 1 if out of range. */
-s32 func_80045BA4(u32 *prim, u8 *ot, s32 a2, s32 z, u32 flag) {
+s32 Gfx_AddPrimAtOffsetZ(u32 *prim, u8 *ot, s32 a2, s32 z, u32 flag) {
     a2 *= 4;
     a2 += (s16)z * 4;
     if (a2 < 0) {
@@ -114,7 +114,7 @@ s32 func_80045BA4(u32 *prim, u8 *ot, s32 a2, s32 z, u32 flag) {
 }
 
 /* Insert prim into ordering table at depth z (clamped >=0) if within OT bounds. Returns 0 on success, 1 if out of range. */
-s32 func_80045C00(u32 *prim, u8 *ot, s32 unused, s32 z, u32 flag) {
+s32 Gfx_AddPrimAtZ(u32 *prim, u8 *ot, s32 unused, s32 z, u32 flag) {
     z = (s16)z * 4;
     if (z < 0) {
         z = 0;

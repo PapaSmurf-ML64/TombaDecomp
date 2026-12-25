@@ -120,7 +120,7 @@ void func_80117D3C(Obj *obj) {
     void *mode;
 
     rotMat = &D_1F800020;
-    func_80024AEC(rotMat);
+    Gte_CopyBaseCameraMatrix(rotMat);
     RotMatrixZ(obj->rot, rotMat);
     RotMatrixX(obj->unk84, rotMat);
     RotMatrixY(obj->unk88, rotMat);
@@ -222,9 +222,9 @@ void func_80117D3C(Obj *obj) {
     gte_stotz(&D_1F800070);
 
     if (obj->unkB != 0) {
-        func_80045C00(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
+        Gfx_AddPrimAtZ(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
     } else {
-        func_80045BA4(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
+        Gfx_AddPrimAtOffsetZ(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
     }
     sp_NextPrim += sizeof(*poly);
     mode = sp_NextPrim;
@@ -253,7 +253,7 @@ void func_8011812C(Obj *obj) {
     void *v3;
 
     rotMat = &D_1F800020;
-    func_80024AEC(rotMat);
+    Gte_CopyBaseCameraMatrix(rotMat);
     RotMatrixZ(obj->rot, rotMat);
     RotMatrixX(obj->unk84, rotMat);
     RotMatrixY(obj->unk88, rotMat);
@@ -303,7 +303,7 @@ void func_8011812C(Obj *obj) {
     gte_stotz(&D_1F800070);
     gte_stsxy(&poly->x3);
 
-    func_80045BA4(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x08000000);
+    Gfx_AddPrimAtOffsetZ(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x08000000);
     sp_NextPrim += sizeof(*poly);
     mode = sp_NextPrim;
 #ifdef VERSION_EU
@@ -444,7 +444,7 @@ void func_80118694(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         if (obj->subtype == 0) {
             func_80118420(obj);
-            func_80024AEC(obj->pad48);
+            Gte_CopyBaseCameraMatrix(obj->pad48);
             vector.x = obj->unk84;
             vector.y = obj->unk88;
             vector.z = obj->rot;
@@ -453,7 +453,7 @@ void func_80118694(Obj *obj) {
             func_8011855C(obj);
             parent = obj->parent;
             init = &D_1F800000;
-            func_80024AEC(init);
+            Gte_CopyBaseCameraMatrix(init);
             matrix = &D_1F800000;
             RotMatrixX(obj->unk84, matrix);
             matrix = &D_1F800000;

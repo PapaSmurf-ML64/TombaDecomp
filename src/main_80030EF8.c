@@ -3,7 +3,7 @@
 
 extern s16 D_800B0778;
 extern u8 D_1F8001BA;
-void func_8001D610(s32);
+void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
 /* Per-type sprite setup table (12-byte entries). */
@@ -21,7 +21,7 @@ extern s32 D_1F8002CC;
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
-void func_800316EC(u8 *, s16);
+void Text_AppendGlyphCommand(u8 *, s16);
 extern s32 D_80012368[];
 
 extern void (*D_8007C848[])(u8 *);
@@ -78,7 +78,7 @@ void SetDrawLoad(void *packet, TileRect *rect);
 void ImageSlot_ReleaseList(s32);
 
 /* Position the text list, expire it, and release its slot ownership. */
-void func_80030EF8(u8 *o) {
+void Text_UpdateAndExpireList(u8 *o) {
     u8 state = o[4];
 
     switch (state) {
@@ -130,7 +130,7 @@ extern u8 *D_8007CF6C[], D_8007CF44[], *D_8007D288[];
 extern u16 D_8007D05C[], D_8007D1AC[];
 extern u8 D_8007D274[];
 extern s8 D_8007D2D8[];
-void func_80031628(u8 *, s32);
+void Text_AppendCommandStream(u8 *, s32);
 
 /* Reserve a message list and append the selected stage text and its decorations. */
 #ifdef VERSION_JP
@@ -480,11 +480,11 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
             s32 j;
             for (j = 0; ; j++) {
                 if (D_8007D2D8[j] == -1) {
-                    func_80031628((u8 *)t, 0);
+                    Text_AppendCommandStream((u8 *)t, 0);
                     break;
                 }
                 if (D_8007D2D8[j] == id) {
-                    func_80031628((u8 *)t, 1);
+                    Text_AppendCommandStream((u8 *)t, 1);
                     break;
                 }
             }
@@ -498,7 +498,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
             v = *commands++;
             if ((u16)(v + 2) < 2) {
                 if (mode == 0 || mode == 3) {
-                    func_80031628((u8 *)t, 2);
+                    Text_AppendCommandStream((u8 *)t, 2);
                 }
                 break;
             }
@@ -544,7 +544,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
                 }
                 break;
             default:
-                func_800316EC((u8 *)t, v);
+                Text_AppendGlyphCommand((u8 *)t, v);
                 break;
             }
         }
@@ -552,8 +552,8 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
     return (u8 *)t;
 }
 
-/* Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. */
-void func_80031628(u8 *o, s32 idx) {
+/* Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls Text_AppendGlyphCommand for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. */
+void Text_AppendCommandStream(u8 *o, s32 idx) {
     u8 *base = (u8 *)D_1F800398[0];
     u8 *tbl = base + *(s16 *)(base + 8);
     s16 *p;
@@ -566,12 +566,12 @@ void func_80031628(u8 *o, s32 idx) {
         if (v == -3) continue;
         if (v == -7) continue;
         if (v == -6) { p += 2; continue; }
-        func_800316EC(o, v);
+        Text_AppendGlyphCommand(o, v);
     }
 }
 
 /* Appends command v to list o+0xCA: allocates a slot via ImageSlot_Acquire(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. */
-void func_800316EC(u8 *o, s16 v) {
+void Text_AppendGlyphCommand(u8 *o, s16 v) {
     s32 n;
     s32 id;
     s32 k;

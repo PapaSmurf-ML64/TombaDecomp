@@ -556,7 +556,7 @@
     }
     case 63: {
         D_8009BCF4 = D_8009BCD4 + 100000;
-        func_8001E31C(15, 1);
+        Audio_InvalidateAndRestart(15, 1);
         Inventory_Remove(63, 1);
         D_8009C262 = 1;
         return 1;

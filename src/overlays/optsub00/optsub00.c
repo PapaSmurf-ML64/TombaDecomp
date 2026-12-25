@@ -284,7 +284,7 @@ s32 func_800E7960(void) {
             if (++D_8009E744 >= 6) {
                 D_8009E744 = 0;
             }
-            func_80023A3C();
+            Camera_CopyStageParamsToScratch();
         }
 #else
         if (sp_PadPressed & 0x2000) {
@@ -296,7 +296,7 @@ s32 func_800E7960(void) {
             if (++D_8009E744 >= 6) {
                 D_8009E744 = 0;
             }
-            func_80023A3C();
+            Camera_CopyStageParamsToScratch();
         }
 #endif
         Sound_Update();
@@ -441,7 +441,7 @@ void func_800E7DDC(s32 *paused) {
     TileRect r;
 #endif
     if (*paused == 0) {
-        D_800EA370 = (s16)func_8002299C((u8)D_800EA37C, D_800EA378) >> 4;
+        D_800EA370 = (s16)Math_SinTableScale((u8)D_800EA37C, D_800EA378) >> 4;
         if (D_800EA370 < 0) {
             D_800EA370 = -D_800EA370;
         }
@@ -455,7 +455,7 @@ void func_800E7DDC(s32 *paused) {
     r.y = 0;
     r.w = 320;
     r.h = 8;
-    func_8004F510(&r, 0, 0, 1);
+    Gfx_AddTileFront(&r, 0, 0, 1);
 #endif
     func_800E73C0(D_800E9E14, 0, (s16)-D_800EA370, 0);
     func_800E73C0(D_800E9E44, 0, 0, 0);
@@ -1132,16 +1132,16 @@ void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette) {
     font = D_800E9348;
     if (step == -1) {
 #ifdef VERSION_EU_SLOT_1
-        left = coord * font[index * 5 + 2] - func_8002299C(216, 90);
+        left = coord * font[index * 5 + 2] - Math_SinTableScale(216, 90);
 #else
-        left = coord * font[index * 5 + 2] - func_8002299C(224, 90);
+        left = coord * font[index * 5 + 2] - Math_SinTableScale(224, 90);
 #endif
         right = font[index * 5 + 2] + left;
     } else {
-        left = -func_8002299C(coord & 255, 90);
-        right = -func_8002299C(next, 90);
+        left = -Math_SinTableScale(coord & 255, 90);
+        right = -Math_SinTableScale(next, 90);
     }
-    func_800229CC(coord & 255, 255);
+    Math_CosScale2(coord & 255, 255);
 
     q = (OptQuad *)sp_NextPrim;
     q->tag.len = 9;

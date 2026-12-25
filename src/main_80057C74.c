@@ -5,7 +5,7 @@ extern u8 **D_8007F6A4[];
 extern u8 D_800A55C8[];
 extern void (*D_8007F6F4[])(u8 *);
 
-void func_8005B1F8(void);
+void Stage_RespawnPlacedObjects2(void);
 extern void func_80125C84(Obj *, Obj *);
 extern void func_8011F188(Obj *, Obj *);
 extern void Area_InitObjects(u8 *);
@@ -27,7 +27,7 @@ extern void (*D_8007F988[])(u8 *);
 extern u8 D_8009BCA4, D_8009BCDD;
 
 /* Walk the player to the sprite and raise both until the stage transition. */
-void func_80057C74(Obj *obj) {
+void Transition_WalkAndRaisePlayer(Obj *obj) {
     Obj *player = &g_Player;
 
     switch (obj->substate2) {
@@ -160,7 +160,7 @@ void func_80057C74(Obj *obj) {
 }
 
 /* Lower the sprite and player together, then release the player and follow. */
-void func_800580BC(Obj *obj) {
+void Transition_LowerAndReleasePlayer(Obj *obj) {
     Obj *player = &g_Player;
 
     switch (obj->substate2) {
@@ -191,7 +191,7 @@ void func_800580BC(Obj *obj) {
         obj->y.w += obj->velY << 8;
         player->y.w += obj->velY << 8;
         if (obj->y.h.i >= PLAYER_F2(player) - 30 &&
-            func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             obj->timer = 30;
             obj->substate2++;
             *(s16 *)&obj->unkAC = 0;
@@ -206,7 +206,7 @@ void func_800580BC(Obj *obj) {
         break;
     case 3:
         player->y.w += 0x8000;
-        if (func_800436CC((u8 *)player, player->xRef->h.i, player->y.h.i + 20)) {
+        if (Coll_ProbeSideA((u8 *)player, player->xRef->h.i, player->y.h.i + 20)) {
             obj->substate2++;
             *(s16 *)&obj->unkAC = 0;
             obj->anim = AREA_ANIMS(obj)[0];
@@ -260,7 +260,7 @@ void func_800E8A30(Obj *, s32, s32);
 void func_800E8758(Obj *, s32, s32);
 
 /* Raise the sprite and player using the subtype's animation handler. */
-void func_80058464(Obj *obj) {
+void Transition_RaiseWithAnimHandler(Obj *obj) {
     Obj *player = &g_Player;
 
     switch (obj->substate2) {
@@ -393,7 +393,7 @@ void func_80058464(Obj *obj) {
 }
 
 /* Lower the player to the saved height and release the sprite after the walk. */
-void func_80058960(Obj *obj) {
+void Transition_LowerToSavedHeight(Obj *obj) {
     Obj *player = &g_Player;
 
     switch (obj->substate2) {
@@ -516,7 +516,7 @@ extern s32 D_1F800304;
 void func_801156E8(Obj *obj);
 
 /* Select the area's sprite and route the paired movement sequence. */
-void func_80058E14(Obj *obj) {
+void Transition_RoutePairedMovement(Obj *obj) {
     Obj *player = &g_Player;
 
     switch (obj->state) {
@@ -765,10 +765,10 @@ void func_80058E14(Obj *obj) {
         case 0:
             switch (D_8009C361) {
             case 0:
-                func_80057C74(obj);
+                Transition_WalkAndRaisePlayer(obj);
                 break;
             case 1:
-                func_800580BC(obj);
+                Transition_LowerAndReleasePlayer(obj);
                 break;
             }
             break;
@@ -777,10 +777,10 @@ void func_80058E14(Obj *obj) {
         case 3:
             switch (D_8009C361) {
             case 0:
-                func_80058464(obj);
+                Transition_RaiseWithAnimHandler(obj);
                 break;
             case 1:
-                func_80058960(obj);
+                Transition_LowerToSavedHeight(obj);
                 break;
             }
             break;
@@ -801,7 +801,7 @@ void func_80058E14(Obj *obj) {
 extern s16 D_8007EDA4[][2];
 
 /* Register a hit against the box shifted by the variant's X and Y offsets. */
-void func_800593EC(Obj *a, Obj *b) {
+void Contact_RegisterShiftedBoxHit(Obj *a, Obj *b) {
     s16 dx, x, y, distance;
     s16 offsetX, offsetY;
     s16 unused[4]; /* Retain the original eight-byte frame. */
@@ -841,7 +841,7 @@ void func_800593EC(Obj *a, Obj *b) {
 }
 
 /* Check the contact point against the box and save the horizontal push-out on a hit. */
-s32 func_80059514(u8 *point, u8 *box) {
+s32 Contact_TestPointPushOutA(u8 *point, u8 *box) {
     Obj *a = (Obj *)point;
     Obj *b = (Obj *)box;
     s16 dx, x, y, distance;
@@ -879,7 +879,7 @@ s32 func_80059514(u8 *point, u8 *box) {
 }
 
 /* Second entry point for the same point-versus-box test. */
-s32 func_80059638(u8 *point, u8 *box) {
+s32 Contact_TestPointPushOutB(u8 *point, u8 *box) {
     Obj *a = (Obj *)point;
     Obj *b = (Obj *)box;
     s16 dx, x, y, distance;
@@ -917,7 +917,7 @@ s32 func_80059638(u8 *point, u8 *box) {
 }
 
 /* Set the contact response and horizontal offset for an overlapping candidate. */
-s32 func_8005975C(Obj *a, Obj *b) {
+s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
     s16 dx, x, y, distance;
 
     if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) > 90) {
@@ -1009,7 +1009,7 @@ s32 func_8005975C(Obj *a, Obj *b) {
 }
 
 /* Scan active candidates until the first accepted hit clears the counter. */
-Obj *func_80059A40(Obj *obj, Obj *unused) {
+Obj *Contact_ScanCandidatesUntilHit(Obj *obj, Obj *unused) {
     Obj **list = (Obj **)D_1F800268;
     Obj *candidate;
 
@@ -1020,7 +1020,7 @@ Obj *func_80059A40(Obj *obj, Obj *unused) {
         D_1F80019E--;
         if (candidate->active & 1) {
 #ifdef VERSION_JP
-            func_8005975C(obj, candidate);
+            Contact_SetOverlapOffset(obj, candidate);
 #else
             switch (candidate->type) {
             case 0x10:
@@ -1030,7 +1030,7 @@ Obj *func_80059A40(Obj *obj, Obj *unused) {
             case 0x37:
             case 0x3D:
             case 0x3E:
-                func_8005975C(obj, candidate);
+                Contact_SetOverlapOffset(obj, candidate);
                 break;
             }
 #endif
@@ -1040,7 +1040,7 @@ Obj *func_80059A40(Obj *obj, Obj *unused) {
 }
 
 /* Forward both objects to the stage contact handler. */
-void func_80059B1C(Obj *obj, Obj *other) {
+void Contact_ForwardPairToStage(Obj *obj, Obj *other) {
     if (g_Stage == 0) {
         func_80125C84(obj, other);
     } else {
@@ -1050,7 +1050,7 @@ void func_80059B1C(Obj *obj, Obj *other) {
 
 extern s16 D_1F800250;
 extern void **D_1F800260;
-s16 func_800450FC(u8 *, s16, s16);
+s16 Coll_ProbeFloor(u8 *, s16, s16);
 void func_80125D14(Obj *, Obj *);
 void func_8012631C(Obj *, Obj *);
 void func_80125DA8(Obj *, Obj *);
@@ -1069,7 +1069,7 @@ void func_8012629C(Obj *, Obj *);
 void func_80120598(Obj *, Obj *);
 
 /* Probe ahead of the object, then dispatch contacts from the two candidate lists. */
-s32 func_80059B58(Obj *obj, u8 low) {
+s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
     Obj **list;
     Obj *other;
     /* Keep the offset in the register later reused for the probe Y. */
@@ -1088,7 +1088,7 @@ s32 func_80059B58(Obj *obj, u8 low) {
         PROBE_Y(obj) = obj->y.h.i - 8;
     }
     delta = (obj->dirFlags & 1) ? -16 : 16;
-    hit = func_800450FC((u8 *)obj, obj->xRef->h.i + delta, PROBE_Y(obj));
+    hit = Coll_ProbeFloor((u8 *)obj, obj->xRef->h.i + delta, PROBE_Y(obj));
     if (hit) {
         obj->unk9E = hit == 2 ? 5 : 6;
         if (obj->dirFlags & 1) {
@@ -1138,7 +1138,7 @@ s32 func_80059B58(Obj *obj, u8 low) {
                 func_80125C84(obj, other);
                 break;
             case 0x3:
-                func_800593EC(obj, other);
+                Contact_RegisterShiftedBoxHit(obj, other);
                 break;
             case 0x4:
                 if (g_Stage == 0) {
@@ -1178,7 +1178,7 @@ s32 func_80059B58(Obj *obj, u8 low) {
             case 0x37:
             case 0x3D:
             case 0x3E:
-                func_8005975C(obj, other);
+                Contact_SetOverlapOffset(obj, other);
                 break;
             case 0x1F:
                 func_8011E888(obj, other);
@@ -1249,7 +1249,7 @@ void ObjPool10_RunHandlers(void) {
 }
 
 /* Allocate an entry via ObjPool10_Alloc, init it (active = 1, type = a0) and run Area_InitObjects on it. */
-void func_8005A108(u8 a0) {
+void ObjPool10_AllocAndInitArea(u8 a0) {
     u8 *e = ObjPool10_Alloc();
     if (e != NULL) {
         e[0] = 1;
@@ -1259,7 +1259,7 @@ void func_8005A108(u8 a0) {
 }
 
 /* Allocate an entry via ObjPool10_Alloc and init it (active = 1, type byte [2] = a0). */
-void func_8005A148(u8 a0) {
+void ObjPool10_AllocType(u8 a0) {
     u8 *e = ObjPool10_Alloc();
     if (e != NULL) {
         e[0] = 1;
@@ -1270,9 +1270,9 @@ void func_8005A148(u8 a0) {
 extern u8 D_8009C11D;
 extern u32 D_1F800358[], D_1F80035C, D_1F800370, D_1F800374, D_1F800378;
 void Stage_RespawnPlacedObjects(u8 *unused);
-void func_8005A660(Obj *obj);
-void func_8005A3B0(u8 *obj);
-void func_8005A7E0(u8 *obj);
+void Stage_SpawnPrevAndSharedObjects(Obj *obj);
+void Pool_CullByDepth(u8 *obj);
+void Stage_SpawnCurrentAreaObjects(u8 *obj);
 
 /* Initialize area objects and refresh the object pools when the area changes. */
 void Area_InitObjects(u8 *obj) {
@@ -1304,7 +1304,7 @@ void Area_InitObjects(u8 *obj) {
             table[key] = last;
         }
         Stage_RespawnPlacedObjects(obj);
-        func_8005A660((Obj *)obj);
+        Stage_SpawnPrevAndSharedObjects((Obj *)obj);
         break;
     }
     case 1:
@@ -1325,7 +1325,7 @@ void Area_InitObjects(u8 *obj) {
                 *(u16 *)(obj + 8) = 2;
                 obj[0xE] = current;
                 obj[5] = next + 1;
-                func_8005A3B0(obj);
+                Pool_CullByDepth(obj);
             }
             break;
         }
@@ -1337,7 +1337,7 @@ void Area_InitObjects(u8 *obj) {
                 if (direction == 0) {
                     Stage_RespawnPlacedObjects(obj);
                 } else {
-                    func_8005A7E0(obj);
+                    Stage_SpawnCurrentAreaObjects(obj);
                 }
             }
             break;
@@ -1355,7 +1355,7 @@ void Area_InitObjects(u8 *obj) {
 extern u8 D_800B0B88[45][0xD4];
 
 /* Mark active objects in the three pools for removal when the depth check passes. */
-void func_8005A3B0(u8 *source) {
+void Pool_CullByDepth(u8 *source) {
     s32 i;
     u8 *p;
 
@@ -1411,7 +1411,7 @@ void Stage_RespawnPlacedObjects(u8 *unused) {
 extern u8 D_8009BCE9;
 
 /* Spawn flagged objects from the previous area and the stage's shared list. */
-void func_8005A660(Obj *obj) {
+void Stage_SpawnPrevAndSharedObjects(Obj *obj) {
     if (D_8009BCE9 == 1 && (s8)obj->unkE > 0) {
         u8 ***entries = D_8007F0C8[g_Stage];
         u8 *entry;
@@ -1437,7 +1437,7 @@ void func_8005A660(Obj *obj) {
 }
 
 /* Spawn current-area objects and, when requested, flagged objects from the previous area. */
-void func_8005A7E0(u8 *obj) {
+void Stage_SpawnCurrentAreaObjects(u8 *obj) {
     u16 stage = g_Stage;
     u16 area = g_Area;
     u8 ***entries = D_8007F0C8[stage];
@@ -1560,7 +1560,7 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
         }
         break;
     case 7:
-        D_8009B100 = (Obj *)func_80018614();
+        D_8009B100 = (Obj *)Pool214_Alloc();
         if (!D_8009B100) {
             return;
         }
@@ -1724,12 +1724,12 @@ void Area_InitOnce(u8 *obj) {
         area = g_Area;
         obj[4] = state + 1;
         obj[0xE] = area;
-        func_8005B1F8();
+        Stage_RespawnPlacedObjects2();
     }
 }
 
 /* Identical copy of Stage_RespawnPlacedObjects. */
-void func_8005B1F8(void) {
+void Stage_RespawnPlacedObjects2(void) {
     u8 ***t = D_8007F0C8[g_Stage];
     u8 *p;
     s16 k;
@@ -1752,6 +1752,6 @@ void func_8005B1F8(void) {
 }
 
 /* Call the handler in D_8007F988 selected by state byte [3]. */
-void func_8005B350(u8 *obj) {
+void Obj_DispatchSubtype7F988(u8 *obj) {
     D_8007F988[obj[3]](obj);
 }

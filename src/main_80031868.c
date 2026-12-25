@@ -3,7 +3,7 @@
 
 extern s16 D_800B0778;
 extern u8 D_1F8001BA;
-void func_8001D610(s32);
+void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
 /* Per-type sprite setup table (12-byte entries). */
@@ -21,7 +21,7 @@ extern s32 D_1F8002CC;
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
-void func_800316EC(u8 *, s16);
+void Text_AppendGlyphCommand(u8 *, s16);
 extern s32 D_80012368[];
 
 extern void (*D_8007C848[])(u8 *);
@@ -34,7 +34,7 @@ void func_800F0A60(Obj *);
 void func_800F0590(Obj *);
 
 /* Dispatch the current stage to its info2 object handler. */
-void func_80031868(Obj *obj) {
+void Info2_DispatchStageObj(Obj *obj) {
     switch (g_Stage) {
     case 5:
         func_800EF7C0(obj);
@@ -61,7 +61,7 @@ extern u8 D_80012680[];
 s32 GetGraphType(void);
 
 /* Initialize, animate, or release the rising sprite. */
-void func_80031908(Obj *obj) {
+void Effect_UpdateRisingSprite(Obj *obj) {
 #ifdef VERSION_EU
     switch (obj->state) {
     case 0: {
@@ -102,7 +102,7 @@ void func_80031908(Obj *obj) {
         }
         obj->unkB6 = (obj->unkB6 + 8) & 0xFF;
         obj->unkB8 += 2;
-        offset = func_8002299C(obj->unkB6, 0x10);
+        offset = Math_SinTableScale(obj->unkB6, 0x10);
         obj->xRef->w = obj->unk30 + offset * 0x10000;
         obj->y.w += obj->velY * 0x10;
         break;
@@ -183,7 +183,7 @@ void func_80031908(Obj *obj) {
         }
         obj->unkB6 = (obj->unkB6 + 8) & 0xFF;
         obj->unkB8 += 2;
-        offset = func_8002299C(obj->unkB6, 0x10);
+        offset = Math_SinTableScale(obj->unkB6, 0x10);
         obj->xRef->w = obj->unk30 + offset * 0x10000;
         obj->y.w += obj->velY * 0x10;
         break;
@@ -199,7 +199,7 @@ void func_80031908(Obj *obj) {
 }
 
 /* Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run ObjList3_Push each frame until it expires again; 2 advance, 3 free. */
-void func_80031B18(Obj *o) {
+void Effect_UpdateTimedSprite(Obj *o) {
     switch (o->state) {
     case 0:
         o->unkA = 7;
@@ -242,14 +242,14 @@ void func_80031B18(Obj *o) {
 extern void *D_80012364;
 
 #ifdef VERSION_JP
-void func_jp_8002FD60(Obj *);
+void Effect_InitBurstSpriteJp(Obj *);
 extern u16 D_jp_8009F180;
 extern char D_jp_800A3D68[];
 extern s32 sprintf(char *, const char *, ...);
-extern s16 func_800450FC(Obj *, s32, s32);
+extern s16 Coll_ProbeFloor(Obj *, s32, s32);
 
 /* Spawn sprites at random offsets on alternating frames, then animate or release them. */
-void func_80031C90(Obj *obj) {
+void Effect_UpdateRandomBurst(Obj *obj) {
     Obj *child;
     u16 seed;
     s32 radius, angle;
@@ -273,14 +273,14 @@ void func_80031C90(Obj *obj) {
                         child->xRef->w += (D_8007DB88[angle] * radius) >> 4;
                         child->y.w += (g_SinTable[angle] * radius) >> 4;
                         child->state = 1;
-                        func_jp_8002FD60(child);
+                        Effect_InitBurstSpriteJp(child);
                     }
                 }
             }
             break;
         case 1:
             obj->state = 1;
-            func_jp_8002FD60(obj);
+            Effect_InitBurstSpriteJp(obj);
             break;
         }
         break;
@@ -298,8 +298,8 @@ void func_80031C90(Obj *obj) {
     }
 }
 
-/* JP-only debug object: move sprite with D-pad, test collision via func_800450FC, and print coordinates. */
-void func_jp_8002F994(Obj *obj) {
+/* JP-only debug object: move sprite with D-pad, test collision via Coll_ProbeFloor, and print coordinates. */
+void Debug_MoveSpriteJp(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -347,7 +347,7 @@ void func_jp_8002F994(Obj *obj) {
                 obj->y.h.i++;
             }
             if (g_PadHeld[0] & 0x20) {
-                s16 hit = func_800450FC(obj, obj->xRef->h.i, obj->y.h.i);
+                s16 hit = Coll_ProbeFloor(obj, obj->xRef->h.i, obj->y.h.i);
                 if (hit != 0) {
                     sprintf(D_jp_800A3D68, "flag= %01d", hit);
                     Text_DrawGlyphs8(8, 0x80, 0, D_jp_800A3D68);
@@ -387,8 +387,8 @@ void func_jp_8002F994(Obj *obj) {
     }
 }
 
-/* JP-only sprite initializer shared by both branches of func_80031C90. */
-void func_jp_8002FD60(Obj *obj) {
+/* JP-only sprite initializer shared by both branches of Effect_UpdateRandomBurst. */
+void Effect_InitBurstSpriteJp(Obj *obj) {
     u8 *o = (u8 *)obj;
     void *anim;
     s32 model;
@@ -409,7 +409,7 @@ void func_jp_8002FD60(Obj *obj) {
 }
 #else
 /* Spawn sprites at random offsets on alternating frames, then animate or release them. */
-void func_80031C90(Obj *obj) {
+void Effect_UpdateRandomBurst(Obj *obj) {
     Obj *child;
     /* Both paths pass the selected sprite directly to the shared animation call. */
     register Obj *sprite __asm__("$4");
@@ -496,7 +496,7 @@ init:
 #endif
 
 /* Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). */
-void func_80031F00(s32 x, s32 y, s32 z) {
+void Effect_SpawnType31(s32 x, s32 y, s32 z) {
     u8 *o = Actor_AllocType3();
     if (o != NULL) {
         o[0] = 1;
@@ -510,10 +510,10 @@ void func_80031F00(s32 x, s32 y, s32 z) {
     }
 }
 
-void func_80032230(u8 *o);
+void Effect_InitType32(u8 *o);
 
 /* Emit type-0x32 sprites on alternate updates or animate a single sprite. */
-void func_80031F88(Obj *obj) {
+void Effect_UpdateType32Emitter(Obj *obj) {
     Obj *child;
     u16 random, seed;
     s16 radius;
@@ -564,14 +564,14 @@ void func_80031F88(Obj *obj) {
                         child->xRef->w += (D_8007DB88[angle] * (s32)radius) >> 4;
                         child->y.w += (g_SinTable[angle] * (s32)radius) >> 4;
                         child->state = 1;
-                        func_80032230((u8 *)child);
+                        Effect_InitType32((u8 *)child);
                     }
                 }
             }
             break;
         case 1:
             obj->state = 1;
-            func_80032230((u8 *)obj);
+            Effect_InitType32((u8 *)obj);
             break;
         }
         break;
@@ -593,7 +593,7 @@ void func_80031F88(Obj *obj) {
 }
 
 /* Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. */
-void func_80032230(u8 *o) {
+void Effect_InitType32(u8 *o) {
     o[0] = 1;
     o[2] = 0x32;
     *(s16 *)(o + 0x2E) = 1;
@@ -607,7 +607,7 @@ void func_80032230(u8 *o) {
 }
 
 /* Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). */
-void func_800322A4(u8 var, s32 x, s32 y, s32 z) {
+void Effect_SpawnType32(u8 var, s32 x, s32 y, s32 z) {
     u8 *o = Actor_AllocType3();
     if (o != NULL) {
         o[0] = 1;
@@ -632,7 +632,7 @@ void func_800322A4(u8 var, s32 x, s32 y, s32 z) {
 }
 
 /* Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. */
-void func_80032374(Obj *o) {
+void Effect_InitFromTable7D2E8(Obj *o) {
 #ifdef VERSION_JP
     o->unk1E = D_8007D2E8[o->subtype].unk0;
     o->model = D_1F8002C8[D_8007D2E8[o->subtype].unk4];
@@ -659,7 +659,7 @@ void func_80032374(Obj *o) {
 }
 
 /* Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. */
-void func_800324B4(Obj *o) {
+void Effect_StepFromTable7D2F0(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->anim = (void *)D_8007D2E8[o->subtype].tbl[o->variant];
@@ -690,7 +690,7 @@ void func_800324B4(Obj *o) {
 extern s16 D_800A5478;
 
 /* Follow the player and fade until the object timer expires. */
-void func_800325C0(Obj *obj) {
+void Effect_FollowPlayerFade(Obj *obj) {
     s16 timer;
     u8 brightness;
     u8 next_brightness;
@@ -763,7 +763,7 @@ void func_800325C0(Obj *obj) {
 
 #ifndef VERSION_JP
 /* Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. */
-void func_800327D8(Obj *o) {
+void Effect_FollowPlayerFade60(Obj *o) {
     s16 t;
     u8 u;
     u8 v;

@@ -48,7 +48,7 @@ void func_80115B68(X00Pan *pan) {
         if (!g_GameState.unk0 && player->x.h.i >= 1182 && player->y.h.i < -231) {
             D_8009BCCE = 1;
             pan->phase++;
-            func_8001E220(2, 0, 1);
+            Audio_StartUncachedEntry(2, 0, 1);
 #ifndef VERSION_JP
             if (!D_8009C3FD) {
                 child = ObjPool10_Alloc();
@@ -83,7 +83,7 @@ void func_80115B68(X00Pan *pan) {
                 D_8009BCAA = 1;
                 Sound_KeyOffAll();
                 Seq_PrepareStage(1);
-                func_8001F158(2);
+                Movie_SeekAndStartCd(2);
                 pan->phase++;
             } else if (player->x.h.i < 1182) {
                 D_8009BCCE = 2;
@@ -174,8 +174,8 @@ void func_80115B68(X00Pan *pan) {
             pan->low = 1216;
             pan->step = -65536;
             pan->returning = 1;
-            func_8002065C();
-            func_8001E31C(2, 0);
+            Seq_StartStageDefault();
+            Audio_InvalidateAndRestart(2, 0);
         }
         break;
     }
@@ -202,7 +202,7 @@ void func_80116064(X00Pan *obj) {
         u8 *flag = &D_8009C10A;
 
         if (*flag) {
-            if (func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj)) {
+            if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
                 *flag = 0;
             }
         } else {
@@ -221,7 +221,7 @@ void func_80116064(X00Pan *obj) {
         if (D_8009BCA2) obj->unk5++;
         Camera_TrackPlayerX((u8 *)obj);
         *((u8 *)obj + 0x3C) = 0;
-        func_8002A31C((u8 *)obj);
+        Obj_CopyPlayerCoordHi((u8 *)obj);
         Player_MovementDispatch((u8 *)obj);
         break;
     case 3:
@@ -238,7 +238,7 @@ void func_80116064(X00Pan *obj) {
         case 1:
 #ifdef VERSION_JP
             if (D_8009C173 && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1012) < 48) {
-                func_80029C80(1036);
+                Player_ApproachAxisBy3(1036);
                 if (D_1F800172 >= 46) {
                     if (Event_TryStart((u8 *)obj, 2, 2)) {
                         obj->unk5 = 8;
@@ -254,7 +254,7 @@ void func_80116064(X00Pan *obj) {
             } else if (obj->callback != 1 && sp_CameraX >= 1261 && D_1F80016E < -149) {
 #else
             if (D_8009C173 && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1024) < 24) {
-                func_80029C80(1036);
+                Player_ApproachAxisBy3(1036);
                 if (D_1F800172 >= 46) {
                     if (Event_TryStart((u8 *)obj, 2, 2)) {
                         g_Player.scale = 1;
@@ -272,13 +272,13 @@ void func_80116064(X00Pan *obj) {
             } else if (obj->callback != 1 && sp_CameraX >= 1261 && D_1F80016E < -149) {
 #endif
                 g_Area = 1;
-                func_80024254();
+                Stage_MarkCurrentAreaFlag();
                 obj->unk5++;
                 obj->phase = 0;
             }
             break;
         case 2:
-            if (D_8009C128 == 1) func_8001E31C(28, 0);
+            if (D_8009C128 == 1) Audio_InvalidateAndRestart(28, 0);
             *transition = 0;
             break;
         default:
@@ -294,7 +294,7 @@ void func_80116064(X00Pan *obj) {
             obj->unk5--;
             obj->phase = 0;
             g_Area = 0;
-            func_80024254();
+            Stage_MarkCurrentAreaFlag();
         } else if (sp_CameraX >= 2630 && D_1F80016E >= -290) {
             if (Event_TryStart((u8 *)obj, 2, 0)) obj->unk5 = 8;
         } else if (sp_CameraX >= 2525 && D_1F80016E < -399) {
@@ -316,7 +316,7 @@ void func_80116064(X00Pan *obj) {
             obj->unk5++;
         } else if (sp_CameraX < 2524) {
             g_Area = 1;
-            func_80024254();
+            Stage_MarkCurrentAreaFlag();
             obj->unk5--;
         }
         break;
@@ -333,7 +333,7 @@ void func_80116064(X00Pan *obj) {
         }
         break;
     case 8:
-        func_8002CFF4((Obj *)obj);
+        Area_ApplyTransition((Obj *)obj);
         break;
     case 9:
         D_80137760[obj->callback](obj);
@@ -386,7 +386,7 @@ void func_80116064(X00Pan *obj) {
         if (!D_1F8001CC) {
             D_1F8001C6 = 0;
             D_8009BCDD = 4;
-            func_8002065C();
+            Seq_StartStageDefault();
             obj->unk5++;
         }
         break;
@@ -407,7 +407,7 @@ void func_801168F4(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (D_8009BCA2) obj->substate++;
-            func_8002CEF8((u8 *)obj);
+            Camera_TrackAndClampPlayer((u8 *)obj);
             break;
         case 1:
             if (D_1F80016E < -219 && sp_CameraX >= 299) {
@@ -415,10 +415,10 @@ void func_801168F4(Obj *obj) {
             } else if (sp_CameraX >= 343 && D_1F80016E >= -56) {
                 Event_TryStart((u8 *)obj, 2, 0);
             }
-            func_8002CEF8((u8 *)obj);
+            Camera_TrackAndClampPlayer((u8 *)obj);
             break;
         case 2:
-            func_8002CFF4(obj);
+            Area_ApplyTransition(obj);
             break;
         }
     } else {
@@ -459,9 +459,9 @@ void func_80116A28(X00PartList *list, X00PartFile *file) {
             end = start + 8;
         } else {
 #ifdef VERSION_JP
-            start = (D_1F800176 + func_8002D964() + 140) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 140) / 80;
 #else
-            start = (D_1F800176 + func_8002D964() + 100) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 100) / 80;
 #endif
             end = start + 8;
         }
@@ -486,10 +486,10 @@ void func_80116A28(X00PartList *list, X00PartFile *file) {
 #endif
         } else {
 #ifdef VERSION_JP
-            start = (D_1F800176 + func_8002D964() + 140) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 140) / 80;
             end = start + 8;
 #else
-            start = (D_1F800176 + func_8002D964() + 60) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 60) / 80;
             end = start + 9;
 #endif
         }
@@ -505,7 +505,7 @@ void func_80116A28(X00PartList *list, X00PartFile *file) {
             start = (D_1F800176 + 140) / 80;
             end = start + 8;
         } else {
-            start = (D_1F800176 + func_8002D964() + 140) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias() + 140) / 80;
             end = start + 8;
         }
         if (start <= 0) start = 1;
@@ -554,7 +554,7 @@ void func_80116A28(X00PartList *list, X00PartFile *file) {
             start = D_1F800176 / 80;
             end = start + 8;
         } else {
-            start = (D_1F800176 + func_8002D964()) / 80;
+            start = (D_1F800176 + Math_CameraAngleBias()) / 80;
             end = start + 8;
         }
         if (start < 0) start = 0;
@@ -996,10 +996,10 @@ void func_80117F10(Obj *obj) {
         case 1:
             obj->velY += 64;
             obj->y.w += obj->velY << 8;
-            if (func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) obj->state = 3;
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) obj->state = 3;
             break;
         }
-        func_80022684(obj);
+        Obj_MoveXByFacingTable(obj);
         Anim_Tick(obj);
         break;
     case 2:

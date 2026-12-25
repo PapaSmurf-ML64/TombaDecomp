@@ -159,7 +159,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EF27C` | Choose a contact response by direction and speed, or switch to action 31. |
 | `func_800EF40C` | Select a contact response and accelerate downward when unsupported. |
 | `func_800EF6D4` | Apply vertical acceleration until contact or the transition speed is reached. |
-| `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call func_800431CC(o, 0, 0). |
+| `func_800EF7B0` | Probably: if flag 0x69 set nudge y down 2 px, then call Coll_ProbeGroundThreePoints(o, 0, 0). |
 | `func_800EF7F0` | Probably: initialize player object, HUD block, stage callback and area entry state. |
 | `func_800EFF88` | Select an action by request and event flags, returning 255 for unavailable requests. |
 | `func_800F01DC` | Select an action and animation from the direction flags and packed action codes. |
@@ -337,13 +337,13 @@ From the source comments; not yet described in the sections above.
 | `func_80111118` | Move along the slope on contact, fall otherwise and turn toward the slope. |
 | `func_801112A8` | Follow the parent until the camera position or parent angle triggers release. |
 | `func_80111554` | Carry the player by the parent’s movement, then spawn the paired effects and fall. |
-| `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until func_800436CC hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
+| `func_80111870` | Probably: falling debris: accelerate down (max 0x400) until Coll_ProbeSideA hits ground, then flag and advance. Proposed name: `common_DebrisFall`. |
 | `func_80111938` | Apply gravity, launch two objects and choose a stage animation. |
 | `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |
 | `func_80111BCC` | Set state 2, clear y velocity and 0x84-0x8C. |
 | `func_80111BE8` | Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. |
 | `func_80111C48` | Thin wrapper around Obj_DispatchIfVisible. Proposed name: `common_DispatchIfVisible`. |
-| `func_80111C68` | Probably: rise 4 px per frame until func_800436CC reports ground; then take angle from D_1F80027E. |
+| `func_80111C68` | Probably: rise 4 px per frame until Coll_ProbeSideA reports ground; then take angle from D_1F80027E. |
 | `func_80111D20` | Use the stage flags to select an animation, then test for ground and wait for a state change. |
 | `func_80111F30` | Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. |
 | `func_80111F74` | Drop on activation, shake on failure and spawn an effect on contact. |

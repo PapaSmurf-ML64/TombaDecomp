@@ -13,7 +13,7 @@ extern u8 D_800771FC[], D_8009C115, D_800A5401;
 extern u16 D_1F8003C8;
 #endif
 
-void func_800225F0(Obj *, u16);
+void Obj_MoveYByTable(Obj *, u16);
 void func_80134E50(Obj *obj);
 
 /* Run the area interaction script, including dialogue and health recovery. */
@@ -188,7 +188,7 @@ void func_801341A0(Obj *obj) {
                 if (obj->xRef->h.i > 160) {
                     obj->dirFlags = 1;
                 }
-                func_80022618(obj, obj->dirFlags);
+                Obj_MoveXByTable(obj, obj->dirFlags);
 #ifdef VERSION_JP
                 if (D_800A53D8[1] < 180) {
 #else
@@ -226,7 +226,7 @@ void func_801341A0(Obj *obj) {
                 }
                 break;
             case 2:
-                func_80022618(obj, obj->dirFlags);
+                Obj_MoveXByTable(obj, obj->dirFlags);
                 if (obj->xRef->h.i > 120) {
                     obj->substate = 0;
                     obj->unkB6++;
@@ -239,7 +239,7 @@ void func_801341A0(Obj *obj) {
             Anim_ReloadCountdown(obj);
             /* fall through */
         case 7:
-            obj->parent = func_80030734(1, cmd->value, 120, 156);
+            obj->parent = Text_CreateAtPos(1, cmd->value, 120, 156);
             obj->unkB6++;
             break;
         case 8:
@@ -251,11 +251,11 @@ void func_801341A0(Obj *obj) {
             }
             break;
         case 9:
-            func_8001E220(cmd->value, 0, 0);
+            Audio_StartUncachedEntry(cmd->value, 0, 0);
             obj->unkB6++;
             break;
         case 10:
-            func_8001E31C(cmd->value, 0);
+            Audio_InvalidateAndRestart(cmd->value, 0);
             obj->unkB6++;
             break;
         case 11:
@@ -285,7 +285,7 @@ void func_801341A0(Obj *obj) {
             obj->unkB6++;
             break;
         case 16:
-            func_8002065C();
+            Seq_StartStageDefault();
             obj->unkB6++;
             break;
         case 17:
@@ -342,13 +342,13 @@ void func_801341A0(Obj *obj) {
                 obj->substate++;
                 /* fall through */
             case 1:
-                func_800225F0(obj, 0);
+                Obj_MoveYByTable(obj, 0);
                 if (obj->y.h.i >= -51) {
                     obj->substate++;
                 }
                 break;
             case 2:
-                func_80022618(obj, obj->dirFlags);
+                Obj_MoveXByTable(obj, obj->dirFlags);
                 if (obj->xRef->h.i < 110) {
                     obj->anim = D_8013A620;
                     Anim_ReloadCountdown(obj);
@@ -380,13 +380,13 @@ void func_801341A0(Obj *obj) {
                     pos.x = obj->xRef->h.i;
                     pos.y = obj->y.h.i;
                     pos.z = obj->xRef2->h.i;
-                    func_80041D6C(obj, (s16 *)&pos, 0);
+                    Stage_DispatchItemOverlayB(obj, (s16 *)&pos, 0);
                     obj->dirFlags = 1;
                     obj->substate++;
                 }
                 break;
             case 2:
-                func_80022618(obj, 0);
+                Obj_MoveXByTable(obj, 0);
                 if ((u16)(g_PlayerX - obj->xRef->h.i) < 32) {
                     obj->substate++;
                 }

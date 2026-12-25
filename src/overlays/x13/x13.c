@@ -20,7 +20,7 @@ void func_80115304(Obj *obj) {
         u8 *flag = &D_8009C10A;
 
         if (*flag) {
-            if (func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj)) {
+            if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
                 *flag = 0;
             }
         } else {
@@ -35,14 +35,14 @@ void func_80115304(Obj *obj) {
         }
         Camera_TrackPlayerX((u8 *)obj);
         Camera_TrackPlayerY((u8 *)obj);
-        func_8002A31C((u8 *)obj);
+        Obj_CopyPlayerCoordHi((u8 *)obj);
         Player_MovementDispatch((u8 *)obj);
         D_8009BCEA = 0;
         break;
     case 2:
         D_8007C59C[obj->subtype](obj);
         if (D_800A543A == 2) {
-            func_80029C80(160);
+            Player_ApproachAxisBy3(160);
 #ifdef VERSION_JP
             if (D_1F800172 >= 90) {
 #else
@@ -159,7 +159,7 @@ void func_801156E8(Obj *obj) {
             player->substate = 0x41;
             player->substate2 = 0;
             func_800EDDDC(player, 44, 0);
-            func_80057C3C((u8 *)obj, 1);
+            Anim_SetFromTableA8((u8 *)obj, 1);
             obj->velY = 1280;
             obj->substate2++;
         }
@@ -171,10 +171,10 @@ void func_801156E8(Obj *obj) {
         obj->y.w += obj->velY * 256;
         player->y.w += obj->velY * 256;
         if (obj->y.h.i >= *(s16 *)(OBJ_PAD_E4(player) + 14) - 30 &&
-            func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             obj->timer = 30;
             obj->substate2++;
-            func_80057C3C((u8 *)obj, 0);
+            Anim_SetFromTableA8((u8 *)obj, 0);
         }
         break;
     case 2:
@@ -184,9 +184,9 @@ void func_801156E8(Obj *obj) {
         break;
     case 3:
         player->y.w += 0x8000;
-        if (func_800436CC((u8 *)player, player->xRef->h.i, player->y.h.i + 20)) {
+        if (Coll_ProbeSideA((u8 *)player, player->xRef->h.i, player->y.h.i + 20)) {
             obj->substate2++;
-            func_80057C3C((u8 *)obj, 0);
+            Anim_SetFromTableA8((u8 *)obj, 0);
         }
         break;
     case 4:
@@ -519,7 +519,7 @@ void func_8011602C(Obj *obj) {
         break;
     case 2:
         if (!obj->subtype) {
-            func_8001E31C(0x77, 0);
+            Audio_InvalidateAndRestart(0x77, 0);
             /* The original leaves slot unset outside these four stages. */
             switch (g_Stage) {
             case 0:

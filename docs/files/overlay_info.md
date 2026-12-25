@@ -45,7 +45,7 @@ row width D_800A39D8.
 | func_800EBE28 | matched | animate wrapper |
 | func_800EBE48 | matched | animate + func_800EBAA8 |
 | func_800EBE8C | matched | timer sub-state |
-| func_800EC050 | matched | spawn effect via func_800307D4 |
+| func_800EC050 | matched | spawn effect via Text_CreateWithArg |
 | func_800EC134 | matched | wait for parent state 2, clear flags |
 | func_800EC314 | matched | clear byte 1 |
 | func_800EC31C | matched | Move until crossing the X or Y limit selected by the direction. |

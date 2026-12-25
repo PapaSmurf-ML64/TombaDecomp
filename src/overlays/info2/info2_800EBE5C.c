@@ -471,7 +471,7 @@ void func_800ECB64(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }

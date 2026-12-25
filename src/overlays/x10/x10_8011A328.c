@@ -68,7 +68,7 @@ void func_8011A328(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }
@@ -131,7 +131,7 @@ void func_8011A538(Obj *p) {
         break;
     }
     case 3:
-        func_800188D0(obj);
+        Pool214_Free(obj);
         break;
     }
 }
@@ -222,7 +222,7 @@ void func_8011A650(Obj *obj) {
             obj->substate = 2;
             obj->substate2 = 3;
         }
-        if (func_80042F20(obj)) {
+        if (Coll_ClampOrProbeCeiling(obj)) {
             obj->unk84 = 0;
             obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
             obj->unkAC = 1;
@@ -233,7 +233,7 @@ void func_8011A650(Obj *obj) {
             obj->velY2 = 0;
             obj->velY = 0;
         }
-        func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
+        Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
         obj->unk69 = 0;
 #ifdef VERSION_JP
         if (obj->unk9E) {
@@ -335,8 +335,8 @@ void func_8011AAF4(Obj *obj) {
             obj->substate2 = 0;
             break;
         }
-        func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
-        if (func_80042F20(obj)) {
+        Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
+        if (Coll_ClampOrProbeCeiling(obj)) {
             D_8009B698[7] = obj->dirFlags;
             obj->unkAC = 1;
             obj->unk9C = 2;

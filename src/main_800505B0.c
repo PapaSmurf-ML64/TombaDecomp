@@ -42,8 +42,8 @@ typedef struct {
     u16 pad2;
 } WinPolyFT4;
 
-s32 func_80051C98(u8 *, u8 *);
-void func_80046428(void *);
+s32 Contact_PushOutSolidX(u8 *, u8 *);
+void Player_DrawSprite(void *);
 void func_800E9484(void *);
 void func_800EAA5C(void *);
 void func_800EA094(void *);
@@ -61,17 +61,17 @@ typedef struct {
     u8 *models[1];
 } ModelList;
 void SetTransMatrix(void *);
-void func_80026694(void *, void *, void *, s32);
+void Model_RenderStatic(void *, void *, void *, s32);
 void func_8011F5C4(void *, void *);
-void func_80026E48(void *, void *, void *, void *, s32);
+void Model_RenderAnimated(void *, void *, void *, void *, s32);
 typedef struct {
     s16 x, y;
 } Pos16;
-void func_8004E590(void *, s32, s32);
-void func_8004E714(void *, s32, s32);
-void func_8004E900(void *, s32, s32, s32);
-void func_8004ED80(void *, s32, s32);
-void func_8004EB10(void *, s32, s32, s32, s32);
+void Hud_DrawCounterDigits(void *, s32, s32);
+void Hud_DrawDigitBackdrop(void *, s32, s32);
+void Hud_DrawHealthSegments(void *, s32, s32, s32);
+void Hud_DrawSpriteWithTPage(void *, s32, s32);
+void Hud_DrawItemSlot(void *, s32, s32, s32, s32);
 extern s16 D_8007EC68[];
 extern u8 D_800B07C8[];
 typedef struct {
@@ -90,7 +90,7 @@ typedef struct {
 typedef struct {
     s32 x, y, z;
 } Vec3W;
-void func_80027600(void *, void *);
+void Model_RenderStaticLit(void *, void *);
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
@@ -105,13 +105,13 @@ typedef struct {
     s16 r[4];
     s16 m;
 } LocalC258;
-void func_8004EFA8(s32);
+void Text_DrawListFiltered(s32);
 
 extern s32 D_1F8002B4;
 
 /* Adjust the render mode and scale for eligible stages and camera axes. */
 /* Decrement the s16 timer at +0x98 by a1, clamping at 0. */
-void func_800505B0(u8 *p, u8 a1) {
+void Contact_DecTimer98(u8 *p, u8 a1) {
     if (*(s16 *)(p + 0x98) != 0) {
         *(s16 *)(p + 0x98) -= a1;
         if (*(s16 *)(p + 0x98) <= 0) {
@@ -121,7 +121,7 @@ void func_800505B0(u8 *p, u8 a1) {
 }
 
 /* Classify a contact, updating the source and recording eligible targets. */
-u32 func_800505E8(void *source, void *target) {
+u32 Contact_ClassifyAndRecord(void *source, void *target) {
     Obj *a = source;
     Obj *b = target;
     s32 result; /* The source kind must be 0, 1 or 4 through 10. */
@@ -280,12 +280,12 @@ u32 func_800505E8(void *source, void *target) {
 }
 
 /* Apply a contact response and suppress the effect for kind 13. */
-s32 func_800508E4(u8 *a, u8 *b) {
+s32 Contact_ApplyResponseA(u8 *a, u8 *b) {
     s32 result = 1;
 
     b[0x68] = 1;
     b[0x9E] = 0;
-    switch (func_800505E8(a, b)) {
+    switch (Contact_ClassifyAndRecord(a, b)) {
     case 1:
     case 7:
         result = 1;
@@ -338,7 +338,7 @@ s32 Contact_MapReaction(u8 *a, u8 *b) {
 
     b[0x68] = 1;
     b[0x9E] = 0;
-    switch (func_800505E8(a, b)) {
+    switch (Contact_ClassifyAndRecord(a, b)) {
     case 1:
     case 4:
         result = 1;
@@ -379,12 +379,12 @@ s32 Contact_MapReaction(u8 *a, u8 *b) {
 }
 
 /* Select a contact reaction and skip the effect for kind 13 on type 4. */
-s32 func_80050AD0(u8 *a, u8 *b) {
+s32 Contact_ApplyResponseB(u8 *a, u8 *b) {
     s32 result = 1;
 
     b[0x68] = 1;
     b[0x9E] = 0;
-    switch (func_800505E8(a, b)) {
+    switch (Contact_ClassifyAndRecord(a, b)) {
     case 1:
     case 4:
     case 5:
@@ -420,12 +420,12 @@ s32 func_80050AD0(u8 *a, u8 *b) {
 }
 
 /* Select a contact reaction, effect and sound, leaving kind 0 silent. */
-s32 func_80050BBC(u8 *a, u8 *b) {
+s32 Contact_ApplyReactionWithSfx(u8 *a, u8 *b) {
     s32 result = 1;
 
     b[0x68] = 1;
     b[0x9E] = 0;
-    switch (func_800505E8(a, b)) {
+    switch (Contact_ClassifyAndRecord(a, b)) {
     case 0:
         result = 2;
         Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
@@ -460,12 +460,12 @@ s32 func_80050BBC(u8 *a, u8 *b) {
 }
 
 /* Reset the target timer on reaction 2 and play the contact effect. */
-s32 func_80050C94(u8 *a, u8 *b) {
+s32 Contact_ResetTimerOnReact2(u8 *a, u8 *b) {
     s32 result = 1;
 
     b[0x68] = 1;
     b[0x9E] = 0;
-    switch (func_800505E8(a, b)) {
+    switch (Contact_ClassifyAndRecord(a, b)) {
     case 0:
         result = 2;
         S16(b, 0x98) = 0;
@@ -504,12 +504,12 @@ s32 func_80050C94(u8 *a, u8 *b) {
 }
 
 /* Reduce or clear the target timer according to the contact kind. */
-s32 func_80050D80(u8 *a, u8 *b) {
+s32 Contact_AdjustTargetTimer(u8 *a, u8 *b) {
     s32 result = 1;
 
     b[0x68] = 1;
     b[0x9E] = 0;
-    switch (func_800505E8(a, b)) {
+    switch (Contact_ClassifyAndRecord(a, b)) {
     case 1:
     case 4:
         Sound_PlayGetChannel(7);
@@ -556,12 +556,12 @@ s32 func_80050D80(u8 *a, u8 *b) {
 }
 
 /* Update the contact timer and return 2 when kinds 0, 9 or 12 clear it. */
-s32 func_80050EA0(u8 *a, u8 *b) {
+s32 Contact_UpdateTimerCheckClear(u8 *a, u8 *b) {
     s32 result = 1;
 
     b[0x68] = 1;
     b[0x9E] = 0;
-    switch (func_800505E8(a, b)) {
+    switch (Contact_ClassifyAndRecord(a, b)) {
     case 9:
     case 12:
         Sound_PlayGetChannel(7);
@@ -610,7 +610,7 @@ s32 func_80050EA0(u8 *a, u8 *b) {
 }
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
-s32 func_80050FE0(u8 *a, u8 *b) {
+s32 Contact_TestBoxOverlapA(u8 *a, u8 *b) {
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
         return 0;
     }
@@ -624,7 +624,7 @@ s32 func_80050FE0(u8 *a, u8 *b) {
 }
 
 /* Resolve a box hit horizontally or put the source on the upper edge. */
-s16 func_80051090(void *source, void *target) {
+s16 Contact_ResolveHorizOrTop(void *source, void *target) {
     Obj *a = source;
     Obj *b = target;
     s16 dx, dy, x, y;
@@ -683,7 +683,7 @@ s16 func_80051090(void *source, void *target) {
 }
 
 /* Separate an overlapping pair along the axis with less penetration. */
-s16 func_80051284(void *source, void *target) {
+s16 Contact_SeparateMinAxis(void *source, void *target) {
     Obj *a = source;
     Obj *b = target;
     s16 dx, dy, x, y;
@@ -792,7 +792,7 @@ s32 Coll_ClassifyBox(Obj *a, Obj *b) {
 }
 
 /* Classify a contact using the target facing and the source's extra X margin. */
-s32 func_80051604(Obj *a, Obj *b) {
+s32 Contact_ClassifyWithMargin(Obj *a, Obj *b) {
     s16 dx, dy, x, y;
     s16 bx, bw, width, height;
     s16 margin, depth;
@@ -850,7 +850,7 @@ s32 func_80051604(Obj *a, Obj *b) {
 }
 
 /* Prioritize shallow upper-edge contacts before checking the sides. */
-s32 func_80051804(Obj *a, Obj *b) {
+s32 Contact_ClassifyTopFirst(Obj *a, Obj *b) {
     s16 dx, dy, x, top;
     s16 bx, ax, bw, aw;
     s16 width, height;
@@ -926,7 +926,7 @@ upperEdge:
 }
 
 /* Separate side contacts and choose a horizontal impulse on upper-edge hits. */
-s32 func_80051A18(Obj *a, Obj *b) {
+s32 Contact_SeparateSideOrTopImpulse(Obj *a, Obj *b) {
     s16 dx, dy, x, top, originalX;
     s16 bx, ax, bw, aw;
     s16 by, ay, bh, ah;
@@ -1006,7 +1006,7 @@ s32 func_80051A18(Obj *a, Obj *b) {
 
 /* Overlap test of a against solid b; on contact pushes a out along x to b's left or right edge,
  * sets a+0xA6 to the side (2 = left, 3 = right) and returns 2; returns 0 if no contact. */
-s32 func_80051C98(u8 *a, u8 *b) {
+s32 Contact_PushOutSolidX(u8 *a, u8 *b) {
     s32 pad[1];
     u16 bw, aw, sw;
     u16 dx;
@@ -1041,7 +1041,7 @@ s32 func_80051C98(u8 *a, u8 *b) {
  * 0x9C bit0 is clear, snaps a to b's near z edge, clears a's z-velocity fields (+0x14, +0x7E, +0xB0),
  * marks both +0x69 and returns 1; if a is beyond, pushes a to b's far edge, clamps +0x7E >= 0 and
  * returns 3. Returns 0 if no overlap. */
-s32 func_80051DA4(u8 *a, u8 *b) {
+s32 Contact_SnapNearEdgeZ(u8 *a, u8 *b) {
     s32 pad[1];
     u16 dz, bd, ad, bz;
     s16 be, ae;
@@ -1083,7 +1083,7 @@ s32 func_80051DA4(u8 *a, u8 *b) {
 extern s16 D_8007EDD0[][2];
 
 /* Shift the target by its subtype offsets and resolve contact in a wider, shorter box. */
-void func_80051EE0(Obj *a, Obj *b) {
+void Contact_ResolveShiftedSubtype(Obj *a, Obj *b) {
     s16 *offset;
     s16 offX, offY;
     s16 dx, dy, x, top, originalX;
@@ -1149,7 +1149,7 @@ void func_80051EE0(Obj *a, Obj *b) {
 }
 
 /* Clears b+0x69, then on overlap: unless b's type (+2) is 0x26 set a+0xA0 = 4; set b+0x69 = 1. */
-void func_80052100(u8 *a, u8 *b) {
+void Contact_TestMarkType26(u8 *a, u8 *b) {
     s16 hit;
 
     b[0x69] = 0;
@@ -1169,7 +1169,7 @@ void func_80052100(u8 *a, u8 *b) {
 }
 
 /* Clear b's contact flag, then set both objects' contact state if they overlap. */
-void func_800521E0(u8 *a, u8 *b) {
+void Contact_TestSetBothFlags(u8 *a, u8 *b) {
     s16 hit;
 
     b[0x69] = 0;
@@ -1187,13 +1187,13 @@ void func_800521E0(u8 *a, u8 *b) {
     }
 }
 
-/* Wrapper for func_80051090. */
-void func_800522B4(void *a0, void *a1) {
-    func_80051090(a0, a1);
+/* Wrapper for Contact_ResolveHorizOrTop. */
+void Contact_ResolveHorizOrTopWrap(void *a0, void *a1) {
+    Contact_ResolveHorizOrTop(a0, a1);
 }
 
 /* Collision handler: if Coll_ClassifyBox reports 3 and a is in state 1, grab b (b->state=2) and set a state 2 with link a+0xE4=b. */
-void func_800522D4(u8 *a0, u8 *a1) {
+void Contact_GrabOnClassify3(u8 *a0, u8 *a1) {
     s16 r = Coll_ClassifyBox((Obj *)a0, (Obj *)a1);
     if (r != -1 && r == 3 && a0[0xAC] == 1) {
         a1[0] = 2;
@@ -1206,8 +1206,8 @@ void func_800522D4(u8 *a0, u8 *a1) {
     }
 }
 
-/* Overlap test between a and b (same box test as func_80052624); on hit sets a+0x6A=1 and puts b into state 4/2. Probably: b was hit or collected. */
-void func_80052350(u8 *a, u8 *b) {
+/* Overlap test between a and b (same box test as Contact_TestBoxOverlapC); on hit sets a+0x6A=1 and puts b into state 4/2. Probably: b was hit or collected. */
+void Contact_TestSetScriptControl(u8 *a, u8 *b) {
     s16 hit;
 
 #ifdef VERSION_EU
@@ -1232,7 +1232,7 @@ void func_80052350(u8 *a, u8 *b) {
 }
 
 /* Classify a hit by X side for a shallow overlap or by Y side otherwise. */
-s32 func_8005242C(u8 *first, u8 *second) {
+s32 Contact_ClassifyShallowXOrY(u8 *first, u8 *second) {
     Obj *a = (Obj *)first;
     Obj *b = (Obj *)second;
     s16 dx, dy, x, width;
@@ -1268,7 +1268,7 @@ s32 func_8005242C(u8 *first, u8 *second) {
 }
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). On overlap clears D_1F80019E and returns 1 if a is right of b (else 0); -1 if no overlap. */
-s32 func_80052558(u8 *a, u8 *b) {
+s32 Contact_TestBoxOverlapB(u8 *a, u8 *b) {
     s32 dx;
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
         return -1;
@@ -1285,7 +1285,7 @@ s32 func_80052558(u8 *a, u8 *b) {
 }
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap, -1 otherwise. */
-s32 func_80052624(u8 *a, u8 *b) {
+s32 Contact_TestBoxOverlapC(u8 *a, u8 *b) {
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
         return -1;
     }
@@ -1298,9 +1298,9 @@ s32 func_80052624(u8 *a, u8 *b) {
     return 1;
 }
 
-/* Box overlap test like func_80052624, but if b's flag bit (+0x2E & 1) is set b's x offset is
+/* Box overlap test like Contact_TestBoxOverlapC, but if b's flag bit (+0x2E & 1) is set b's x offset is
  * mirrored (0x6E-0x6C). Returns 1 on overlap, -1 otherwise. */
-s32 func_800526E4(u8 *a, u8 *b) {
+s32 Contact_TestBoxOverlapMirrored(u8 *a, u8 *b) {
     u16 ox;
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
         return -1;
@@ -1320,7 +1320,7 @@ s32 func_800526E4(u8 *a, u8 *b) {
 }
 
 /* Apply the contact response after shifting the box by the subtype offsets. */
-void func_800527C8(u8 *a, u8 *b) {
+void Contact_ApplyShiftedResponse(u8 *a, u8 *b) {
     s16 *offset;
     s16 x, y;
 
@@ -1341,7 +1341,7 @@ void func_800527C8(u8 *a, u8 *b) {
 
         b[0x68] = 1;
         b[0x9E] = 0;
-        switch (func_800505E8(a, b)) {
+        switch (Contact_ClassifyAndRecord(a, b)) {
         case 1:
         case 7:
             result = 1;
@@ -1390,7 +1390,7 @@ void func_800527C8(u8 *a, u8 *b) {
 }
 
 /* Set the target facing and contact byte after a successful side hit. */
-void func_800529A8(u8 *a, u8 *b) {
+void Contact_ApplySideHitFacing(u8 *a, u8 *b) {
     s32 result;
     s32 contact;
     s16 side;
@@ -1423,7 +1423,7 @@ void func_800529A8(u8 *a, u8 *b) {
 
     b[0x68] = 1;
     b[0x9E] = 0;
-    switch (func_800505E8(a, b)) {
+    switch (Contact_ClassifyAndRecord(a, b)) {
     case 1:
     case 4:
     case 5:
@@ -1465,7 +1465,7 @@ setFacing:
 }
 
 /* Apply the contact reaction and update the target facing or placement. */
-void func_80052B88(Obj *a, Obj *b) {
+void Contact_ApplyReactionAndPlace(Obj *a, Obj *b) {
     s32 placed;
     s16 hit;
 
@@ -1479,7 +1479,7 @@ void func_80052B88(Obj *a, Obj *b) {
     if (hit < 0) {
         return;
     }
-    func_80050BBC((u8 *)a, (u8 *)b);
+    Contact_ApplyReactionWithSfx((u8 *)a, (u8 *)b);
     if (a->type == 10) {
         return;
     }
@@ -1518,7 +1518,7 @@ void func_80052B88(Obj *a, Obj *b) {
 void func_8011EDBC(u8 *, u8 *);
 
 /* Select the target state on contact, with a separate handler for stage 3, ID 4. */
-void func_80052D5C(u8 *a, u8 *b) {
+void Contact_SelectTargetState(u8 *a, u8 *b) {
     s16 hit;
 
     if (g_Stage == 3 && b[3] == 4) {
@@ -1546,7 +1546,7 @@ void func_80052D5C(u8 *a, u8 *b) {
     } while (0);
     if (hit != -1) {
         S16(b, 0x7A) = A16(a, 0x2E) & 1;
-        switch (func_80050C94(a, b)) {
+        switch (Contact_ResetTimerOnReact2(a, b)) {
         case 0:
             break;
         case 1:
@@ -1569,7 +1569,7 @@ void func_80052D5C(u8 *a, u8 *b) {
 }
 
 /* Apply a contact when the side test finds an overlap. */
-void func_80052F20(u8 *a, u8 *b) {
+void Contact_ApplyOnSideOverlap(u8 *a, u8 *b) {
     s16 side;
     s32 dx;
 
@@ -1597,7 +1597,7 @@ void func_80052F20(u8 *a, u8 *b) {
 
         b[0x68] = 1;
         b[0x9E] = 0;
-        switch (func_800505E8(a, b)) {
+        switch (Contact_ClassifyAndRecord(a, b)) {
         case 1:
         case 7:
             result = 1;
@@ -1645,7 +1645,7 @@ void func_80052F20(u8 *a, u8 *b) {
 }
 
 /* Apply a box contact and stop the scan on overlap. */
-void func_800530F0(u8 *a, u8 *b) {
+void Contact_ApplyBoxAndStop(u8 *a, u8 *b) {
     s16 hit;
 
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
@@ -1660,7 +1660,7 @@ void func_800530F0(u8 *a, u8 *b) {
 
         b[0x68] = 1;
         b[0x9E] = 0;
-        switch (func_800505E8(a, b)) {
+        switch (Contact_ClassifyAndRecord(a, b)) {
         case 1:
         case 7:
             result = 1;
@@ -1714,7 +1714,7 @@ void func_8011EC1C(Obj *, Obj *);
 void func_8011E254(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-void func_800532B4(Obj *a, Obj *b) {
+void Contact_ForwardToStageA(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
         func_80124B38(a, b);
@@ -1732,7 +1732,7 @@ void func_800532B4(Obj *a, Obj *b) {
 }
 
 /* Propagate a side hit to the other two members of the linked group. */
-void func_8005334C(u8 *a, u8 *b) {
+void Contact_PropagateSideHitGroup(u8 *a, u8 *b) {
     u8 *first, *second;
     s32 result;
     s16 side;
@@ -1765,7 +1765,7 @@ void func_8005334C(u8 *a, u8 *b) {
 
     b[0x68] = 1;
     b[0x9E] = 0;
-    switch (func_800505E8(a, b)) {
+    switch (Contact_ClassifyAndRecord(a, b)) {
     case 1:
     case 7:
         result = 1;
@@ -1832,7 +1832,7 @@ void func_8011E3E4(Obj *, Obj *);
 void func_8011FC7C(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-void func_80053588(Obj *a, Obj *b) {
+void Contact_ForwardToStageB(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
         func_801248A0(a, b);
@@ -1846,9 +1846,9 @@ void func_80053588(Obj *a, Obj *b) {
     }
 }
 
-/* Collision handler: like func_800522D4 using func_80051090; also clears D_1F80019E on any hit. */
-void func_80053608(u8 *a0, u8 *a1) {
-    s16 r = func_80051090(a0, a1);
+/* Collision handler: like Contact_GrabOnClassify3 using Contact_ResolveHorizOrTop; also clears D_1F80019E on any hit. */
+void Contact_GrabAndClearHitFlag(u8 *a0, u8 *a1) {
+    s16 r = Contact_ResolveHorizOrTop(a0, a1);
     if (r != 0) {
         if (a0[0xAC] == 1 && r == 1) {
             a1[0] = 2;
@@ -1864,7 +1864,7 @@ void func_80053608(u8 *a0, u8 *a1) {
 }
 
 /* Advance the second object on overlap or on an eligible contact. */
-void func_8005368C(u8 *a, u8 *b) {
+void Contact_AdvanceTargetOnOverlap(u8 *a, u8 *b) {
     if (b[0] & 2) {
         s16 hit;
 
@@ -1881,7 +1881,7 @@ void func_8005368C(u8 *a, u8 *b) {
             b[5] = 7;
         }
     } else {
-        s16 contact = func_80051284(a, b);
+        s16 contact = Contact_SeparateMinAxis(a, b);
 
         if (contact != 0 && contact == 1 && a[0xAC] == 1 && b[0] != 3) {
             b[0] = 6;
@@ -1896,7 +1896,7 @@ void func_8005368C(u8 *a, u8 *b) {
 }
 
 /* Handle subtype 50 by overlap alone, or resolve a box hit and update the source. */
-void func_80053808(u8 *a, u8 *b) {
+void Contact_HandleSubtype50OrBox(u8 *a, u8 *b) {
     s16 contact;
 
     if (a[0x9E] || a[0xC8]) {
@@ -1911,7 +1911,7 @@ void func_80053808(u8 *a, u8 *b) {
         }
         return;
     }
-    contact = func_80051284(a, b);
+    contact = Contact_SeparateMinAxis(a, b);
     if (contact) {
         if (a[0xA6] & 2) {
             a[0xA6] += 2;
@@ -1944,7 +1944,7 @@ void func_801242E8(Obj *, Obj *);
 void func_8011F158(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-void func_800539E0(Obj *a, Obj *b) {
+void Contact_ForwardToStageC(Obj *a, Obj *b) {
     if (g_Stage == 0) {
         func_801242E8(a, b);
     } else {
@@ -1956,7 +1956,7 @@ void func_80124CC8(Obj *, Obj *);
 void func_8011F218(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-void func_80053A1C(Obj *a, Obj *b) {
+void Contact_ForwardToStageD(Obj *a, Obj *b) {
     if (g_Stage == 0) {
         func_80124CC8(a, b);
     } else {
@@ -1970,7 +1970,7 @@ void func_8011E170(Obj *, Obj *);
 void func_8011F650(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-void func_80053A58(Obj *a, Obj *b) {
+void Contact_ForwardToStageE(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
         func_80123D24(a, b);
@@ -1991,7 +1991,7 @@ void func_80123748(Obj *, Obj *);
 void func_8011D178(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
-void func_80053AF0(Obj *a, Obj *b) {
+void Contact_ForwardToStageF(Obj *a, Obj *b) {
     if (g_Stage == 1) {
         func_80123748(a, b);
     } else {
@@ -1999,22 +1999,22 @@ void func_80053AF0(Obj *a, Obj *b) {
     }
 }
 
-/* Call func_80051284; on result 1 push a->0x40 position by b->0x80 << 8. */
-void func_80053B30(u8 *a0, u8 *a1) {
+/* Call Contact_SeparateMinAxis; on result 1 push a->0x40 position by b->0x80 << 8. */
+void Contact_SeparateAndCarryX(u8 *a0, u8 *a1) {
     a1[0x69] = 0;
-    if (func_80051284(a0, a1) == 1) {
+    if (Contact_SeparateMinAxis(a0, a1) == 1) {
         **(s32 **)(a0 + 0x40) += *(s16 *)(a1 + 0x80) << 8;
     }
 }
 
-/* Wrapper for func_80051284. */
-void func_80053B94(void *a0, void *a1) {
-    func_80051284(a0, a1);
+/* Wrapper for Contact_SeparateMinAxis. */
+void Contact_SeparateMinAxisWrap(void *a0, void *a1) {
+    Contact_SeparateMinAxis(a0, a1);
 }
 
 #ifndef VERSION_JP
 /* Resolve vertical overlap, allowing up to eight units before a lower-edge correction. */
-s32 func_80053BB4(u8 *a, u8 *b) {
+s32 Contact_ResolveVerticalOverlap(u8 *a, u8 *b) {
     s32 pad[1]; /* Preserve the collision handler's stack frame. */
     s32 delta;
     /* Keep the Y difference separate from the second height across the overlap test. */
@@ -2074,19 +2074,19 @@ s32 func_80053BB4(u8 *a, u8 *b) {
     return 3;
 }
 
-/* Dispatch interaction by b[0xC] type: 3 -> func_80053BB4 (conditional), 4 -> func_80051C98, else func_80051284. */
-void func_80053D14(u8 *a0, u8 *a1) {
+/* Dispatch interaction by b[0xC] type: 3 -> Contact_ResolveVerticalOverlap (conditional), 4 -> Contact_PushOutSolidX, else Contact_SeparateMinAxis. */
+void Contact_DispatchByVariant(u8 *a0, u8 *a1) {
     switch (a1[0xC]) {
     case 3:
         if (g_Stage == 1 || (D_8009C62B & 0x40)) {
-            func_80053BB4(a0, a1);
+            Contact_ResolveVerticalOverlap(a0, a1);
         }
         break;
     case 4:
-        func_80051C98(a0, a1);
+        Contact_PushOutSolidX(a0, a1);
         break;
     default:
-        func_80051284(a0, a1);
+        Contact_SeparateMinAxis(a0, a1);
         break;
     }
 }
@@ -2118,12 +2118,12 @@ void Contact_ScanSources(void) {
             switch (mode) {
             case 0:
                 if ((b->active & 1) && (b->subtype == 0 || b->subtype == 2)) {
-                    func_80052B88(a, b);
+                    Contact_ApplyReactionAndPlace(a, b);
                 }
                 break;
             case 1:
                 if (b->active != 5 && (b->active & 3)) {
-                    func_80052B88(a, b);
+                    Contact_ApplyReactionAndPlace(a, b);
                 }
                 break;
             }
@@ -2151,7 +2151,7 @@ void func_8012523C(Obj *, Obj *);
 void func_8012533C(Obj *, Obj *);
 
 /* Dispatch active target contacts by type for each enabled source. */
-void func_80053F08(void) {
+void Contact_DispatchActiveTargets(void) {
     s16 count = D_1F800244;
     Obj **outer = (Obj **)D_1F800218;
     Obj **inner;
@@ -2182,7 +2182,7 @@ void func_80053F08(void) {
                 func_80124DF0(a, b);
                 break;
             case 2:
-                func_80052D5C((u8 *)a, (u8 *)b);
+                Contact_SelectTargetState((u8 *)a, (u8 *)b);
                 break;
             case 10:
                 func_8011FD70(a, b);
@@ -2216,7 +2216,7 @@ void func_80053F08(void) {
 
                         b->onFlaggedCell = 1;
                         b->unk9E = 0;
-                        switch (func_800505E8(a, b)) {
+                        switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
                             result = 1;
@@ -2293,7 +2293,7 @@ void func_80053F08(void) {
 
                         b->onFlaggedCell = 1;
                         b->unk9E = 0;
-                        switch (func_800505E8(a, b)) {
+                        switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
                             result = 1;
@@ -2342,7 +2342,7 @@ void func_80053F08(void) {
                 }
                 break;
             case 14:
-                func_80052F20((u8 *)a, (u8 *)b);
+                Contact_ApplyOnSideOverlap((u8 *)a, (u8 *)b);
                 break;
             case 18:
                 func_80124F60(a, b);
@@ -2351,7 +2351,7 @@ void func_80053F08(void) {
                 func_801250E8(a, b);
                 break;
             case 7:
-                func_8005334C((u8 *)a, (u8 *)b);
+                Contact_PropagateSideHitGroup((u8 *)a, (u8 *)b);
                 break;
             case 8:
                 func_80124FC8(a, b);
@@ -2390,7 +2390,7 @@ void func_80053F08(void) {
 
                         b->onFlaggedCell = 1;
                         b->unk9E = 0;
-                        switch (func_800505E8(a, b)) {
+                        switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
                             result = 1;
@@ -2503,7 +2503,7 @@ void func_80124E1C(Obj *, Obj *);
 void func_801252F4(u8 *, u8 *);
 
 /* Dispatch contact pairs against the active targets in the second queue. */
-void func_80054618(void) {
+void Contact_DispatchQueue2Pairs(void) {
     s16 count = D_1F800244;
     Obj **outer = (Obj **)D_1F800218;
     Obj **inner;
@@ -2528,7 +2528,7 @@ void func_80054618(void) {
             }
             switch (b->type) {
             case 0:
-                func_800529A8((u8 *)a, (u8 *)b);
+                Contact_ApplySideHitFacing((u8 *)a, (u8 *)b);
                 break;
             case 1:
                 func_80124D6C(a, b);
@@ -2537,7 +2537,7 @@ void func_80054618(void) {
                 func_80124CC8(a, b);
                 break;
             case 3:
-                func_800527C8((u8 *)a, (u8 *)b);
+                Contact_ApplyShiftedResponse((u8 *)a, (u8 *)b);
                 break;
             case 4:
                 if (g_Stage == 0) {
@@ -2584,7 +2584,7 @@ void func_80054618(void) {
 
                         b->onFlaggedCell = 1;
                         b->unk9E = 0;
-                        switch (func_800505E8(a, b)) {
+                        switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
                             result = 1;
@@ -2661,7 +2661,7 @@ void func_80054618(void) {
 
                         b->onFlaggedCell = 1;
                         b->unk9E = 0;
-                        switch (func_800505E8(a, b)) {
+                        switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
                             result = 1;
@@ -2744,7 +2744,7 @@ void func_80054618(void) {
 
                         b->onFlaggedCell = 1;
                         b->unk9E = 0;
-                        switch (func_800505E8(a, b)) {
+                        switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
                             result = 1;
@@ -2826,7 +2826,7 @@ void func_80054618(void) {
                 func_8011E838(a, b);
                 break;
             case 57:
-                func_800530F0((u8 *)a, (u8 *)b);
+                Contact_ApplyBoxAndStop((u8 *)a, (u8 *)b);
                 break;
             case 49:
                 func_80120710(a, b);
@@ -2870,7 +2870,7 @@ void func_801246C4(Obj *, Obj *);
 void func_80125FFC(u8 *, u8 *);
 
 /* Dispatch player contacts in the target queue at D_1F800224. */
-void func_80054D60(Obj *a) {
+void Contact_DispatchPlayerQueue224(Obj *a) {
     Obj **inner = (Obj **)D_1F800224;
     Obj *b;
 
@@ -2883,7 +2883,7 @@ void func_80054D60(Obj *a) {
         }
         switch (b->type) {
         case 0:
-            func_80051090(a, b);
+            Contact_ResolveHorizOrTop(a, b);
             break;
         case 1:
             func_80124200(a, b);
@@ -2892,7 +2892,7 @@ void func_80054D60(Obj *a) {
             func_80124280(a, b);
             break;
         case 3:
-            func_80051EE0(a, b);
+            Contact_ResolveShiftedSubtype(a, b);
             break;
         case 4:
             if (g_Stage == 0) {
@@ -2930,7 +2930,7 @@ void func_80054D60(Obj *a) {
             func_80124318(a, b);
             break;
         case 11:
-            func_80051DA4((u8 *)a, (u8 *)b);
+            Contact_SnapNearEdgeZ((u8 *)a, (u8 *)b);
             break;
         case 12:
             func_801243AC(a, b);
@@ -3065,27 +3065,27 @@ void func_80054D60(Obj *a) {
         case 68:
             {
                 b->unk69 = 0;
-                if (func_80051284((u8 *)a, (u8 *)b) == 1) {
+                if (Contact_SeparateMinAxis((u8 *)a, (u8 *)b) == 1) {
                     a->xRef->w += b->velX << 8;
                 }
             }
             break;
         case 69:
 #ifdef VERSION_JP
-            func_80051284((u8 *)a, (u8 *)b);
+            Contact_SeparateMinAxis((u8 *)a, (u8 *)b);
 #else
             {
                 switch (b->variant) {
                 case 3:
                     if (g_Stage == 1 || (D_8009C62B & 0x40)) {
-                        func_80053BB4((u8 *)a, (u8 *)b);
+                        Contact_ResolveVerticalOverlap((u8 *)a, (u8 *)b);
                     }
                     break;
                 case 4:
-                    func_80051C98((u8 *)a, (u8 *)b);
+                    Contact_PushOutSolidX((u8 *)a, (u8 *)b);
                     break;
                 default:
-                    func_80051284((u8 *)a, (u8 *)b);
+                    Contact_SeparateMinAxis((u8 *)a, (u8 *)b);
                     break;
                 }
             }
@@ -3145,7 +3145,7 @@ void func_80125DA8(Obj *, Obj *);
 void func_80125EF4(Obj *, Obj *);
 
 /* Dispatch player contacts in the target queue at D_1F80021C when enabled. */
-void func_8005548C(Obj *a) {
+void Contact_DispatchPlayerQueue21C(Obj *a) {
     Obj **inner;
     Obj *b;
 
@@ -3186,7 +3186,7 @@ void func_8005548C(Obj *a) {
         /* Separate cases let GCC hoist the state value shared by both paths. */
         case 4:
             {
-                s16 r = func_80051090((u8 *)a, (u8 *)b);
+                s16 r = Contact_ResolveHorizOrTop((u8 *)a, (u8 *)b);
                 if (r != 0) {
                     if (a->unkAC == 1 && r == 1) {
                         b->active = 2;
@@ -3203,7 +3203,7 @@ void func_8005548C(Obj *a) {
             break;
         case 27:
             {
-                s16 r = func_80051090((u8 *)a, (u8 *)b);
+                s16 r = Contact_ResolveHorizOrTop((u8 *)a, (u8 *)b);
                 if (r != 0) {
                     if (a->unkAC == 1 && r == 1) {
                         b->active = 2;
@@ -3258,7 +3258,7 @@ void func_8005548C(Obj *a) {
             func_80125BB4(a, b);
             break;
         case 14:
-            func_8005368C((u8 *)a, (u8 *)b);
+            Contact_AdvanceTargetOnOverlap((u8 *)a, (u8 *)b);
             break;
         case 15:
 #ifdef VERSION_EU
@@ -3362,7 +3362,7 @@ void func_8005548C(Obj *a) {
         case 88:
         case 89:
         case 90:
-            func_80053808((u8 *)a, (u8 *)b);
+            Contact_HandleSubtype50OrBox((u8 *)a, (u8 *)b);
             break;
         case 79:
             func_8011C270(a, b);
@@ -3377,14 +3377,14 @@ void func_8005548C(Obj *a) {
             func_8011CF54(a, b);
             break;
         case 87:
-            func_80051284(a, b);
+            Contact_SeparateMinAxis(a, b);
             break;
         }
     }
 }
 
 /* Update queued objects that overlap the supplied object. */
-void func_80055A44(u8 *obj) {
+void Contact_UpdateOverlappingQueued(u8 *obj) {
 #ifdef VERSION_JP
     if (*(u8 *)&g_GameState == 0) {
 #else
@@ -3404,7 +3404,7 @@ void func_80055A44(u8 *obj) {
                 continue;
             }
 #ifdef VERSION_EU
-            func_80052350(obj, other);
+            Contact_TestSetScriptControl(obj, other);
 #else
             if ((u16)(A16(PTR(obj, 0x44), 2) - A16(PTR(other, 0x44), 2) + 0x2D) >= 0x5B ||
                 (u16)((A16(PTR(obj, 0x40), 2) - A16(PTR(other, 0x40), 2)) + (A16(obj, 0x6C) + A16(other, 0x6C))) > S16(obj, 0x6E) + S16(other, 0x6E) ||
@@ -3427,12 +3427,12 @@ void func_80055A44(u8 *obj) {
 
 extern s16 D_80114670[][4];
 void func_8011D858(void);
-void func_80057044(void);
+void Contact_Stage0Area1Kind7(void);
 void Contact_ScanPairs(void);
-void func_80057188(void);
+void Contact_DispatchEligibleSources(void);
 void func_80125AB4(Obj *);
 void Contact_ScanSources(void);
-void func_800574BC(void);
+void Contact_TestQueue2AgainstTargets(void);
 
 #ifdef VERSION_EU
 #define CHECK_ITEM_QUEUE(obj)                                           \
@@ -3446,7 +3446,7 @@ void func_800574BC(void);
                 if (!(other[0] & 3)) {                                  \
                     continue;                                           \
                 }                                                       \
-                func_80052350((u8 *)(obj), other);                      \
+                Contact_TestSetScriptControl((u8 *)(obj), other);                      \
             }                                                           \
         }                                                               \
     } while (0)
@@ -3471,9 +3471,9 @@ void Contact_RunPlayerPasses(void) {
     D_800A5406 = *bounds++;
     D_800A5408 = *bounds++;
     D_800A540A = *bounds++;
-    func_80057044();
+    Contact_Stage0Area1Kind7();
     Contact_ScanPairs();
-    func_80057188();
+    Contact_DispatchEligibleSources();
     player = &g_Player;
     switch (player->active) {
     case 0:
@@ -3486,16 +3486,16 @@ void Contact_RunPlayerPasses(void) {
         case 0:
         case 5:
         case 6:
-            func_80054D60(player);
+            Contact_DispatchPlayerQueue224(player);
             break;
         }
 #ifdef VERSION_EU
         CHECK_ITEM_QUEUE(player);
 #else
-        func_80055A44((u8 *)player);
+        Contact_UpdateOverlappingQueued((u8 *)player);
 #endif
         if (!(D_8009BCAA | D_8009BCA7)) {
-            func_8005548C(player);
+            Contact_DispatchPlayerQueue21C(player);
 #ifdef VERSION_JP
             if (sp_CurThread->exitRequest == 1 &&
                 player->y.h.i > D_800A38EA + 152) {
@@ -3519,7 +3519,7 @@ void Contact_RunPlayerPasses(void) {
 #ifdef VERSION_EU
         CHECK_ITEM_QUEUE(player);
 #else
-        func_80055A44((u8 *)player);
+        Contact_UpdateOverlappingQueued((u8 *)player);
 #endif
         if (!(D_8009BCAA | D_8009BCA7)) {
 #ifdef VERSION_JP
@@ -3544,17 +3544,17 @@ void Contact_RunPlayerPasses(void) {
     if (!(D_8009BCAA | D_8009BCA7) && !g_Stage && g_Area == 2) {
         func_80125AB4(player);
     }
-    func_80053F08();
+    Contact_DispatchActiveTargets();
     Contact_ScanSources();
-    func_80054618();
-    func_800574BC();
+    Contact_DispatchQueue2Pairs();
+    Contact_TestQueue2AgainstTargets();
 }
 #ifdef VERSION_EU
 #undef CHECK_ITEM_QUEUE
 #endif
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
-s32 func_80055E0C(u8 *a, u8 *b) {
+s32 Contact_TestBoxOverlapD(u8 *a, u8 *b) {
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
         return 0;
     }
@@ -3568,7 +3568,7 @@ s32 func_80055E0C(u8 *a, u8 *b) {
 }
 
 /* Resolve a shallow side hit or place the source on the upper edge. */
-s32 func_80055ED4(Obj *a, Obj *b) {
+s32 Contact_ResolveShallowSideOrTop(Obj *a, Obj *b) {
     s16 dx, dy, x, top;
     s16 bx, ax, bw, aw;
     s16 width, height, ah;
@@ -3615,7 +3615,7 @@ s32 func_80055ED4(Obj *a, Obj *b) {
 }
 
 /* Prefer the upper edge for a shallow hit before checking the other sides. */
-s32 func_8005606C(Obj *a, Obj *b) {
+s32 Contact_PreferTopForShallowHit(Obj *a, Obj *b) {
     s16 dx, dy, x, top;
     s16 bx, ax, bw, aw;
     s16 width, height, ah, sourceY, targetY;
@@ -3680,7 +3680,7 @@ s32 func_8005606C(Obj *a, Obj *b) {
 }
 
 /* Separate a hit along the axis with less overlap, subject to the source state. */
-s32 func_80056284(Obj *a, Obj *b) {
+s32 Contact_SeparateMinAxisStateful(Obj *a, Obj *b) {
     s16 dx, dy, x, y, top;
     s16 bx, ax, bw, aw;
     s16 width, height, ah;
@@ -3742,7 +3742,7 @@ s32 func_80056284(Obj *a, Obj *b) {
 }
 
 /* Apply a one-unit outward X step when placing the source on the upper edge. */
-s32 func_80056498(Obj *a, Obj *b) {
+s32 Contact_PlaceTopStepOutX(Obj *a, Obj *b) {
     s16 dx, dy, x, y, top;
     s16 bx, ax, bw, aw;
     s16 width, height, ah;
@@ -3808,9 +3808,9 @@ s32 func_80056498(Obj *a, Obj *b) {
     return 3;
 }
 
-/* Push-out variant of func_80051C98 where a's x extent is (0x6E - 0x6C) (like func_80056D24);
+/* Push-out variant of Contact_PushOutSolidX where a's x extent is (0x6E - 0x6C) (like Contact_SetOnFlaggedOneSided);
  * side stored in a+0x9D. Returns 2 on contact, 0 otherwise. */
-s32 func_800566E4(u8 *a, u8 *b) {
+s32 Contact_PushOutMirroredX(u8 *a, u8 *b) {
     s8 pad[1];
     u16 aw, bw, sw;
     u16 dx;
@@ -3843,7 +3843,7 @@ s32 func_800566E4(u8 *a, u8 *b) {
 }
 
 /* Resolve depth overlap on either side and report the applied contact. */
-s32 func_80056804(u8 *a, u8 *b) {
+s32 Contact_ResolveDepthOverlap(u8 *a, u8 *b) {
     s32 x_offset, z_offset;
     s32 dz;
     u16 bz;
@@ -3881,7 +3881,7 @@ s32 func_80056804(u8 *a, u8 *b) {
 }
 
 /* Transfer the source flag on shallow side hits and stop the scan on upper hits. */
-void func_80056970(Obj *a, Obj *b) {
+void Contact_TransferFlagShallowSide(Obj *a, Obj *b) {
     s16 dx, dy, x, top;
     s16 ax, aw, ah;
     s16 width, height;
@@ -3955,7 +3955,7 @@ void func_80056970(Obj *a, Obj *b) {
 }
 
 /* If a is type 0x22/0x2C and overlaps b (using b sizes only), reset a state to 2 and increment b counter at +6. */
-void func_80056BBC(u8 *a, u8 *b) {
+void Contact_HandleType22Or2C(u8 *a, u8 *b) {
     if (a[2] == 0x22 || a[2] == 0x2C) {
         if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) < 0x5B &&
             (u16)(A16(b, 0x6C) + (A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2))) <= S16(b, 0x6E) &&
@@ -3973,7 +3973,7 @@ void func_80125FE8(Obj *, Obj *);
 void func_8011F67C(Obj *, Obj *);
 
 /* Forward the pair to the stage-specific contact handler. */
-void func_80056C84(Obj *a, Obj *b) {
+void Contact_ForwardToStageG(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
         func_80125FE8(a, b);
@@ -3988,7 +3988,7 @@ void func_80126048(Obj *, Obj *);
 void func_8011F6DC(Obj *, Obj *);
 
 /* Forward the pair to the stage-specific contact handler. */
-void func_80056CD4(Obj *a, Obj *b) {
+void Contact_ForwardToStageH(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
         func_80126048(a, b);
@@ -4000,7 +4000,7 @@ void func_80056CD4(Obj *a, Obj *b) {
 }
 
 /* Set b+0x68 when the one-sided box overlaps. */
-void func_80056D24(u8 *a, u8 *b) {
+void Contact_SetOnFlaggedOneSided(u8 *a, u8 *b) {
     s16 hit;
 
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
@@ -4042,23 +4042,23 @@ void Contact_ScanPairs(void) {
             }
             switch (b->type) {
             case 4:
-                if ((s16)func_80055ED4(a, b)) {
+                if ((s16)Contact_ResolveShallowSideOrTop(a, b)) {
                     D_1F80019E = 0;
                 }
                 break;
             case 6:
-                if ((s16)func_800566E4((u8 *)a, (u8 *)b)) {
+                if ((s16)Contact_PushOutMirroredX((u8 *)a, (u8 *)b)) {
                     D_1F80019E = 0;
                 }
                 break;
             case 7:
-                if ((s16)func_80056498(a, b)) {
+                if ((s16)Contact_PlaceTopStepOutX(a, b)) {
                     D_1F80019E = 0;
                 }
                 break;
             case 0xE:
             case 0x10:
-                if ((s16)func_80056284(a, b)) {
+                if ((s16)Contact_SeparateMinAxisStateful(a, b)) {
                     D_1F80019E = 0;
                 }
                 break;
@@ -4074,7 +4074,7 @@ void Contact_ScanPairs(void) {
 }
 
 /* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). Returns 1 on overlap. */
-s32 func_80056F94(u8 *a, u8 *b) {
+s32 Contact_TestBoxOverlapE(u8 *a, u8 *b) {
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
         return 0;
     }
@@ -4090,7 +4090,7 @@ s32 func_80056F94(u8 *a, u8 *b) {
 /* Stage 0, area 1 only: for every active kind-7 object (type nonzero, +0xC == 1, +0x69 clear) in the
  * D_1F80021C list, finds the first active kind-11 object in the D_1F800228 queue and runs the stage
  * overlay handler func_801262AC on the pair. D_1F80019E is used as the inner loop counter. */
-void func_80057044(void) {
+void Contact_Stage0Area1Kind7(void) {
     s16 n;
     u8 **p;
     u8 **q;
@@ -4138,7 +4138,7 @@ void func_80120D60(Obj *, Obj *);
 void func_8011ED98(u8 *, u8 *);
 
 /* Dispatch eligible source objects to active contact targets. */
-void func_80057188(void) {
+void Contact_DispatchEligibleSources(void) {
     s16 count = D_1F800246;
     Obj **outer = (Obj **)D_1F80021C;
     Obj **inner;
@@ -4163,7 +4163,7 @@ void func_80057188(void) {
             }
             switch (b->type) {
             case 0:
-                func_80056970(a, b);
+                Contact_TransferFlagShallowSide(a, b);
                 break;
             case 1:
                 func_80125E94(a, b);
@@ -4242,7 +4242,7 @@ void func_80057188(void) {
 }
 
 /* Test active objects in the second queue against the contact targets. */
-void func_800574BC(void) {
+void Contact_TestQueue2AgainstTargets(void) {
     s16 count = D_1F800248;
     Obj **outer = (Obj **)D_1F800228;
     Obj **inner;
@@ -4267,7 +4267,7 @@ void func_800574BC(void) {
             }
             switch (b->type) {
             case 0:
-                func_80056970(a, b);
+                Contact_TransferFlagShallowSide(a, b);
                 break;
             case 1:
                 func_80125E94(a, b);
@@ -4339,7 +4339,7 @@ void func_800574BC(void) {
 }
 
 /* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
-void func_800577F4(void) {
+void Stage_DispatchContactOverlay(void) {
     switch (g_Stage) {
     case 0:
         func_8012C03C();

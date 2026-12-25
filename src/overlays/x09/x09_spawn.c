@@ -105,8 +105,8 @@ void func_8011A36C(Obj *obj) {
 
             angle = (u8)forward;
         }
-        dx = func_8002296C(angle, (s8)entry[3]);
-        angle = func_8002293C(angle, (s8)entry[3]);
+        dx = Math_CosScale(angle, (s8)entry[3]);
+        angle = Math_SinScale(angle, (s8)entry[3]);
         obj->inView = g_Player.inView;
         obj->dirFlags = g_Player.dirFlags & 1;
         obj->xRef->h.i = g_Player.xRef->h.i + dx;
@@ -128,8 +128,8 @@ void func_8011A36C(Obj *obj) {
 
             angle = (u8)forward;
         }
-        obj->xRef->h.i = g_Player.xRef->h.i + func_8002296C(angle, (s8)entry[3]);
-        obj->y.h.i = g_Player.y.h.i + func_8002293C(angle, (s8)entry[3]);
+        obj->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(angle, (s8)entry[3]);
+        obj->y.h.i = g_Player.y.h.i + Math_SinScale(angle, (s8)entry[3]);
         obj->xRef2->h.i = g_Player.xRef2->h.i;
         obj->rot = g_Player.rot;
         obj->depth = g_Player.depth + entry[1];
@@ -137,7 +137,7 @@ void func_8011A36C(Obj *obj) {
         obj->state = 3;
         Inventory_Remove(12, 1);
         Inventory_Add(13, 1, 1);
-        func_8001E31C(0x28, 1);
+        Audio_InvalidateAndRestart(0x28, 1);
         obj->substate2 = 3;
         break;
     }
@@ -310,13 +310,13 @@ void func_8011AC30(Obj *obj) {
         switch (obj->subtype & 1) {
         case 0:
             obj->velX2 += 2;
-            obj->velX = func_8002299C((u8)obj->velX2, 4096);
+            obj->velX = Math_SinTableScale((u8)obj->velX2, 4096);
             obj->rot = (obj->velX >> 8) & 0xFFF;
             break;
         case 1:
             parent = obj->parent;
-            obj->xRef->h.i = parent->xRef->h.i - func_8002299C((u8)parent->rot, 76);
-            obj->y.h.i = parent->y.h.i + func_800229CC((u8)parent->rot, 76);
+            obj->xRef->h.i = parent->xRef->h.i - Math_SinTableScale((u8)parent->rot, 76);
+            obj->y.h.i = parent->y.h.i + Math_CosScale2((u8)parent->rot, 76);
             obj->rot = parent->rot;
             break;
         }

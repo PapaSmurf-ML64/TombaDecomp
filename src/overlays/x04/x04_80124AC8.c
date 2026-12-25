@@ -1,6 +1,6 @@
 #include "common.h"
 
-s16 func_80044620(u8 *, s16, s16);
+s16 Coll_ProbeSideB(u8 *, s16, s16);
 extern void *D_801338C0[];
 extern u16 D_801303D0[];
 
@@ -60,7 +60,7 @@ void func_80124AC8(Obj *obj) {
 #ifndef VERSION_JP
         obj->unk22++;
 #endif
-        if (obj->velY <= -512 || func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
+        if (obj->velY <= -512 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
             *(u16 *)obj->padBC = 1;
             obj->unk7++;
         }
@@ -77,7 +77,7 @@ void func_80124AC8(Obj *obj) {
 #ifndef VERSION_JP
         obj->unk22++;
 #endif
-        if (obj->velY >= 0 || func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
+        if (obj->velY >= 0 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
             Anim_ReloadCountdown(obj);
@@ -184,14 +184,14 @@ void func_80124AC8(Obj *obj) {
         offset = obj->dirFlags ? -32 : 32;
         range = ((obj->xRef->w - obj->unk30) >> 16) + obj->unkBA;
         if (!--obj->unk22 || (u16)range > obj->unkBA * 2 ||
-            func_80044620((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
+            Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
             obj->unk22 = 40;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
             Anim_ReloadCountdown(obj);
             obj->unk7++;
         }
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         if (!--*(u16 *)obj->padBC) {
             *(u16 *)obj->padBC = 40;
             if (*(u16 *)&obj->padC8[2]) {
@@ -217,14 +217,14 @@ void func_80124AC8(Obj *obj) {
         range = radius + (current - start);
         if (!--obj->unk22 || (u16)range < obj->unkBA * 2 ||
             *(u16 *)&obj->padBF[1] != *(s16 *)&D_1F8001C8 ||
-            func_80044620((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
+            Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
             obj->unk22 = 40;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
             Anim_ReloadCountdown(obj);
             obj->unk7++;
         }
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         if (!--*(u16 *)obj->padBC) {
             *(u16 *)obj->padBC = 40;
             if (*(u16 *)&obj->padC8[2]) {
@@ -288,7 +288,7 @@ void func_80124AC8(Obj *obj) {
                 Sound_PlayGetChannel(18);
             }
         }
-        func_800225F0(obj, *(u16 *)&obj->unkCC);
+        Obj_MoveYByTable(obj, *(u16 *)&obj->unkCC);
         break;
     case 8: {
         s16 dx;
@@ -304,7 +304,7 @@ void func_80124AC8(Obj *obj) {
         }
 #endif
         range = dx + 4;
-        if ((u16)range < 8 || func_80044620((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
+        if ((u16)range < 8 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
             obj->unk22 = 60;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
@@ -318,7 +318,7 @@ void func_80124AC8(Obj *obj) {
 #endif
             obj->unk7++;
         }
-        func_80022618(obj, obj->dirFlags);
+        Obj_MoveXByTable(obj, obj->dirFlags);
         break;
     }
     case 9: {
@@ -333,8 +333,8 @@ void func_80124AC8(Obj *obj) {
             obj->dirFlags = 0;
         }
         angle = (Math_AngleBetween(from, to) + 256) & 0xF8;
-        obj->xRef->w += func_8002296C(angle, 512) * 256;
-        obj->y.w += func_8002293C(angle, 512) * 256;
+        obj->xRef->w += Math_CosScale(angle, 512) * 256;
+        obj->y.w += Math_SinScale(angle, 512) * 256;
         offset = obj->unkC4 - obj->xRef->h.i + 4;
         if ((u16)offset < 8) {
             obj->xRef->h.i = obj->unkC4;
@@ -376,7 +376,7 @@ void func_80124AC8(Obj *obj) {
                 obj->xRef->h.i += 2;
             }
             angle = Math_AngleBetween(from, to) + 256;
-            obj->y.w += func_8002293C(angle & 0xF8, 512) * 256;
+            obj->y.w += Math_SinScale(angle & 0xF8, 512) * 256;
             if (!--*(u16 *)obj->padBC) {
                 *(u16 *)obj->padBC = 40;
                 if (*(u16 *)&obj->padC8[2]) {
@@ -396,7 +396,7 @@ void func_80124AC8(Obj *obj) {
             }
         }
         if ((u16)(*(u16 *)&obj->unkC6 - obj->y.h.i + 2) < 4) {
-            if (func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
+            if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
                 obj->animSelect = 0;
                 obj->substate2 = D_801303D0[Rand() & 15];
                 obj->unk7 = 0;
@@ -538,14 +538,14 @@ void func_80125938(Obj *obj) {
         }
         break;
     case 4:
-        obj->xRef->w += func_8002296C(*(u16 *)&obj->unkBE & 0xF8, obj->unkB6) * 256;
-        obj->y.w += func_8002293C(*(u16 *)&obj->unkBE & 0xF8, obj->unkB6) * 256;
+        obj->xRef->w += Math_CosScale(*(u16 *)&obj->unkBE & 0xF8, obj->unkB6) * 256;
+        obj->y.w += Math_SinScale(*(u16 *)&obj->unkBE & 0xF8, obj->unkB6) * 256;
         if (obj->unkB6 < 1024) {
             obj->unkB6 += 32;
         }
         if (--obj->unk22) {
-            if (func_80044620((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24) ||
-                func_80044620((u8 *)obj, obj->xRef->h.i - 32, obj->y.h.i + 24)) {
+            if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24) ||
+                Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i - 32, obj->y.h.i + 24)) {
                 blocked = 1;
             } else {
                 blocked = 0;
@@ -582,8 +582,8 @@ void func_80125938(Obj *obj) {
 #ifdef VERSION_JP
             break;
 #else
-            if (func_80044620((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24) ||
-                func_80044620((u8 *)obj, obj->xRef->h.i - 32, obj->y.h.i + 24)) {
+            if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24) ||
+                Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i - 32, obj->y.h.i + 24)) {
                 blocked = 1;
             } else {
                 blocked = 0;
@@ -602,8 +602,8 @@ void func_80125938(Obj *obj) {
 #ifdef VERSION_JP
             break;
 #else
-            if (func_80044620((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24) ||
-                func_80044620((u8 *)obj, obj->xRef->h.i - 32, obj->y.h.i + 24)) {
+            if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24) ||
+                Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i - 32, obj->y.h.i + 24)) {
                 blocked = 1;
             } else {
                 blocked = 0;
@@ -655,7 +655,7 @@ void func_80125F00(Obj *obj) {
         obj->depth = -7;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
-        func_80029734(2, 6);
+        Event_SetFlagAndSpawnMarker(2, 6);
         obj->substate2++;
         break;
     /* Explicit idle cases retain the eight-entry switch table. */
@@ -683,21 +683,21 @@ void func_80125FB4(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         func_801246D0(obj);
-        if (!func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
+        if (!Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
             obj->substate2 = 3;
             obj->unk7 = 0;
         }
         break;
     case 1:
         func_80124804(obj);
-        if (!func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
+        if (!Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
             obj->substate2 = 3;
             obj->unk7 = 0;
         }
         break;
     case 2:
         func_80124958(obj);
-        if (!func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
+        if (!Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
             obj->substate2 = 3;
             obj->unk7 = 0;
         }
@@ -881,7 +881,7 @@ void func_80126104(Obj *obj) {
                     obj->substate2++;
                 }
                 offset = obj->dirFlags ? -16 : 16;
-                if (!func_80044620((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
+                if (!Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
                     Obj_MoveByTable(obj, 0);
                     obj->unk22++;
                 }
@@ -934,7 +934,7 @@ void func_80126104(Obj *obj) {
                 Anim_ReloadCountdown(obj);
                 break;
             case 1:
-                func_80022618(obj, (u16)(1 - obj->dirFlags));
+                Obj_MoveXByTable(obj, (u16)(1 - obj->dirFlags));
                 obj->velY += 64;
                 if (obj->velY > 1024) {
                     obj->velY = 1024;

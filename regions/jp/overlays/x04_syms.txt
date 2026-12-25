@@ -533,7 +533,7 @@ D_jp_x04_80130430 = 0x80130430;
 D_jp_x04_80130478 = 0x80130478;
 // Additional JP symbols for x04 area C TUs
 Camera_UpdateAndClamp = 0x8002AAC4; // type:func absolute:True
-func_80041D6C = 0x8003F550; // type:func absolute:True
+Stage_DispatchItemOverlayB = 0x8003F550; // type:func absolute:True
 func_800E92D4 = 0x800EB894; // type:func
 D_80011F38 = 0x80011AFC; // absolute:True
 D_80077214 = 0x800716DC; // absolute:True

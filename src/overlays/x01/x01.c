@@ -75,7 +75,7 @@ void func_80115CE0(Obj *obj) {
         u8 *flag = &D_8009C10A;
 
         if (*flag) {
-            if (func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj)) {
+            if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
                 *flag = 0;
             }
         } else {
@@ -90,7 +90,7 @@ void func_80115CE0(Obj *obj) {
         }
         Camera_TrackPlayerX((u8 *)obj);
         *(u8 *)&obj->model = 0;
-        func_8002A31C((u8 *)obj);
+        Obj_CopyPlayerCoordHi((u8 *)obj);
         Player_MovementDispatch((u8 *)obj);
         break;
     case 2:
@@ -102,7 +102,7 @@ void func_80115CE0(Obj *obj) {
 
             if (*transition == 0) {
                 if (sp_CameraX >= 2926 && D_1F80016E < -470) {
-                    func_80024254();
+                    Stage_MarkCurrentAreaFlag();
                     g_Area = 1;
                     *transition = 0;
                 } else if (sp_CameraX >= 2928 && D_1F80016E >= -280) {
@@ -123,13 +123,13 @@ void func_80115CE0(Obj *obj) {
             if (*transition == 0) {
                 if (sp_CameraX < 2925) {
                     g_Area = 0;
-                    func_80024254();
+                    Stage_MarkCurrentAreaFlag();
                     *transition = 0;
                 } else if (sp_CameraX >= 4251 && D_1F80016E >= -377) {
                     Event_TryStart((u8 *)obj, 1, 2);
                 } else if (D_8009C11D && D_800A543A == 2 &&
                            (u32)((u16)sp_CameraX - 4143) < 96) {
-                    func_80029C80(4191);
+                    Player_ApproachAxisBy3(4191);
                     if (D_1F800172 >= 81) {
                         Event_TryStart((u8 *)obj, 1, 1);
                     }
@@ -165,7 +165,7 @@ void func_80115CE0(Obj *obj) {
             switch (phase) {
             case 0:
                 if (D_1F80016E < -1500 && (u32)((u16)sp_CameraX - 1295) < 96 && D_800A543A) {
-                    func_80029C80(1343);
+                    Player_ApproachAxisBy3(1343);
                 } else if (D_8009C159 == 255 && (u32)((u16)sp_CameraX - 1692) < 19 &&
                            D_1F80016E >= -669) {
                     obj->substate = 4;
@@ -212,7 +212,7 @@ void func_80115CE0(Obj *obj) {
                     D_800A5440 = 8;
                     D_800A5438 = 33;
                     if (D_1F800172 >= 2177) {
-                        func_80029C80(2924);
+                        Player_ApproachAxisBy3(2924);
                         if (D_1F800172 >= 2257) {
                             obj->substate = 8;
                             D_800A539C = 5;
@@ -228,14 +228,14 @@ void func_80115CE0(Obj *obj) {
                     break;
                 }
                 if ((u32)((u16)sp_CameraX - 1838) < 32 && D_1F800172 >= 2177) {
-                    func_80029C80(1854);
+                    Player_ApproachAxisBy3(1854);
                     if (D_1F800172 >= 2197) {
                         Event_TryStart((u8 *)obj, 1, 2);
                         break;
                     }
                 }
                 if ((u32)((u16)sp_CameraX - 2856) < 128 && D_1F800172 < 2176) {
-                    func_80029C80(2920);
+                    Player_ApproachAxisBy3(2920);
                     if (D_1F800172 < 2060) {
                         Event_TryStart((u8 *)obj, 1, 1);
                     }
@@ -276,7 +276,7 @@ void func_80115CE0(Obj *obj) {
                 obj->substate++;
             }
         }
-        func_8002CEF8((u8 *)obj);
+        Camera_TrackAndClampPlayer((u8 *)obj);
         break;
     }
     case 5:
@@ -285,10 +285,10 @@ void func_80115CE0(Obj *obj) {
         D_800A53D8[1]--;
         if (g_Player.xRef->h.i < 1710) {
             obj->substate++;
-            func_8001E31C(24, 0);
+            Audio_InvalidateAndRestart(24, 0);
             *(s16 *)&obj->pad48[2] = 340;
         }
-        func_8002CEF8((u8 *)obj);
+        Camera_TrackAndClampPlayer((u8 *)obj);
         break;
     case 6:
         if (*(s16 *)&obj->pad48[2] == 0) {
@@ -299,7 +299,7 @@ void func_80115CE0(Obj *obj) {
                 func_800EDDDC(&g_Player, 0, 0);
                 *(s16 *)&obj->pad48[2] = 60;
             }
-            func_8002CEF8((u8 *)obj);
+            Camera_TrackAndClampPlayer((u8 *)obj);
         } else {
             (*(s16 *)&obj->pad48[2])--;
         }

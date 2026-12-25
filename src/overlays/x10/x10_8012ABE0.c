@@ -61,7 +61,7 @@ void func_8012AD64(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         D_800A539C = 5;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
@@ -70,7 +70,7 @@ void func_8012AD64(Obj *obj) {
         *(s16 *)&obj->unkAC = 3;
         obj->anim = D_80131670;
         Anim_ReloadCountdown(obj);
-        obj->parent = func_800307AC(2, 4, &obj->x);
+        obj->parent = Text_CreateDefault(2, 4, &obj->x);
         /* fall through */
     case 1:
         Anim_Tick(obj);
@@ -104,7 +104,7 @@ void func_8012AD64(Obj *obj) {
         break;
     case 3:
         obj->substate2++;
-        obj->parent = func_800307AC(2, 5, &obj->x);
+        obj->parent = Text_CreateDefault(2, 5, &obj->x);
         break;
     case 4:
         Anim_Tick(obj);
@@ -140,7 +140,7 @@ void func_8012AD64(Obj *obj) {
         break;
     case 6:
         obj->substate2++;
-        obj->parent = func_800307AC(2, 6, &obj->x);
+        obj->parent = Text_CreateDefault(2, 6, &obj->x);
         break;
     case 7:
         Anim_Tick(obj);
@@ -151,7 +151,7 @@ void func_8012AD64(Obj *obj) {
         break;
     case 8:
         obj->substate2++;
-        obj->parent = func_800307AC(2, 7, &obj->x);
+        obj->parent = Text_CreateDefault(2, 7, &obj->x);
         break;
     case 9:
         Anim_Tick(obj);
@@ -163,7 +163,7 @@ void func_8012AD64(Obj *obj) {
             D_800A539D = 0;
             D_800A539E = 0;
             obj->substate2++;
-            func_8001E220(63, 0, 1);
+            Audio_StartUncachedEntry(63, 0, 1);
         }
         break;
     case 10:
@@ -179,7 +179,7 @@ void func_8012B104(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         D_800A539C = 5;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
@@ -188,7 +188,7 @@ void func_8012B104(Obj *obj) {
         *(s16 *)&obj->unkAC = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
-        obj->parent = func_800307AC(2, 7, &obj->x);
+        obj->parent = Text_CreateDefault(2, 7, &obj->x);
         break;
     case 1:
         Anim_Tick(obj);
@@ -214,7 +214,7 @@ void func_8012B244(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         D_800A539C = 5;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
@@ -223,11 +223,11 @@ void func_8012B244(Obj *obj) {
         *(s16 *)&obj->unkAC = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
-        obj->parent = func_800307AC(2, 8, &obj->x);
+        obj->parent = Text_CreateDefault(2, 8, &obj->x);
         break;
     case 3:
         obj->substate2++;
-        obj->parent = func_800307AC(2, 9, &obj->x);
+        obj->parent = Text_CreateDefault(2, 9, &obj->x);
         break;
     case 1:
     case 4:
@@ -243,7 +243,7 @@ void func_8012B244(Obj *obj) {
         break;
     case 6:
         obj->substate2++;
-        obj->parent = func_800307AC(2, 10, &obj->x);
+        obj->parent = Text_CreateDefault(2, 10, &obj->x);
         break;
     case 7:
         Anim_Tick(obj);
@@ -255,7 +255,7 @@ void func_8012B244(Obj *obj) {
             D_800A539C = 1;
             D_800A539D = 0;
             D_800A539E = 0;
-            func_8001E220(62, 0, 1);
+            Audio_StartUncachedEntry(62, 0, 1);
         }
         break;
     case 8:
@@ -271,7 +271,7 @@ void func_8012B3FC(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         D_800A539C = 5;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
@@ -280,7 +280,7 @@ void func_8012B3FC(Obj *obj) {
         *(s16 *)&obj->unkAC = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
-        obj->parent = func_800307AC(2, 10, &obj->x);
+        obj->parent = Text_CreateDefault(2, 10, &obj->x);
         break;
     case 1:
         Anim_Tick(obj);
@@ -306,7 +306,7 @@ void func_8012B540(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         D_800A539C = 5;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
@@ -315,7 +315,7 @@ void func_8012B540(Obj *obj) {
         *(s16 *)&obj->unkAC = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
-        obj->parent = func_800307AC(2, 38, &obj->x);
+        obj->parent = Text_CreateDefault(2, 38, &obj->x);
         /* fall through */
     case 1:
         Anim_Tick(obj);
@@ -376,7 +376,7 @@ playTurn:
         break;
     case 3:
         obj->substate2++;
-        obj->parent = func_800307AC(2, 39, &obj->x);
+        obj->parent = Text_CreateDefault(2, 39, &obj->x);
         break;
     case 4:
         Anim_Tick(obj);
@@ -387,7 +387,7 @@ playTurn:
         break;
     case 5:
         obj->substate2++;
-        obj->parent = func_800307AC(2, 40, &obj->x);
+        obj->parent = Text_CreateDefault(2, 40, &obj->x);
         break;
     case 6:
         Anim_Tick(obj);
@@ -399,7 +399,7 @@ playTurn:
             D_800A539D = 0;
             D_800A539E = 0;
             obj->substate2++;
-            func_8001E31C(62, 1);
+            Audio_InvalidateAndRestart(62, 1);
         }
         break;
     case 7:
@@ -415,7 +415,7 @@ void func_8012B8CC(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        func_80022474(obj);
+        Obj_SetFacingByX(obj);
         D_800A539C = 5;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
@@ -424,7 +424,7 @@ void func_8012B8CC(Obj *obj) {
         *(s16 *)&obj->unkAC = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
-        obj->parent = func_800307AC(2, 40, &obj->x);
+        obj->parent = Text_CreateDefault(2, 40, &obj->x);
         break;
     case 1:
         Anim_Tick(obj);
@@ -614,7 +614,7 @@ void func_8012BE70(Obj *obj) {
         D_800A539C = 5;
         D_800A539D = 0;
         D_800A539E = 0;
-        *(Obj *volatile *)&obj->parent = func_800307AC(2, 2, &obj->x);
+        *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 2, &obj->x);
         {
             u8 contact = *(volatile u8 *)&obj->onFlaggedCell;
 
@@ -672,7 +672,7 @@ void func_8012C008(Obj *obj) {
         D_800A539C = 5;
         D_800A539D = 0;
         D_800A539E = 0;
-        *(Obj *volatile *)&obj->parent = func_800307AC(2, 3, &obj->x);
+        *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 3, &obj->x);
         {
             u8 contact = *(volatile u8 *)&obj->onFlaggedCell;
 

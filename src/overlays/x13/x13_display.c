@@ -93,7 +93,7 @@ void func_80116330(Obj *obj) {
             break;
         case 4:
             i = (D_8009C3F0 & 15) * 2;
-            obj->parent = func_80030734(2, cmd->arg, D_80117550[i], D_80117552[i]);
+            obj->parent = Text_CreateAtPos(2, cmd->arg, D_80117550[i], D_80117552[i]);
             obj->unkB6++;
             break;
         case 5:
@@ -103,11 +103,11 @@ void func_80116330(Obj *obj) {
             }
             break;
         case 6:
-            func_8001E220(cmd->arg, 0, 0);
+            Audio_StartUncachedEntry(cmd->arg, 0, 0);
             obj->unkB6++;
             break;
         case 7:
-            func_8001E31C(cmd->arg, 0);
+            Audio_InvalidateAndRestart(cmd->arg, 0);
             obj->unkB6++;
             break;
         case 9:
@@ -150,7 +150,7 @@ void func_80116330(Obj *obj) {
             obj->unkB6++;
             break;
         case 14:
-            func_8002065C();
+            Seq_StartStageDefault();
             obj->unkB6++;
             break;
         case 15:
@@ -221,7 +221,7 @@ void func_80116330(Obj *obj) {
                 break;
             case 2:
                 if (D_8009C1B0 != 0xFF) {
-                    obj->parent = func_80030734(3, 0, 160, 160);
+                    obj->parent = Text_CreateAtPos(3, 0, 160, 160);
                     obj->timer = 360;
                     obj->substate++;
                 } else {
@@ -238,7 +238,7 @@ void func_80116330(Obj *obj) {
                 break;
             case 4:
                 if (D_8009C133 != 0xFF) {
-                    obj->parent = func_80030734(3, 1, 160, 160);
+                    obj->parent = Text_CreateAtPos(3, 1, 160, 160);
                     obj->timer = 360;
                     obj->substate++;
                 } else {
@@ -247,7 +247,7 @@ void func_80116330(Obj *obj) {
                 break;
             case 6:
                 if (!D_8009C642) {
-                    obj->parent = func_80030734(3, 2, 160, 160);
+                    obj->parent = Text_CreateAtPos(3, 2, 160, 160);
                     obj->timer = 360;
                     obj->substate++;
                 } else {
@@ -256,7 +256,7 @@ void func_80116330(Obj *obj) {
                 break;
             case 8:
                 if (D_8009C173 != 0xFF) {
-                    obj->parent = func_80030734(3, 3, 160, 160);
+                    obj->parent = Text_CreateAtPos(3, 3, 160, 160);
                     obj->timer = 360;
                 }
                 obj->substate++;
@@ -309,7 +309,7 @@ void func_80116330(Obj *obj) {
                 break;
             case 2:
                 if (D_8009C1B0 != 0xFF) {
-                    obj->parent = func_80030734(3, 0, 160, 160);
+                    obj->parent = Text_CreateAtPos(3, 0, 160, 160);
                     obj->timer = 360;
                     obj->substate++;
                 } else {
@@ -329,7 +329,7 @@ void func_80116330(Obj *obj) {
                 break;
             case 4:
                 if (D_8009C133 != 0xFF) {
-                    obj->parent = func_80030734(3, 1, 160, 160);
+                    obj->parent = Text_CreateAtPos(3, 1, 160, 160);
                     obj->timer = 360;
                     obj->substate++;
                 } else {
@@ -349,7 +349,7 @@ void func_80116330(Obj *obj) {
                 break;
             case 6:
                 if (!D_8009C642) {
-                    obj->parent = func_80030734(3, 2, 160, 160);
+                    obj->parent = Text_CreateAtPos(3, 2, 160, 160);
                     obj->timer = 360;
                     obj->substate++;
                 } else {
@@ -369,7 +369,7 @@ void func_80116330(Obj *obj) {
                 break;
             case 8:
                 if (D_8009C173 != 0xFF) {
-                    obj->parent = func_80030734(3, 3, 160, 160);
+                    obj->parent = Text_CreateAtPos(3, 3, 160, 160);
                     obj->timer = 360;
                 } else {
                     obj->timer = 1;
@@ -461,7 +461,7 @@ void func_80116D04(s32 first, s32 second, s32 third, s32 fourth) {
         GetGraphType();
     }
 #endif
-    func_8004F24C(14, 5);
+    Gfx_AddDrawMode(14, 5);
 }
 
 /* Link an 8 by 16 sprite from the record into ordering-table entry 5. */

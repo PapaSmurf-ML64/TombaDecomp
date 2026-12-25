@@ -40,7 +40,7 @@ void func_8011840C(Obj *obj) {
         case 2:
             if (obj->unk69) {
                 obj->substate++;
-                func_8001E31C(150, 0);
+                Audio_InvalidateAndRestart(150, 0);
             }
             Obj_DispatchIfVisible(obj);
             break;

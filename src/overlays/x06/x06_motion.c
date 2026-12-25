@@ -122,7 +122,7 @@ void func_8011D890(Obj *obj) {
                 if (obj->xRef->h.i > 244) {
                     obj->dirFlags = 1;
                 }
-                func_80022618(obj, obj->dirFlags);
+                Obj_MoveXByTable(obj, obj->dirFlags);
                 if (g_Player.xRef->h.i > 144) {
                     g_Player.xRef->h.i = 144;
                     obj->substate = 0;
@@ -135,14 +135,14 @@ void func_8011D890(Obj *obj) {
             obj->anim = D_80121FBC[2];
             obj->dirFlags = 1;
             Anim_ReloadCountdown(obj);
-            obj->parent = func_80030734(2, step->argument, 220, 126);
+            obj->parent = Text_CreateAtPos(2, step->argument, 220, 126);
             obj->unkB6++;
             break;
         case 5:
             obj->anim = D_80121FBC[0];
             obj->dirFlags = 1;
             Anim_ReloadCountdown(obj);
-            obj->parent = func_80030734(2, step->argument, 220, 126);
+            obj->parent = Text_CreateAtPos(2, step->argument, 220, 126);
             obj->unkB6++;
             break;
         case 6:
@@ -163,7 +163,7 @@ void func_8011D890(Obj *obj) {
             obj->unkB6++;
             break;
         case 9:
-            func_8001E220(step->argument, 0, 0);
+            Audio_StartUncachedEntry(step->argument, 0, 0);
             obj->unkB6++;
             break;
         case 10:
@@ -175,13 +175,13 @@ void func_8011D890(Obj *obj) {
                 }
                 switch (step->argument) {
                 case 0x57:
-                    func_8001E220(0x85, 0, 1);
+                    Audio_StartUncachedEntry(0x85, 0, 1);
                     break;
                 case 0x58:
-                    func_8001E220(0x86, 0, 1);
+                    Audio_StartUncachedEntry(0x86, 0, 1);
                     break;
                 case 0x59:
-                    func_8001E220(0x87, 0, 1);
+                    Audio_StartUncachedEntry(0x87, 0, 1);
                     break;
                 }
                 obj->timer = 360;
@@ -196,7 +196,7 @@ void func_8011D890(Obj *obj) {
             }
             break;
         case 11:
-            func_8001E31C(step->argument, 0);
+            Audio_InvalidateAndRestart(step->argument, 0);
             obj->unkB6++;
             break;
         case 12:
@@ -206,7 +206,7 @@ void func_8011D890(Obj *obj) {
                     obj->unkB6++;
                     break;
                 }
-                func_8001E31C(step->argument, 0);
+                Audio_InvalidateAndRestart(step->argument, 0);
                 obj->timer = 360;
                 obj->substate++;
                 break;
@@ -356,7 +356,7 @@ void func_8011E068(Obj *obj) {
             /* Fall through. */
         case 2:
             Anim_Tick(obj);
-            func_80022618(obj, 1 - obj->dirFlags);
+            Obj_MoveXByTable(obj, 1 - obj->dirFlags);
             obj->velY += 64;
             if (obj->velY > 1024) {
                 obj->velY = 1024;

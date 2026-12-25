@@ -216,7 +216,7 @@ void func_800E95E4(Obj *o) {
             o->unkB6 += 32;
             /* Keep the rotation store ahead of the collision coordinate loads. */
             ((volatile Obj *)o)->rot = ((o->dirFlags & 1) ? o->rot - 4 : o->rot + 8) & 0xFFF;
-            if (func_80044620((u8 *)o, ((volatile Obj *)o)->xRef->h.i, o->y.h.i)) {
+            if (Coll_ProbeSideB((u8 *)o, ((volatile Obj *)o)->xRef->h.i, o->y.h.i)) {
                 o->state = 2;
                 o->substate = 0;
             }
@@ -564,7 +564,7 @@ void func_800EA428(Obj *o) {
         if (!o->subtype) {
             if (Anim_Tick(o))
                 o->state = 3;
-            func_80022618(o, 1 - o->dirFlags);
+            Obj_MoveXByTable(o, 1 - o->dirFlags);
             if (--o->timer == -1)
                 o->state = 3;
         } else if (Anim_Tick(o)) {
@@ -768,7 +768,7 @@ void func_800EAA0C(Obj *o) {
         do {
             o->rot = angle & 255;
         } while (0);
-        func_80022618(o, o->unk22);
+        Obj_MoveXByTable(o, o->unk22);
         if (o->timer >= 30 || ((D_1F8001F8 + D_1F800198) & 1))
             Obj_DispatchIfVisible(o);
         if (--o->timer == -1)
@@ -1081,16 +1081,16 @@ void func_800EB2C8(Obj *o) {
             radius = 8;
             if (o->variant & 2)
                 radius = 4;
-            o->velX = func_800229CC(angle, radius);
-            o->velY = func_8002299C(angle, radius);
+            o->velX = Math_CosScale2(angle, radius);
+            o->velY = Math_SinTableScale(angle, radius);
             if (o->variant & 1)
                 sideAngle = (value = (u16)o->animIndex + 64) & 255;
             else
                 sideAngle = (value = (u16)o->animIndex + 192) & 255;
-            radius = func_8002293C(o->velY2, o->velX2);
+            radius = Math_SinScale(o->velY2, o->velX2);
             o->velY2 = (o->velY2 + 16) & 255;
-            dx = func_800229CC(sideAngle, radius);
-            dy = func_8002299C(sideAngle, radius);
+            dx = Math_CosScale2(sideAngle, radius);
+            dy = Math_SinTableScale(sideAngle, radius);
             o->xRef->h.i = dx + (parent->xRef->h.i + o->velX);
             o->y.h.i = dy + (parent->y.h.i + o->velY);
             o->xRef2->h.i = parent->xRef2->h.i;
@@ -1111,13 +1111,13 @@ void func_800EB2C8(Obj *o) {
             orbit = (value = (u16)o->animStartFrame + 16) & 255;
             o->animStartFrame = orbit;
             if (o->variant & 1) {
-                o->xRef->h.i = parent->xRef->h.i + func_8002296C(o->animStartFrame, 8);
-                o->y.h.i = parent->y.h.i + func_8002293C(orbit, 16);
-                o->xRef2->h.i = parent->xRef2->h.i + func_8002293C(orbit, 8);
+                o->xRef->h.i = parent->xRef->h.i + Math_CosScale(o->animStartFrame, 8);
+                o->y.h.i = parent->y.h.i + Math_SinScale(orbit, 16);
+                o->xRef2->h.i = parent->xRef2->h.i + Math_SinScale(orbit, 8);
             } else {
-                o->xRef->h.i = parent->xRef->h.i + func_8002296C(o->animStartFrame, 8);
-                o->y.h.i = parent->y.h.i + func_8002293C((orbit + 128) & 255, 16);
-                o->xRef2->h.i = parent->xRef2->h.i + func_8002293C(orbit, 8);
+                o->xRef->h.i = parent->xRef->h.i + Math_CosScale(o->animStartFrame, 8);
+                o->y.h.i = parent->y.h.i + Math_SinScale((orbit + 128) & 255, 16);
+                o->xRef2->h.i = parent->xRef2->h.i + Math_SinScale(orbit, 8);
             }
             break;
         }
@@ -1444,7 +1444,7 @@ void func_800EC0E8(Obj *o) {
     EffectPolyG4 *p;
     u8 *mode;
 
-    func_80024AEC(m20);
+    Gte_CopyBaseCameraMatrix(m20);
     RotMatrixZ(o->rot, m20);
     RotMatrixX(o->unk84, m20);
     RotMatrixY(o->unk88, m20);
@@ -1489,7 +1489,7 @@ void func_800EC0E8(Obj *o) {
         gte_stsxy(&p->xy3);
     }
 
-    func_80045BA4((u32 *)p, sp_CurFrameBuffer + 0x10, D_1F800070, o->depth, 0x08000000);
+    Gfx_AddPrimAtOffsetZ((u32 *)p, sp_CurFrameBuffer + 0x10, D_1F800070, o->depth, 0x08000000);
     sp_NextPrim += sizeof(EffectPolyG4);
     mode = sp_NextPrim;
 #ifdef VERSION_EU
@@ -1622,7 +1622,7 @@ void func_800EC5B8(Obj *o) {
         model->targets[0] = data + table[1];
         model->work = D_800E3188 + o->variant * 0x1600;
         *(u8 **)o->padA8 = model->work;
-        func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+        Model_CopyVertexBlocks(*(u8 **)((u8 *)o + 0xA0), model->work);
         o->substate2 = 1;
         o->unk69 = 0;
         o->unkA = 18;
@@ -1633,7 +1633,7 @@ void func_800EC5B8(Obj *o) {
             break;
         }
         if (o->velY < 4096) {
-            func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+            Model_CopyVertexBlocks(*(u8 **)((u8 *)o + 0xA0), model->work);
             if (o->velY < 4096) {
                 model->weight[0] = o->velY;
                 if (!o->timer)
@@ -1649,7 +1649,7 @@ void func_800EC5B8(Obj *o) {
             Model_ApplyVertexDeltas(model->work, model->targets[0], model->weight[0]);
             o->velY += o->velY2 / ++o->timer;
             if (o->subtype == 0 && o->timer == 4)
-                func_800238B0(6, o->x.h.i, o->y.h.i - 10, o->z.h.i);
+                Actor_SpawnType3Fixed(6, o->x.h.i, o->y.h.i - 10, o->z.h.i);
         } else {
             o->substate2 = 2;
             o->brightness = 0;
@@ -1673,14 +1673,14 @@ void func_800EC5B8(Obj *o) {
                 }
                 count = &D_8009C3E1;
                 if (++*count == 24)
-                    func_8001E31C(63, 0);
+                    Audio_InvalidateAndRestart(63, 0);
             }
         }
         if (!o->unk69) {
             o->substate2 = 3;
             o->unk22 = 0;
             o->unk30 = o->timer;
-            func_8002059C(*(s16 *)&o->unkAC);
+            Sound_SendCommand1000(*(s16 *)&o->unkAC);
             *(s16 *)&o->unkAC = Sound_PlayGetChannel(27);
         } else {
             o->unk69 = 0;
@@ -1703,7 +1703,7 @@ void func_800EC5B8(Obj *o) {
             o->substate2 = 4;
             break;
         }
-        func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+        Model_CopyVertexBlocks(*(u8 **)((u8 *)o + 0xA0), model->work);
         model->weight[0] = o->velY >= 0 ? o->velY : 0;
         offset = ((model->weight[0] * 9) >> 10) - 54;
         o->unk70 = -offset;
@@ -1719,7 +1719,7 @@ void func_800EC5B8(Obj *o) {
         if (o->unk69) {
             o->substate2 = 1;
             o->unk69 = 0;
-            func_8002059C(*(s16 *)&o->unkAC);
+            Sound_SendCommand1000(*(s16 *)&o->unkAC);
         }
         break;
     case 4:
@@ -1772,7 +1772,7 @@ void func_800ECAB0(Obj *o) {
             model->targets[i] = *base + offsets[i];
         model->work = D_800E3188 + o->variant * 0x1600;
         *(u8 **)o->padA8 = model->work;
-        func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+        Model_CopyVertexBlocks(*(u8 **)((u8 *)o + 0xA0), model->work);
         o->substate2 = 1;
         if (o->onFlaggedCell == 2)
             o->health = 1;
@@ -1812,7 +1812,7 @@ void func_800ECAB0(Obj *o) {
             pulse->cycle[0] = 1;
             pulse->cycle[1] = 1;
         }
-        func_80028638(*(u8 **)((u8 *)o + 0xA0), model->work);
+        Model_CopyVertexBlocks(*(u8 **)((u8 *)o + 0xA0), model->work);
         for (i = 0; i < model->count; i++) {
             if (((s16 *)((u8 *)o + 0x20))[i] >= 0) {
                 if (pulse->cycle[i] < 4) {

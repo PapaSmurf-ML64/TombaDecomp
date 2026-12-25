@@ -27,14 +27,14 @@ extern void func_80123188(s32, u8, s16, s16);
 void Obj_SpawnFromDesc(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
     if (StageFlags_Test(d->id) == 0) {
         switch (d->kind) {
-        case 0: func_80041754(d->unk1, d->unk2, a1); break;
-        case 1: func_80041790(d->unk1, d->unk2, a1); break;
-        case 2: func_800417CC(d->unk1, d->unk2, a1, a2, a3); break;
-        case 3: func_80041820(d->unk1, d->unk2, a1, a2, a3); break;
-        case 4: func_80041874(d->unk1, d->unk2, a1, a2, a3); break;
-        case 5: func_800418C8(d->unk1, d->unk2, a1); break;
+        case 0: Obj_SpawnVelMode0(d->unk1, d->unk2, a1); break;
+        case 1: Obj_SpawnVelMode1(d->unk1, d->unk2, a1); break;
+        case 2: Obj_SpawnVelMode2(d->unk1, d->unk2, a1, a2, a3); break;
+        case 3: Obj_SpawnVelMode3(d->unk1, d->unk2, a1, a2, a3); break;
+        case 4: Obj_SpawnVelMode4(d->unk1, d->unk2, a1, a2, a3); break;
+        case 5: Obj_SpawnVelMode5(d->unk1, d->unk2, a1); break;
         case 6: func_80123188(a1, d->id, a2, a3); break;
-        case 8: func_80041904(d->unk1, d->unk2, a1); break;
+        case 8: Obj_SpawnVelMode8(d->unk1, d->unk2, a1); break;
         }
         if (mark) {
             AreaFlags_Set(d->id);
@@ -123,7 +123,7 @@ void Item_InitFromDesc(Obj *o) {
 }
 
 /* Item handler: no side effect, just finish. */
-void func_8004008C(Obj *o) {
+void ItemHandler_Nop(Obj *o) {
     ITEM_FINISH(o);
 }
 
@@ -133,7 +133,7 @@ extern u8 D_8009C34C;
 /* Item handler for special items: own event id, release, then a per-item
    effect/sound (0x91 also calls Score_Update(100000), probably a score
    bonus). */
-void func_800400E0(Obj *o) {
+void ItemHandler_Bonus(Obj *o) {
     Inventory_Add(o->subtype, 1, 1);
     if (!(o->variant & 0x80)) {
         StageFlags_Set(o->brightness);
@@ -141,9 +141,9 @@ void func_800400E0(Obj *o) {
     switch (o->subtype) {
     case 0x3C:
 #ifdef VERSION_JP
-        func_8001E31C(0x69, 1);
+        Audio_InvalidateAndRestart(0x69, 1);
 #else
-        func_8001E31C(0x69, 4);
+        Audio_InvalidateAndRestart(0x69, 4);
 #endif
         break;
     case 0x40:
@@ -153,20 +153,20 @@ void func_800400E0(Obj *o) {
         D_8009C34C = 1;
         break;
     case 0xC:
-        func_8001E31C(0x41, 1);
+        Audio_InvalidateAndRestart(0x41, 1);
         break;
     case 0x7E:
-        func_8001E31C(0x99, 0);
+        Audio_InvalidateAndRestart(0x99, 0);
         break;
     case 0x90:
-        func_8001E220(0xBF, 1, 1);
+        Audio_StartUncachedEntry(0xBF, 1, 1);
         break;
     case 0x91:
-        func_8001E31C(0x51, 1);
+        Audio_InvalidateAndRestart(0x51, 1);
         Score_Update(100000);
         break;
     case 0x94:
-        func_8001E220(0x70, 0, 0);
+        Audio_StartUncachedEntry(0x70, 0, 0);
         break;
     }
     o->state++;
@@ -210,7 +210,7 @@ void Item_ApplyHealth(Obj *obj) {
 }
 
 /* Item handler: spawn effect at the object position using model table D_8007E868. */
-void func_8004035C(Obj *o) {
+void ItemHandler_SpawnModelEffect(Obj *o) {
     func_800E92D4(D_8007E868[(o->variant & 0x7F) * 2], o->x.h.i, o->y.h.i, o->z.h.i);
     if (!(o->variant & 0x80)) {
         StageFlags_Set(o->brightness);
@@ -220,7 +220,7 @@ void func_8004035C(Obj *o) {
 }
 
 /* Item handler: event 0xF, increments D_8009C1BD only when it equals 3 (odd; probably a stage-progress flag). */
-void func_800403E4(Obj *o) {
+void ItemHandler_Event0F(Obj *o) {
     u8 *p;
     Inventory_Add(0xF, 1, 1);
     p = &D_8009C1BD;
@@ -231,15 +231,15 @@ void func_800403E4(Obj *o) {
 }
 
 /* Item handler: sets D_8009C216 = 5, event 0x13, sound/effect 0xB6. */
-void func_80040468(Obj *o) {
+void ItemHandler_Event13(Obj *o) {
     D_8009C216 = 5;
     Inventory_Add(0x13, 1, 1);
-    func_8001E220(0xB6, 0, 0);
+    Audio_StartUncachedEntry(0xB6, 0, 0);
     ITEM_FINISH(o);
 }
 
 /* Item handler: only when g_GameState == 0, probably awards something (0x15). */
-void func_800404E8(Obj *o) {
+void ItemHandler_Award15(Obj *o) {
 #ifndef VERSION_JP
     if (g_GameState.unk0 == 0)
 #endif
@@ -252,25 +252,25 @@ void func_800404E8(Obj *o) {
 }
 
 /* Item handler: set event flag 0x15, then finish. */
-void func_80040564(Obj *o) {
+void ItemHandler_SetFlag15(Obj *o) {
     Inventory_Add(0x15, 1, 1);
     ITEM_FINISH(o);
 }
 
 /* Item handler: set event flag 0x16, then finish. */
-void func_800405C8(Obj *o) {
+void ItemHandler_SetFlag16(Obj *o) {
     Inventory_Add(0x16, 1, 1);
     ITEM_FINISH(o);
 }
 
 /* Item handler: set event flag 0x17, then finish. */
-void func_8004062C(Obj *o) {
+void ItemHandler_SetFlag17(Obj *o) {
     Inventory_Add(0x17, 1, 1);
     ITEM_FINISH(o);
 }
 
 /* Item handler: increments counter D_8009BCE8 up to 99 (probably lives/coins). */
-void func_80040690(Obj *o) {
+void ItemHandler_AddLife(Obj *o) {
     u8 *p = &D_8009BCE8;
     if (*p < 99) {
         *p = *p + 1;
@@ -317,10 +317,10 @@ extern u8 D_800A539F;
 /* Item handler with a timed cutscene: on collect set event 8, play 0xA9,
    lock the game (BCA7/BCAA = 1) and put the player in state 5 for 300
    frames, then unlock and return the player to state 1. */
-void func_8004080C(Obj *o) {
+void ItemHandler_TimedUnlock(Obj *o) {
 #ifdef VERSION_JP
     Inventory_Add(8, 1, 1);
-    func_8001E220(0xA9, 0, 0);
+    Audio_StartUncachedEntry(0xA9, 0, 0);
     if (g_Stage == 0) {
         D_8009C3E3 = 2;
     }
@@ -329,7 +329,7 @@ void func_8004080C(Obj *o) {
     switch (o->substate) {
     case 0:
         Inventory_Add(8, 1, 1);
-        func_8001E220(0xA9, 0, 0);
+        Audio_StartUncachedEntry(0xA9, 0, 0);
         if (g_Stage == 0) {
             D_8009C3E3 = 2;
         }
@@ -361,14 +361,14 @@ void func_8004080C(Obj *o) {
 }
 
 /* Item handler: event 0x21, effect 0xB9. */
-void func_8004095C(Obj *o) {
+void ItemHandler_Event21(Obj *o) {
     Inventory_Add(0x21, 1, 1);
-    func_8001E31C(0xB9, 0);
+    Audio_InvalidateAndRestart(0xB9, 0);
     ITEM_FINISH(o);
 }
 
 /* Item handler: set event flag 0x22, then finish. */
-void func_800409CC(Obj *o) {
+void ItemHandler_SetFlag22(Obj *o) {
     Inventory_Add(0x22, 1, 1);
     ITEM_FINISH(o);
 }
@@ -378,11 +378,11 @@ extern u8 D_8009C11F;
 /* Item handler with a three-step progress counter D_8009C11F: 0 -> sound
    0x13 and reward 0x16; 1 -> reward 0x17 and advance; 2 -> event 0x8E and
    effect 0x13. */
-void func_80040A30(Obj *o) {
+void ItemHandler_Effect13(Obj *o) {
     u8 *p = &D_8009C11F;
     switch (*p) {
     case 0:
-        func_8001E220(0x13, 0, 0);
+        Audio_StartUncachedEntry(0x13, 0, 0);
         Text_AllocObject(0x16, 3);
         break;
     case 1:
@@ -391,22 +391,22 @@ void func_80040A30(Obj *o) {
         break;
     case 2:
         Inventory_Add(0x8E, 1, 1);
-        func_8001E31C(0x13, 0);
+        Audio_InvalidateAndRestart(0x13, 0);
         break;
     }
     ITEM_FINISH(o);
 }
 
 /* Item handler: effect 0xBB, then the object's own event id. */
-void func_80040B28(Obj *o) {
-    func_8001E31C(0xBB, 0);
+void ItemHandler_EffectBB(Obj *o) {
+    Audio_InvalidateAndRestart(0xBB, 0);
     Inventory_Add(o->subtype, 1, 1);
     ITEM_FINISH(o);
 }
 
 /* Item handler: sound 0xF, release, then the object's own event id. */
-void func_80040B98(Obj *o) {
-    func_8001E220(0xF, 0, 0);
+void ItemHandler_Sound0FAndEvent(Obj *o) {
+    Audio_StartUncachedEntry(0xF, 0, 0);
     if (!(o->variant & 0x80)) {
         StageFlags_Set(o->brightness);
     }
@@ -416,7 +416,7 @@ void func_80040B98(Obj *o) {
 
 /* Item handler for ids 0x25..0x2B: collect (event + jingle), then after a
    360-frame timer play a per-item follow-up sound and finish. */
-void func_80040C0C(Obj *o) {
+void ItemHandler_CollectJingle25(Obj *o) {
     s32 snd;
     switch (o->substate) {
     case 0:
@@ -435,7 +435,7 @@ void func_80040C0C(Obj *o) {
         case 0x2A: snd = 0xB7; goto play1;
         case 0x2B: snd = 0xAE;
         play1:
-            func_8001E31C(snd, 2);
+            Audio_InvalidateAndRestart(snd, 2);
         }
         o->unk22 = 360;
         o->substate++;
@@ -451,7 +451,7 @@ void func_80040C0C(Obj *o) {
             case 0x2A: snd = 0x55; goto play2;
             case 0x2B: snd = 0x36;
             play2:
-                func_8001E220(snd, 0, 3);
+                Audio_StartUncachedEntry(snd, 0, 3);
             }
 #ifdef VERSION_JP
             ITEM_FINISH(o);
@@ -464,7 +464,7 @@ void func_80040C0C(Obj *o) {
 }
 
 /* Item handler: own event id only on stage 10 or when unkC == 1. */
-void func_80040DA0(Obj *o) {
+void ItemHandler_Stage10Event(Obj *o) {
     if (g_Stage == 10 || o->variant == 1) {
         Inventory_Add(o->subtype, 1, 1);
     }
@@ -478,11 +478,11 @@ extern u8 D_8009C102;
    (counters D_8009C100/D_8009C102/D_8009C101): with 9, play the open sound,
    set the own event and finish; otherwise play a refusal sound, show
    message 0x26 (every 120 frames) and step the state back. */
-void func_80040E24(Obj *o) {
+void ItemHandler_Message26(Obj *o) {
     switch (o->subtype) {
     case 0x62:
         if (D_8009C100[0] == 9) {
-            func_8001E31C(0x3A, 1);
+            Audio_InvalidateAndRestart(0x3A, 1);
             Inventory_Add(o->subtype, 1, 1);
             ITEM_FINISH(o);
             return;
@@ -490,21 +490,21 @@ void func_80040E24(Obj *o) {
         break;
     case 0x63:
         if (D_8009C102 == 9) {
-            func_8001E31C(0x5A, 0);
+            Audio_InvalidateAndRestart(0x5A, 0);
             Inventory_Add(o->subtype, 1, 1);
             ITEM_FINISH(o);
             return;
         }
-        func_8001E220(0x5A, 0, 0);
+        Audio_StartUncachedEntry(0x5A, 0, 0);
         break;
     case 0x64:
         if (D_8009C101 == 9) {
-            func_8001E31C(0x81, 1);
+            Audio_InvalidateAndRestart(0x81, 1);
             Inventory_Add(o->subtype, 1, 1);
             ITEM_FINISH(o);
             return;
         }
-        func_8001E220(0x81, 0, 1);
+        Audio_StartUncachedEntry(0x81, 0, 1);
         break;
     default:
         return;
@@ -517,14 +517,14 @@ void func_80040E24(Obj *o) {
 }
 
 /* Item handler: effect 0x73, then the object's own event id. */
-void func_80040FD8(Obj *o) {
-    func_8001E31C(0x73, 0);
+void ItemHandler_Effect73(Obj *o) {
+    Audio_InvalidateAndRestart(0x73, 0);
     Inventory_Add(o->subtype, 1, 1);
     ITEM_FINISH(o);
 }
 
 /* Item handler: reward 0xC, set progress bit 0x40, set two flags. */
-void func_80041048(Obj *o) {
+void ItemHandler_Reward0C(Obj *o) {
     u32 *flags;
     Text_AllocObject(0xC, 3);
     flags = &D_8009BCEC;
@@ -541,7 +541,7 @@ void func_80041048(Obj *o) {
 }
 
 /* Item handler: picks event 0x1D/0x18/0x1C depending on three flags. */
-void func_800410D8(Obj *o) {
+void ItemHandler_PickEventByFlags(Obj *o) {
     s32 id;
     if (D_8009C429 == 0) {
         id = 0x1D;

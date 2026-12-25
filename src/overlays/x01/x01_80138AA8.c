@@ -33,9 +33,9 @@ void func_80138AA8(Obj *obj) {
                 facing = obj->health;
             } while (0);
             if (!facing) {
-                obj->parent = func_800307AC(2, 126, &obj->x);
+                obj->parent = Text_CreateDefault(2, 126, &obj->x);
             } else {
-                obj->parent = func_800307AC(2, 127, &obj->x);
+                obj->parent = Text_CreateDefault(2, 127, &obj->x);
             }
             /* Commit the pose and direction before loading the animation. */
             do {
@@ -243,11 +243,11 @@ void func_80138F88(X01Trigger *trigger) {
         target->substate2 = 0;
         switch (D_8009C224) {
         case 0:
-            D_800A5428 = func_80030734(2, 10, 128, 108);
+            D_800A5428 = Text_CreateAtPos(2, 10, 128, 108);
             obj->substate++;
             break;
         case 1:
-            D_800A5428 = func_80030734(2, 11, 128, 108);
+            D_800A5428 = Text_CreateAtPos(2, 11, 128, 108);
             obj->substate++;
             break;
         }
@@ -537,13 +537,13 @@ void func_80139610(Obj *obj) {
         Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
         switch (D_8009C213) {
         case 1:
-            D_800A5428 = func_80030734(2, 31, 128, 108);
+            D_800A5428 = Text_CreateAtPos(2, 31, 128, 108);
             break;
         case 2:
-            D_800A5428 = func_80030734(2, 32, 128, 108);
+            D_800A5428 = Text_CreateAtPos(2, 32, 128, 108);
             break;
         case 3:
-            D_800A5428 = func_80030734(2, 33, 128, 108);
+            D_800A5428 = Text_CreateAtPos(2, 33, 128, 108);
             break;
         default:
             return;
@@ -754,11 +754,11 @@ void func_80139C04(Obj *obj) {
         g_Player.xRef->w += 65536;
 #ifndef VERSION_JP
         g_Player.y.w += 5 * 65536;
-        func_800431CC(&g_Player, 0, 0);
+        Coll_ProbeGroundThreePoints(&g_Player, 0, 0);
 #endif
         if (g_Player.xRef->h.i >= 633) {
             target->dirFlags = 0;
-            g_Player.parent = func_80030734(2, 25, 128, 108);
+            g_Player.parent = Text_CreateAtPos(2, 25, 128, 108);
             func_800EDE44(&g_Player, 0, 0);
             obj->substate++;
         }
@@ -867,11 +867,11 @@ void func_80139DF0(Obj *obj) {
     case 2:
         switch (D_8009C247) {
         case 254:
-            D_800A5428 = func_80030734(2, 28, 128, 108);
+            D_800A5428 = Text_CreateAtPos(2, 28, 128, 108);
             obj->substate++;
             break;
         case 255:
-            D_800A5428 = func_80030734(2, 26, 128, 108);
+            D_800A5428 = Text_CreateAtPos(2, 26, 128, 108);
             obj->substate++;
             break;
         }
@@ -882,7 +882,7 @@ void func_80139DF0(Obj *obj) {
             message = D_800A5428;
             if (message->state == 2) {
                 message->state = 3;
-                D_800A5428 = func_80030734(2, 29, 128, 108);
+                D_800A5428 = Text_CreateAtPos(2, 29, 128, 108);
                 obj->substate++;
             }
             break;
@@ -890,7 +890,7 @@ void func_80139DF0(Obj *obj) {
             message = D_800A5428;
             if (message->state == 2) {
                 message->state = 3;
-                D_800A5428 = func_80030734(2, 27, 128, 108);
+                D_800A5428 = Text_CreateAtPos(2, 27, 128, 108);
                 obj->substate++;
             }
             break;
@@ -913,7 +913,7 @@ void func_80139DF0(Obj *obj) {
                 target->substate = 3;
                 target->substate2 = 0;
                 Inventory_Add(102, 1, 1);
-                func_8001E31C(181, 0);
+                Audio_InvalidateAndRestart(181, 0);
                 obj->unk8 = 180;
                 obj->substate = 5;
                 break;
@@ -974,7 +974,7 @@ void func_8013A248(Obj *obj) {
         D_800A539C = 5;
         D_800A539D = 0;
         D_800A539E = 0;
-        g_Player.parent = func_80030734(2, 30, 128, 108);
+        g_Player.parent = Text_CreateAtPos(2, 30, 128, 108);
         g_Player.dirFlags = D_800A53D8[1] > target->xRef->h.i;
         target->dirFlags = D_800A53D8[1] < target->xRef->h.i;
         obj->substate++;
@@ -1016,7 +1016,7 @@ void func_8013A42C(Obj *obj) {
         Anim_ReloadCountdown(&g_Player);
         target->dirFlags = 0;
         D_800A53C6 = 0;
-        g_Player.parent = func_80030734(2, 25, 128, 108);
+        g_Player.parent = Text_CreateAtPos(2, 25, 128, 108);
         func_800EDE44(&g_Player, 0, 0);
         obj->substate++;
         break;
@@ -1251,7 +1251,7 @@ void func_8013A854(Obj *obj) {
         break;
     case 4:
         lift->timer = (lift->timer + 2) & 255;
-        target->xRef->w = lift->x + func_8002293C(lift->timer, 64) * 256;
+        target->xRef->w = lift->x + Math_SinScale(lift->timer, 64) * 256;
         target->y.w += lift->y * 256;
         D_800A53D8[1] = target->xRef->h.i + lift->playerX;
         g_PlayerY = target->y.h.i + lift->playerY;

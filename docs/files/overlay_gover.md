@@ -116,11 +116,11 @@ separate overlay step at task offset `0x4E`. After the load
 completes, each caller invokes its overlay entry at main task
 step 2 (`0x4C`) before decrementing the signed countdown at `0x5C`.
 
-- [`func_8001D480`](main_8001A774.md#game-mode-dispatch-and-deferred-transition)
+- [`Game_RunMode0Countdown`](main_8001A774.md#game-mode-dispatch-and-deferred-transition)
   calls the mode 0 entry, `func_800E7CDC`. A qualifying input
   after the countdown falls below 200 clears the countdown.
   The letters use their own timers to leave state 3 in this mode.
-- [`func_8001D2F0`](main_8001A774.md#post-title-substate-2-countdown)
+- [`Game_RunMode1Countdown`](main_8001A774.md#post-title-substate-2-countdown)
   calls the mode 1 entry, `func_800E7E68`. A qualifying input
   can shorten the countdown to 60. A letter in state 3 checks
   that value on the next overlay update and advances to state 5.

@@ -581,7 +581,7 @@ s32 func_800E7CB0(s32 item) {
     }
     case 63: {
         D_8009BCF4 = D_8009BCD4 + 100000;
-        func_8001E31C(15, 1);
+        Audio_InvalidateAndRestart(15, 1);
         Inventory_Remove(63, 1);
         D_8009C262 = 1;
         return 1;
@@ -592,7 +592,7 @@ s32 func_800E7CB0(s32 item) {
         }
         switch (item) {
         case 8:
-            func_8001E31C(169, 1);
+            Audio_InvalidateAndRestart(169, 1);
             break;
         case 117:
             Inventory_Remove(117, 1);
@@ -880,7 +880,7 @@ void func_800E8F5C(u8 *ctx, s16 x, s16 y) {
         if (i == 7 || *digit || count) {
             s32 dx = offset - 60;
 
-            func_8004F2CC(ctx, x + dx, y, *(*(u16 ***)(ctx + 0x24))[*digit]);
+            Gfx_DrawTransSprtFrame(ctx, x + dx, y, *(*(u16 ***)(ctx + 0x24))[*digit]);
             count++;
             offset += 8;
         }
@@ -907,7 +907,7 @@ void func_800E8F5C(u8 *ctx, s16 x, s16 y) {
         AddPrim(sp_CurFrameBuffer + 4, sprite);
         sp_NextPrim += sizeof(*sprite);
     } while (--remaining);
-    func_8004F24C(21, 1);
+    Gfx_AddDrawMode(21, 1);
 }
 #endif
 
@@ -1591,7 +1591,7 @@ void func_800EA54C(s32 layer) {
         sp_NextPrim += sizeof(*prim);
         part += 16;
     } while (--*remaining);
-    func_8004F24C(D_800FFE68.page, layer + 4);
+    Gfx_AddDrawMode(D_800FFE68.page, layer + 4);
 }
 
 #ifndef VERSION_JP
@@ -1718,7 +1718,7 @@ void func_800EA9B8(s32 item, s32 selected, s32 marked, s32 row) {
     prim->addr = ((STile *)(sp_CurFrameBuffer + 20))->addr;
     ((STile *)(sp_CurFrameBuffer + 20))->addr = (u32)prim;
     sp_NextPrim += sizeof(*prim);
-    func_8004F24C(D_800FFE68.page, 5);
+    Gfx_AddDrawMode(D_800FFE68.page, 5);
     if (marked) {
         /* Keep the frame store between bank reads and reuse the bank register for part. */
         register u16 frame asm("a0") = *(volatile u16 *)D_800FFE70;
@@ -1748,7 +1748,7 @@ void func_800EA9B8(s32 item, s32 selected, s32 marked, s32 row) {
         ((STile *)(sp_CurFrameBuffer + 20))->addr = (u32)prim;
         sp_NextPrim += sizeof(*prim);
         D_800FFE68.page = 21;
-        func_8004F24C(21, 5);
+        Gfx_AddDrawMode(21, 5);
     }
     if (selected) {
         tile->len = 3;
@@ -1812,7 +1812,7 @@ void func_800EAEC8(s32 layer, s32 lines) {
     s16 cmd;
 
     GetDrawEnv(&env);
-    func_8004F24C((u16)env.tpage, layer);
+    Gfx_AddDrawMode((u16)env.tpage, layer);
     stream = D_800FFE68.entry;
     x = D_800FFE68.x;
     y = D_800FFE68.y;
@@ -1877,7 +1877,7 @@ void func_800EAEC8(s32 layer, s32 lines) {
             break;
         }
     }
-    func_8004F24C(D_800FFE68.page, layer);
+    Gfx_AddDrawMode(D_800FFE68.page, layer);
 }
 
 extern s16 D_800FFC10, D_800FFC14, D_800FFC18, D_800FFC1C;

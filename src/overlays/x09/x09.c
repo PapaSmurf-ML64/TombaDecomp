@@ -11,7 +11,7 @@ void func_801155C8(Obj *obj) {
         u8 *flag = &D_8009C10A;
 
         if (*flag) {
-            if (func_8002AF44((u8 *)obj) & func_8002B664((u8 *)obj)) {
+            if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
                 *flag = 0;
             }
         } else {
@@ -30,13 +30,13 @@ void func_801155C8(Obj *obj) {
         }
         Camera_TrackPlayerX((u8 *)obj);
         *((u8 *)obj + 0x3C) = 0;
-        func_8002A31C((u8 *)obj);
+        Obj_CopyPlayerCoordHi((u8 *)obj);
         Player_MovementDispatch((u8 *)obj);
         break;
     case 2:
         D_8007C59C[obj->subtype](obj);
         if (D_8009C356 == 1 && D_800A543A == 2 && (u16)(sp_CameraX - 0xB44) < 0x60) {
-            func_80029C80(0xB74);
+            Player_ApproachAxisBy3(0xB74);
             if (D_1F800172 > 0xBB8) {
                 Event_TryStart((u8 *)obj, 1, 3);
                 break;
@@ -81,7 +81,7 @@ void func_801158F0(Obj *obj) {
             obj->substate2 = 0;
             obj->subtype = 0;
         }
-        func_8002CEF8((u8 *)obj);
+        Camera_TrackAndClampPlayer((u8 *)obj);
         break;
     case 1:
         D_8007C5B8[obj->subtype](obj);
@@ -159,7 +159,7 @@ void func_801158F0(Obj *obj) {
                         *offset = 0;
                         obj->substate2 = 0;
                         *(s16 *)&obj->pad48[2] = 0;
-                        func_8001E220(0x1C, 0, 1);
+                        Audio_StartUncachedEntry(0x1C, 0, 1);
                         D_8009BCEA = 1;
                     }
                     break;
@@ -169,10 +169,10 @@ void func_801158F0(Obj *obj) {
             case 2:
                 if (D_800A543A == 2) {
                     if (sp_CameraX >= 0x71) {
-                        func_80029C80(0x90);
+                        Player_ApproachAxisBy3(0x90);
                         D_8009BCEA = 1;
                     } else {
-                        func_80029C80(0x48);
+                        Player_ApproachAxisBy3(0x48);
                         D_8009BCEA = 2;
                     }
                     if (D_1F800172 >= 0x3D) {
@@ -240,7 +240,7 @@ void func_80115F20(u8 *o) {
     *(s32 *)(o + 12) = *camera + (120 << 16);
 #endif
     *(s32 *)(o + 16) = **(s32 **)(o + 0x38);
-    func_80024AEC(&sp_ViewCam.mat);
+    Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
     RotMatrixY(*(s32 *)(o + 0x24) + (*(s32 *)(o + 0x7C) << 4) / 360, &sp_ViewCam.mat);
     RotMatrixX(*(s32 *)(o + 0x20) + (*(s32 *)(o + 0x78) << 4) / 360, &sp_ViewCam.mat);
     sp_ViewCam.mat.t[0] = -sp_ViewCam.h[1];
@@ -375,9 +375,9 @@ void func_8011619C(X09PartList *list, X09PartFile *file) {
                 start = cam / 80;
             } else {
 #ifdef VERSION_JP
-                start = (D_1F800176 + func_8002D964() - 1560) / 80;
+                start = (D_1F800176 + Math_CameraAngleBias() - 1560) / 80;
 #else
-                start = (D_1F800176 + func_8002D964() - 1640) / 80;
+                start = (D_1F800176 + Math_CameraAngleBias() - 1640) / 80;
 #endif
             }
             first = start;
@@ -400,7 +400,7 @@ void func_8011619C(X09PartList *list, X09PartFile *file) {
             first += 28;
             last = first + 8;
         } else {
-            first = (D_1F800176 + func_8002D964() - 900) / 80;
+            first = (D_1F800176 + Math_CameraAngleBias() - 900) / 80;
             if (first < 0) first = 0;
             first += 27;
             last = first + 8;
@@ -413,7 +413,7 @@ void func_8011619C(X09PartList *list, X09PartFile *file) {
             first += 28;
             last = first + 8;
         } else {
-            first = (D_1F800176 + func_8002D964() - 940) / 80;
+            first = (D_1F800176 + Math_CameraAngleBias() - 940) / 80;
             if (first < 0) first = 0;
             first += 27;
             last = first + 10;
@@ -448,7 +448,7 @@ void func_801167B4(Obj *obj) {
     GteSVec rotation;
     void *matrix = (u8 *)obj + 0x48;
 
-    func_80024AEC(matrix);
+    Gte_CopyBaseCameraMatrix(matrix);
     rotation.x = obj->unk84;
     rotation.y = obj->unk88;
     rotation.z = obj->rot;
@@ -465,7 +465,7 @@ void func_80116814(Obj *obj) {
     obj->x.h.i = matrix->t[0];
     obj->y.h.i = matrix->t[1];
     obj->z.h.i = matrix->t[2];
-    func_80024AEC(matrix);
+    Gte_CopyBaseCameraMatrix(matrix);
     offset.x = obj->unk30 >> 16;
     offset.y = obj->unk34 >> 16;
     offset.z = obj->unk38 >> 16;
@@ -533,7 +533,7 @@ void func_801168EC(Obj *obj) {
             func_80116B48(obj);
             func_80116C00(obj);
             matrix = (u8 *)obj + 0x48;
-            func_80024AEC(matrix);
+            Gte_CopyBaseCameraMatrix(matrix);
             rotation.x = obj->unk84;
             rotation.y = obj->unk88;
             rotation.z = obj->rot;
@@ -606,13 +606,13 @@ void func_80116C7C(Obj *obj) {
                 obj->substate2 = 1;
                 obj->timer = 32;
                 obj->velY = 0x100;
-                func_80020264(0x93, 1, 8, 120);
+                Sound_QueuePitchEffect(0x93, 1, 8, 120);
                 Sound_PlayGetChannel(0x91);
             } else if (obj->scriptControl == 2) {
                 obj->substate2 = 2;
                 obj->timer = 32;
                 obj->velY = 0x100;
-                func_80020264(0x94, 1, -8, 120);
+                Sound_QueuePitchEffect(0x94, 1, -8, 120);
                 Sound_PlayGetChannel(0x92);
             }
         }
@@ -651,7 +651,7 @@ void func_80116DEC(Obj *obj) {
                 obj->substate2 = 2;
                 obj->timer = 64;
                 obj->velY = 256;
-                func_80020264(0x94, 1, -8, 120);
+                Sound_QueuePitchEffect(0x94, 1, -8, 120);
                 Sound_PlayGetChannel(0x92);
                 break;
             }
@@ -689,7 +689,7 @@ void func_80116F40(Obj *obj) {
             obj->substate2 = 2;
             obj->timer = 64;
             obj->velY = 256;
-            func_80020264(0x93, 1, 8, 120);
+            Sound_QueuePitchEffect(0x93, 1, 8, 120);
             Sound_PlayGetChannel(0x91);
         }
         break;
@@ -799,7 +799,7 @@ extern s16 D_80129C7A[];
 
 /* Spawn an object at its preset position and save the offset from its parent. */
 Obj *func_80117334(Obj *parent, s32 index) {
-    Obj *obj = func_80023928(D_80129C80[index]);
+    Obj *obj = Stage_SpawnFlaggedEntry(D_80129C80[index]);
 
     obj->dirFlags = 0;
     obj->x.w = (u32)D_80129C78[index * 2] << 16;

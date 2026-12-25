@@ -2,7 +2,7 @@
 
 extern Obj *D_8009E454;
 
-void func_80042FE4(Obj *);
+void Coll_ApplyGroundSlope(Obj *);
 void func_800EF40C(Obj *);
 void func_80103D54(Obj *);
 void func_8010FFFC(Obj *);
@@ -32,8 +32,8 @@ void func_80120708(Obj *obj) {
         obj->y.w += g_GameState.windY << 8;
         func_800ED9E0(obj);
         Anim_Tick(obj);
-        if (obj->unk69 || func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 48)) ||
-            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || func_800431CC(obj, 4, 0)) {
+        if (obj->unk69 || Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 48)) ||
+            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || Coll_ProbeGroundThreePoints(obj, 4, 0)) {
 #ifdef VERSION_JP
             if (g_PadHeld[0] & 0x4000) {
 #else
@@ -335,7 +335,7 @@ void func_801210A4(Obj *obj) {
         }
         break;
     case 2:
-        if (!func_80042F20(obj)) {
+        if (!Coll_ClampOrProbeCeiling(obj)) {
             obj->y.h.i--;
         }
         Anim_Tick(obj);
@@ -346,7 +346,7 @@ void func_801210A4(Obj *obj) {
         right = obj->xRef->h.i + 8;
         y = obj->y.h.i - 8;
         z = obj->xRef2->h.i;
-        if ((func_80045780(left, y, z) & 2) || (func_80045780(right, y, z) & 2)) {
+        if ((Coll_CheckVerticalSpansA(left, y, z) & 2) || (Coll_CheckVerticalSpansA(right, y, z) & 2)) {
             obj->state = 1;
             obj->substate = 22;
             obj->substate2 = 0;
@@ -361,7 +361,7 @@ void func_801210A4(Obj *obj) {
         y = obj->y.h.i - 8;
         z = obj->xRef2->h.i / 90;
         z *= 90;
-        if ((func_80045780(left, y, z) & 2) || (func_80045780(right, y, z) & 2)) {
+        if ((Coll_CheckVerticalSpansA(left, y, z) & 2) || (Coll_CheckVerticalSpansA(right, y, z) & 2)) {
             D_8009BCAA = 0;
             obj->state = 1;
             obj->substate = 22;
@@ -404,9 +404,9 @@ void func_8012137C(Obj *obj) {
         obj->y.h.i++;
         Anim_Tick(obj);
         x = obj->xRef->h.i;
-        if (func_800436CC((u8 *)obj, x + ((obj->dirFlags & 1) ? 9 : -9), obj->y.h.i + 16)) {
+        if (Coll_ProbeSideA((u8 *)obj, x + ((obj->dirFlags & 1) ? 9 : -9), obj->y.h.i + 16)) {
 #ifndef VERSION_JP
-            func_80042FE4(obj);
+            Coll_ApplyGroundSlope(obj);
 #endif
             g_GameState.eventLock = 0;
             g_GameState.unk7 = 0;

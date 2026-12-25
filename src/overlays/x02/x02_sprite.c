@@ -763,9 +763,9 @@ void func_801170C0(Obj *obj) {
                 *(volatile u16 *)&obj->dirFlags = facing & 1;
             }
             if (D_8009C1A9 == 0xFF) {
-                obj->parent = func_800307AC(7, 11, &pos);
+                obj->parent = Text_CreateDefault(7, 11, &pos);
             } else {
-                obj->parent = func_800307AC(7, 6, &pos);
+                obj->parent = Text_CreateDefault(7, 6, &pos);
             }
             obj->substate2++;
         }
@@ -784,7 +784,7 @@ void func_801170C0(Obj *obj) {
             /* Keep the timer write after clearing D_800A544A. */
             *(volatile s16 *)&obj->timer = 4;
             if (!D_8009C1AC) {
-                func_8001E220(0xA0, 0, 0);
+                Audio_StartUncachedEntry(0xA0, 0, 0);
                 obj->timer = 200;
             }
             obj->substate2 = 2;
@@ -843,13 +843,13 @@ void func_80117378(Obj *obj) {
             switch (Rand() & 3) {
             case 0:
             case 1:
-                obj->parent = func_800307AC(3, 0, &pos);
+                obj->parent = Text_CreateDefault(3, 0, &pos);
                 break;
             case 2:
-                obj->parent = func_800307AC(3, 1, &pos);
+                obj->parent = Text_CreateDefault(3, 1, &pos);
                 break;
             case 3:
-                obj->parent = func_800307AC(3, 2, &pos);
+                obj->parent = Text_CreateDefault(3, 2, &pos);
                 break;
             }
             obj->substate2++;
