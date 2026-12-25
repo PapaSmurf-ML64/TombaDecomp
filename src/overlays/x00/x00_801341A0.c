@@ -10,6 +10,9 @@ extern X00Command *D_801389E4[];
 extern void *D_8013A614, *D_8013A618, *D_8013A61C, *D_8013A620;
 extern void *D_8013A624, *D_8013A628, *D_8013A634;
 extern u8 D_800771FC[], D_8009C115, D_800A5401;
+#ifdef VERSION_JP
+extern u16 D_1F8003C8;
+#endif
 
 void func_800225F0(Obj *, u16);
 void func_80134E50(Obj *obj);
@@ -54,8 +57,10 @@ void func_801341A0(Obj *obj) {
                 obj->unkB4 = 5;
                 break;
             }
+#ifndef VERSION_JP
         } else if (D_8009BCA0.unk38 < D_8009BCA0.unk39) {
             obj->unkB4 = 7;
+#endif
         } else {
             obj->unkB4 = 6;
         }
@@ -98,6 +103,22 @@ void func_801341A0(Obj *obj) {
                 obj->unk5++;
                 break;
             case 1:
+#ifdef VERSION_JP
+                if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 32) < 64 &&
+                    (D_1F8001FC & D_1F8003C8) && D_800A5401 && D_800A539C == 1) {
+                    if (D_800A53D8[1] - obj->unk40->h.i > 0) {
+                        obj->unk2E = 0;
+                    } else {
+                        obj->unk2E = 1;
+                    }
+                    D_8009C618 = 0;
+                    D_8009BCA7 = 1;
+                    obj->unk24 = D_8013A628;
+                    func_800229FC(obj);
+                    obj->unk22 = 60;
+                    obj->unk5++;
+                }
+#else
                 if (D_8009C618 != 3 && (u16)(D_800A53D8[1] - obj->unk40->h.i + 32) < 64 &&
                     (D_1F8001FC & D_1F8003C4) && D_800A5401 && D_800A539C == 1) {
                     if (D_800A53D8[1] - obj->unk40->h.i > 0) {
@@ -115,6 +136,7 @@ void func_801341A0(Obj *obj) {
                     obj->unk22 = 60;
                     obj->unk5++;
                 }
+#endif
                 break;
             case 2:
                 if (--obj->unk22 == 0) {
@@ -124,6 +146,19 @@ void func_801341A0(Obj *obj) {
             }
             break;
         case 3:
+#ifdef VERSION_JP
+            if ((u16)(D_800A53D8[1] - obj->unk40->h.i + 32) < 64 &&
+                (D_1F8001FC & D_1F8003C8) && D_800A5401 && D_800A539C == 1) {
+                if (D_800A53D8[1] - obj->unk40->h.i > 0) {
+                    obj->unk2E = 0;
+                } else {
+                    obj->unk2E = 1;
+                }
+                D_8009C618 = 0;
+                D_8009BCA7 = 1;
+                obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+            }
+#else
             if (D_8009C618 != 3 && (u16)(D_800A53D8[1] - obj->unk40->h.i + 32) < 64 &&
                 (D_1F8001FC & D_1F8003C4) && D_800A5401 && D_800A539C == 1) {
                 if (D_800A53D8[1] - obj->unk40->h.i > 0) {
@@ -138,6 +173,7 @@ void func_801341A0(Obj *obj) {
                 D_8009BCA7 = 1;
                 obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             }
+#endif
             break;
         case 4:
             switch (obj->unk5) {
@@ -154,7 +190,11 @@ void func_801341A0(Obj *obj) {
                     obj->unk2E = 1;
                 }
                 func_80022618(obj, obj->unk2E);
+#ifdef VERSION_JP
+                if (D_800A53D8[1] < 180) {
+#else
                 if (D_800A53D8[1] < 180 || D_800A539C == 1) {
+#endif
                     D_800A53D8[1] = 180;
                     D_800A539C = 5;
                     D_800A539D = 0;
@@ -366,12 +406,17 @@ void func_801341A0(Obj *obj) {
             obj->unkB6++;
             break;
         case 26: {
+#ifdef VERSION_JP
+            D_8009C10B[0] = 255;
+            obj->unkB6++;
+#else
             s32 health = D_8009BCA0.unk39;
             D_800A5430 = health;
             D_800A5432 = health;
             D_8009BCA0.unk38 = health;
             func_8001FFE8(10);
             obj->unkB6++;
+#endif
             break;
         }
         case 27:

@@ -50,6 +50,7 @@ void func_80115B68(X00Pan *pan) {
             D_8009BCCE = 1;
             pan->phase++;
             func_8001E220(2, 0, 1);
+#ifndef VERSION_JP
             if (!D_8009C3FD) {
                 child = func_80018694();
                 if (child) {
@@ -67,6 +68,7 @@ void func_80115B68(X00Pan *pan) {
                     D_8009C3FD = 1;
                 }
             }
+#endif
         }
         break;
     case 1:
@@ -235,6 +237,23 @@ void func_80116064(X00Pan *obj) {
         switch (*transition) {
         case 0:
         case 1:
+#ifdef VERSION_JP
+            if (D_8009C173 && D_800A543A == 2 && (u32)((u16)D_1F80016A - 1012) < 48) {
+                func_80029C80(1036);
+                if (D_1F800172 >= 46) {
+                    if (func_80029BD8((u8 *)obj, 2, 2)) {
+                        obj->unk5 = 8;
+                    }
+                    break;
+                }
+            }
+            if (D_1F80016A >= 1186 && D_1F80016E >= -60) {
+                if (func_80029BD8((u8 *)obj, 2, 0)) {
+                    obj->unk5 = 8;
+                    obj->phase = 0;
+                }
+            } else if (obj->callback != 1 && D_1F80016A >= 1261 && D_1F80016E < -149) {
+#else
             if (D_8009C173 && D_800A543A == 2 && (u32)((u16)D_1F80016A - 1024) < 24) {
                 func_80029C80(1036);
                 if (D_1F800172 >= 46) {
@@ -252,6 +271,7 @@ void func_80116064(X00Pan *obj) {
                     obj->phase = 0;
                 }
             } else if (obj->callback != 1 && D_1F80016A >= 1261 && D_1F80016E < -149) {
+#endif
                 D_8009BCCA = 1;
                 func_80024254();
                 obj->unk5++;
@@ -283,7 +303,9 @@ void func_80116064(X00Pan *obj) {
             obj->unk5++;
         } else if (D_8009C355 == 1 && D_1F80016A >= 2360 && D_1F80016E >= -100) {
             if (func_80029BD8((u8 *)obj, 2, 1)) {
+#ifndef VERSION_JP
                 D_800A5398.unk64 = 1;
+#endif
                 obj->unk5 = 8;
             }
         }
@@ -342,7 +364,11 @@ void func_80116064(X00Pan *obj) {
             if (D_1F80016A >= 884 && D_1F80016E >= -359) {
                 if (func_80029BD8((u8 *)obj, 2, 1)) obj->unk5 = 8;
             }
+#ifdef VERSION_JP
+        } else if (D_1F80016A >= 883) {
+#else
         } else if (D_8009C618 != 3 && D_1F80016A >= 883) {
+#endif
             D_800A53D8[1] = 883;
         }
         break;
@@ -426,10 +452,18 @@ void func_80116A28(X00PartList *list, X00PartFile *file) {
             start = (D_1F800176 + 140) / 80;
             end = start + 8;
         } else if (!D_800A38DC) {
+#ifdef VERSION_JP
+            start = (D_1F800176 + 140) / 80;
+#else
             start = (D_1F800176 + 100) / 80;
+#endif
             end = start + 8;
         } else {
+#ifdef VERSION_JP
+            start = (D_1F800176 + func_8002D964() + 140) / 80;
+#else
             start = (D_1F800176 + func_8002D964() + 100) / 80;
+#endif
             end = start + 8;
         }
         if (start <= 0) start = 1;
@@ -444,11 +478,21 @@ void func_80116A28(X00PartList *list, X00PartFile *file) {
             start = (D_1F800176 + 60) / 80;
             end = start + 9;
         } else if (!D_800A38DC) {
+#ifdef VERSION_JP
+            start = (D_1F800176 + 140) / 80;
+            end = start + 8;
+#else
             start = (D_1F800176 + 60) / 80;
             end = start + 9;
+#endif
         } else {
+#ifdef VERSION_JP
+            start = (D_1F800176 + func_8002D964() + 140) / 80;
+            end = start + 8;
+#else
             start = (D_1F800176 + func_8002D964() + 60) / 80;
             end = start + 9;
+#endif
         }
         if (start <= 0) start = 1;
         if (end >= count) end = count - 1;
@@ -471,7 +515,11 @@ void func_80116A28(X00PartList *list, X00PartFile *file) {
             list->part[list->count] = (u8 *)file + offsets[i];
             list->count++;
         }
+#ifdef VERSION_JP
+        start = ((s16)D_1F800186 + 1400) / 80;
+#else
         start = ((s16)D_1F800186 + 1360) / 80;
+#endif
         if (start < 0) start = 0;
         start += 42;
         end = start + 7;
@@ -481,6 +529,20 @@ void func_80116A28(X00PartList *list, X00PartFile *file) {
             list->count++;
         }
         break;
+#ifdef VERSION_JP
+    case 4:
+        for (i = 0; i < count; i++) {
+            list->part[i] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+    case 5:
+        for (i = 0; i < count; i++) {
+            list->part[i] = (u8 *)file + offsets[i];
+            list->count++;
+        }
+        break;
+#else
     case 4:
     case 5:
         /* The original leaves the append range unset on the all-parts path. */
@@ -503,6 +565,7 @@ void func_80116A28(X00PartList *list, X00PartFile *file) {
             list->count++;
         }
         break;
+#endif
     }
 }
 
@@ -1021,6 +1084,12 @@ void func_801182E0(Obj *obj) {
         obj->unkBA = 0;
 #ifdef VERSION_EU
         obj->unk1E = 42;
+#elif defined(VERSION_JP)
+        if (!obj->unk3) {
+            obj->unk1E = (GetGraphType() == 1 || GetGraphType() == 2) ? 10 : 10;
+        } else {
+            obj->unk1E = (GetGraphType() == 1 || GetGraphType() == 2) ? 138 : 42;
+        }
 #else
         obj->unk1E = (GetGraphType() == 1 || GetGraphType() == 2) ? 138 : 42;
 #endif
@@ -1038,6 +1107,22 @@ void func_801182E0(Obj *obj) {
             obj->unk4 = 3;
             break;
         }
+#ifdef VERSION_JP
+        if (obj->unk3 == 1) {
+            if (--obj->unk20 == 0) {
+                obj->unk20++;
+                if (obj->unkB6) obj->unkB6--;
+                obj->unk22 += 2;
+                step = obj->unk22 / 10;
+                if (step > 0) {
+                    obj->unk22 %= 10;
+                    obj->unkB8++;
+                    obj->unkBA++;
+                }
+            }
+            if (obj->unk3 == 1 && obj->unkC == 1) func_801181C0(obj);
+        }
+#else
         if (--obj->unk20 == 0) {
             obj->unk20++;
             if (obj->unkB6) obj->unkB6--;
@@ -1050,6 +1135,7 @@ void func_801182E0(Obj *obj) {
             }
         }
         if (obj->unk3 == 1 && obj->unkC == 1) func_801181C0(obj);
+#endif
         if (func_80022A50(obj)) obj->unk4++;
         break;
     case 2:

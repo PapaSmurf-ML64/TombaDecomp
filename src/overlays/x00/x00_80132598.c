@@ -20,7 +20,9 @@ void func_80132598(Obj *obj) {
         obj->unk24 = D_8013A4CC;
         func_800229FC(obj);
         area = D_8009BCCA;
+#ifndef VERSION_JP
         *(s16 *)((u8 *)obj + 0x78) = 1;
+#endif
         obj->unk68 = area;
         obj->unk6++;
         /* fall through */
@@ -85,8 +87,10 @@ void func_801327B8(Obj *obj) {
     u8 visible;
     u16 facing;
     s16 direction, dy;
+#ifndef VERSION_JP
     /* Binding the masked result to v0 keeps one sign extension for both facings. */
     register u16 wrapped asm("v0");
+#endif
 
     switch (obj->unk4) {
     case 0:
@@ -133,6 +137,16 @@ void func_801327B8(Obj *obj) {
         func_80022E44(obj);
         switch (obj->unk5) {
         case 0:
+#ifdef VERSION_JP
+            {
+                u32 *flags = &D_8009BCEC;
+
+                *flags |= 2;
+            }
+            func_8001E220(3, 0, 0);
+            func_80029788(1, 1, 1);
+            obj->unk5 = 1;
+#else
             switch (obj->unk6) {
             case 0:
                 player = &D_800A5399;
@@ -168,15 +182,18 @@ void func_801327B8(Obj *obj) {
                 }
                 break;
             }
+#endif
             break;
         case 1:
             func_80022A50(obj);
             break;
         case 2:
+#ifndef VERSION_JP
             if (obj->unk78) {
                 D_8009BCAA = 0;
                 D_8009BCA7 = 0;
             }
+#endif
             {
                 u32 *flags = &D_8009BCEC;
 
@@ -195,6 +212,23 @@ void func_801327B8(Obj *obj) {
             *(u16 *)((u8 *)obj + 0x2E) = facing & 1;
             frame = D_80011F0C[D_80012014[(u16)*D_800A53BC]];
             obj->unk24 = D_8013A4C4[frame[0]];
+#ifdef VERSION_JP
+            {
+                u16 dir;
+
+                if (obj->unk2E & 1) {
+                    angle = D_800A5424 + 128;
+                    angle -= frame[2];
+                    dir = angle & 255;
+                } else {
+                    angle = frame[2] + D_800A5424;
+                    dir = angle & 255;
+                }
+                obj->unk40->h.i = D_800A53D8[1] + func_8002296C((s16)dir, frame[3]);
+                dy = func_8002293C((s16)dir, frame[3]);
+                *(s16 *)((u8 *)obj + 0x16) = D_800A53AE + dy;
+            }
+#else
             if (obj->unk2E & 1) {
                 angle = D_800A5424 + 128;
                 angle -= frame[2];
@@ -208,6 +242,7 @@ void func_801327B8(Obj *obj) {
             dy = func_8002293C(direction, frame[3]);
             playerY = &D_800A53AE;
             *(s16 *)((u8 *)obj + 0x16) = *playerY + dy;
+#endif
             *(s16 *)((u8 *)obj->unk44 + 2) = D_800A53DC[1];
             obj->unk8C = D_800A5424;
             obj->unkF = D_800A53A7 + frame[1];
@@ -222,6 +257,7 @@ void func_801327B8(Obj *obj) {
                 obj->unk6 = 0;
             }
             if (D_8009BCC8) break;
+#ifndef VERSION_JP
             if (!D_8009BCCA && D_800A539D == 32 && D_800A53DC[1] > 0 &&
                 *playerY >= -47 && (u16)D_800A53D8[1] - 1024U < 24) {
                 D_8009BCEC &= ~2;
@@ -229,6 +265,7 @@ void func_801327B8(Obj *obj) {
                 obj->unk5 = 5;
                 obj->unk6 = 0;
             }
+#endif
             if (D_8009BCEC & 4) break;
             if (D_8009BCEC & 2) {
                 if (D_800A53FC) {
@@ -241,11 +278,17 @@ void func_801327B8(Obj *obj) {
                         if (D_800A53D8[1] > 2656) obj->unk5 = 6;
                         break;
                     case 5:
+#ifdef VERSION_JP
+                        if (D_800A53D8[1] > 188) {
+                            obj->unk5 = 4;
+                        }
+#else
                         if (D_800A53D8[1] > 188 && !D_800A543A) {
                             obj->unk5 = 4;
                             D_8009BCAA = 1;
                             D_8009BCA7 = 1;
                         }
+#endif
                         break;
                     }
                 }
@@ -265,6 +308,9 @@ void func_801327B8(Obj *obj) {
                 obj->unk7E = -640;
                 func_80030734(5, 0, 256, 156);
                 D_800A53C6 = 0;
+#ifdef VERSION_JP
+                D_8009BCA6 = 1;
+#endif
                 obj->unk6++;
                 break;
             case 1:
@@ -280,6 +326,21 @@ void func_801327B8(Obj *obj) {
                 obj->y.w += obj->unk7E << 8;
                 obj->unk7E += 32;
                 if (obj->y.h.i >= -239) {
+#ifdef VERSION_JP
+                    func_8001E31C(3, 0);
+                    pos = *(X00Position *)&obj->x;
+                    func_800418C8(16, 0, (s32)&pos);
+                    func_800418C8(16, 0, (s32)&pos);
+                    ((struct { u8 v; } *)&D_8009BCA6)->v = 0;
+                    obj->unk4 = 3;
+                    func_800EA86C(1, obj->x.h.i, obj->y.h.i - 32, obj->z.h.i);
+                    {
+                        u32 *flags = &D_8009BCEC;
+
+                        *flags |= 4;
+                        *flags &= ~2;
+                    }
+#else
                     D_800A5399 = 1;
                     pos = *(X00Position *)&obj->x;
                     func_800418C8(16, 0, (s32)&pos);
@@ -294,8 +355,10 @@ void func_801327B8(Obj *obj) {
                     }
                     obj->unk20 = 300;
                     obj->unk6++;
+#endif
                 }
                 break;
+#ifndef VERSION_JP
             case 3:
                 if (--obj->unk20 <= 0) {
                     D_8009BCAA = 0;
@@ -303,6 +366,7 @@ void func_801327B8(Obj *obj) {
                     obj->unk4 = 3;
                 }
                 break;
+#endif
             }
             break;
         case 5:
@@ -689,6 +753,7 @@ void func_80133A04(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 extern void *D_80139F5C, *D_80139F8C;
 
 /* Jump as the player approaches, then move to the fixed event position. */
@@ -751,6 +816,7 @@ void func_80133CC4(Obj *obj) {
         break;
     }
 }
+#endif
 
 extern void *D_80139F60, *D_80139F7C, *D_80139F84;
 
@@ -770,12 +836,28 @@ void func_80133F64(Obj *obj) {
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D0;
         obj->unk24 = D_80139F60;
         func_800229FC(obj);
+#ifdef VERSION_JP
+        *(volatile s32 *)&obj->unk8C = 0;
+        obj->unk1C |= 128;
+        obj->unk4++;
+        if (D_8009BCEC & 0x40) obj->unk4 = 3;
+#else
         obj->unk8C = 0;
         obj->unk1C |= 128;
         obj->unk4++;
         if (D_8009C1B2 == 255) obj->unk4 = 3;
+#endif
         break;
     case 1:
+#ifdef VERSION_JP
+        if (D_8009BCEC & 0x40) {
+            obj->unk0 = 2;
+            func_80022E44(obj);
+            if (!obj->unk1) obj->unk4 = 3;
+        } else {
+            func_80022E44(obj);
+        }
+#else
         if (obj->unk3 == 99) {
             func_80022E44(obj);
             func_80133CC4(obj);
@@ -786,6 +868,7 @@ void func_80133F64(Obj *obj) {
         } else {
             func_80022E44(obj);
         }
+#endif
         break;
     case 2:
         func_80022E44(obj);

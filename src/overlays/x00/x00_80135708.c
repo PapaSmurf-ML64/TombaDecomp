@@ -5,6 +5,9 @@ s32 func_80135708(void) {
     return D_800A53D8[1] >= 0xD9;
 }
 
+#ifdef VERSION_JP
+extern u16 D_1F8003C8;
+#endif
 extern u8 D_8009C371, D_800A5402;
 extern s16 D_800A5418, D_800A541A;
 extern void *D_8013A478, *D_8013A47C, *D_8013A480, *D_8013A484, *D_8013A488, *D_8013A490;
@@ -114,6 +117,15 @@ void func_80135728(Obj *obj) {
                 }
                 break;
             case 3:
+#ifdef VERSION_JP
+                if (--obj->unk8 == 0) {
+                    ((struct { Obj *v; } *)&D_800A5428)->v->unk4 = 3;
+                    D_800A5428 = func_80030734(7, ++*message, 288, 108);
+                    actor->unk24 = D_8013A480;
+                    func_800229FC(actor);
+                    obj->unk6 = 0;
+                }
+#else
                 if (*(u16 *)D_800A53BC == 61) func_80028A74(0, 0, 255, 4);
                 if (--obj->unk8 == 0) {
                     D_800A5428->unk4 = 3;
@@ -122,6 +134,7 @@ void func_80135728(Obj *obj) {
                     func_800229FC(actor);
                     obj->unk6 = 0;
                 }
+#endif
                 break;
             }
             break;
@@ -242,7 +255,11 @@ s16 func_80135F04(Obj *obj) {
         if (D_800A53AE == -739 && D_800A53D8[1] >= 3065) {
             if (*(u16 *)&obj->unk1C) {
                 ready = 1;
+#ifdef VERSION_JP
+            } else if (D_1F8001FC & D_1F8003C8) {
+#else
             } else if (D_8009C618 == 1 && (D_1F8001FC & D_1F8003C4)) {
+#endif
                 D_800A5458 = 0;
                 *(u16 *)&obj->unk1C = 1;
                 ready = 1;
@@ -252,7 +269,11 @@ s16 func_80135F04(Obj *obj) {
                (u16)(D_800A53D8[1] - 2586) < 40) {
         if (*(u16 *)&obj->unk1C) {
             ready = 1;
+#ifdef VERSION_JP
+        } else if (D_1F8001FC & D_1F8003C8) {
+#else
         } else if (D_8009C618 == 1 && (D_1F8001FC & D_1F8003C4)) {
+#endif
             D_800A5458 = 0;
             *(u16 *)&obj->unk1C = 1;
             ready = 1;
@@ -479,6 +500,28 @@ extern u8 D_8009C225;
 
 /* Spawn the selected type-0x15 target while the progress count is below six. */
 void func_801366BC(Obj *obj) {
+#ifdef VERSION_JP
+    Obj *child;
+
+    if (D_8009BCEC & 0x40) {
+        obj->unk4 = 3;
+    }
+    if (D_8009C225 < 6) {
+        child = func_80018354();
+        if (child) {
+            child->unk0 = 1;
+            child->unk2 = 0x15;
+            child->unk2E = 0;
+            child->x.h.i = 312;
+            child->y.h.i = -284;
+            child->z.h.i = 0;
+            *(Obj **)&obj->unk1C = child;
+        }
+        obj->unk4 = 1;
+    } else {
+        obj->unk4 = 3;
+    }
+#else
     Obj **target = (Obj **)&obj->unk1C;
     Obj *child;
 
@@ -509,6 +552,7 @@ void func_801366BC(Obj *obj) {
     } else {
         obj->unk4 = 3;
     }
+#endif
 }
 
 /* Count available event triggers and remember the type-0x15 target. */
@@ -517,6 +561,18 @@ s16 func_8013679C(Obj *obj) {
     Obj **target = (Obj **)&obj->unk1C;
 
     if (D_8009BCCA == 0) {
+#ifdef VERSION_JP
+        if (!(D_8009BCEC & 0x40)) {
+            if (D_800A53AE < -290 && D_800A5398.unk69 &&
+                (u16)(D_800A53D8[1] - 328) < 16 &&
+                (D_1F8001FC & D_1F8003C8) && !D_8009BCA8) {
+                D_800A5458 = 1;
+                D_8009BCAA = 0;
+                *(s16 *)&obj->unk24 = 1;
+                ready++;
+            }
+            if (D_8009BCEC & 0x20) {
+#else
         if (D_8009C1B2 != 255) {
             if (D_800A53AE < -290 && D_800A5398.unk69 &&
                 (u16)(D_800A53D8[1] - 328) < 16 && D_8009C618 == 1 &&
@@ -527,6 +583,7 @@ s16 func_8013679C(Obj *obj) {
                 ready++;
             }
             if (D_8009C40C[3]) {
+#endif
                 if (!D_8009C225) {
                     if (D_800A53AE < -272) {
                         if (D_800A5444 == 3) {
@@ -573,9 +630,13 @@ s16 func_8013679C(Obj *obj) {
                 *(s16 *)&obj->unk24 = 0;
             }
         } else {
+#ifdef VERSION_JP
+            obj->unk4 = 2;
+#else
             if (D_8009C375) ready++;
             if (!(D_8009BCEC & 0x40) || D_8009C363) ready++;
             if (!ready) obj->unk4 = 2;
+#endif
         }
     }
     return ready;
@@ -600,7 +661,11 @@ void func_80136AFC(Obj *obj) {
             break;
         }
         active = 0;
+#ifdef VERSION_JP
+        if ((D_8009BCEC & 0x20) && D_8009BCA8) active = D_8009BCA9 == 3;
+#else
         if (D_8009C40C[3] && D_8009BCA8) active = D_8009BCA9 == 3;
+#endif
         if (active) {
             D_800A53C6 = 1;
             D_8009C225 = 2;
@@ -678,9 +743,15 @@ void func_80136AFC(Obj *obj) {
             break;
         case 2:
             D_800A5428->unk4 = 3;
+#ifdef VERSION_JP
+            pos[0].h.i = D_800A53AA - 32;
+            pos[1].h.i = D_800A53AE;
+            pos[2].h.i = D_800A53B2;
+#else
             pos[0].h.i = actor->unk40->h.i + 16;
             pos[1].h.i = actor->y.h.i;
             pos[2].h.i = actor->unk44->h.i;
+#endif
             func_8003FC18(&D_80138A0E, (s32)pos, 0, 0, 1);
             D_800A539C = 5;
             D_800A539D = 0;
@@ -688,9 +759,14 @@ void func_80136AFC(Obj *obj) {
             actor->unk0 = 1;
             D_8009C225 = 3;
             func_80029944(3, 1);
+#ifdef VERSION_JP
+            obj->unk8 = 80;
+            obj->unk5 = 4;
+#else
             *(volatile s16 *)&obj->unk8 = 80;
             obj->unk5 = 4;
             if (D_8009C375) obj->unk5 = 7;
+#endif
             break;
         case 3: {
             u8 *message = &D_8009C225;
@@ -719,7 +795,11 @@ void func_80136AFC(Obj *obj) {
             D_800A5428->unk4 = 3;
             func_8001E31C(166, 0);
             obj->unk5 = 5;
+#ifdef VERSION_JP
+            func_80031124(12, 3);
+#else
             if (!D_8009C375) func_80031124(12, 3);
+#endif
             actor->unk4 = 2;
             actor->unk5 = 3;
             actor->unk6 = 0;
@@ -763,7 +843,9 @@ void func_80136AFC(Obj *obj) {
         if (--obj->unk8 <= 0) {
             u8 *message = &D_8009C225;
 
+#ifndef VERSION_JP
             D_8009C375 = 0;
+#endif
             D_800A539C = 1;
             D_800A539D = 0;
             D_800A539E = 0;
@@ -796,6 +878,7 @@ void func_80136AFC(Obj *obj) {
             D_8009BCA6 = 0;
         }
         break;
+#ifndef VERSION_JP
     case 7:
         if (obj->unk8 == 10) func_8001FFE8(9);
         if (--obj->unk8 <= 0) {
@@ -803,6 +886,7 @@ void func_80136AFC(Obj *obj) {
             obj->unk5 = 1;
         }
         break;
+#endif
     }
 }
 
@@ -861,6 +945,28 @@ void func_801373FC(Obj *obj) {
     switch (obj->unk4) {
     case 0:
         {
+#ifdef VERSION_JP
+            Obj *child;
+
+            if (D_8009BCEC & 0x40) {
+                obj->unk4 = 3;
+            }
+            if (D_8009C225 < 6) {
+                child = func_80018354();
+                if (child) {
+                    child->unk0 = 1;
+                    child->unk2 = 0x15;
+                    child->unk2E = 0;
+                    child->x.h.i = 312;
+                    child->y.h.i = -284;
+                    child->z.h.i = 0;
+                    *(Obj **)&obj->unk1C = child;
+                }
+                obj->unk4 = 1;
+            } else {
+                obj->unk4 = 3;
+            }
+#else
             Obj **target = (Obj **)&obj->unk1C;
             Obj *child;
 
@@ -891,6 +997,7 @@ void func_801373FC(Obj *obj) {
             } else {
                 obj->unk4 = 3;
             }
+#endif
         }
         break;
     case 1:
@@ -907,15 +1014,19 @@ void func_801373FC(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 void func_8011A800(Obj *obj);
+#endif
 
 /* Trigger two delayed type-0x59 spawns and release the event task. */
 void func_8013755C(Obj *obj) {
     Obj *child;
     u8 *progress;
 
+#ifndef VERSION_JP
     switch (obj->unk3) {
     case 0:
+#endif
         progress = &D_8009C36D;
         switch (*progress) {
         case 0:
@@ -968,9 +1079,11 @@ void func_8013755C(Obj *obj) {
             func_8001891C((s32 *)obj);
             break;
         }
+#ifndef VERSION_JP
         break;
     case 1:
         func_8011A800(obj);
         break;
     }
+#endif
 }

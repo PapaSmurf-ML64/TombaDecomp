@@ -272,8 +272,12 @@ void func_8011A638(Obj *obj) {
         else obj->unk8C = (-((angle - 7) << 5) / 8) & 255;
         break;
     case 1:
+#ifdef VERSION_JP
+        func_80022C08(obj, (s16)(obj->unk74 * 24 + 64));
+#else
         offset = obj->unk74 << 5;
         func_80022C08(obj, (s16)(D_801379E4[obj->unk3] + offset));
+#endif
         break;
     case 2:
         break;
@@ -283,6 +287,7 @@ void func_8011A638(Obj *obj) {
     }
 }
 
+#ifndef VERSION_JP
 /* Open the event message, wait for it to finish and release the task. */
 void func_8011A800(Obj *obj) {
     Obj **message = (Obj **)&obj->unk1C;
@@ -315,6 +320,7 @@ void func_8011A800(Obj *obj) {
         break;
     }
 }
+#endif
 
 extern s16 D_801379EC[];
 
@@ -630,12 +636,17 @@ void func_8011B2B8(Obj *obj) {
                 part->unk84 = 4096;
                 part->unk88 = 4096;
                 part->unk8C = 4096;
+#ifndef VERSION_JP
                 part->unkA4 = 0;
+#endif
                 if (!part->unk94) {
                     part->unk6C = 16;
                     part->unk6E = 32;
                     part->unk70 = 16;
                     part->unk72 = 30;
+#ifdef VERSION_JP
+                    part->unkA4 = 0;
+#endif
                 } else {
                     part->unk0 = 2;
                 }
@@ -844,7 +855,9 @@ void func_8011BB54(Obj *obj) {
     switch (obj->unk4) {
     case 0:
         obj->unk6B = 0;
+#ifndef VERSION_JP
         obj->unkA4 = 0;
+#endif
         if (!obj->unk90) {
             part = obj;
             prev = obj;
@@ -899,7 +912,9 @@ void func_8011BB54(Obj *obj) {
         obj->unk4++;
         break;
     case 1:
+#ifndef VERSION_JP
         if (D_800A53B2 > 45 && !obj->unk3) break;
+#endif
         if (!obj->unkC) func_80022E44(obj);
         else func_80022D3C(obj, 64);
         if (!obj->unk1 || obj->unk90) break;
@@ -1655,9 +1670,15 @@ void func_8011D43C(Obj *obj) {
 void func_8011D500(Obj *obj) {
     switch (obj->unk6) {
     case 0:
+#ifdef VERSION_JP
+        if ((u16)(obj->unk40->h.i - D_1F80016A + 32) < 65 &&
+            (u16)(obj->y.h.i - D_1F80016E + 48) <= 96 &&
+            D_800A543A != 1) {
+#else
         if ((u32)((u16)D_1F80016A - 1024) < 24 &&
             (u16)(obj->y.h.i - D_1F80016E + 48) <= 96 &&
             D_800A543A != 1) {
+#endif
             if (D_800A543A == 2) {
                 obj->unk88 = 0;
                 obj->unk6++;
@@ -1691,7 +1712,9 @@ void func_8011D65C(Obj *obj) {
         obj->unk84 = 0;
         obj->unk88 = 0;
         obj->unk8C = 0;
+#ifndef VERSION_JP
         obj->unkA4 = 0;
+#endif
         break;
     case 1:
         if (!func_80022E44(obj)) {
@@ -1845,6 +1868,32 @@ void func_8011D65C(Obj *obj) {
         break;
     }
 }
+
+#ifdef VERSION_JP
+/* Initialize and display a static model with a 360-unit visibility range. */
+void func_jp_x00_8011D824(Obj *obj) {
+    u8 state = obj->unk4;
+
+    switch (state) {
+    case 0:
+        obj->unk4 = state + 1;
+        obj->unk0 = 2;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        break;
+    case 1:
+        func_80022C08(obj, 360);
+        break;
+    case 2:
+        obj->unk4 = state + 1;
+        break;
+    case 3:
+        func_800187D4(obj);
+        break;
+    }
+}
+#endif
 
 typedef struct {
     u16 bend, target;
@@ -2063,9 +2112,11 @@ void func_8011DFB8(Obj *obj) {
                         CHAIN(part)->timer = 0;
                         part->unkF = 0;
                     } while (0);
+#ifndef VERSION_JP
                     if (!(D_8009BCEC & 1)) {
                         func_80119498(part->x.h.i, part->y.h.i, part->z.h.i, 0);
                     }
+#endif
                     break;
                 case 0:
                     part->unk0 = 2;
@@ -2125,6 +2176,10 @@ void func_8011DFB8(Obj *obj) {
                     if (!D_8009BCA0.unk0 && CHAIN(part)->timer &&
                         --CHAIN(part)->timer == 0 && !((flags = *(volatile u32 *)&D_8009BCEC) & 1)) {
                         *(volatile u32 *)&D_8009BCEC = flags | 1;
+#ifdef VERSION_JP
+                        part = part->unk94;
+                        func_80119498(part->x.h.i, part->y.h.i, part->z.h.i, 0);
+#endif
                         func_8001E220(2, 0, 0);
                         func_8001FFE8(0x35);
                     }

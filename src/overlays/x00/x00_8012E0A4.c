@@ -460,7 +460,11 @@ void func_8012EEF4(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         obj->unk8C = 0;
+#ifdef VERSION_JP
+        obj->unk20 = 1;
+#else
         obj->unk20 = 2;
+#endif
         obj->unk6B = obj->unk68 & 1;
         if (obj->unk6B) {
             obj->unk80 = 160;
@@ -475,6 +479,20 @@ void func_8012EEF4(Obj *obj) {
         break;
     case 1:
         if (obj->unk68) obj->unk6 = 0;
+#ifdef VERSION_JP
+        if (obj->unk20 < 5) {
+            obj->unk8C = (obj->unk8C + (obj->unk80 >> 4)) & 255;
+            obj->unk80 += obj->unk7C;
+            if (obj->unk80 < 0) {
+                if (obj->unk6B) obj->unk20++;
+                obj->unk80 = -160 / obj->unk20;
+                obj->unk7C = 32 / obj->unk20;
+                obj->unk8C = 0;
+                obj->unk6 = 2;
+            }
+        }
+        if (obj->unk20 >= 5) obj->unk6 = 3;
+#else
         if (obj->unk20 < 8) {
             obj->unk8C = (obj->unk8C + (obj->unk80 >> 4)) & 255;
             obj->unk80 += obj->unk7C;
@@ -487,9 +505,24 @@ void func_8012EEF4(Obj *obj) {
             }
         }
         if (obj->unk20 >= 8) obj->unk6 = 3;
+#endif
         break;
     case 2:
         if (obj->unk68) obj->unk6 = 0;
+#ifdef VERSION_JP
+        if (obj->unk20 < 5) {
+            obj->unk8C = (obj->unk8C + (obj->unk80 >> 4)) & 255;
+            obj->unk80 += obj->unk7C;
+            if (obj->unk80 > 0) {
+                if (!obj->unk6B) obj->unk20++;
+                obj->unk80 = 160 / obj->unk20;
+                obj->unk7C = -32 / obj->unk20;
+                obj->unk8C = 0;
+                obj->unk6 = 1;
+            }
+        }
+        if (obj->unk20 >= 5) obj->unk6 = 3;
+#else
         if (obj->unk20 < 8) {
             obj->unk8C = (obj->unk8C + (obj->unk80 >> 4)) & 255;
             obj->unk80 += obj->unk7C;
@@ -502,6 +535,7 @@ void func_8012EEF4(Obj *obj) {
             }
         }
         if (obj->unk20 >= 8) obj->unk6 = 3;
+#endif
         break;
     case 3:
         obj->unk5 = 0;
@@ -1564,7 +1598,11 @@ void func_801314B8(Obj *obj) {
                     func_800229FC(obj);
                     obj->unk6++;
                 }
+#ifdef VERSION_JP
+                step = obj->unk2E ? -32 : 32;
+#else
                 step = obj->unk2E ? -8 : 8;
+#endif
                 if (!func_80044620((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i + 24)) {
                     func_800225B0(obj, 0);
                     obj->unk22++;

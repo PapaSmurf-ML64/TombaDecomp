@@ -133,6 +133,29 @@ void func_8011FBE0(Obj *obj) {
         player = &D_800A5398;
         switch (obj->unk6) {
         case 0:
+#ifdef VERSION_JP
+            {
+                s16 *px = &D_1F80016A;
+
+                if (obj->unk40->h.i < *px) {
+                    func_800EDDDC(player, 1, 0);
+                    player->unk0 = 6;
+                    player->unk4 = 5;
+                    player->unk5 = 101;
+                    player->unk6 = 0;
+                    player->unk2E = 1;
+                    obj->unk20 = 32;
+                    {
+                        s32 tx = *px + 32;
+
+                        obj->unk80 = ((obj->unk40->h.i - tx) << 8) / 32;
+                    }
+                    obj->unk6++;
+                } else {
+                    obj->unk6 = 2;
+                }
+            }
+#else
             dx = obj->unk40->h.i - (s16)(D_1F80016A + 32);
             if (!dx) {
                 obj->unk6 = 2;
@@ -148,10 +171,13 @@ void func_8011FBE0(Obj *obj) {
             obj->unk20 = 32;
             obj->unk80 = (dx << 8) / 32;
             obj->unk6++;
+#endif
             break;
         case 1:
             player->unk40->w += obj->unk80 << 8;
+#ifndef VERSION_JP
             func_80022A50(player);
+#endif
             if (--obj->unk20 == -1) obj->unk6++;
             break;
         case 2:
@@ -161,11 +187,19 @@ void func_8011FBE0(Obj *obj) {
             player->unk4 = 5;
             player->unk5 = 101;
             player->unk6 = 0;
+#ifdef VERSION_JP
+            player->unkF = -16;
+            player->unk2E = 0;
+            obj->unk20 = 48;
+            obj->unk82 = 640;
+            obj->unk80 = ((obj->unk40->h.i - D_1F80016A) << 8) / 64;
+#else
             player->unkF = -16;
             player->unk2E = 0;
             obj->unk20 = 48;
             obj->unk82 = 640;
             obj->unk80 = 170;
+#endif
             obj->unk7C = 0;
             obj->unk7E = 0;
             obj->unk88 = 0;
@@ -223,7 +257,9 @@ void func_8011FF1C(Obj *obj) {
         D_800A53AE = obj->y.h.i - 8;
         /* A scalar pointer load keeps this read after the player Y store. */
         D_800A53DC[1] = (*(Fix32 **)((u8 *)obj + 0x44))->h.i;
+#ifndef VERSION_JP
         D_800A5424 = obj->unk84 >> 4;
+#endif
         break;
     case 2:
         break;
@@ -249,6 +285,13 @@ void func_80120054(Obj *obj) {
         *(s32 *)((u8 *)obj + 0x84) = 0;
         *(s32 *)((u8 *)obj + 0x88) = 0;
         *(s32 *)((u8 *)obj + 0x8C) = 0;
+#ifdef VERSION_JP
+        if (obj->unkC == 0) {
+            *(s32 *)((u8 *)obj + 0xA0) = 0;
+        } else if (obj->unkC == 1) {
+            obj->unkA4 = 0;
+        }
+#endif
         if (!D_8009BCCA) break;
         obj->unk0 = 2;
         ((GteMatrix *)obj->pad48)->t[0] = obj->x.h.i;
@@ -498,6 +541,67 @@ void func_801205CC(Obj *obj) {
     count = *(s16 *)data;
 
     data += 4;
+#ifdef VERSION_JP
+    switch (obj->unk6) {
+    case 0: {
+        u8 *prim;
+        u8 *p2;
+
+        obj->unk6++;
+        obj->unkA4 = 0;
+        obj->unk20 = 0;
+        prim = data;
+        p2 = data;
+        do {
+            group = (32 - count) >> 3;
+            index = (32 - count) & 7;
+            p2[80] = 0;
+            p2[81] = 0;
+            p2[82] = 0;
+            prim[0] = D_801380B8[group][index][0];
+            prim[1] = D_801380B8[group][index][1];
+            prim[2] = D_801380B8[group][index][2];
+            prim[4] = D_801380B8[group][index][3];
+            prim[5] = D_801380B8[group][index][4];
+            prim[6] = D_801380B8[group][index][5];
+            prim[8] = D_801380B8[group][index][6];
+            prim[9] = D_801380B8[group][index][7];
+            prim[10] = D_801380B8[group][index][8];
+            prim[12] = D_801380B8[group][index][9];
+            prim[13] = D_801380B8[group][index][10];
+            prim[14] = D_801380B8[group][index][11];
+            *(s16 *)(p2 + 0x16) = index;
+            p2 += 0x54;
+            prim += 0x54;
+        } while (--count);
+        break;
+    }
+    case 1: {
+        u8 *prim = data;
+        u8 *p2 = data;
+
+        do {
+            group = (32 - count) >> 3;
+            *(s16 *)(p2 + 0x16) = (*(s16 *)(p2 + 0x16) + 1) & 7;
+            prim[0] = D_801380B8[group][*(s16 *)(p2 + 0x16)][0];
+            prim[1] = D_801380B8[group][*(s16 *)(p2 + 0x16)][1];
+            prim[2] = D_801380B8[group][*(s16 *)(p2 + 0x16)][2];
+            prim[4] = D_801380B8[group][*(s16 *)(p2 + 0x16)][3];
+            prim[5] = D_801380B8[group][*(s16 *)(p2 + 0x16)][4];
+            prim[6] = D_801380B8[group][*(s16 *)(p2 + 0x16)][5];
+            prim[8] = D_801380B8[group][*(s16 *)(p2 + 0x16)][6];
+            prim[9] = D_801380B8[group][*(s16 *)(p2 + 0x16)][7];
+            prim[10] = D_801380B8[group][*(s16 *)(p2 + 0x16)][8];
+            prim[12] = D_801380B8[group][*(s16 *)(p2 + 0x16)][9];
+            prim[13] = D_801380B8[group][*(s16 *)(p2 + 0x16)][10];
+            prim[14] = D_801380B8[group][*(s16 *)(p2 + 0x16)][11];
+            p2 += 0x54;
+            prim += 0x54;
+        } while (--count);
+        break;
+    }
+    }
+#else
     switch (obj->unk6) {
     case 0:
         obj->unk6++;
@@ -545,6 +649,7 @@ void func_801205CC(Obj *obj) {
         } while (--count);
         break;
     }
+#endif
 }
 
 extern s8 D_80138238[], D_80138239[];

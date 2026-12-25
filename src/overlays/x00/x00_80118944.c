@@ -40,9 +40,22 @@ void func_80118944(Obj *obj) {
         MOTION(obj)->timer = 120;
         switch (obj->unk3) {
         case 0:
+#ifdef VERSION_JP
+            D_800A5398.unk0 = 4;
+            D_800A539C = 5;
+            D_800A539D = 0;
+            D_800A539E = 0;
+            D_8009BCA7 = 1;
+            D_8009BC98[0] = 1;
+            MOTION(obj)->sound = func_8001FFE8(0x36);
+        case 1:
+            obj->unkD = 128;
+            obj->unk5 = 0;
+#else
         case 1:
             obj->unkD = 128;
             obj->unk5 = 10;
+#endif
             break;
         case 2:
         case 3:
@@ -150,7 +163,9 @@ void func_80118CD8(Obj *obj) {
             if (MOTION(obj)->radius[1]) MOTION(obj)->radius[1]--;
             if (MOTION(obj)->radius[2]) MOTION(obj)->radius[2] -= 2;
             if (--MOTION(obj)->timer == 0) obj->unk5++;
+#ifndef VERSION_JP
             if (!(D_1F8001F8 & 7)) func_80028A74(0, 0, 224, 4);
+#endif
             break;
         case 2:
             obj->unk30 += ((MOTION(obj)->startX << 16) - obj->unk30) >> 5;
@@ -165,7 +180,9 @@ void func_80118CD8(Obj *obj) {
                 obj->unk5++;
             }
             *(X00Position *)&D_800A5398.x = *(X00Position *)&obj->x;
+#ifndef VERSION_JP
             if (!(D_1F8001F8 & 7)) func_80028A74(0, 0, 208, 4);
+#endif
             break;
         case 3:
             obj->unk30 += ((MOTION(obj)->startX << 16) - obj->unk30) / 8;
@@ -174,7 +191,9 @@ void func_80118CD8(Obj *obj) {
             if (MOTION(obj)->radius[1] < MOTION(obj)->initial[1]) MOTION(obj)->radius[1] += 2;
             if (MOTION(obj)->radius[2] < MOTION(obj)->initial[2]) MOTION(obj)->radius[2] += 4;
             if (--MOTION(obj)->timer == 0) {
+#ifndef VERSION_JP
                 func_80028A74(0, 1, 255, 20);
+#endif
                 *(u16 *)((u8 *)obj + 0xC0) = 0;
                 *(u16 *)((u8 *)obj + 0xC2) = 0;
                 *(u16 *)((u8 *)obj + 0xC4) = 0;
@@ -183,11 +202,15 @@ void func_80118CD8(Obj *obj) {
                 obj->unk5++;
             }
             *(X00Position *)&D_800A5398.x = *(X00Position *)&obj->x;
+#ifndef VERSION_JP
             if (!(D_1F8001F8 & 7)) func_80028A74(0, 0, 208, 4);
+#endif
             break;
         case 4:
             if (D_800A53DC[1] > 0) {
+#ifndef VERSION_JP
                 func_80028A74(0, 1, 255, 20);
+#endif
                 D_800A53DC[1] -= 4;
             } else {
                 if (!obj->unk3) func_80029788(4, 1, 1);
@@ -214,6 +237,11 @@ void func_80118CD8(Obj *obj) {
             }
             break;
         case 6:
+#ifdef VERSION_JP
+            func_80119498(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 2);
+            func_80119498(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 2);
+            func_80119498(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 2);
+#endif
             func_80119498(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 2);
             func_80119498(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 2);
             func_80119498(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 2);
@@ -242,6 +270,7 @@ void func_80118CD8(Obj *obj) {
                 obj->unk5 = 5;
             }
             break;
+#ifndef VERSION_JP
         case 10:
             if (D_8009BCEC & 1) {
                 MOTION(obj)->step[0] = 6;
@@ -258,6 +287,7 @@ void func_80118CD8(Obj *obj) {
                 obj->unk5 = 0;
             }
             break;
+#endif
         }
         obj->unk40->w = obj->unk30;
         obj->y.w = obj->unk34;
@@ -285,6 +315,9 @@ void func_80119498(s16 x, s16 y, s16 z, u8 subtype) {
     Obj *parent, *child;
     X00Motion *motion;
 
+#ifdef VERSION_JP
+    if (!(D_8009BCEC & 1)) return;
+#endif
     if (D_8009BCCE >= 3) return;
     parent = func_800183E4();
     if (!parent) return;
@@ -292,6 +325,14 @@ void func_80119498(s16 x, s16 y, s16 z, u8 subtype) {
     parent->unk2 = 9;
     parent->unk3 = subtype;
     parent->x.w = x << 16;
+#ifdef VERSION_JP
+    parent->y.w = y << 16;
+    if (subtype == 0) {
+        parent->z.w = (z - 128) << 16;
+    } else {
+        parent->z.w = z << 16;
+    }
+#else
     if (subtype == 0) {
         parent->y.w = (y - 16) << 16;
         parent->z.w = (z - 104) << 16;
@@ -299,14 +340,21 @@ void func_80119498(s16 x, s16 y, s16 z, u8 subtype) {
         parent->y.w = y << 16;
         parent->z.w = z << 16;
     }
+#endif
     *(s8 *)&parent->unk1D = -1;
     *(X00Position *)&parent->unk30 = *(X00Position *)&parent->x;
     parent->unk24 = D_8013A500[0];
     parent->unk90 = parent;
     motion = MOTION(parent);
+#ifdef VERSION_JP
+    motion->step[0] = 6;
+    motion->step[1] = 2;
+    motion->step[2] = 6;
+#else
     motion->step[0] = 0;
     motion->step[1] = 0;
     motion->step[2] = 0;
+#endif
     motion->radius[0] = 40;
     motion->radius[1] = 4;
     motion->radius[2] = 128;

@@ -128,8 +128,10 @@ void func_80135528(Obj *obj) {
     Obj *first, *second, *model;
     Obj **links = (Obj **)((u8 *)obj + 0x1C);
 
+#ifndef VERSION_JP
     /* Access D_8009BCEC via the game state so GCC reuses its address. */
     *(u32 *)((u8 *)&D_8009BCA0 + 0x4C) |= 8;
+#endif
     if (D_8009C114 == 0xFF) {
         obj->unk4 = 3;
         return;
