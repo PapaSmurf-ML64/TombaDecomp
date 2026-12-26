@@ -558,7 +558,7 @@
         g_NextVitalityAP = g_AdventurePoints + 100000;
         Audio_InvalidateAndRestart(15, 1);
         Inventory_Remove(63, 1);
-        D_8009C262 = 1;
+        g_FlagFlowerSeedsUsed = 1;
         return 1;
     }
     default: {
@@ -567,15 +567,15 @@
         }
         switch (item) {
         case ITEM_HEALING_HERBS:
-            D_8009C26F = 1;
+            g_FlagHealingHerbsUsed = 1;
             Inventory_Remove(156, 1);
             break;
         case ITEM_KNOWLEDGE_FRUIT:
-            D_8009C270 = 1;
+            g_FlagKnowledgeFruitUsed = 1;
             Inventory_Remove(157, 1);
             break;
         case ITEM_SEAWEED:
-            D_8009C271 = 1;
+            g_FlagSeaweedUsed = 1;
             Inventory_Remove(158, 1);
             break;
         case ITEM_BOMB:

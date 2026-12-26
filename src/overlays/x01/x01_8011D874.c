@@ -1047,7 +1047,7 @@ s32 x01_CheckPlayerOverlapEventPlayer(Obj *obj) {
     return 0;
 }
 
-extern u8 D_8009C273;
+extern u8 g_EvilPigGateStates;
 
 /* Center the camera and scale up the object before enabling both children. */
 void x01_CenterCamScaleUpObj(Obj *obj) {
@@ -1091,7 +1091,7 @@ void x01_CenterCamScaleUpObj(Obj *obj) {
             obj->substate++;
             obj->substate2 = 0;
             g_FadeMode = 6;
-            D_8009C273 = 1;
+            g_EvilPigGateStates = 1;
         }
         break;
     }
@@ -1214,7 +1214,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
             *(volatile s32 *)&obj->rot = 0;
             *(volatile s32 *)&obj->rotY = angle;
         }
-        if (!D_8009C273) {
+        if (!g_EvilPigGateStates) {
             obj->substate = 0;
             obj->unk78 = obj->animStartFrame = obj->animIndex = 0x800;
         } else {

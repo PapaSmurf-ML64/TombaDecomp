@@ -583,7 +583,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         g_NextVitalityAP = g_AdventurePoints + 100000;
         Audio_InvalidateAndRestart(15, 1);
         Inventory_Remove(63, 1);
-        D_8009C262 = 1;
+        g_FlagFlowerSeedsUsed = 1;
         return 1;
     }
     default: {
@@ -598,15 +598,15 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             Inventory_Remove(117, 1);
             break;
         case 156:
-            D_8009C26F = 1;
+            g_FlagHealingHerbsUsed = 1;
             Inventory_Remove(156, 1);
             break;
         case 157:
-            D_8009C270 = 1;
+            g_FlagKnowledgeFruitUsed = 1;
             Inventory_Remove(157, 1);
             break;
         case 158:
-            D_8009C271 = 1;
+            g_FlagSeaweedUsed = 1;
             Inventory_Remove(158, 1);
             break;
         case 60:

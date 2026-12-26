@@ -237,7 +237,7 @@ void x06_RaceCountdown(Obj *obj) {
     }
 }
 
-extern s16 D_8009C34A;
+extern s16 g_MotocrossLastTime;
 extern void *x06_spriteVariantAnims[], *x06_spriteVariantAnimsB[], *x06_spriteVariantAnimsC[];
 
 /* Display a timed glyph, selecting a digit or separator for the race clock. */
@@ -288,7 +288,7 @@ void x06_ClockDigit(Obj *obj) {
             Anim_ReloadCountdown(obj);
             break;
         case 4:
-            frames = D_8009C34A;
+            frames = g_MotocrossLastTime;
             /* The spawn list for group 4 supplies only 0-4 and 10-11. */
             switch (obj->variant) {
             case 0:
@@ -1097,7 +1097,7 @@ void x06_CourseFollow(Obj *obj) {
         path->elapsed = 0;
         path->unk18 = 0;
         path->unk16 = 0;
-        D_8009C34A = 0;
+        g_MotocrossLastTime = 0;
         g_GameState.unk2 = 1;
         linked->anim = x06_actorAnimsA[0];
         Anim_ReloadCountdown(linked);
@@ -1389,7 +1389,7 @@ void x06_CourseFollow(Obj *obj) {
     }
 
     if (path->unk16 && obj->animTimer <= 192) {
-        D_8009C34A = ++path->elapsed;
+        g_MotocrossLastTime = ++path->elapsed;
         if (!path->active || path->elapsed > 10800) {
             path->speed -= 14;
             if (path->speed < 0) {
@@ -2431,7 +2431,7 @@ void x06_DrawEventHud(u8 *context) {
 
 /* Draw the live time label, separators and five digits. */
 void x06_DrawLiveTime(u8 *context, s16 x, s16 y) {
-    s16 frames = D_8009C34A;
+    s16 frames = g_MotocrossLastTime;
     s16 value, digit;
 
     /* Stage each glyph's X and U before allocating the sprite. */
@@ -2737,7 +2737,7 @@ void x06_DrawTargetTime(u8 *context, s16 x, s16 y) {
         sp_NextPrim += sizeof(*sprite);
     }
 
-    value = D_8009C338 / 3600;
+    value = g_MotocrossTime1st / 3600;
     digit = value % 10;
     {
         s16 px = x + 40;
@@ -2756,7 +2756,7 @@ void x06_DrawTargetTime(u8 *context, s16 x, s16 y) {
         sp_NextPrim += sizeof(*sprite);
     }
 
-    value = D_8009C338 / 60;
+    value = g_MotocrossTime1st / 60;
     value %= 60;
     {
         s16 tens = value / 10;
@@ -2798,7 +2798,7 @@ void x06_DrawTargetTime(u8 *context, s16 x, s16 y) {
         }
     }
 
-    value = D_8009C338 % 60;
+    value = g_MotocrossTime1st % 60;
     value = value * 100 / 60;
     {
         s16 tens = value / 10;
@@ -3438,15 +3438,15 @@ void x06_DrawSpritePartsScaled(Obj *obj) {
 
 /* Classify the current value against the three thresholds. */
 s32 x06_ClassifyThreshold(void) {
-    s32 value = D_8009C34A;
+    s32 value = g_MotocrossLastTime;
     s32 result;
 
-    if (D_8009C33C < value) {
+    if (g_MotocrossTime3rd < value) {
         result = -1;
-    } else if (D_8009C33A < value) {
+    } else if (g_MotocrossTime2nd < value) {
         result = 2;
     } else {
-        result = D_8009C338 < value;
+        result = g_MotocrossTime1st < value;
     }
     return result;
 }

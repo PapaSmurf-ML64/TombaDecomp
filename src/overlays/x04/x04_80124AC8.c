@@ -964,7 +964,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
 s32 x04_GetProgressBit(s32 flag) {
     s32 index = flag / 8;
     s32 shift = flag % 8;
-    return D_8009C264[index] & (1U << shift);
+    return g_FlowerCollectBits[index] & (1U << shift);
 }
 
 /* Set the selected progress bit in the flag table. */

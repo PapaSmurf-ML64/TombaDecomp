@@ -133,7 +133,7 @@ typedef struct {
     u16 armed;
 } X01Trigger;
 
-extern u8 g_EvReadySetGo, D_8009C246, D_8009C247;
+extern u8 g_EvReadySetGo, g_ReadySetGoPhase, g_ReadySetGoStarted;
 extern u8 g_EvALostChild, g_InvBrokenVase;
 void x01_MovePlayerEventPosWait(Obj *obj);
 void x01_ActivateTriggerTargetCouldSpawned(Obj *obj);
@@ -603,7 +603,7 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
     switch (g_EvReadySetGo) {
     case 1:
     case 3:
-        progress = &D_8009C246;
+        progress = &g_ReadySetGoPhase;
         if (*progress == 1) {
             child = Actor_AllocEnemy();
             if (child) {
@@ -619,7 +619,7 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
                 *target = child;
                 g_EvReadySetGo = 3;
                 *progress = 0;
-                D_8009C247 = 0;
+                g_ReadySetGoStarted = 0;
                 obj->state = 1;
             }
         } else {
@@ -667,7 +667,7 @@ s16 x01_CheckProgSpecificTriggerLatch(Obj *obj) {
 
     switch (g_EvReadySetGo) {
     case 1:
-        switch (D_8009C246) {
+        switch (g_ReadySetGoPhase) {
         case 0:
             if (g_PlayerXRef[1] >= 411) {
                 success = 1;
@@ -771,7 +771,7 @@ void x01_MovePlayerEventPosWait(Obj *obj) {
             g_InputLocked = 0;
             g_HudHidden = 0;
             g_EventLocked = 0;
-            D_8009C246 = 1;
+            g_ReadySetGoPhase = 1;
             g_PlayerStatusFlags = 0;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
@@ -793,13 +793,13 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        D_8009C247 = 0;
+        g_ReadySetGoStarted = 0;
         obj->substate++;
         break;
     case 1:
 #ifdef VERSION_JP
         if (g_PlayerHitFlag && (u16)(g_PlayerY + 1750) < 6) {
-            progress = &D_8009C247;
+            progress = &g_ReadySetGoStarted;
             if (!*progress) {
                 g_Player.active = 1;
                 g_PlayerDirFlags = 1;
@@ -828,7 +828,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
 #else
         phase = &g_PlayerState;
         if (*phase == 1 && g_PlayerHitFlag && (u16)(g_PlayerY + 1750) < 6) {
-            progress = &D_8009C247;
+            progress = &g_ReadySetGoStarted;
             if (!*progress) {
                 g_Player.active = 1;
                 g_PlayerDirFlags = 1;
@@ -865,7 +865,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
         }
         break;
     case 2:
-        switch (D_8009C247) {
+        switch (g_ReadySetGoStarted) {
         case 254:
             g_PlayerParent = Text_CreateAtPos(2, 28, 128, 108);
             obj->substate++;
@@ -877,7 +877,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
         }
         break;
     case 3:
-        switch (D_8009C247) {
+        switch (g_ReadySetGoStarted) {
         case 254:
             message = g_PlayerParent;
             if (message->state == 2) {
@@ -901,7 +901,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
         if (finalMessage->state == 2) {
             finalMessage->state = 3;
             target->subtype = 0;
-            switch (D_8009C247) {
+            switch (g_ReadySetGoStarted) {
             case 254:
                 target->substate = 1;
                 target->substate2 = 0;
@@ -928,7 +928,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
         break;
     case 6:
         if (--obj->clut <= 0) {
-            result = &D_8009C247;
+            result = &g_ReadySetGoStarted;
             g_InputLocked = 0;
             g_HudHidden = 0;
             g_EventLocked = 0;
@@ -939,7 +939,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
             ((X01Trigger *)obj)->armed = 0;
             switch (*result) {
             case 254:
-                D_8009C246 = 0;
+                g_ReadySetGoPhase = 0;
                 *result = 0;
                 g_EvReadySetGo = 2;
                 obj->substate = 0;
@@ -990,8 +990,8 @@ void x01_TurnPlayerTargetTowardShow(Obj *obj) {
     case 2:
         if (g_GameState.unk3D == 1) {
             g_EvReadySetGo = 1;
-            D_8009C246 = 0;
-            D_8009C247 = 0;
+            g_ReadySetGoPhase = 0;
+            g_ReadySetGoStarted = 0;
             g_NextStage = g_Stage;
             g_NextArea = g_Area;
             g_NextEntry = 0;
@@ -1028,7 +1028,7 @@ void x01_ShowEventMsgReturnCtrl(Obj *obj) {
             g_HudHidden = 0;
             g_EventLocked = 0;
             g_EvReadySetGo = 1;
-            D_8009C246 = 1;
+            g_ReadySetGoPhase = 1;
             g_PlayerStatusFlags = 0;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
@@ -1051,7 +1051,7 @@ void x01_ShowEventMsgReturnCtrl(Obj *obj);
 void x01_SelectEventHandlerTwoProg(Obj *obj) {
     switch (g_EvReadySetGo) {
     case 1:
-        switch (D_8009C246) {
+        switch (g_ReadySetGoPhase) {
         case 0:
             x01_MovePlayerEventPosWait(obj);
             break;
@@ -1061,12 +1061,12 @@ void x01_SelectEventHandlerTwoProg(Obj *obj) {
         }
         break;
     case 2:
-        if (D_8009C246 == 0) {
+        if (g_ReadySetGoPhase == 0) {
             x01_TurnPlayerTargetTowardShow(obj);
         }
         break;
     case 3:
-        if (D_8009C246 == 0) {
+        if (g_ReadySetGoPhase == 0) {
             x01_ShowEventMsgReturnCtrl(obj);
         }
         break;
@@ -1141,7 +1141,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
     first->child = second;
     /* Finish linking the objects before reading the child count. */
     *(Obj *volatile *)&second->parent = first;
-    count = D_8009C217;
+    count = g_LeafButterflyDelivered;
     if (count > 30) {
         count = 30;
     }
@@ -1435,7 +1435,7 @@ void x01_InitDispatchEventReadyRelease(Obj *obj) {
         if (x01_CheckProgSpecificTriggerLatch(obj)) {
             switch (g_EvReadySetGo) {
             case 1:
-                switch (D_8009C246) {
+                switch (g_ReadySetGoPhase) {
                 case 0:
                     x01_MovePlayerEventPosWait(obj);
                     break;
@@ -1445,12 +1445,12 @@ void x01_InitDispatchEventReadyRelease(Obj *obj) {
                 }
                 break;
             case 2:
-                if (D_8009C246 == 0) {
+                if (g_ReadySetGoPhase == 0) {
                     x01_TurnPlayerTargetTowardShow(obj);
                 }
                 break;
             case 3:
-                if (D_8009C246 == 0) {
+                if (g_ReadySetGoPhase == 0) {
                     x01_ShowEventMsgReturnCtrl(obj);
                 }
                 break;

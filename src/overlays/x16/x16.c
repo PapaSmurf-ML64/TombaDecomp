@@ -185,7 +185,7 @@ s32 x16_PlayerOverlaps(Obj *obj) {
     return 0;
 }
 
-extern u8 g_HudHidden, D_8009C275;
+extern u8 g_HudHidden, g_EvilPigGateX16;
 
 /* Run the timed transition and activate two linked objects at full scale. */
 void x16_RunTimedTransActivateTwo(Obj *obj) {
@@ -232,7 +232,7 @@ void x16_RunTimedTransActivateTwo(Obj *obj) {
             obj->substate++;
             obj->substate2 = 0;
             g_FadeMode = 6;
-            D_8009C275 = 1;
+            g_EvilPigGateX16 = 1;
         }
         break;
     }
@@ -377,7 +377,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
         *(s32 *)((u8 *)obj + 0x84) = 0;
         *(s32 *)((u8 *)obj + 0x88) = x16_variantRotY[obj->variant];
         *(s32 *)((u8 *)obj + 0x8C) = 0;
-        if (!D_8009C275) {
+        if (!g_EvilPigGateX16) {
             obj->substate = 0;
             scale = 0x800;
         } else {

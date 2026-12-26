@@ -18,7 +18,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (D_8009C263 >= 23) {
+        if (g_FlowerGardenCount >= 23) {
             if (g_EvBreakTheMagicEgg == 0xFF) {
                 if (g_Inv1000YearOldKey) {
 #ifdef VERSION_JP

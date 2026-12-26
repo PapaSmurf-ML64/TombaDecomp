@@ -493,12 +493,12 @@ void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
 #else
         if (!(u8)option && !g_StageLayoutActive && g_Stage == 1 && g_Area < 2) {
 #endif
-            s32 left = D_8009C217;
+            s32 left = g_LeafButterflyDelivered;
             s32 right = g_InvLeafButterfly;
 
             if (right + left >= 30)
                 return;
-            limit = 25 - D_8009C272;
+            limit = 25 - g_LeafButterflySpawned;
             if (limit > 0 && g_SpawnedType1FCount < limit && !(Rand() & 15)) {
                 /* Keep depth separate from the two coordinates passed in registers. */
                 register s32 depth asm("v0") = pz;

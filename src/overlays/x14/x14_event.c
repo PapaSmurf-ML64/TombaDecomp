@@ -2787,7 +2787,7 @@ track:
     }
 }
 
-extern u8 D_8009C273[];
+extern u8 g_EvilPigGateStates[];
 extern s16 x14_areaTextIds[];
 
 /* Play the area event once, wait for it to finish, then restore the animation. */
@@ -2805,13 +2805,13 @@ void x14_PlayAreaEventWaitFinish(Obj *obj) {
         do {
             obj->timer = 60;
         } while (0);
-        if (D_8009C273[g_Area] == 2) {
+        if (g_EvilPigGateStates[g_Area] == 2) {
             obj->substate2 = 4;
         } else {
 #ifndef VERSION_JP
             g_PlayerInteractHit = 2;
 #endif
-            D_8009C273[g_Area] = 2;
+            g_EvilPigGateStates[g_Area] = 2;
             obj->substate2++;
         }
         break;

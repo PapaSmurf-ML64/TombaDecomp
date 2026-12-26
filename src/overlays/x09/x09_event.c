@@ -487,7 +487,7 @@ s32 x09_CheckPlayerOverlapEventPlayer(Obj *obj) {
     return 0;
 }
 
-extern u8 g_HudHidden, D_8009C278;
+extern u8 g_HudHidden, g_EvilPigGateX09;
 
 /* Run the timed transition and activate two linked objects at full scale. */
 void x09_RunTimedTransActivateTwo(Obj *obj) {
@@ -534,7 +534,7 @@ void x09_RunTimedTransActivateTwo(Obj *obj) {
             obj->substate++;
             obj->substate2 = 0;
             g_FadeMode = 6;
-            D_8009C278 = 1;
+            g_EvilPigGateX09 = 1;
         }
         break;
     }
@@ -679,7 +679,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
         *(s32 *)((u8 *)obj + 0x84) = 0;
         *(s32 *)((u8 *)obj + 0x88) = x09_variantRotY[obj->variant];
         *(s32 *)((u8 *)obj + 0x8C) = 0;
-        if (!D_8009C278) {
+        if (!g_EvilPigGateX09) {
             obj->substate = 0;
             scale = 0x800;
         } else {
@@ -1618,7 +1618,7 @@ done:
     return 0;
 }
 
-extern u8 D_8009C25E[], D_8009C34D[];
+extern u8 g_DeathFruitCount[], D_8009C34D[];
 extern void *x09_eventAnimA, *x09_eventAnimK;
 
 /* Spin while falling, play the impact animation and mark the slot as used. */
@@ -1689,8 +1689,8 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
             }
             break;
         case 1:
-            Text_AllocObject(D_8009C25E[0] + 41, 2);
-            D_8009C25E[0]++;
+            Text_AllocObject(g_DeathFruitCount[0] + 41, 2);
+            g_DeathFruitCount[0]++;
             D_8009C34D[obj->variant] = 1;
             obj->state++;
             break;
@@ -4458,8 +4458,8 @@ void x09_MarkItemAdvanceEventCounter(Obj *obj) {
         obj->dirFlags &= 1;
         obj->anim = x09_eventAnimA;
         Anim_ReloadCountdown(obj);
-        Text_AllocObject(D_8009C25E[0] + 41, 2);
-        D_8009C25E[0]++;
+        Text_AllocObject(g_DeathFruitCount[0] + 41, 2);
+        g_DeathFruitCount[0]++;
         D_8009C34D[obj->variant] = 1;
         break;
     case 1:

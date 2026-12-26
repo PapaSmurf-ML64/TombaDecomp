@@ -99,7 +99,7 @@ restores the player and requests release of the list task.
 ## Scripted interaction
 
 `x17_StartScriptedInteractOnContact` starts on a nonzero contact byte and saves the flags
-at 0x2E before selecting the new facing bit. It increments `D_8009C35F`
+at 0x2E before selecting the new facing bit. It increments `g_Info2DialogClearCount`
 only when setting `D_8009C349` for the first time. When the linked
 object reaches state 2, the actor resets its animation. The next
 substate advances to 9 when the decremented timer is nonzero.

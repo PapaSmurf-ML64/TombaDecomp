@@ -213,7 +213,7 @@ void info2_NpcProgressTrigger(Obj *obj) {
                 break;
             }
             if (ready) {
-                D_8009C3CC[obj->variant] = 2;
+                g_InfoType25Disabled[obj->variant] = 2;
                 Inventory_Add(info2_npcRewardTable[obj->subtype][1], 1, 1);
                 obj->substate = 2;
                 obj->substate2 = 0;
@@ -279,7 +279,7 @@ void info2_NpcInitFromProgress(Obj *obj) {
         obj->anim = info2_npcWalkAnims[info2_npcVariantMap[variant] * 8];
         Anim_ReloadCountdown(obj);
         obj->state = 1;
-        obj->substate = D_8009C3CC[obj->variant];
+        obj->substate = g_InfoType25Disabled[obj->variant];
         obj->substate2 = 0;
         break;
     }
@@ -1035,9 +1035,9 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         progress = &D_8009C346;
         if (!*progress) {
             *progress = 1;
-            D_8009C35F++;
+            g_Info2DialogClearCount++;
         }
-        Text_AllocObject(D_8009C35F + 0x32, 2);
+        Text_AllocObject(g_Info2DialogClearCount + 0x32, 2);
         obj->substate2++;
         break;
     }

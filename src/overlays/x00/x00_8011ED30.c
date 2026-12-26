@@ -126,7 +126,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
         obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->rotY += 4), 4);
-        if (D_8009C227 == 3) {
+        if (g_X00IntroNpcMsgStep == 3) {
             obj->timer = 60;
             obj->substate2++;
         }

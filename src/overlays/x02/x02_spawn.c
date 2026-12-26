@@ -32,7 +32,7 @@ void x02_SpawnRandomBurstEffect(s32 group, s32 x, s32 y, s32 z) {
 void x02_SelectSubstateProgFlagsReset(Obj *obj) {
     if (g_EvSevenFriends == 0xFF) {
         obj->substate = 3;
-    } else if (D_8009C35F == 6) {
+    } else if (g_Info2DialogClearCount == 6) {
         obj->substate = 2;
     } else if (!g_EvSevenFriends && g_EvilPigsDefeated == 0x7F) {
         obj->substate = 1;
@@ -901,7 +901,7 @@ void x02_DispatchProgEventUpdatePlayer(Obj *obj) {
         if (g_EvSevenFriends == 0xFF) {
             next = 3;
             goto start;
-        } else if (D_8009C35F == 6) {
+        } else if (g_Info2DialogClearCount == 6) {
             next = 2;
             goto start;
         } else if (!g_EvSevenFriends && g_EvilPigsDefeated == 0x7F) {

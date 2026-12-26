@@ -180,7 +180,7 @@ void x04_WaitProgShrinkSpriteTimer(Obj *obj) {
         break;
     case 1:
         if (obj->subtype == 0) {
-            if (D_8009C263 >= 23) {
+            if (g_FlowerGardenCount >= 23) {
                 obj->state++;
             }
         } else {
@@ -1312,7 +1312,7 @@ s32 x04_TestPlayersOverlapObjContact(Obj *obj) {
     return (u16)(g_PlayerY - obj->y.h.i + (g_PlayerBoxHalfH + obj->boxHalfH)) <= g_PlayerBoxH + obj->boxH;
 }
 
-extern u8 g_HudHidden, D_8009C279;
+extern u8 g_HudHidden, g_EvilPigGateX04;
 
 /* Run the timed transition and activate two linked objects at full scale. */
 void x04_RunTimedTransActivateTwo(Obj *obj) {
@@ -1359,7 +1359,7 @@ void x04_RunTimedTransActivateTwo(Obj *obj) {
             obj->substate++;
             obj->substate2 = 0;
             g_FadeMode = 6;
-            D_8009C279 = 1;
+            g_EvilPigGateX04 = 1;
         }
         break;
     }
@@ -1490,7 +1490,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
             obj->rotY = x04_variantRotY[obj->variant];
             obj->rot = 0;
         } while (0);
-        if (!D_8009C279) {
+        if (!g_EvilPigGateX04) {
             obj->substate = 0;
             obj->unk78 = obj->animStartFrame = obj->animIndex = 2048;
         } else {

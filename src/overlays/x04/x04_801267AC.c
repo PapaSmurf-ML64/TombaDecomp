@@ -28,7 +28,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                 flag = obj->subtype;
                 index = flag / 8;
                 shift = flag % 8;
-                collected = D_8009C264[index] & (1U << shift);
+                collected = g_FlowerCollectBits[index] & (1U << shift);
                 if (collected) {
                     obj->state = 3;
                     break;
@@ -53,7 +53,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                 flag = id;
                 index = id / 8;
                 shift = flag % 8;
-                collected = D_8009C264[index] & (1U << shift);
+                collected = g_FlowerCollectBits[index] & (1U << shift);
                 if (collected) {
                     obj->state = 3;
                     break;
@@ -87,7 +87,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                     obj->clut = ((x04_clutOffsets[obj->timer2] + 480) << 6) | 18;
                     obj->timer = 16;
                 }
-                if (D_8009C263 == 22) {
+                if (g_FlowerGardenCount == 22) {
                     obj->renderFlags = 0;
                     obj->scriptControl = 0;
                     obj->substate2++;
@@ -110,7 +110,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             break;
         case 1:
             if (obj->subtype == 22) {
-                locked = D_8009C263 != 22;
+                locked = g_FlowerGardenCount != 22;
             } else {
                 locked = 0;
             }
@@ -130,7 +130,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                         obj->clut = ((x04_clutOffsets[obj->timer2] + 480) << 6) | 18;
                         obj->timer = 16;
                     }
-                    if (D_8009C263 == 22) {
+                    if (g_FlowerGardenCount == 22) {
                         obj->renderFlags = 0;
                         obj->scriptControl = 0;
                         obj->substate2++;
@@ -143,7 +143,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             break;
         case 2:
             if (obj->subtype == 22) {
-                locked = D_8009C263 != 22;
+                locked = g_FlowerGardenCount != 22;
             } else {
                 locked = 0;
             }
@@ -156,7 +156,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             }
             Sound_PlayGetChannel(0xF7);
             common_SpawnSixOffsetEffects((u8 *)obj, obj->x.h.i, obj->y.h.i, obj->z.h.i);
-            /* D_8009C263 is the count just before the flag bytes. */
+            /* g_FlowerGardenCount is the count just before the flag bytes. */
             g_EventFlags2[0x57]++;
             flag = obj->subtype;
             index = flag / 8 + 0x58;
@@ -188,7 +188,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                     obj->clut = ((x04_clutOffsets[obj->timer2] + 480) << 6) | 18;
                     obj->timer = 16;
                 }
-                if (D_8009C263 == 22) {
+                if (g_FlowerGardenCount == 22) {
                     obj->renderFlags = 0;
                     obj->scriptControl = 0;
                     obj->substate2++;
@@ -985,9 +985,9 @@ void x04_CountFirstContactRunEvent(Obj *obj) {
             *(u16 *)obj->padBC = obj->dirFlags;
             if (!D_8009C345) {
                 D_8009C345 = 1;
-                D_8009C35F++;
+                g_Info2DialogClearCount++;
             }
-            Text_AllocObject(D_8009C35F + 50, 2);
+            Text_AllocObject(g_Info2DialogClearCount + 50, 2);
             obj->dirFlags = obj->onFlaggedCell & 1;
             obj->parent = Text_CreateDefault(5, 1, &pos);
             obj->substate2++;

@@ -2345,7 +2345,7 @@ void x01_HandleContactSelectSideLinking(Obj *obj, Obj *other) {
     }
 }
 
-extern u8 D_8009C234[];
+extern u8 g_DwarfVariantSlots[];
 
 /* Handle contact, trigger event 0xB1 once and start the hit response. */
 void x01_HandleContactTriggerEventB1(Obj *obj, Obj *other) {
@@ -2359,9 +2359,9 @@ void x01_HandleContactTriggerEventB1(Obj *obj, Obj *other) {
         if (obj->actionId == 1) {
             obj->actionId = 0;
         }
-        if (obj->health != 1 && !D_8009C234[0]) {
+        if (obj->health != 1 && !g_DwarfVariantSlots[0]) {
             Audio_StartUncachedEntry(0xB1, 0, 1);
-            D_8009C234[0] = 1;
+            g_DwarfVariantSlots[0] = 1;
         }
         if (other->xRef->h.i > obj->xRef->h.i) {
             obj->dirFlags = 1;

@@ -64,7 +64,7 @@ extern STypeAttr info2_objTypesD[];
  * The text boundary is provisional: the file starts after info2_CharDrawActive, at or
  * before info2_CharMoveThreeStops. */
 
-extern u8 D_8009C307[2], D_8009C30A[2];
+extern u8 g_Info2CharStopCur[2], g_Info2CharStopTarget[2];
 extern s16 info2_scrollLimits[][3];
 
 /* Move types 13 and 14 between three stops, or update the type 15 animation. */
@@ -78,8 +78,8 @@ void info2_CharMoveThreeStops(Obj *obj) {
         index = type - 13;
         switch (obj->substate) {
         case 0: {
-            u8 current = D_8009C307[index] & 3;
-            u8 target = D_8009C30A[index];
+            u8 current = g_Info2CharStopCur[index] & 3;
+            u8 target = g_Info2CharStopTarget[index];
 
             if (current != target) {
                 switch (current) {
@@ -101,15 +101,15 @@ void info2_CharMoveThreeStops(Obj *obj) {
             break;
         }
         case 1:
-            D_8009C307[index] = (D_8009C307[index] & 128) + 1;
+            g_Info2CharStopCur[index] = (g_Info2CharStopCur[index] & 128) + 1;
             obj->substate = 0;
             break;
         case 2:
-            D_8009C307[index] = 130;
+            g_Info2CharStopCur[index] = 130;
             obj->substate = 0;
             break;
         case 3:
-            if (D_8009C307[index] & 64) {
+            if (g_Info2CharStopCur[index] & 64) {
                 g_Player.x.h.i++;
             }
             if (++obj->x.h.i == info2_scrollLimits[index][1]) {
@@ -117,7 +117,7 @@ void info2_CharMoveThreeStops(Obj *obj) {
             }
             break;
         case 4:
-            if (D_8009C307[index] & 64) {
+            if (g_Info2CharStopCur[index] & 64) {
                 g_Player.x.h.i++;
             }
             if (++obj->x.h.i == info2_scrollLimits[index][2]) {
@@ -125,7 +125,7 @@ void info2_CharMoveThreeStops(Obj *obj) {
             }
             break;
         case 5:
-            if (D_8009C307[index] & 64) {
+            if (g_Info2CharStopCur[index] & 64) {
                 g_Player.x.h.i--;
             }
             if (--obj->x.h.i == info2_scrollLimits[index][1]) {
@@ -133,7 +133,7 @@ void info2_CharMoveThreeStops(Obj *obj) {
             }
             break;
         case 6:
-            if (D_8009C307[index] & 64) {
+            if (g_Info2CharStopCur[index] & 64) {
                 g_Player.x.h.i--;
             }
             if (--obj->x.h.i == info2_scrollLimits[index][0]) {
@@ -141,7 +141,7 @@ void info2_CharMoveThreeStops(Obj *obj) {
             }
             break;
         case 7:
-            D_8009C307[index] = 0;
+            g_Info2CharStopCur[index] = 0;
             obj->substate = 0;
             break;
         }

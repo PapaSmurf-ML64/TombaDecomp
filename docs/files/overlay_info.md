@@ -76,7 +76,7 @@ row width D_800A39D8.
 ## Progress interaction
 
 `info_NpcInitFromProgress` starts the animation at `info_actorAnims[0]`, reads the
-initial step from `D_8009C3CC[unkC]` and dispatches active updates to
+initial step from `g_InfoType25Disabled[unkC]` and dispatches active updates to
 `info_NpcCheckPlayerContact`. Each update checks the player against the rectangle
 indexed by `unkC` in `info_regions`. Disabled rectangles use the value
 of `g_PlayerBrightness` instead.
@@ -154,7 +154,7 @@ scan runs, it tests the active bit in each object's `unk0` and calls
 
 `info_SeparateOverlappingObjs` resolves overlap as in
 [`func_800ECC88` in info2](overlay_info2.md#area-bounds-and-contact-pass).
-For kind `0x25`, a nonzero `D_8009C3CC[obj->unkC]` prevents selection
+For kind `0x25`, a nonzero `g_InfoType25Disabled[obj->unkC]` prevents selection
 for interaction after the function separates the objects.
 
 ## Map cell contact

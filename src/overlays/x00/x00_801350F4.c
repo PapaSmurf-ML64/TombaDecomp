@@ -121,7 +121,7 @@ void x00_CheckProgInitSpriteUpdate(Obj *obj) {
     }
 }
 
-extern u8 D_8009C227;
+extern u8 g_X00IntroNpcMsgStep;
 
 /* Set up three linked area objects unless progress has disabled the event. */
 void x00_SetUpThreeLinkedArea(Obj *obj) {
@@ -136,7 +136,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         obj->state = 3;
         return;
     }
-    if (D_8009C227) return;
+    if (g_X00IntroNpcMsgStep) return;
     g_PlayerBrightness = 0;
     g_Player.scriptControl = 0;
 

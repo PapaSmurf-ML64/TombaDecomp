@@ -515,8 +515,8 @@ void info2_PopulateAreaActorsE(Obj *parent) {
             obj->unkB8 = i++;
         }
     }
-    D_8009C307[0] = 0;
-    D_8009C307[1] = 0;
+    g_Info2CharStopCur[0] = 0;
+    g_Info2CharStopCur[1] = 0;
 }
 
 void info2_SetDirAnimRememberB(Obj *obj, s16 anim, s16 frame);
@@ -689,12 +689,12 @@ void info2_WalkOntoMovingObj(Obj *obj) {
     case 1:
         g_PlayerSubstate = 1;
         g_PlayerSubstate2 = 0;
-        D_8009C30A[index] = *(u16 *)&obj->anim & 3;
+        g_Info2CharStopTarget[index] = *(u16 *)&obj->anim & 3;
         obj->substate3 = 0;
         obj->substate2++;
         break;
     case 2:
-        if ((D_8009C307[index] & 3) == (*(u16 *)&obj->anim & 3)) {
+        if ((g_Info2CharStopCur[index] & 3) == (*(u16 *)&obj->anim & 3)) {
             obj->substate2++;
         }
         break;
@@ -747,29 +747,29 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         switch (*(u16 *)&obj->anim & 3) {
         /* Separate end stops preserve the three-way dispatch. */
         case 0:
-            D_8009C30A[index] = 1;
+            g_Info2CharStopTarget[index] = 1;
             break;
         case 1:
-            D_8009C30A[index] = (D_8009C307[index] & 0x80) ? 0 : 2;
+            g_Info2CharStopTarget[index] = (g_Info2CharStopCur[index] & 0x80) ? 0 : 2;
             break;
         case 2:
-            D_8009C30A[index] = 1;
+            g_Info2CharStopTarget[index] = 1;
             break;
         }
         g_Player.active = 4;
-        D_8009C307[index] |= 0x40;
+        g_Info2CharStopCur[index] |= 0x40;
         obj->substate3 = 0;
         obj->substate2++;
         break;
     case 5:
-        if ((D_8009C307[index] & 3) != (*(u16 *)&obj->anim & 3)) {
+        if ((g_Info2CharStopCur[index] & 3) != (*(u16 *)&obj->anim & 3)) {
             obj->substate2++;
         }
         break;
     case 6:
         switch (obj->substate3) {
         case 0:
-            switch (D_8009C307[index] & 3) {
+            switch (g_Info2CharStopCur[index] & 3) {
             case 0:
                 g_PlayerDirFlags = 4;
                 ((u16 *)&obj->anim)[1] = 30;
@@ -791,7 +791,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
             if (--((u16 *)&obj->anim)[1] == 0) {
                 obj->substate2++;
             } else {
-                switch (D_8009C307[index] & 3) {
+                switch (g_Info2CharStopCur[index] & 3) {
                 case 0:
                     coord = &g_PlayerX;
                     (*coord)--;
@@ -810,7 +810,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         }
         break;
     case 7:
-        switch (D_8009C307[index] & 3) {
+        switch (g_Info2CharStopCur[index] & 3) {
         case 0:
             g_PlayerDirFlags = 4;
             break;
@@ -826,7 +826,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         obj->substate2++;
         break;
     case 8:
-        D_8009C307[index] &= ~0x40;
+        g_Info2CharStopCur[index] &= ~0x40;
         g_Player.active = 3;
         g_InputLocked = 0;
         g_HudHidden = 0;

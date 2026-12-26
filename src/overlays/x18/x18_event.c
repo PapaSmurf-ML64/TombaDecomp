@@ -49,9 +49,9 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
                 *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 13, &pos);
                 if (!D_8009C348) {
                     D_8009C348 = 1;
-                    D_8009C35F++;
+                    g_Info2DialogClearCount++;
                 }
-                Text_AllocObject(D_8009C35F + 50, 2);
+                Text_AllocObject(g_Info2DialogClearCount + 50, 2);
                 obj->substate2 = 8;
             }
         }

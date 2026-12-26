@@ -78,7 +78,7 @@ void x02_AreaFade(Obj *obj) {
     }
 }
 
-extern u8 D_8009C34C;
+extern u8 g_FlagFlowerGardenReady;
 extern void Obj_SpawnVelMode0(s16, s16, s32);
 
 /* Spawn object 0x5F when the progress and event flags allow it. */
@@ -87,7 +87,7 @@ void x02_SpawnGoldFlowerIfReady(Obj *obj) {
     SPos pos;
     s8 spawned = 0;
 
-    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !D_8009C34C) {
+    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -102,7 +102,7 @@ void x02_SpawnGoldFlowerIfReady(Obj *obj) {
 void x02_SpawnGoldFlowerIfReady(void) {
     SPos pos;
 
-    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !D_8009C34C) {
+    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -175,7 +175,7 @@ void x02_ManageProgObjSpawnUpdate(Obj *obj) {
 #ifdef VERSION_JP
             s8 spawned = 0;
 
-            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !D_8009C34C) {
+            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
@@ -186,7 +186,7 @@ void x02_ManageProgObjSpawnUpdate(Obj *obj) {
                 obj->state = 2;
             }
 #else
-            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !D_8009C34C) {
+            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;

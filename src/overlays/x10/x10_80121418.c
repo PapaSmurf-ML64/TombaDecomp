@@ -493,7 +493,7 @@ void x10_InitThreeSubtypesSaveChilds(Obj *obj) {
     case 1:
         obj->dispatchList |= 0x80;
         {
-            u8 *count = &D_8009C217;
+            u8 *count = &g_LeafButterflyDelivered;
             (*count)++;
         }
         parent = obj->parent;
@@ -582,7 +582,7 @@ void x10_StartPlayerEvent13Release(Obj *obj) {
         obj->dispatchList |= 0x80;
         break;
     case 1:
-        if (D_8009C217 == 1 && !g_InvLeafButterfly && !g_EvLeafButterflies) {
+        if (g_LeafButterflyDelivered == 1 && !g_InvLeafButterfly && !g_EvLeafButterflies) {
             u16 *facing = &g_Player.dirFlags;
             g_InputLocked = 1;
             g_EventLocked = 1;
@@ -905,14 +905,14 @@ void x10_DispatchWaveMovePlayerEvent(Obj *obj) {
                 obj->anim = x10_actorAnimsB[1];
                 Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
-                if (D_8009C217 == 1 && !g_InvLeafButterfly) {
+                if (g_LeafButterflyDelivered == 1 && !g_InvLeafButterfly) {
                     Audio_StartUncachedEntry(178, 0, 0);
                 }
 #endif
                 g_SpawnedType1FCount--;
                 Inventory_Add(16, 1, 1);
                 if (g_Stage == 1) {
-                    D_8009C272++;
+                    g_LeafButterflySpawned++;
                 } else {
                     D_8009C330++;
                 }

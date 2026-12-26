@@ -366,7 +366,7 @@ s32 x10_CheckPlayerOverlapEventPlayer(Obj *obj) {
     return 0;
 }
 
-extern u8 D_8009C274, g_InvOrangeEvilPigBag;
+extern u8 g_EvilPigGateX10, g_InvOrangeEvilPigBag;
 
 /* Focus the camera and scale up the object before activating its children. */
 void x10_FocusCamScaleUpObj(Obj *obj) {
@@ -410,7 +410,7 @@ void x10_FocusCamScaleUpObj(Obj *obj) {
             obj->substate2 = 0;
             obj->substate++;
             g_FadeMode = 6;
-            D_8009C274 = 1;
+            g_EvilPigGateX10 = 1;
         }
         break;
     }
@@ -532,7 +532,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
             *(volatile s32 *)&obj->rot = 0;
             *(volatile s32 *)&obj->rotY = angle;
         }
-        if (!D_8009C274) {
+        if (!g_EvilPigGateX10) {
             obj->substate = 0;
             obj->unk78 = obj->animStartFrame = obj->animIndex = 0x800;
         } else {

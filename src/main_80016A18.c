@@ -648,14 +648,14 @@ void Game_InitStateDefaults(void) {
     g_SaveHeaderMarker = 9;
     g_MaxHealth = 4;
     g_HudHealth = 4;
-    D_8009C338 = 0x5DA;
-    D_8009C33A = 0x639;
+    g_MotocrossTime1st = 0x5DA;
+    g_MotocrossTime2nd = 0x639;
     g_Area = 0;
     g_PauseMenuMode[0] = 0;
     g_SavePlayFlag = enabled;
-    D_8009C217 = enabled;
+    g_LeafButterflyDelivered = enabled;
     g_EventFlags[0] = enabled;
-    D_8009C33C = 0x691;
+    g_MotocrossTime3rd = 0x691;
     D_8009C284 = state;
 
     if (!skipList) {
@@ -752,11 +752,11 @@ void Game_InitStateDefaults(void) {
     g_Area = 0;
     g_PauseMenuMode[0] = 0;
     g_SavePlayFlag = enabled;
-    D_8009C217 = enabled;
+    g_LeafButterflyDelivered = enabled;
     g_EventFlags[0] = enabled;
-    D_8009C338 = 0x5DA;
-    D_8009C33A = 0x639;
-    D_8009C33C = 0x691;
+    g_MotocrossTime1st = 0x5DA;
+    g_MotocrossTime2nd = 0x639;
+    g_MotocrossTime3rd = 0x691;
     D_8009C284 = state;
 
     if (!skipList) {

@@ -69,7 +69,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             if (g_PlayerXRef[1] > 600 && g_PlayerHitFlag) {
                 actor->anim = x00_npcAnimO;
                 Anim_ReloadCountdown(actor);
-                g_PlayerParent = Text_CreateAtPos(7, D_8009C227, 208, 108);
+                g_PlayerParent = Text_CreateAtPos(7, g_X00IntroNpcMsgStep, 208, 108);
                 actor->anim = x00_npcAnimL;
                 Anim_ReloadCountdown(actor);
                 obj->clut = 48;
@@ -82,7 +82,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
     case 3:
         Anim_Tick(actor);
         if (g_PlayerParent->state != 2) break;
-        message = &D_8009C227;
+        message = &g_X00IntroNpcMsgStep;
         switch (*message) {
         case 0:
             switch (obj->substate2) {
@@ -165,7 +165,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
     case 4:
         Anim_Tick(actor);
         if (--obj->clut == 0) {
-            u8 *next = &D_8009C227;
+            u8 *next = &g_X00IntroNpcMsgStep;
 
             g_PlayerParent = Text_CreateAtPos(7, ++*next, 288, 108);
             actor->anim = x00_npcAnimC;
@@ -181,7 +181,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             Inventory_Add(3, 1, 1);
         }
         if (--obj->clut == 0) {
-            g_PlayerParent = Text_CreateAtPos(7, D_8009C227, 288, 108);
+            g_PlayerParent = Text_CreateAtPos(7, g_X00IntroNpcMsgStep, 288, 108);
             actor->anim = x00_npcAnimC;
             Anim_ReloadCountdown(actor);
             obj->substate = 3;
@@ -282,7 +282,7 @@ s16 x00_CheckPlayerTargetLatchInteract(Obj *obj) {
     return ready;
 }
 
-extern u8 D_8009C226;
+extern u8 g_X00WiseManMsgStep;
 
 /* Run the type-0x14 dialogue and select follow-ups from the progress flags. */
 void x00_RunCycleAnimNpcDialog(Obj *obj) {
@@ -308,7 +308,7 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         break;
     case 1:
         if (--obj->clut == 0) {
-            u8 *message = &D_8009C226;
+            u8 *message = &g_X00WiseManMsgStep;
             *message = 0;
             if (g_AbilityFlags & 128) {
                 if (g_AbilityFlags & 8) {
@@ -318,7 +318,7 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
                     *message = 5;
                 }
             }
-            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_PlayerParent = Text_CreateAtPos(6, g_X00WiseManMsgStep, 224, 108);
             g_AbilityFlags |= 128;
             obj->substate++;
         }
@@ -326,17 +326,17 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
     case 2:
         if (g_PlayerParent->state != 2) break;
         *(u16 *)&obj->dispatchList = 0;
-        switch (D_8009C226) {
+        switch (g_X00WiseManMsgStep) {
         case 0:
             g_PlayerParent->state = 3;
-            D_8009C226 = 1;
+            g_X00WiseManMsgStep = 1;
             obj->clut = 1;
             obj->substate = 4;
             *(u16 *)&obj->dispatchList = 1;
             break;
         case 1:
             g_PlayerParent->state = 3;
-            D_8009C226 = 2;
+            g_X00WiseManMsgStep = 2;
             Audio_StartUncachedEntry(5, 0, 0);
             *(u16 *)&obj->dispatchList = 1;
             obj->clut = 360;
@@ -345,8 +345,8 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         case 2:
             g_PlayerParent->state = 3;
             if (g_AbilityFlags & 24) {
-                D_8009C226 = 3;
-                g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
+                g_X00WiseManMsgStep = 3;
+                g_PlayerParent = Text_CreateAtPos(6, g_X00WiseManMsgStep, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
@@ -358,20 +358,20 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         case 3:
             g_PlayerParent->state = 3;
             if (g_AbilityFlags & 8) {
-                if (!(g_AbilityFlags & 16)) D_8009C226 = 4;
-                else D_8009C226 = 7;
+                if (!(g_AbilityFlags & 16)) g_X00WiseManMsgStep = 4;
+                else g_X00WiseManMsgStep = 7;
             } else {
-                D_8009C226 = 5;
+                g_X00WiseManMsgStep = 5;
             }
-            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_PlayerParent = Text_CreateAtPos(6, g_X00WiseManMsgStep, 224, 108);
             *(u16 *)&obj->dispatchList = 1;
             obj->substate = 2;
             break;
         case 4:
             g_PlayerParent->state = 3;
             if (g_AbilityFlags & 16) {
-                D_8009C226 = 3;
-                g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
+                g_X00WiseManMsgStep = 3;
+                g_PlayerParent = Text_CreateAtPos(6, g_X00WiseManMsgStep, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
@@ -391,8 +391,8 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         case 5:
             g_PlayerParent->state = 3;
             if (g_AbilityFlags & 8) {
-                D_8009C226 = 3;
-                g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
+                g_X00WiseManMsgStep = 3;
+                g_PlayerParent = Text_CreateAtPos(6, g_X00WiseManMsgStep, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
@@ -411,29 +411,29 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             break;
         case 6:
             g_PlayerParent->state = 3;
-            D_8009C226 = 7;
-            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_X00WiseManMsgStep = 7;
+            g_PlayerParent = Text_CreateAtPos(6, g_X00WiseManMsgStep, 224, 108);
             *(u16 *)&obj->dispatchList = 1;
             obj->substate = 2;
             break;
         case 7:
             g_PlayerParent->state = 3;
             Audio_InvalidateAndRestart(5, 0);
-            D_8009C226 = 8;
+            g_X00WiseManMsgStep = 8;
             obj->clut = 360;
             obj->substate = 5;
             *(u16 *)&obj->dispatchList = 1;
             break;
         case 8:
             g_PlayerParent->state = 3;
-            D_8009C226 = 9;
-            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_X00WiseManMsgStep = 9;
+            g_PlayerParent = Text_CreateAtPos(6, g_X00WiseManMsgStep, 224, 108);
             *(u16 *)&obj->dispatchList = 1;
             obj->substate = 2;
             break;
         case 9:
             g_PlayerParent->state = 3;
-            D_8009C226 = 11;
+            g_X00WiseManMsgStep = 11;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
@@ -475,7 +475,7 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         break;
     case 4:
         if (--obj->clut == 0) {
-            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_PlayerParent = Text_CreateAtPos(6, g_X00WiseManMsgStep, 224, 108);
             obj->substate = 2;
             *(u16 *)&obj->dispatchList = 1;
         }
@@ -496,7 +496,7 @@ void x00_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
-extern u8 D_8009C225;
+extern u8 g_HungryMonkeyFeedCount;
 
 /* Spawn the selected type-0x15 target while the progress count is below six. */
 void x00_SpawnApproachEnemyTarget(Obj *obj) {
@@ -506,7 +506,7 @@ void x00_SpawnApproachEnemyTarget(Obj *obj) {
     if (g_AbilityFlags & 0x40) {
         obj->state = 3;
     }
-    if (D_8009C225 < 6) {
+    if (g_HungryMonkeyFeedCount < 6) {
         child = Actor_AllocEnemy();
         if (child) {
             child->active = 1;
@@ -528,7 +528,7 @@ void x00_SpawnApproachEnemyTarget(Obj *obj) {
     if (g_EvAHungryMonkey == 255) {
         obj->state = 3;
     }
-    if (D_8009C225 < 6) {
+    if (g_HungryMonkeyFeedCount < 6) {
         child = Actor_AllocEnemy();
         if (child) {
             child->active = 1;
@@ -584,7 +584,7 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
             }
             if (g_InventoryCounts[3]) {
 #endif
-                if (!D_8009C225) {
+                if (!g_HungryMonkeyFeedCount) {
                     if (g_PlayerY < -272) {
                         if (g_PlayerActionId == 3) {
                             if (g_PlayerThrownObj->type == 0x15) {
@@ -615,7 +615,7 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
                         *(s16 *)&obj->anim = 0;
                     }
                 }
-            } else if (!D_8009C225) {
+            } else if (!g_HungryMonkeyFeedCount) {
                 if (g_PlayerY < -272 && g_PlayerActionId == 3 && g_PlayerThrownObj->type == 0x15) {
                     ready++;
                     g_EventLocked = 0;
@@ -656,7 +656,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
         g_InputLocked = 1;
         if (*(u16 *)&obj->anim) {
             g_PlayerStatusFlags = 1;
-            D_8009C225 = 1;
+            g_HungryMonkeyFeedCount = 1;
             obj->substate = 3;
             break;
         }
@@ -668,28 +668,28 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
 #endif
         if (active) {
             g_PlayerDirFlags = 1;
-            D_8009C225 = 2;
+            g_HungryMonkeyFeedCount = 2;
             g_HudHidden = 1;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             g_PlayerControlMode = 0;
-            g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(4, g_HungryMonkeyFeedCount, 128, 108);
             actor->anim = x00_npcAnimF;
             Anim_ReloadCountdown(actor);
             actor->state = 2;
             actor->substate = 4;
             actor->substate2 = 0;
         } else {
-            D_8009C225 = 0;
-            g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
+            g_HungryMonkeyFeedCount = 0;
+            g_PlayerParent = Text_CreateAtPos(4, g_HungryMonkeyFeedCount, 128, 108);
         }
         obj->substate++;
         break;
     case 1:
         Anim_Tick(actor);
         if (g_PlayerParent->state != 2) break;
-        switch (D_8009C225) {
+        switch (g_HungryMonkeyFeedCount) {
         case 0:
             g_PlayerParent->state = 3;
             actor->state = 2;
@@ -705,7 +705,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerVelY = 0;
             g_PlayerVelX2 = 192;
             g_PlayerHitFlag = 0;
-            D_8009C225 = 1;
+            g_HungryMonkeyFeedCount = 1;
             obj->substate = 3;
             break;
         case 1:
@@ -723,7 +723,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
                 obj->substate2 = 0;
                 obj->substate3 = 0;
             } else {
-                D_8009C225 = 0;
+                g_HungryMonkeyFeedCount = 0;
                 g_PlayerDirFlags = 1;
                 g_PlayerState = 1;
                 g_PlayerSubstate = 0;
@@ -757,7 +757,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             actor->active = 1;
-            D_8009C225 = 3;
+            g_HungryMonkeyFeedCount = 3;
             Inventory_Remove(3, 1);
 #ifdef VERSION_JP
             obj->clut = 80;
@@ -769,7 +769,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
 #endif
             break;
         case 3: {
-            u8 *message = &D_8009C225;
+            u8 *message = &g_HungryMonkeyFeedCount;
 
             g_PlayerParent->state = 3;
             *message = 4;
@@ -785,7 +785,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerParent->state = 3;
             actor->anim = x00_npcAnimA;
             Anim_ReloadCountdown(actor);
-            message = &D_8009C225;
+            message = &g_HungryMonkeyFeedCount;
             *message = 10;
             *message += g_ControlScheme;
             obj->substate = 4;
@@ -826,8 +826,8 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             *ready = 4;
             g_PlayerAnim = (s16 *)g_PlayerIdleAnim;
             Anim_ReloadCountdown(&g_Player);
-            D_8009C225 = 1;
-            g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
+            g_HungryMonkeyFeedCount = 1;
+            g_PlayerParent = Text_CreateAtPos(4, g_HungryMonkeyFeedCount, 128, 108);
             obj->substate = 1;
         }
         break;
@@ -835,13 +835,13 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
     case 4:
         if (obj->clut == 10) Sound_PlayGetChannel(9);
         if (--obj->clut <= 0) {
-            g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(4, g_HungryMonkeyFeedCount, 128, 108);
             obj->substate = 1;
         }
         break;
     case 5:
         if (--obj->clut <= 0) {
-            u8 *message = &D_8009C225;
+            u8 *message = &g_HungryMonkeyFeedCount;
 
 #ifndef VERSION_JP
             g_FlagAbility40Got = 0;
@@ -870,7 +870,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerHitFlag = 1;
             obj->substate = 0;
             obj->substate2 = 0;
-            D_8009C225 = 0;
+            g_HungryMonkeyFeedCount = 0;
             *(u16 *)&obj->anim = 0;
             g_PlayerStatusFlags = 0;
             g_InputLocked = 0;
@@ -951,7 +951,7 @@ void x00_SpawnTargetRunEventReady(Obj *obj) {
             if (g_AbilityFlags & 0x40) {
                 obj->state = 3;
             }
-            if (D_8009C225 < 6) {
+            if (g_HungryMonkeyFeedCount < 6) {
                 child = Actor_AllocEnemy();
                 if (child) {
                     child->active = 1;
@@ -973,7 +973,7 @@ void x00_SpawnTargetRunEventReady(Obj *obj) {
             if (g_EvAHungryMonkey == 255) {
                 obj->state = 3;
             }
-            if (D_8009C225 < 6) {
+            if (g_HungryMonkeyFeedCount < 6) {
                 child = Actor_AllocEnemy();
                 if (child) {
                     child->active = 1;

@@ -128,7 +128,7 @@ void ItemHandler_Nop(Obj *o) {
 }
 
 extern u8 g_FlagGotPipe;
-extern u8 D_8009C34C;
+extern u8 g_FlagFlowerGardenReady;
 
 /* Item handler for special items: own event id, release, then a per-item
    effect/sound (0x91 also calls Score_Update(100000), probably a score
@@ -150,7 +150,7 @@ void ItemHandler_CollectInventoryItem(Obj *o) {
         g_FlagGotPipe = 1;
         break;
     case ITEM_GOLD_FLOWER:
-        D_8009C34C = 1;
+        g_FlagFlowerGardenReady = 1;
         break;
     case ITEM_TEAR_JAR:
         Audio_InvalidateAndRestart(0x41, 1);

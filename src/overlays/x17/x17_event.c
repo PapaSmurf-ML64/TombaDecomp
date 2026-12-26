@@ -398,9 +398,9 @@ void x17_StartScriptedInteractOnContact(Obj *obj) {
             *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 0x30, &pos);
             if (!D_8009C349) {
                 D_8009C349 = 1;
-                D_8009C35F++;
+                g_Info2DialogClearCount++;
             }
-            Text_AllocObject(D_8009C35F + 0x32, 2);
+            Text_AllocObject(g_Info2DialogClearCount + 0x32, 2);
             obj->substate2++;
         }
         break;

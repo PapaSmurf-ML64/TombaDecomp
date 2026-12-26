@@ -338,7 +338,7 @@ void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z) {
 }
 
 extern void *x01_propAnimD;
-extern u8 D_8009C217;
+extern u8 g_LeafButterflyDelivered;
 
 /* Start the sprite and record its parent offset for attached subtypes. */
 void x01_StartSpriteRecordParentOffset(Obj *obj) {
@@ -367,7 +367,7 @@ void x01_StartSpriteRecordParentOffset(Obj *obj) {
     case 1:
         obj->dispatchList |= 0x80;
         /* Keep the counter update before the parent read. */
-        *(volatile u8 *)&D_8009C217 = *(volatile u8 *)&D_8009C217 + 1;
+        *(volatile u8 *)&g_LeafButterflyDelivered = *(volatile u8 *)&g_LeafButterflyDelivered + 1;
         parent = obj->parent;
         obj->active = 2;
         obj->state = 2;
@@ -459,7 +459,7 @@ void x01_AlignPlayerObjHoldCtrl(Obj *obj) {
         obj->dispatchList |= 0x80;
         /* fall through */
     case 1:
-        if (D_8009C217 == 1 && !g_InvLeafButterfly && !g_EvLeafButterflies) {
+        if (g_LeafButterflyDelivered == 1 && !g_InvLeafButterfly && !g_EvLeafButterflies) {
             g_InputLocked = 1;
             g_EventLocked = 1;
             g_GameState.unk6 = 1;
@@ -726,7 +726,7 @@ void x01_AltWavingWaitingSlidingParent(Obj *obj) {
     }
 }
 
-extern u8 D_8009C272, D_8009C330;
+extern u8 g_LeafButterflySpawned, D_8009C330;
 
 /* Dispatch sprite movement and count completed interactions by stage. */
 void x01_DispatchSpriteMoveCountCompleted(Obj *obj) {
@@ -763,14 +763,14 @@ void x01_DispatchSpriteMoveCountCompleted(Obj *obj) {
                 obj->anim = x01_propAnimB;
                 Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
-                if (D_8009C217 == 1 && !g_InvLeafButterfly) {
+                if (g_LeafButterflyDelivered == 1 && !g_InvLeafButterfly) {
                     Audio_StartUncachedEntry(178, 0, 0);
                 }
 #endif
                 g_SpawnedType1FCount--;
                 Inventory_Add(16, 1, 1);
                 if (g_Stage == 1) {
-                    D_8009C272++;
+                    g_LeafButterflySpawned++;
                 } else {
                     D_8009C330++;
                 }

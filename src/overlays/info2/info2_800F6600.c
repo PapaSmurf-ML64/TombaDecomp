@@ -130,7 +130,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
             obj->substate2 = 19;
         }
         if (*progress == 1) {
-            if (D_8009C25E[0] >= 5) {
+            if (g_DeathFruitCount[0] >= 5) {
                 Audio_InvalidateAndRestart(0x26, 0);
                 obj->clut = 200;
                 obj->substate2 = 13;

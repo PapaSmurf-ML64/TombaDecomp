@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 g_HudHidden, D_8009C276;
+extern u8 g_HudHidden, g_EvilPigGateX03;
 
 extern void *x03_effectAnims[], *x03_effectAnimsB[];
 

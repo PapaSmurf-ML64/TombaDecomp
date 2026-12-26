@@ -445,7 +445,7 @@ s32 x02_CheckPlayerOverlapEventPlayer(Obj *obj) {
     return 0;
 }
 
-extern u8 g_HudHidden, D_8009C277;
+extern u8 g_HudHidden, g_EvilPigGateX02;
 
 /* Run the timed transition and activate two linked objects at full scale. */
 void x02_RunTimedTransActivateTwo(Obj *obj) {
@@ -492,7 +492,7 @@ void x02_RunTimedTransActivateTwo(Obj *obj) {
             obj->substate++;
             obj->substate2 = 0;
             g_FadeMode = 6;
-            D_8009C277 = 1;
+            g_EvilPigGateX02 = 1;
         }
         break;
     }
@@ -638,7 +638,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
         /* Keep both writes before the progress flag read. */
         *(volatile s32 *)&obj->rot = 0;
         *(volatile s32 *)&obj->rotY = initial;
-        if (!D_8009C277) {
+        if (!g_EvilPigGateX02) {
             obj->substate = 0;
             scale = 2048;
         } else {

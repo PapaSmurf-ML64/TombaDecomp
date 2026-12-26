@@ -837,7 +837,7 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
             do {
                 obj->clut = x10_randClutTable[Rand() & 3];
             } while (0);
-            count = D_8009C217;
+            count = g_LeafButterflyDelivered;
             if (g_InvLeafButterfly + count < 30) {
                 limit = 5 - D_8009C330;
                 if (limit > 0 && g_GameState.spawnCount < limit && !(Rand() & 3)) {

@@ -1615,7 +1615,7 @@ void Container_UpdateAndOpen(u8 *obj) {
             s32 sound;
 
             if (g_Stage == 4) {
-                D_8009C263++;
+                g_FlowerGardenCount++;
                 x04_SetProgressBit(F_U8(obj, 3));
                 sound = g_Area < 4 ? 0xF7 : 0xF9;
             } else {

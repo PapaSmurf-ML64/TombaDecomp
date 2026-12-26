@@ -775,7 +775,7 @@ void info_NpcProgressTrigger(Obj *obj) {
                 break;
             }
             if (ready) {
-                D_8009C3CC[obj->variant] = 2;
+                g_InfoType25Disabled[obj->variant] = 2;
                 Inventory_Add(7, 1, 1);
                 obj->substate = 2;
                 obj->substate2 = 0;
@@ -841,7 +841,7 @@ void info_NpcCheckPlayerContact(Obj *obj) {
         case 2:
             obj->child->inView = obj->inView;
             if (obj->onFlaggedCell) {
-                D_8009C3CC[obj->variant] = 2;
+                g_InfoType25Disabled[obj->variant] = 2;
             }
             obj->onFlaggedCell = 0;
             break;
@@ -889,7 +889,7 @@ void info_NpcInitFromProgress(Obj *obj) {
         obj->anim = animation;
         Anim_ReloadCountdown(obj);
         obj->state = 1;
-        obj->substate = D_8009C3CC[obj->variant];
+        obj->substate = g_InfoType25Disabled[obj->variant];
         obj->substate2 = 0;
         break;
     }

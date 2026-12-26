@@ -86,8 +86,8 @@ assign a glyph in `x06_ClockDigit`. Selectors 0 through 4 extract minutes,
 seconds and hundredths from a 60 Hz counter. Selectors 10 and 11 select
 their glyphs directly.
 
-The HUD draws the live time from one copy of `D_8009C34A`. It reads the
-threshold `D_8009C338` separately for minutes, seconds and hundredths.
+The HUD draws the live time from one copy of `g_MotocrossLastTime`. It reads the
+threshold `g_MotocrossTime1st` separately for minutes, seconds and hundredths.
 Both handlers calculate the two digits of each pair before drawing either
 sprite.
 
@@ -192,11 +192,11 @@ Four of the former boundaries fell in delay slots.
 tests. It returns the result for the first threshold exceeded, in
 this order.
 
-| Threshold exceeded by `D_8009C34A` | Result |
+| Threshold exceeded by `g_MotocrossLastTime` | Result |
 |---|---|
-| `D_8009C33C` | −1 |
-| `D_8009C33A` | 2 |
-| `D_8009C338` | 1 |
+| `g_MotocrossTime3rd` | −1 |
+| `g_MotocrossTime2nd` | 2 |
+| `g_MotocrossTime1st` | 1 |
 
 If no threshold is exceeded, it returns 0.
 

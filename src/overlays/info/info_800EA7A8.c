@@ -412,7 +412,7 @@ void info_SeparateOverlappingObjs(Obj *player, Obj *obj) {
         obj->hitFlag = 4;
     }
     if (!(obj->active & 2) && player->actionId == 1 &&
-        (obj->type != 0x25 || !D_8009C3CC[obj->variant]) &&
+        (obj->type != 0x25 || !g_InfoType25Disabled[obj->variant]) &&
         player->hitFlag == ((player->dirFlags & 7) >> 1) + 1) {
         player->actionId = 2;
         obj->onFlaggedCell = 1;

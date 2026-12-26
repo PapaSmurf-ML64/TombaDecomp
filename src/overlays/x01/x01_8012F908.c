@@ -401,7 +401,7 @@ void x01_WaitClimbPosFollowSlope(Obj *obj) {
         obj->anim = x01_effectAnimA;
         Anim_ReloadCountdown(obj);
         {
-            u8 *flag = &D_8009C247;
+            u8 *flag = &g_ReadySetGoStarted;
             *flag += 254;
         }
         break;
@@ -2799,25 +2799,25 @@ void x01_WalkSixtyTicksTurningFace(Obj *obj) {
     }
 }
 
-extern u8 D_8009C229[], D_8009C234[], D_8009C235[];
+extern u8 g_DwarfRescueSlots[], g_DwarfVariantSlots[], g_DwarfSlotVariants[];
 
 /* Claim the first unused slot and replace references to this variant in the other slots. */
 void x01_ClaimFirstUnusedSlotReplace(Obj *obj) {
     s32 unused[4]; /* Keep the original local frame. */
     s16 i;
 
-    for (i = 0; D_8009C229[i] && i < 7; i++) {
+    for (i = 0; g_DwarfRescueSlots[i] && i < 7; i++) {
     }
     if (i >= 7) {
-        D_8009C234[obj->variant] = (Rand() & 1) - 100;
+        g_DwarfVariantSlots[obj->variant] = (Rand() & 1) - 100;
     } else {
         /* Assign the variant before marking the slot occupied. */
-        *(volatile u8 *)&D_8009C234[obj->variant] = i - 108;
-        *(volatile u8 *)&D_8009C229[i] = 1;
+        *(volatile u8 *)&g_DwarfVariantSlots[obj->variant] = i - 108;
+        *(volatile u8 *)&g_DwarfRescueSlots[i] = 1;
     }
     for (i = 0; i < 7; i++) {
-        if (D_8009C235[i] == obj->variant + 147) {
-            D_8009C235[i] = (Rand() & 1) - 100;
+        if (g_DwarfSlotVariants[i] == obj->variant + 147) {
+            g_DwarfSlotVariants[i] = (Rand() & 1) - 100;
         }
     }
 }
@@ -2839,25 +2839,25 @@ void x01_RecordVariantCapProgCounter(Obj *obj) {
     }
     switch (obj->variant) {
     case 1:
-        D_8009C229[1] = 1;
+        g_DwarfRescueSlots[1] = 1;
         break;
     case 2:
-        D_8009C229[0] = 1;
+        g_DwarfRescueSlots[0] = 1;
         break;
     case 3:
-        D_8009C229[3] = 1;
+        g_DwarfRescueSlots[3] = 1;
         break;
     case 4:
-        D_8009C229[2] = 1;
+        g_DwarfRescueSlots[2] = 1;
         break;
     case 5:
-        D_8009C229[4] = 1;
+        g_DwarfRescueSlots[4] = 1;
         break;
     case 6:
-        D_8009C229[5] = 1;
+        g_DwarfRescueSlots[5] = 1;
         break;
     case 7:
-        D_8009C229[6] = 1;
+        g_DwarfRescueSlots[6] = 1;
         break;
     }
     x01_ClaimFirstUnusedSlotReplace(obj);

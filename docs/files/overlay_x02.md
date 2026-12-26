@@ -45,7 +45,7 @@ come from [x00_common.c](overlay_common.md).
 | `x02_SetSubtypeSpecificDelayUpdate` | Assign the subtype timer and update the moving object. |
 | `x02_AreaFade` | Copy the area color to both buffers and advance the fade in steps of eight. Proposed name: `x02_AreaFade`. |
 | `x02_SpawnThreeObjGroupsAdjust` | Spawn up to three object groups and adjust their heights from progress flags. |
-| `x02_SeqFourMsgsTwoActor` | Sequence four messages, two actor jumps and the player exit when `D_8009C35F` reaches 6. |
+| `x02_SeqFourMsgsTwoActor` | Sequence four messages, two actor jumps and the player exit when `g_Info2DialogClearCount` reaches 6. |
 | `x02_ChooseSpriteAnimProgFlags` | Select the sprite animation from progress flags and update its camera-relative position. |
 | `x02_CommandList` | Run the movement, dialogue, fade and health recovery command list. Proposed name: `x02_CommandList`. |
 | `x02_RunProgSeqOrbitSprites` | Spawn orbiting sprites, run the dialogue sequence and restore player control. |
