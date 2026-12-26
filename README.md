@@ -1,6 +1,12 @@
 # TombaDecomp
 
-Byte-matching C decompilation of *Tomba!* for PlayStation across all four retail releases: USA (SCUS-94236), Japan (SLPS-01144), and Europe (SCES-01330 and SCES-01331).
+A **100% byte-matching** clean-room C decompilation of *Tomba!* for PlayStation across all four retail releases:
+
+- **USA**: `SCUS-94236` (`SCUS_942.36` + 25 overlays)
+- **Japan**: `SLPS-01144` (`SLPS_011.44` + 24 overlays)
+- **Europe**: `SCES-01330` and `SCES-01331` (2 unique boot launchers + 9 language slots × 26 binaries)
+
+All 287 unique retail binaries rebuild byte-for-byte from shared, named C sources. No copyrighted game data, disc images, or proprietary SDK files are included; you must supply your own retail disc image(s) under `disc/` (gitignored).
 
 ## Decompilation progress
 
@@ -105,90 +111,94 @@ Each European disc has a unique boot launcher plus 9 language slots (`MAIN0.EXE`
 _Last updated: 2026-12-25_
 <!-- STATUS-END -->
 
-No game data is included. Place your own disc image in `disc/` (gitignored).
+## Building
 
-## Setup
+Tested on Linux and WSL2 (Python 3.10+). All downloaded tools and extracted files live in gitignored paths.
 
-Tested on Ubuntu (WSL2) with Python 3.14. Everything below lands in gitignored paths.
-
-### 1. Host packages
+### 1. Host dependencies
 
 ```bash
-sudo apt install binutils-mips-linux-gnu gawk p7zip-full git python3-venv
+sudo apt install binutils-mips-linux-gnu gawk git curl python3-venv
 ```
 
-The Makefile and `tools/cctest.py` call the binutils as `mips64-linux-gnu-*`. If your distribution only ships `mips-linux-gnu-*` (as Ubuntu's `binutils-mips-linux-gnu` does), link them under that name:
+The `Makefile` and `tools/cctest.py` invoke MIPS binutils as `mips64-linux-gnu-*`. If your distribution ships `mips-linux-gnu-*` instead (as Ubuntu/Debian does), symlink them onto your `PATH`:
 
 ```bash
-for t in as ld objcopy objdump nm readelf; do ln -sf /usr/bin/mips-linux-gnu-$t ~/.local/bin/mips64-linux-gnu-$t; done
+mkdir -p ~/.local/bin
+for t in as ld objcopy objdump nm readelf; do
+    ln -sf /usr/bin/mips-linux-gnu-$t ~/.local/bin/mips64-linux-gnu-$t
+done
 ```
 
-### 2. Compiler, maspsx and splat
+### 2. Toolchain (`gcc 2.7.2-psx`, `maspsx`, `splat`)
 
-Use the **PSX** build of GCC 2.7.2 from [decompals/old-gcc](https://github.com/decompals/old-gcc/releases) (`gcc-2.7.2-psx.tar.gz`). The plain `gcc-2.7.2.tar.gz` build compiles but does not match.
+Use the **PSX** build of GCC 2.7.2 from [decompals/old-gcc](https://github.com/decompals/old-gcc/releases) (`gcc-2.7.2-psx.tar.gz`); the plain `gcc-2.7.2.tar.gz` build compiles but does not match retail output.
 
 ```bash
 mkdir -p tools/gcc/2.7.2
 curl -L https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.7.2-psx.tar.gz | tar -xz -C tools/gcc/2.7.2
-```
-
-```bash
 git clone https://github.com/mkst/maspsx tools/maspsx
-```
-
-```bash
 python3 -m venv .venv && .venv/bin/pip install 'splat64[mips]'
 ```
 
-### 3. Game files
+### 3. Extract retail binaries (USA)
 
-Put your Tomba! (USA) disc image (`.bin`/`.cue`, raw 2352-byte sectors or a 2048-byte ISO) in `disc/`, then extract the executable and the overlays from the disc's `SYSTEM/` folder into `expected/`:
+Place your *Tomba!* (USA) disc image (`.bin`/`.cue`, raw 2352-byte sectors or 2048-byte ISO) in `disc/`, then extract the executable and overlays into `expected/`:
 
 ```bash
 python3 tools/iso_extract.py "disc/Tomba! (USA).bin" extract disc/files SCUS_942.36 'SYSTEM/*.BIN'
+mkdir -p expected/overlays
+cp disc/files/SCUS_942.36 expected/
+cp disc/files/SYSTEM/*.BIN expected/overlays/
 ```
 
-```bash
-mkdir -p expected/overlays && cp disc/files/SCUS_942.36 expected/ && cp disc/files/SYSTEM/*.BIN expected/overlays/
-```
+Verify that `expected/SCUS_942.36` matches [checksum.sha1](checksum.sha1). Each overlay's expected SHA-1 is recorded in its `overlays/<name>.yaml`.
 
-`expected/SCUS_942.36` should have the SHA-1 in `checksum.sha1`. Each overlay's SHA-1 is the `sha1:` line in its `overlays/<name>.yaml`.
+### 4. Generate assembly and linker inputs
 
-### 4. Generate assembly
-
-splat's output depends on whether the C files exist, so split the main executable with `src/` moved aside, then split the overlays with the sync script (which does the same per overlay and leaves the sources unchanged on a clean tree):
+Because `splat` adapts its split to existing `src/` files, split the main executable with `src/` temporarily moved aside, then sync all overlays:
 
 ```bash
 mv src src.keep && .venv/bin/python -m splat split scus_942.36.yaml; rm -rf src; mv src.keep src
-```
-
-```bash
 python3 tools/sync_overlay_src.py
 ```
 
-### 5. Build and check
+### 5. Build and verify (USA)
 
 ```bash
 make
-```
-
-```bash
 make overlays
 ```
 
-`make` should end with `build/SCUS_942.36: OK` and `make overlays` with `overlay <name>: OK` for every overlay. To check a single function, run `python3 tools/cctest.py src/<file>.c func_XXXXXXXX`.
-
-### 6. Regional builds (Japan and Europe)
-
-Prepare your Japanese (`SLPS_011.44`) and/or European (`SCES_013.30`, `SCES_013.31`) disc images into `disc/regions/` (see [docs/REGIONS.md](docs/REGIONS.md)), then build and verify them byte-for-byte:
+`make` ends with `build/SCUS_942.36: OK` and `make overlays` prints `overlay <name>: OK` for all 25 overlays. To verify an individual function, run:
 
 ```bash
+python3 tools/cctest.py src/main_800163B0.c Game_Main
+```
+
+### 6. Build and verify regional releases (Japan & Europe)
+
+Place your Japanese (`SLPS_011.44`) and/or European (`SCES_013.30`, `SCES_013.31`) disc images under `disc/regions/` (see [docs/REGIONS.md](docs/REGIONS.md)), then build and verify them byte-for-byte:
+
+```bash
+# Japan (SLPS_011.44 + 24 overlays)
 python3 tools/region_build.py jp --split --all -j 8
-```
 
-```bash
+# Europe (SCES_013.30 / SCES_013.31 boot launchers + 9 language slots)
 make -j8 eu-boot
-for r in eu0 eu1 eu2 eu3 eu4 eu5 eu6 eu7 eu8; do python3 tools/region_build.py "$r" --split --all -j 8 || break; done
+for r in eu0 eu1 eu2 eu3 eu4 eu5 eu6 eu7 eu8; do
+    python3 tools/region_build.py "$r" --split --all -j 8 || break
+done
 ```
 
-Contributing: start with [AGENTS.md](AGENTS.md) and [docs/](docs/README.md).
+## Documentation & Contributing
+
+| Document | Contents |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Contributor & agent workflow and hard rules |
+| [docs/README.md](docs/README.md) | Full documentation index and overlay verification notes |
+| [docs/RULES.md](docs/RULES.md) | Clean-room rules, allowed commits, and audit checklist |
+| [docs/MATCHING.md](docs/MATCHING.md) | Matching workflow, tooling, and GCC 2.7.2 techniques |
+| [docs/STYLE.md](docs/STYLE.md) | C coding style for `src/` and `include/` |
+| [docs/REGIONS.md](docs/REGIONS.md) | Regional disc preparation and verification |
+| [docs/files/psyq.md](docs/files/psyq.md) | Clean-room PsyQ 3.7 library decompilation status |
