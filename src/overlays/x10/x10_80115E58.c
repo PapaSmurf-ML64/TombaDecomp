@@ -14,7 +14,7 @@ typedef struct {
     s32 offsets[1];
 } X10PartFile;
 
-extern u16 D_8012E3A8[][16];
+extern u16 x10_areaPalCycle[][16];
 
 /* Append visible model parts and cycle the palette in areas one and five. */
 void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
@@ -135,7 +135,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
             rect[1] = 511;
             rect[2] = 16;
             rect[3] = 1;
-            LoadImage(rect, D_8012E3A8[list->frame]);
+            LoadImage(rect, x10_areaPalCycle[list->frame]);
         }
 #endif
         break;

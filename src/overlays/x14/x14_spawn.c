@@ -360,13 +360,13 @@ void x14_SpawnBossPairedBurst(void) {
 typedef struct { s16 z[4]; } X14Depths;
 typedef struct { s16 x[8]; } X14Offsets;
 
-extern X14Depths D_801152E0;
-extern X14Offsets D_801152E8;
+extern X14Depths x14_leafFallDepths;
+extern X14Offsets x14_leafFallOffsets;
 
 /* Offset a falling model and spin it until it leaves the screen. */
 void x14_OffsetFallingModelSpinLeaves(Obj *obj) {
-    X14Depths depths = D_801152E0;
-    X14Offsets offsets = D_801152E8;
+    X14Depths depths = x14_leafFallDepths;
+    X14Offsets offsets = x14_leafFallOffsets;
     u8 state = obj->substate;
     /* Keep the model base in v1 and the depth in v0. Reusing a0 for the
        offset and Z pointer keeps the model sum before the Z load. */

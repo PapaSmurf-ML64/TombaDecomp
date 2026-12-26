@@ -81,7 +81,7 @@ typedef struct {
 } CardEntry;
 
 extern char *dspsub2_cardDevPrefixes[], *dspsub2_cardSlotSuffixes[];
-extern char dspsub2_cardScanPattern[], dspsub2_cardWildcardSuffix[], D_800E7420[];
+extern char dspsub2_cardScanPattern[], dspsub2_cardWildcardSuffix[], dspsub2_cardSavePrefix[];
 #ifdef VERSION_JP
 extern char D_800E9BA0[];
 #elif defined(VERSION_EU)
@@ -126,11 +126,11 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
     if (func_8005B4CC(dspsub2_cardScanPattern, &scan.entry) == &scan.entry) {
         do {
 #ifdef VERSION_JP
-            if (strstr(scan.entry.name, D_800E7420) || strstr(scan.entry.name, D_800E9BA0)) {
+            if (strstr(scan.entry.name, dspsub2_cardSavePrefix) || strstr(scan.entry.name, D_800E9BA0)) {
 #elif defined(VERSION_EU)
             if (strstr(scan.entry.name, D_800F6B4C[sp_CardSlotIdx])) {
 #else
-            if (strstr(scan.entry.name, D_800E7420)) {
+            if (strstr(scan.entry.name, dspsub2_cardSavePrefix)) {
 #endif
                 strcpy(dspsub2_cardScanPattern, dspsub2_cardDevPrefixes[channel]);
                 strncat(dspsub2_cardScanPattern, scan.entry.name, 20);

@@ -115,8 +115,8 @@ void dspsub2_DrawBackground(CardMenu *menu, s32 unused) {
 #endif
 }
 
-extern s16 D_800F5700[];
-extern s16 D_800F5760[];
+extern s16 dspsub2_menuRowCoordsA[];
+extern s16 dspsub2_menuRowCoordsB[];
 #ifdef VERSION_EU
 extern s16 D_800F665C[];
 extern s16 sp_MsgBoxWidth;
@@ -257,7 +257,7 @@ void dspsub2_DrawSaveScreen(void) {
         break;
 #else
     case 1:
-        if (D_800F5DC8 == 0) {
+        if (dspsub2_cardOpStatus == 0) {
             msg = 1;
         } else if (dspsub2_cardActiveSlot == 0) {
             msg = 2;
@@ -425,10 +425,10 @@ void dspsub2_DrawYesNoPrompt(s32 opt1, s32 opt2, s32 sel) {
 #ifdef VERSION_EU
         dspsub2_DrawOptionSprites(D_800F665C, 0x74, 0x70);
         if (opt1 != 0) {
-            dspsub2_DrawOptionSprites(D_800F5700, 0x68, 0x88);
+            dspsub2_DrawOptionSprites(dspsub2_menuRowCoordsA, 0x68, 0x88);
         }
         if (opt2 != 0) {
-            dspsub2_DrawOptionSprites(D_800F5760, 0xA8, 0x88);
+            dspsub2_DrawOptionSprites(dspsub2_menuRowCoordsB, 0xA8, 0x88);
         }
         if (sel == 1) {
             dspsub2_DrawCursorTile(0x68, 0x80);
@@ -444,10 +444,10 @@ void dspsub2_DrawYesNoPrompt(s32 opt1, s32 opt2, s32 sel) {
         w.h = 0x38;
 #else
         if (opt1 != 0) {
-            dspsub2_DrawOptionSprites(D_800F5700, 0x68, 0x78);
+            dspsub2_DrawOptionSprites(dspsub2_menuRowCoordsA, 0x68, 0x78);
         }
         if (opt2 != 0) {
-            dspsub2_DrawOptionSprites(D_800F5760, 0xA8, 0x78);
+            dspsub2_DrawOptionSprites(dspsub2_menuRowCoordsB, 0xA8, 0x78);
         }
         if (sel == 1) {
             dspsub2_DrawCursorTile(0x68, 0x70);
@@ -634,7 +634,7 @@ void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
     Gfx_AddDrawMode(1, depth + 4);
 }
 
-extern s16 D_800F5850[];
+extern s16 dspsub2_menuRowCoordsC[];
 
 /* Draw the fixed menu sprite list at the requested depth. */
 void dspsub2_DrawFixedSprites(s32 depth, s32 posX, s32 posY) {
@@ -675,7 +675,7 @@ void dspsub2_DrawFixedSprites(s32 depth, s32 posX, s32 posY) {
     u32 *prim;
     u32 *ot;
     CardSprite *sprite = CARD_SPRITE;
-    s16 *p = D_800F5850;
+    s16 *p = dspsub2_menuRowCoordsC;
 
     do {
         sprite->len = 4;
@@ -752,7 +752,7 @@ extern s16 dspsub2_confirmRectA[][4], dspsub2_confirmRectB[][4], dspsub2_confirm
 #else
 extern s16 dspsub2_confirmRectA[][2], dspsub2_confirmRectB[][2], dspsub2_confirmRectC[][2];
 #endif
-extern void *dspsub2_dialogTextTable[], *D_800F5678;
+extern void *dspsub2_dialogTextTable[], *dspsub2_dialogTextDefault;
 
 /* Draw the card prompt, its optional selection marker and the footer. */
 void dspsub2_DrawPromptWindow(s32 index) {
@@ -839,7 +839,7 @@ void dspsub2_DrawPromptWindow(s32 index) {
     dspsub2_cardDrawCtx.y = 0xD4;
     dspsub2_cardDrawCtx.kind = 4;
     dspsub2_cardDrawCtx.clut = GetClut(336, 496);
-    dspsub2_cardDrawCtx.data = D_800F5678;
+    dspsub2_cardDrawCtx.data = dspsub2_dialogTextDefault;
     dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
     dspsub2_DrawString(1, 2);
 #else
@@ -850,7 +850,7 @@ void dspsub2_DrawPromptWindow(s32 index) {
     dspsub2_cardDrawCtx.y = 196;
     dspsub2_cardDrawCtx.kind = 4;
     dspsub2_cardDrawCtx.clut = GetClut(336, 496);
-    dspsub2_cardDrawCtx.data = D_800F5678;
+    dspsub2_cardDrawCtx.data = dspsub2_dialogTextDefault;
     dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
     dspsub2_DrawString(1, 1);
 #endif

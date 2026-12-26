@@ -916,7 +916,7 @@ typedef struct {
 } D3Position;
 
 extern void *dspsub3_textFrameViews[];
-extern D3Position dspsub3_tabPosA[], dspsub3_tabPosB[], dspsub3_tabPosC[], D_800FF150[];
+extern D3Position dspsub3_tabPosA[], dspsub3_tabPosB[], dspsub3_tabPosC[], dspsub3_tabPosD[];
 extern s16 dspsub3_menuIconFrames[][12];
 
 /* Draw menu frames. The caller must supply mode 0 through 3 or 7.
@@ -994,7 +994,7 @@ void dspsub3_DrawMenuFrames(D3Ctx *ctx) {
                 dspsub3_textDrawCtx.clut = 0x7852;
             }
             if (p->x == -2) {
-                p = D_800FF150;
+                p = dspsub3_tabPosD;
                 dspsub3_textDrawCtx.x = p->x;
                 dspsub3_textDrawCtx.y = p->y;
                 dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
@@ -2432,8 +2432,8 @@ void dspsub3_TextUpdate(D3Text *o, s32 bank);
 
 /* Separate symbols preserve independent stores into the menu text object. */
 extern u8 dspsub3_textObjState; /* obj.unk0 */
-extern u8 (*D_800F5944[])[2];
-extern s16 dspsub3_warpGroupListA[], dspsub3_warpGroupListB[], D_800FFC0C[];
+extern u8 (*dspsub3_warpTablePairs[])[2];
+extern s16 dspsub3_warpGroupListA[], dspsub3_warpGroupListB[], dspsub3_warpGroupListC[];
 extern s32 dspsub3_selectedItemId;
 extern u8 dspsub3_cursorColPos, dspsub3_cursorRowPos;
 void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank);
@@ -2682,7 +2682,7 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
                         }
                     }
 #ifndef VERSION_JP
-                    for (list = D_800FFC0C; *list != -1; list++) {
+                    for (list = dspsub3_warpGroupListC; *list != -1; list++) {
                         if (item == *list) {
                             message = 2;
                             if (g_InvBunkFlower < 5) {
@@ -2797,7 +2797,7 @@ showMessage:
                 /* Preserve the column in a0 and the row in v0 during lookup. */
                 register s32 column __asm__("$4") = dspsub3_eventCategoryIds[dspsub3_eventRowIdx];
                 register s32 row __asm__("$2") = dspsub3_warpSubAreaIds[dspsub3_eventSubRowIdx];
-                destination = D_800F5944[column][row];
+                destination = dspsub3_warpTablePairs[column][row];
                 dspsub3_cursorColPos = destination[0];
                 dspsub3_cursorRowPos = destination[1];
                 g_NextStage = dspsub3_cursorColPos;

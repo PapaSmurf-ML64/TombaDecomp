@@ -5,7 +5,7 @@ with optsub00_SubmitTransSprite, text via optsub00_DrawGlyphs, title bounce anim
 
 ## Structures
 - Sprite lists: arrays of 16-byte entries (`s16` x first), terminated by
-  x == -1 (optsub00_cursorCoords, optsub00_sharedPageSprites, per-page table D_800EA2A4[]).
+  x == -1 (optsub00_cursorCoords, optsub00_sharedPageSprites, per-page table optsub00_page1SpriteLists[]).
 - `OptText` (local in optsub00.c): draw request {x, y, kind, pad, data,
   font, extra} passed to optsub00_DrawGlyphs(t, 0, 1, mode).
 - Title bounce state: optsub00_titleBounce..optsub00_titleBouncePhase (s16 every 4 bytes; 0x370 =
@@ -128,7 +128,7 @@ register, so the highlight is unspecified.
 
 ### Page 2 drawing
 
-`optsub00_DrawScreenPosControls` draws the sprite list at `D_800EA2BC` with
+`optsub00_DrawScreenPosControls` draws the sprite list at `optsub00_screenPosSprites` with
 the texture page from `GetTPage(0, 0, 512, 0)`. It advances by
 16 bytes per entry and stops when the first halfword is −1.
 
@@ -139,8 +139,8 @@ values at (256, 80) and (256, 112), passing the signed X offset
 and the signed Y offset minus 8 to `optsub00_DrawSignedOffset`.
 
 `optsub00_DrawSignedOffset` reserves the supplied X position for the sign.
-It draws the positive entry at `D_800E9DB4` or the negative
-entry at `D_800E9DB8`, leaving that position blank for zero.
+It draws the positive entry at `optsub00_plusSignGlyph` or the negative
+entry at `optsub00_minusSignGlyph`, leaving that position blank for zero.
 Digits start eight pixels to the right. If the magnitude is
 at least 10, the routine draws the quotient by ten, advances
 X another eight pixels, and draws the remainder. Otherwise it
@@ -271,7 +271,7 @@ the glyph sprites, and it runs even for an empty stream.
 
 ### Palette preview scan
 
-`optsub00_DrawPalettePreview` walks signed halfwords at `D_800E95E4`
+`optsub00_DrawPalettePreview` walks signed halfwords at `optsub00_previewGlyphs`
 until −3. It advances the first argument's running coordinate
 by four per entry. Every nonzero entry consumes one palette
 byte through the pointer stored at `D_800E9CFC` and calls

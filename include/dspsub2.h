@@ -37,7 +37,7 @@ extern CardSummary dspsub2_cardSlotSummaries[][15]; /* file summaries per slot *
 extern s16 dspsub2_cardFileCount[];             /* listed file count per slot */
 extern s16 dspsub2_cardBlockIndices[][16];         /* listed file indices per slot */
 extern s32 dspsub2_confirmChoice;
-extern s32 dspsub2_cardSlotPresent[], dspsub2_cardActiveSlot, D_800F5DC8;
+extern s32 dspsub2_cardSlotPresent[], dspsub2_cardActiveSlot, dspsub2_cardOpStatus;
 extern s16 dspsub2_scrollTargetY, dspsub2_scrollCurY, dspsub2_scrollTopY; /* list cursor and scroll */
 
 #endif

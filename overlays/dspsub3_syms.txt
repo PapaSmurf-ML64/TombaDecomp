@@ -251,3 +251,6 @@ dspsub3_textPageFlag = 0x800FFE54;
 dspsub3_textCursorX = 0x800FFE56;
 dspsub3_textLastIndex = 0x800FFE5A;
 dspsub3_textDrawEntry = 0x800FFE78;
+dspsub3_warpTablePairs = 0x800F5944;
+dspsub3_tabPosD = 0x800FF150;
+dspsub3_warpGroupListC = 0x800FFC0C;

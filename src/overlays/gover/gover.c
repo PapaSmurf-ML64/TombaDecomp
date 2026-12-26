@@ -101,7 +101,7 @@ void gover_LetterHop(Obj *o)
 }
 
 
-extern s16 D_800E8014[], D_800E8024[];
+extern s16 gover_letterStartX[], gover_letterStartY[];
 
 /* Move one game-over letter through its hop, pause and fall or lighting fade. */
 void gover_LetterUpdate(Obj *o, s32 mode) {
@@ -110,8 +110,8 @@ void gover_LetterUpdate(Obj *o, s32 mode) {
     switch (o->state) {
     case 0:
         o->state++;
-        o->x.h.i = D_800E8014[o->type];
-        o->y.h.i = D_800E8024[o->type];
+        o->x.h.i = gover_letterStartX[o->type];
+        o->y.h.i = gover_letterStartY[o->type];
         o->z.h.i = 0;
         o->rotX = 0;
         o->rotY = 0;

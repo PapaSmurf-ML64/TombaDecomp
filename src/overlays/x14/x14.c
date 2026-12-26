@@ -462,9 +462,9 @@ void x14_FollowParentSubstateMatchesSprite(Obj *obj) {
     }
 }
 
-extern u16 D_80124EB4[];
-extern s8 *D_80124F44[];
-extern u8 D_80129558[];
+extern u16 x14_areaSpriteClutY[];
+extern s8 *x14_areaSpriteOffsets[];
+extern u8 x14_areaSpriteAnim[];
 
 /* Initialize the sprite, then animate it at its parent's table-selected offset. */
 void x14_InitSpriteAnimParentsTbl(Obj *obj) {
@@ -479,12 +479,12 @@ void x14_InitSpriteAnimParentsTbl(Obj *obj) {
 
         *(volatile s16 *)&obj->tpage = 1;
         *(volatile u8 *)&obj->renderFlags = 0x81;
-        palette = D_80124EB4[*area];
+        palette = x14_areaSpriteClutY[*area];
         *(volatile u16 *)&obj->dirFlags = 0;
-        obj->anim = D_80129558;
+        obj->anim = x14_areaSpriteAnim;
         *(volatile s16 *)&obj->clut = (palette << 6) | 11;
         /* Keep the offset table lookup ahead of the state and model loads. */
-        *(Obj *volatile *)&obj->child = (Obj *)D_80124F44[*area];
+        *(Obj *volatile *)&obj->child = (Obj *)x14_areaSpriteOffsets[*area];
         currentState = obj->state;
         model = *(u32 *)0x1F8002DC;
         obj->state = currentState + 1;
@@ -864,11 +864,11 @@ typedef struct {
     s16 height[6];
 } X14EffectHeights;
 
-extern X14EffectHeights D_80115264;
+extern X14EffectHeights x14_burstEffectHeights;
 
 /* Spawn twelve triangles at an offset from the parent. */
 void x14_SpawnTwelveTrisOffsetParent(Obj *parent, s16 x, s16 y, s16 z) {
-    X14EffectHeights heights = D_80115264;
+    X14EffectHeights heights = x14_burstEffectHeights;
     s32 i;
     Obj *child;
     GteSVec *vertices;

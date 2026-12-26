@@ -17,3 +17,5 @@ gover_Mode1 = 0x800E7E68; // type:func
 // Named overlay globals
 gover_letterSlotX = 0x800E7FF4;
 gover_letterSlotY = 0x800E8004;
+gover_letterStartX = 0x800E8014;
+gover_letterStartY = 0x800E8024;

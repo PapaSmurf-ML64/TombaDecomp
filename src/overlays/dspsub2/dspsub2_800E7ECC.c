@@ -23,7 +23,7 @@ void dspsub2_BuildSaveBlock(s32 slot);
 s32 dspsub2_VerifyChecksum(u8 *p, s32 n);
 
 extern char *dspsub2_cardDevicePaths[];
-extern char dspsub2_cardPathBuf[], dspsub2_cardFileNameBuf[], D_800E7468[], dspsub2_cardSlotFmt[];
+extern char dspsub2_cardPathBuf[], dspsub2_cardFileNameBuf[], dspsub2_cardSaveSuffix[], dspsub2_cardSlotFmt[];
 #ifdef VERSION_EU
 extern s16 sp_CardSlotIdx;
 extern char *D_800F6520[];
@@ -222,7 +222,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
     case 8:
         dspsub2_BuildSaveBlock(card->slots[dspsub2_cardBlockIndices[0][menu->unk16]]);
         strcpy(dspsub2_cardPathBuf, dspsub2_cardDevicePaths[menu->slot]);
-        strncat(dspsub2_cardPathBuf, D_800E7468, 12);
+        strncat(dspsub2_cardPathBuf, dspsub2_cardSaveSuffix, 12);
         strncat(dspsub2_cardPathBuf, dspsub2_cardFileNameBuf, 8);
         if (dspsub2_CardPoll(card, menu->slot) == 0 &&
             dspsub2_CardWriteFile(dspsub2_cardPathBuf, g_CardIoBuf, 0xC00, 1) != 0) {
@@ -512,7 +512,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
 #ifdef VERSION_EU
         strncat(dspsub2_cardPathBuf, D_800F6520[sp_CardSlotIdx], 12);
 #else
-        strncat(dspsub2_cardPathBuf, D_800E7468, 12);
+        strncat(dspsub2_cardPathBuf, dspsub2_cardSaveSuffix, 12);
 #endif
         strncat(dspsub2_cardPathBuf, dspsub2_cardFileNameBuf, 8);
         if (!dspsub2_CardPoll(card, menu->slot)) {
@@ -863,7 +863,7 @@ s32 dspsub2_CardSlotDispatch(void) {
             dspsub2_cardFileCount[i] = 0;
         }
         dspsub2_cardActiveSlot = 0;
-        D_800F5DC8 = 0;
+        dspsub2_cardOpStatus = 0;
         menu->message = 1;
         menu->pollTimer = 4;
         menu->timer = 1;
@@ -872,7 +872,7 @@ s32 dspsub2_CardSlotDispatch(void) {
         break;
     case 1:
         if (--menu->pollTimer == 0) {
-            D_800F5DC8 = 1;
+            dspsub2_cardOpStatus = 1;
             menu->pollTimer = 30;
             for (i = 1; i >= 0; i--) {
                 card = &dspsub2_cardStates[i];
@@ -1058,9 +1058,9 @@ typedef struct { u8 bytes[384]; } CardIcons;
 typedef struct { s8 bytes[22]; } CardStageName;
 extern CardStageName **dspsub2_cardTitleGlyphs[];
 extern CardGlyph *D_800F28B0[];
-extern CardTitle D_800E74F4;
-extern CardPalette D_800F55CC;
-extern CardIcons D_800F544C;
+extern CardTitle dspsub2_cardTitleData;
+extern CardPalette dspsub2_cardPaletteData;
+extern CardIcons dspsub2_cardIconData;
 #else
 extern CardGlyph *dspsub2_cardTitleGlyphs[];
 #ifdef VERSION_EU
@@ -1068,9 +1068,9 @@ extern CardTitle *D_800F6538[];
 extern CardPalette *D_800F6530[];
 extern CardIcons *D_800F6528[];
 #else
-extern CardTitle D_800E74F4;
-extern CardPalette D_800F55CC;
-extern CardIcons D_800F544C;
+extern CardTitle dspsub2_cardTitleData;
+extern CardPalette dspsub2_cardPaletteData;
+extern CardIcons dspsub2_cardIconData;
 #endif
 #endif
 u8 dspsub2_WriteChecksum(u8 *p, s32 n);
@@ -1097,7 +1097,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     g_SaveControlScheme = g_ControlScheme;
     g_SaveTextSpeed = g_TextSpeed;
     g_SaveSoundMode = g_SoundMode;
-    *(CardTitle *)(block + 4) = D_800E74F4;
+    *(CardTitle *)(block + 4) = dspsub2_cardTitleData;
 
     totalHours = g_PlayTimeFrames / 216000;
     hours = totalHours % 1000;
@@ -1127,8 +1127,8 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     }
 
     memset(block + 0x44, 0, 28);
-    *(CardPalette *)(block + 0x60) = D_800F55CC;
-    *(CardIcons *)(block + 0x80) = D_800F544C;
+    *(CardPalette *)(block + 0x60) = dspsub2_cardPaletteData;
+    *(CardIcons *)(block + 0x80) = dspsub2_cardIconData;
     *(CardData *)dspsub2_saveDataBuf = *(CardData *)&g_Stage;
     dspsub2_WriteChecksum(dspsub2_saveDataBuf, 0xA00);
 #else
@@ -1170,7 +1170,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     g_SaveTextSpeed = g_TextSpeed;
     g_SaveSoundMode = g_SoundMode;
     g_SaveRumbleEnabled = g_RumbleEnabled;
-    *(CardTitle *)(block + 4) = D_800E74F4;
+    *(CardTitle *)(block + 4) = dspsub2_cardTitleData;
 #endif
 
     /* Advancing the digit pointer preserves the division order.
@@ -1266,8 +1266,8 @@ void dspsub2_BuildSaveBlock(s32 slot) {
         }
     }
 #else
-    *(CardPalette *)(block + 0x60) = D_800F55CC;
-    *(CardIcons *)(block + 0x80) = D_800F544C;
+    *(CardPalette *)(block + 0x60) = dspsub2_cardPaletteData;
+    *(CardIcons *)(block + 0x80) = dspsub2_cardIconData;
 #endif
     *(CardData *)dspsub2_saveDataBuf = *(CardData *)&g_Stage;
     dspsub2_WriteChecksum(dspsub2_saveDataBuf, 0xA00);

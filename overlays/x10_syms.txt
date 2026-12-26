@@ -804,3 +804,4 @@ x10_effectAnimF = 0x80131674;
 x10_effectAnimG = 0x8013170C;
 x10_eventAnims = 0x80131C18;
 x10_variantAnimsC = 0x80131FC0;
+x10_areaPalCycle = 0x8012E3A8;

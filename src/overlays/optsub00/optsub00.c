@@ -666,7 +666,7 @@ void optsub00_DrawOptionRows(s32 first, s32 second) {
 #endif
 }
 
-extern s16 *D_800EA2A4[];
+extern s16 *optsub00_page1SpriteLists[];
 extern s16 optsub00_sharedPageSprites[];
 
 /* Draws option page 1: sprite list `page`, the shared list optsub00_sharedPageSprites and
@@ -733,7 +733,7 @@ void optsub00_DrawPage1(s32 page) {
     optsub00_DrawTextKind2(0x20, 0x40, 0x17);
 #else
     s32 tpage = GetTPage(0, 0, 0x200, 0);
-    s16 *p = D_800EA2A4[page];
+    s16 *p = optsub00_page1SpriteLists[page];
 
     while (*p != -1) {
         s16 *q = p;
@@ -755,12 +755,12 @@ void optsub00_DrawPage1(s32 page) {
 }
 
 #ifndef VERSION_JP
-extern s16 D_800EA2BC[];
+extern s16 optsub00_screenPosSprites[];
 
 /* Draw the screen-position controls, selected direction and signed offsets. */
 void optsub00_DrawScreenPosControls(s32 direction) {
     s32 tpage = GetTPage(0, 0, 512, 0);
-    s16 *p = D_800EA2BC;
+    s16 *p = optsub00_screenPosSprites;
 
     while (*p != -1) {
         s16 *q = p;
@@ -859,8 +859,8 @@ void optsub00_DrawTextKind9Mode(s16 x, s16 y, s32 idx, s32 mode) {
 }
 
 extern void *optsub00_digitGlyphs[];
-extern void *D_800E9DB4;
-extern void *D_800E9DB8;
+extern void *optsub00_plusSignGlyph;
+extern void *optsub00_minusSignGlyph;
 
 /* Draw the offset sign followed by one or two digits. */
 void optsub00_DrawSignedOffset(s16 x, s16 y, s32 value) {
@@ -871,11 +871,11 @@ void optsub00_DrawSignedOffset(s16 x, s16 y, s32 value) {
     t.kind = 9;
     t.font = optsub00_fontSmall;
     if (value > 0) {
-        t.data = D_800E9DB4;
+        t.data = optsub00_plusSignGlyph;
         optsub00_DrawGlyphs(&t, 0, 1, 0);
     } else if (value < 0) {
         value = -value;
-        t.data = D_800E9DB8;
+        t.data = optsub00_minusSignGlyph;
         optsub00_DrawGlyphs(&t, 0, 1, 0);
     }
     t.x += 8;
@@ -974,12 +974,12 @@ void optsub00_DrawGlyphs(OptText *t, s32 layer, s32 lines, s32 palette) {
     sp_NextPrim += 12;
 }
 
-extern s16 D_800E95E4[];
+extern s16 optsub00_previewGlyphs[];
 void optsub00_DrawPaletteQuad(s16 index, s16 coord, s16 step, u8 palette);
 
 /* Draw the palette preview and the labels for the selected mode. */
 void optsub00_DrawPalettePreview(s32 start, s32 mode) {
-    s16 *glyph = D_800E95E4;
+    s16 *glyph = optsub00_previewGlyphs;
     u8 *palette = optsub00_textExtraLarge[2];
     s16 index = -1;
     s16 coord = start;

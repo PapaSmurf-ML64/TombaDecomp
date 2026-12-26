@@ -1102,7 +1102,7 @@ typedef struct {
     s32 x, y, z, pad;
 } X04Point;
 
-extern X04Point D_80132DE8[][4];
+extern X04Point x04_viewPlaneCorners[][4];
 
 /* Build the four corners of a view plane at the specified depth. */
 void x04_ViewCorners(s16 distance, s32 plane) {
@@ -1120,7 +1120,7 @@ void x04_ViewCorners(s16 distance, s32 plane) {
     p.y = top;
     p.z = z;
     {
-        X04Point *out = &D_80132DE8[plane][0];
+        X04Point *out = &x04_viewPlaneCorners[plane][0];
         SViewCam *view = &sp_ViewCam;
 
         out->x = p.x - view->mat.t[0];
@@ -1131,7 +1131,7 @@ void x04_ViewCorners(s16 distance, s32 plane) {
     p.y = top;
     p.z = z;
     {
-        X04Point *out = &D_80132DE8[plane][1];
+        X04Point *out = &x04_viewPlaneCorners[plane][1];
         SViewCam *view = &sp_ViewCam;
 
         out->x = p.x - view->mat.t[0];
@@ -1142,7 +1142,7 @@ void x04_ViewCorners(s16 distance, s32 plane) {
     p.y = bottom;
     p.z = z;
     {
-        X04Point *out = &D_80132DE8[plane][2];
+        X04Point *out = &x04_viewPlaneCorners[plane][2];
         SViewCam *view = &sp_ViewCam;
 
         out->x = p.x - view->mat.t[0];
@@ -1153,7 +1153,7 @@ void x04_ViewCorners(s16 distance, s32 plane) {
     p.y = bottom;
     p.z = z;
     {
-        X04Point *out = &D_80132DE8[plane][3];
+        X04Point *out = &x04_viewPlaneCorners[plane][3];
         SViewCam *view = &sp_ViewCam;
 
         out->x = p.x - view->mat.t[0];
@@ -1166,24 +1166,24 @@ void x04_ViewCorners(s16 distance, s32 plane) {
 s32 x04_TestDepthHorizLimitsView(X04Point *point) {
     X04Point edge;
 
-    if (point->z + 45 < D_80132DE8[0][0].z && point->z + 45 < D_80132DE8[0][1].z &&
-        point->z + 45 < D_80132DE8[0][2].z && point->z + 45 < D_80132DE8[0][3].z) {
+    if (point->z + 45 < x04_viewPlaneCorners[0][0].z && point->z + 45 < x04_viewPlaneCorners[0][1].z &&
+        point->z + 45 < x04_viewPlaneCorners[0][2].z && point->z + 45 < x04_viewPlaneCorners[0][3].z) {
         return 0;
     }
-    if (point->z - 45 > D_80132DE8[1][0].z && point->z - 45 > D_80132DE8[1][1].z &&
-        point->z - 45 > D_80132DE8[1][2].z && point->z - 45 > D_80132DE8[1][3].z) {
+    if (point->z - 45 > x04_viewPlaneCorners[1][0].z && point->z - 45 > x04_viewPlaneCorners[1][1].z &&
+        point->z - 45 > x04_viewPlaneCorners[1][2].z && point->z - 45 > x04_viewPlaneCorners[1][3].z) {
         return 0;
     }
     {
-        X04Point *near = &D_80132DE8[0][0];
-        X04Point *far = &D_80132DE8[1][0];
+        X04Point *near = &x04_viewPlaneCorners[0][0];
+        X04Point *far = &x04_viewPlaneCorners[1][0];
 
         edge.x = near->x + (near->x - far->x) * (point->z - near->z) / (near->z - far->z);
     }
     if (point->x + 45 < edge.x) {
         {
-            X04Point *near = &D_80132DE8[0][2];
-            X04Point *far = &D_80132DE8[1][2];
+            X04Point *near = &x04_viewPlaneCorners[0][2];
+            X04Point *far = &x04_viewPlaneCorners[1][2];
 
             edge.x = near->x + (near->x - far->x) * (point->z - near->z) / (near->z - far->z);
         }
@@ -1192,15 +1192,15 @@ s32 x04_TestDepthHorizLimitsView(X04Point *point) {
         }
     }
     {
-        X04Point *near = &D_80132DE8[0][1];
-        X04Point *far = &D_80132DE8[1][1];
+        X04Point *near = &x04_viewPlaneCorners[0][1];
+        X04Point *far = &x04_viewPlaneCorners[1][1];
 
         edge.x = near->x + (near->x - far->x) * (point->z - near->z) / (near->z - far->z);
     }
     if (point->x - 45 > edge.x) {
         {
-            X04Point *near = &D_80132DE8[0][3];
-            X04Point *far = &D_80132DE8[1][3];
+            X04Point *near = &x04_viewPlaneCorners[0][3];
+            X04Point *far = &x04_viewPlaneCorners[1][3];
 
             edge.x = near->x + (near->x - far->x) * (point->z - near->z) / (near->z - far->z);
         }
@@ -1217,7 +1217,7 @@ extern s16 sp_ViewZ;
 extern u8 D_8012EDCC[13][20], D_8012EED0[20];
 extern u8 D_8012EEE8[13][20], D_8012EEDC[20];
 #else
-extern u8 D_8012F8DC[][3], D_8012FBAC[][3];
+extern u8 x04_areaVisibleListA[][3], x04_areaVisibleListB[][3];
 #endif
 
 typedef struct {
@@ -1461,51 +1461,51 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             switch (g_GameState.area) {
             case 0:
                 index = i;
-                if (D_8012F8DC[index][1] & 8) {
+                if (x04_areaVisibleListA[index][1] & 8) {
                     continue;
                 }
-                if (!g_GameState.unk46A && (D_8012F8DC[index][1] & 1)) {
+                if (!g_GameState.unk46A && (x04_areaVisibleListA[index][1] & 1)) {
                     continue;
                 }
-                x = D_8012F8DC[index][0] * 90 + 450;
+                x = x04_areaVisibleListA[index][0] * 90 + 450;
                 y = sp_CamPosY;
-                z = D_8012F8DC[index][2] * 90 + 90;
+                z = x04_areaVisibleListA[index][2] * 90 + 90;
                 break;
             case 1:
                 index = count - 1 - i;
-                if (D_8012F8DC[index][1] & 8) {
+                if (x04_areaVisibleListA[index][1] & 8) {
                     continue;
                 }
-                if (!g_GameState.unk46A && (D_8012F8DC[index][1] & 2)) {
+                if (!g_GameState.unk46A && (x04_areaVisibleListA[index][1] & 2)) {
                     continue;
                 }
-                x = D_8012F8DC[index][0] * 90 + 450;
+                x = x04_areaVisibleListA[index][0] * 90 + 450;
                 y = sp_CamPosY;
-                z = D_8012F8DC[index][2] * 90 + 20;
+                z = x04_areaVisibleListA[index][2] * 90 + 20;
                 break;
             case 2:
                 index = i;
-                if (D_8012FBAC[index][1] & 8) {
+                if (x04_areaVisibleListB[index][1] & 8) {
                     continue;
                 }
-                if (!g_GameState.unk46A && (D_8012FBAC[index][1] & 1)) {
+                if (!g_GameState.unk46A && (x04_areaVisibleListB[index][1] & 1)) {
                     continue;
                 }
-                x = D_8012FBAC[index][0] * 90 + 540;
+                x = x04_areaVisibleListB[index][0] * 90 + 540;
                 y = sp_CamPosY;
-                z = D_8012FBAC[index][2] * 90 + 264;
+                z = x04_areaVisibleListB[index][2] * 90 + 264;
                 break;
             case 3:
                 index = count - 1 - i;
-                if (D_8012FBAC[index][1] & 8) {
+                if (x04_areaVisibleListB[index][1] & 8) {
                     continue;
                 }
-                if (!g_GameState.unk46A && (D_8012FBAC[index][1] & 2)) {
+                if (!g_GameState.unk46A && (x04_areaVisibleListB[index][1] & 2)) {
                     continue;
                 }
-                x = D_8012FBAC[index][0] * 90 + 540;
+                x = x04_areaVisibleListB[index][0] * 90 + 540;
                 y = sp_CamPosY;
-                z = D_8012FBAC[index][2] * 90 + 219;
+                z = x04_areaVisibleListB[index][2] * 90 + 219;
                 break;
             }
             Gte_CopyBaseCameraMatrix(&matrix);

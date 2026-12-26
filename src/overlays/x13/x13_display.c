@@ -431,7 +431,7 @@ typedef struct {
     s16 w, h;
 } X13Sprite;
 
-extern X13SpriteRecord D_80117560[], D_80117574[], D_801175AC[], D_801175F4[];
+extern X13SpriteRecord x13_scoreboardRow0[], x13_scoreboardRow1[], x13_scoreboardRow2[], x13_scoreboardRow3[];
 void x13_DrawSprite8x16(X13SpriteRecord *record);
 void x13_DrawNumber(s32 value, s16 x, s16 y);
 void x13_DrawUpThreeDigitsSeparator(s32 first, s32 second, s16 x, s16 y);
@@ -440,16 +440,16 @@ void x13_DrawUpThreeDigitsSeparator(s32 first, s32 second, s16 x, s16 y);
 void x13_DrawScoreboard(s32 first, s32 second, s32 third, s32 fourth) {
     X13SpriteRecord *record;
 
-    for (record = D_80117560; record->x != -1; ) {
+    for (record = x13_scoreboardRow0; record->x != -1; ) {
         x13_DrawSprite8x16(record++);
     }
-    for (record = D_80117574; record->x != -1; ) {
+    for (record = x13_scoreboardRow1; record->x != -1; ) {
         x13_DrawSprite8x16(record++);
     }
-    for (record = D_801175AC; record->x != -1; ) {
+    for (record = x13_scoreboardRow2; record->x != -1; ) {
         x13_DrawSprite8x16(record++);
     }
-    for (record = D_801175F4; record->x != -1; ) {
+    for (record = x13_scoreboardRow3; record->x != -1; ) {
         x13_DrawSprite8x16(record++);
     }
     x13_DrawNumber(g_AdventurePoints, 192, 60);
@@ -541,7 +541,7 @@ void x13_DrawUpThreeDigitsSeparator(s32 first, s32 second, s16 x, s16 y) {
     x13_DrawGlyph(digit2, x, y);
 }
 
-extern u16 D_80117454[][2];
+extern u16 x13_glyphUVs[][2];
 
 /* Draw one glyph at the supplied coordinates using its texture entry. */
 void x13_DrawGlyph(s32 glyph, s16 x, s16 y) {
@@ -555,8 +555,8 @@ void x13_DrawGlyph(s32 glyph, s16 x, s16 y) {
     sprite->code &= ~2;
     sprite->x = x;
     sprite->y = y;
-    sprite->u = D_80117454[glyph][0];
-    sprite->v = D_80117454[glyph][1];
+    sprite->u = x13_glyphUVs[glyph][0];
+    sprite->v = x13_glyphUVs[glyph][1];
     sprite->w = 8;
     sprite->h = 16;
     sprite->clut = 0x7812;

@@ -138,7 +138,7 @@ Both openers populate the text window state at `dspsub_textWindowState`. They se
 
 | Function | Window Y | Stage `0xE` message | Other stages | Mode overrides |
 |---|---|---|---|---|
-| `dspsub_OpenStageMessage` | `0xB8` | `dspsub_stageMsgByArea[area]` | `D_80107F28[index]` | `0x26`, `0x27`, and `0x2E` use `dspsub_stageMsgDefault`. Mode `0xC` uses `dspsub_stageMsgModeC`. |
+| `dspsub_OpenStageMessage` | `0xB8` | `dspsub_stageMsgByArea[area]` | `dspsub_stageMsgExtra[index]` | `0x26`, `0x27`, and `0x2E` use `dspsub_stageMsgDefault`. Mode `0xC` uses `dspsub_stageMsgModeC`. |
 | `dspsub_OpenIndexedMessage` | `0xC8` | `dspsub_indexedMsgByArea[area]` | `dspsub_indexedMsgTable[category][index]` | Mode `0xC` uses `dspsub_mapModePtr[2]`. |
 
 The stage comes from `g_Stage` and the area from `g_Area`.

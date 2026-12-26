@@ -344,3 +344,6 @@ dspsub_textPageFlag = 0x8010949C;
 dspsub_textCursorX = 0x8010949E;
 dspsub_textLastIndex = 0x801094A2;
 dspsub_glyphTablePtr = 0x80110320;
+dspsub_warpTablePairs = 0x800FECE8;
+dspsub_stageMsgExtra = 0x80107F28;
+dspsub_tabPosD = 0x801084C4;

@@ -4,7 +4,7 @@ Loads at 0x800E7388. Memory card access (BIOS file I/O with retries, card
 events) and the save/load menu drawing.
 
 The five switch tables belong to the card routines in `dspsub2.c` and
-the drawing routines in `dspsub2_display.c`. The menu data at `D_800E74F4`
+the drawing routines in `dspsub2_display.c`. The menu data at `dspsub2_cardTitleData`
 remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 
 ## Structures

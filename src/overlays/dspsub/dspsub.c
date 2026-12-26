@@ -914,7 +914,7 @@ void dspsub_DrawDigits(u8 *ctx, s16 x, s16 y) {
 #endif
 
 extern void *dspsub_textFrameViews[];
-extern DPosition dspsub_tabPosA[], dspsub_tabPosB[], dspsub_tabPosC[], D_801084C4[];
+extern DPosition dspsub_tabPosA[], dspsub_tabPosB[], dspsub_tabPosC[], dspsub_tabPosD[];
 extern s16 dspsub_menuIconFrames[][12];
 
 /* Draw menu frames. The caller must supply mode 0 through 3 or 7. */
@@ -991,7 +991,7 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
                 dspsub_textDrawCtx.clut = 0x7852;
             }
             if (p->x == -2) {
-                p = D_801084C4;
+                p = dspsub_tabPosD;
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawCtx.y = p->y;
                 dspsub_textDrawCtx.page = ctx->unk10 + p->page;
@@ -2873,7 +2873,7 @@ void dspsub_TextUpdate(DMenuText *o, s32 bank);
 
 /* Separate symbols preserve independent stores into the menu text object. */
 extern u8 dspsub_menuObj; /* obj.unk0 */
-extern u8 (*D_800FECE8[])[2];
+extern u8 (*dspsub_warpTablePairs[])[2];
 extern s16 dspsub_warpGroupListA[], dspsub_warpGroupListB[], dspsub_warpGroupListC[];
 extern s32 dspsub_selectedItemId;
 #ifdef VERSION_JP
@@ -3270,7 +3270,7 @@ showMessage:
                 /* Preserve the column in a0 and the row in v0 during lookup. */
                 register s32 column __asm__("$4") = dspsub_eventCategoryIds[dspsub_eventRowIdx];
                 register s32 row __asm__("$2") = dspsub_warpSubAreaIds[dspsub_eventSubRowIdx];
-                destination = D_800FECE8[column][row];
+                destination = dspsub_warpTablePairs[column][row];
                 dspsub_warpDestStage = destination[0];
                 dspsub_warpDestArea = destination[1];
                 g_NextStage = dspsub_warpDestStage;
@@ -5577,7 +5577,7 @@ void dspsub_DrawMapRoutes(void) {
 extern void *dspsub_indexedMsgByArea[];
 extern void **dspsub_indexedMsgTable[];
 
-extern void *dspsub_stageMsgByArea[], *D_80107F28[];
+extern void *dspsub_stageMsgByArea[], *dspsub_stageMsgExtra[];
 extern void *dspsub_stageMsgDefault, *dspsub_stageMsgModeC;
 
 /* Select the message for the stage and mode, then open the text window. */
@@ -5603,14 +5603,14 @@ void dspsub_OpenStageMessage(D3Ctx *ctx, s32 index, s32 unused) {
         s32 area = g_Area + 14;
         dspsub_textWindowState.msg = ((void **)dspsub_areaMsgStreams)[area];
     } else {
-        dspsub_textWindowState.msg = D_80107F28[index];
+        dspsub_textWindowState.msg = dspsub_stageMsgExtra[index];
     }
 #else
     dspsub_textWindowState.y = 0xB8;
     if (stage == 0xE) {
         dspsub_textWindowState.msg = dspsub_stageMsgByArea[g_Area];
     } else {
-        dspsub_textWindowState.msg = D_80107F28[index];
+        dspsub_textWindowState.msg = dspsub_stageMsgExtra[index];
     }
 #endif
 #endif

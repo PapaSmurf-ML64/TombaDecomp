@@ -855,3 +855,6 @@ x04_actorAnimF = 0x801340CC;
 x04_propAnimD = 0x801340D0;
 x04_propAnimE = 0x801340D4;
 x04_effectAnimJ = 0x80134AE8;
+x04_areaVisibleListA = 0x8012F8DC;
+x04_areaVisibleListB = 0x8012FBAC;
+x04_viewPlaneCorners = 0x80132DE8;

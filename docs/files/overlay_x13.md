@@ -213,8 +213,8 @@ when byte 7 of the created object equals 1.
 ## Sprite list drawing
 
 `x13_DrawScoreboard` visits the six-byte records in
-`D_80117560`, `D_80117574`, `D_801175AC`, and
-`D_801175F4`, in that order. Each list ends when its
+`x13_scoreboardRow0`, `x13_scoreboardRow1`, `x13_scoreboardRow2`, and
+`x13_scoreboardRow3`, in that order. Each list ends when its
 first signed halfword is −1. The routine submits every
 preceding record through `x13_DrawSprite8x16`.
 

@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern s16 D_80118B4A[][9];
-extern s16 *D_80118CC4[];
+extern s16 x17_scoreDigitMotions[][9];
+extern s16 *x17_scoreDisplayMotions[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
 void x17_ScorePopupUpdate(ScoreDisplay *o) {
@@ -44,7 +44,7 @@ void x17_ScorePopupUpdate(ScoreDisplay *o) {
                 digit->speedY += digit->accelY;
                 digit->endSpeedY += digit->endAccelY;
                 if (--digit->delay <= 0) {
-                    motion = D_80118B4A[digit->active];
+                    motion = x17_scoreDigitMotions[digit->active];
                     digit->delay = *motion++;
                     digit->speedY = *motion++;
                     digit->accelY = *motion++;
@@ -61,7 +61,7 @@ void x17_ScorePopupUpdate(ScoreDisplay *o) {
             break;
         case 1:
             if (--digit->delay <= 0) {
-                o->display.motion = D_80118CC4[o->obj.subtype];
+                o->display.motion = x17_scoreDisplayMotions[o->obj.subtype];
                 digit->delay = 18;
                 digit->active++;
             }

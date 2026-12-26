@@ -104,10 +104,10 @@ void x18_SaveSpritesStartingPosSubtract(Obj *obj) {
 }
 
 #ifndef VERSION_JP
-extern void *D_8011BDFC[];
+extern void *x18_scrollAnims[];
 extern volatile u32 sp_CommonSpriteModel;
-extern volatile u16 D_801197F0, D_801197F2, D_801197F4, D_801197F6;
-extern volatile u16 D_801197F8, D_801197FA, D_801197FC, D_801197FE;
+extern volatile u16 x18_scrollInitX0, x18_scrollInitY0, x18_scrollInitX1, x18_scrollInitY1;
+extern volatile u16 x18_scrollStepX0, x18_scrollStepY0, x18_scrollStepX1, x18_scrollStepY1;
 
 /* Initialize the sprite, then move it across the screen and wrap its position. */
 void x18_ScrollSprite(Obj *obj) {
@@ -129,7 +129,7 @@ void x18_ScrollSprite(Obj *obj) {
             u8 index = obj->variant;
 
             obj->model = sp_CommonSpriteModel;
-            obj->anim = D_8011BDFC[index];
+            obj->anim = x18_scrollAnims[index];
         }
         break;
     case 1:
@@ -142,20 +142,20 @@ void x18_ScrollSprite(Obj *obj) {
         }
         if (substate < 2 && substate == 0) {
             obj->substate = nextSubstate + 1;
-            *(u16 *)(data + 0xB4) = D_801197F0;
-            value = D_801197F2;
+            *(u16 *)(data + 0xB4) = x18_scrollInitX0;
+            value = x18_scrollInitY0;
             *(u16 *)(data + 0xB8) = 0;
             *(u16 *)(data + 0xB6) = value;
-            *(u16 *)(data + 0xBC) = D_801197F4;
-            value = D_801197F6;
+            *(u16 *)(data + 0xBC) = x18_scrollInitX1;
+            value = x18_scrollInitY1;
             *(u16 *)(data + 0xC0) = 0;
             *(u16 *)(data + 0xBE) = value;
-            *(u16 *)(data + 0xC4) = D_801197F8;
-            value = D_801197FA;
+            *(u16 *)(data + 0xC4) = x18_scrollStepX0;
+            value = x18_scrollStepY0;
             *(u16 *)(data + 0xC8) = 0;
             *(u16 *)(data + 0xC6) = value;
-            *(u16 *)(data + 0xCC) = D_801197FC;
-            value = D_801197FE;
+            *(u16 *)(data + 0xCC) = x18_scrollStepX1;
+            value = x18_scrollStepY1;
             *(u16 *)(data + 0xD0) = 0;
             *(u16 *)(data + 0xCE) = value;
         }

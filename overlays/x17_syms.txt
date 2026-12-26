@@ -563,3 +563,5 @@ x17_eventAnimJ = 0x8011B524;
 x17_eventAnimK = 0x8011B528;
 x17_eventAnimL = 0x8011B52C;
 x17_eventAnimM = 0x8011B530;
+x17_scoreDigitMotions = 0x80118B4A;
+x17_scoreDisplayMotions = 0x80118CC4;

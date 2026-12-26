@@ -98,7 +98,7 @@ player state, and resets the object's contact and substates.
 
 ## Horizontal sprite wrap
 
-`x18_ScrollSprite` selects sprite data from `D_8011BDFC[unkC]` in
+`x18_ScrollSprite` selects sprite data from `x18_scrollAnims[unkC]` in
 state 0. In state 1 it submits the sprite through `ObjList3_Push`
 before checking `unk5`. Substate 0 copies four pairs of table
 values into object offsets `0xB4` through `0xD0`, clearing the
