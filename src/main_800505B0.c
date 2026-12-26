@@ -3425,7 +3425,7 @@ void Contact_UpdateOverlappingQueued(u8 *obj) {
     }
 }
 
-extern s16 D_80114670[][4];
+extern s16 g_CommonAnimBounds[][4];
 void x06_RunPlayerUpdateRoutines(void);
 void Contact_Stage0Area1Kind7(void);
 void Contact_ScanPairs(void);
@@ -3466,7 +3466,7 @@ void Contact_RunPlayerPasses(void) {
         x06_RunPlayerUpdateRoutines();
         return;
     }
-    bounds = D_80114670[g_PlayerAnim[1]];
+    bounds = g_CommonAnimBounds[g_PlayerAnim[1]];
     g_PlayerBoxHalfW = *bounds++;
     g_PlayerBoxW = *bounds++;
     g_PlayerBoxHalfH = *bounds++;

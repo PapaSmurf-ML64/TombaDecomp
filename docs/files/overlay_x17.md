@@ -54,7 +54,7 @@ All 30 local functions are matched.
 
 `x17_AreaExits` checks exits for areas 1 through 5. The first time
 the area 1 camera depth exceeds 180, the task enters a scripted camera
-move and sets `D_8009C369`. Later crossings request exit 1 directly.
+move and sets `g_X17IntroSeen`. Later crossings request exit 1 directly.
 In area 2 the exit depends on the player's horizontal range and depth.
 
 ## Sprite updates
@@ -68,7 +68,7 @@ Other areas advance the animation immediately.
 
 `x17_ClearByte1ED8009b698` and the state-1 path of `x17_InitObjApplyRangeCheck` clear byte
 `0x1E` of `g_PlayerWork` when the player's unsigned horizontal
-coordinate is in `[0x100, 0x190)` and `D_8009C33E` is zero.
+coordinate is in `[0x100, 0x190)` and `g_X17AreaEventFlagA` is zero.
 `x17_InitObjApplyRangeCheck` calls its initializer in state 0 before incrementing
 the state byte.
 
@@ -100,7 +100,7 @@ restores the player and requests release of the list task.
 
 `x17_StartScriptedInteractOnContact` starts on a nonzero contact byte and saves the flags
 at 0x2E before selecting the new facing bit. It increments `g_Info2DialogClearCount`
-only when setting `D_8009C349` for the first time. When the linked
+only when setting `g_X17AreaFlagB` for the first time. When the linked
 object reaches state 2, the actor resets its animation. The next
 substate advances to 9 when the decremented timer is nonzero.
 Substate 9 restores the flags and returns the player to state 1.
@@ -139,7 +139,7 @@ marks it for release and restores the actor on the following update.
 `x17_SpawnActorListApplyRelease` uses the same record format as `x17_SpawnActorList`.
 It reads the list at `x17_spawnEntries` and links type 0x32 actors to
 their parent. For actors with `unkBA` equal to one, it sets state 2
-if `g_EvSevenFriends` differs from one or `D_8009C349` is nonzero.
+if `g_EvSevenFriends` differs from one or `g_X17AreaFlagB` is nonzero.
 
 ## Digit display
 

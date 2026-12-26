@@ -16,7 +16,7 @@ void x00_AdjustOffsetPosInArea(u8 *obj) {
     }
 }
 
-extern u8 D_8009C3FD, g_AreaTransitionState;
+extern u8 g_X00FogIntroSeen, g_AreaTransitionState;
 
 typedef struct {
     u8 unk0, returning, unk2, callback;
@@ -50,7 +50,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
             pan->phase++;
             Audio_StartUncachedEntry(2, 0, 1);
 #ifndef VERSION_JP
-            if (!D_8009C3FD) {
+            if (!g_X00FogIntroSeen) {
                 child = ObjPool10_Alloc();
                 if (child) {
                     child->active = 1;
@@ -64,7 +64,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
                     } else {
                         child->inView = 1;
                     }
-                    D_8009C3FD = 1;
+                    g_X00FogIntroSeen = 1;
                 }
             }
 #endif
@@ -300,7 +300,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         } else if (sp_CameraX >= 2525 && sp_CameraY < -399) {
             g_Area = 2;
             obj->unk5++;
-        } else if (D_8009C355 == 1 && sp_CameraX >= 2360 && sp_CameraY >= -100) {
+        } else if (g_Info3ToX00Trigger == 1 && sp_CameraX >= 2360 && sp_CameraY >= -100) {
             if (Event_TryStart((u8 *)obj, 2, 1)) {
 #ifndef VERSION_JP
                 g_Player.scale = 1;

@@ -4,7 +4,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -63,11 +63,11 @@ extern STypeAttr info2_objTypesC[];
  * The text boundary is provisional: the file starts after info2_CharUpdateA, at or
  * before info2_CharSetVariantE2. */
 
-/* Probably: place the object by progress counter D_8009C310: at 2 it
+/* Probably: place the object by progress counter g_Info2LayoutPhase: at 2 it
    becomes variant 0xB at (-4, 0x193), at 3 variant 0xC at (-3, 0x193),
    each time with unkE = 2. Nothing changes if the variant is already set. */
 void info2_CharSetVariantE2(Obj *obj) {
-    switch (D_8009C310) {
+    switch (g_Info2LayoutPhase) {
     case 0:
     case 1:
     case 4:
@@ -97,7 +97,7 @@ void info2_CharSetVariantE2(Obj *obj) {
    mark it active and draw it. */
 void info2_CharDrawActive(Obj *obj) {
     if ((u16)obj->unkB8 == 5) {
-        switch (D_8009C310) {
+        switch (g_Info2LayoutPhase) {
         case 0:
         case 1:
         case 4:

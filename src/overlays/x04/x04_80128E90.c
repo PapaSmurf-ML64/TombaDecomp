@@ -92,7 +92,7 @@ void x04_MoveTowardTargetCoordsClear(Obj *obj) {
             obj->xRef2->h.i += 2;
         }
         if (*(s32 *)&obj->velX == 0) {
-            D_8009C291 = 0;
+            g_X04EventFlagA = 0;
         }
     }
 }
@@ -187,12 +187,12 @@ void x04_SelectAnimStartingFrameTbl(Obj *obj, s16 anim, s16 frame) {
     Anim_Step(obj, frame);
 }
 
-extern u8 D_8009C295;
+extern u8 g_X04FlaggedCellCleared;
 extern s16 sp_ObjList2Count;
 
 /* Advance the substate or clear the trigger when the scratch count is too high. */
 void x04_AdvanceSubstateClearTriggerScratch(Obj *obj) {
-    if (D_8009C295 == 0 && obj->onFlaggedCell != 0) {
+    if (g_X04FlaggedCellCleared == 0 && obj->onFlaggedCell != 0) {
         if (sp_ObjList2Count < 2) {
             obj->substate++;
             obj->substate2 = 0;
@@ -247,7 +247,7 @@ void x04_MovePastTriggerGuidePlayer(Obj *obj) {
             obj->xRef->h.i -= obj->velX;
             if (!obj->brightness && obj->xRef->h.i < 160) {
                 obj->brightness = 1;
-                D_8009C291 = 1;
+                g_X04EventFlagA = 1;
             }
         }
         break;
@@ -274,7 +274,7 @@ void x04_MovePastTriggerGuidePlayer(Obj *obj) {
         break;
     case 15:
         g_Player.state = 1;
-        D_8009C295 = 1;
+        g_X04FlaggedCellCleared = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         g_GameState.unk7 = 0;
@@ -291,7 +291,7 @@ void x04_AdvanceAnimHandleTriggerSubstate(Obj *obj) {
     Anim_Tick(obj);
     switch (obj->substate) {
     case 0:
-        if (D_8009C295 == 0 && obj->onFlaggedCell != 0) {
+        if (g_X04FlaggedCellCleared == 0 && obj->onFlaggedCell != 0) {
             if (sp_ObjList2Count < 2) {
                 obj->substate++;
                 obj->substate2 = 0;
@@ -315,7 +315,7 @@ extern SBoxAttr x04_objBoxesD[];
 void x04_InitObjProgFlagClear(Obj *obj) {
     u8 flags, state, layer;
 
-    if (D_8009C295 != 0) {
+    if (g_X04FlaggedCellCleared != 0) {
         return;
     }
     obj->boxHalfW = x04_objBoxesD[obj->subtype].box[0];
@@ -349,7 +349,7 @@ void x04_RunTriggerObjsInitializationUpdate(Obj *obj) {
         Anim_Tick(obj);
         switch (obj->substate) {
         case 0:
-            if (D_8009C295 == 0 && obj->onFlaggedCell != 0) {
+            if (g_X04FlaggedCellCleared == 0 && obj->onFlaggedCell != 0) {
                 if (sp_ObjList2Count < 2) {
                     obj->substate++;
                     obj->substate2 = 0;

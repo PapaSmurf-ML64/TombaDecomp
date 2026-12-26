@@ -4,7 +4,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -80,11 +80,11 @@ extern volatile u8 g_FlagGotPipe;
 extern u16 info2_propDefaultTpage;
 extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
-extern u8 D_8009C311;
+extern u8 g_Info2CharIntroSeen;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
-extern u8 D_8009C312;
+extern u8 g_Info2VisitCount;
 extern SBoxAttr info2_objBoxesG[];
 extern u8 g_EvSlot63;
 extern SBoxAttr info2_objBoxesH[];
@@ -95,7 +95,7 @@ void info2_CharInitTableFDFA0(Obj *obj);
  * The text boundary is provisional: the file starts after info2_CharUpdateD, at or
  * before info2_SpawnHelperGroupC. */
 
-extern u8 D_8009C332, g_EvTakeOut, D_8009C367, g_EvImSoHungry, g_EvHideAndGoSeek;
+extern u8 g_Info2TakeOutSubPhase, g_EvTakeOut, g_TakeOutHintFlag, g_EvImSoHungry, g_EvHideAndGoSeek;
 
 /* Probably: spawn the helper object (kind 3/n) for variant unkBA, with n
    and the follow-up step chosen by progress flags; as info2_SpawnHelperGroupA.
@@ -120,11 +120,11 @@ s16 info2_SpawnHelperGroupC(Obj *obj) {
         count++;
         break;
     case 3:
-        if (D_8009C332 == 4) {
-            if (g_EvTakeOut != 0xFF && D_8009C367 == 0) {
+        if (g_Info2TakeOutSubPhase == 4) {
+            if (g_EvTakeOut != 0xFF && g_TakeOutHintFlag == 0) {
                 obj->parent = Text_CreateDefault(3, 5, &pos);
                 obj->substate2 = 7;
-                D_8009C367 = 1;
+                g_TakeOutHintFlag = 1;
             } else {
                 obj->parent = Text_CreateDefault(3, 6, &pos);
             }
@@ -586,7 +586,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
     end = 255;
     group = 13;
     slots = g_ScriptObjSlots;
-    /* Use g_EvilPigsDefeated as a common base for g_EvSevenFriends and D_8009C346. */
+    /* Use g_EvilPigsDefeated as a common base for g_EvSevenFriends and g_Info2SevenFriendsFlag. */
     flags = stage + 0x3D6;
     for (; p->id != end; p = &list[++i]) {
         obj = Actor_AllocEnemy();

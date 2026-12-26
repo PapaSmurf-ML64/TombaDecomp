@@ -194,7 +194,7 @@ void x13_MovePlayerObjLandingRun(Obj *obj) {
         player->dirFlags = 1;
         common_SetHudAnimAndLatch(player, 1, 0);
         obj->substate2++;
-        D_8009C361 = 0;
+        g_TransitionEventFlag = 0;
         obj->active = 2;
         break;
     case 5:

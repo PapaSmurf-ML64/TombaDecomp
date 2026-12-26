@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009C369;
+extern u8 g_X17IntroSeen;
 
 /* Check area exits and scroll the camera through the scripted transition. */
 void x17_AreaExits(Obj *obj) {
@@ -24,7 +24,7 @@ void x17_AreaExits(Obj *obj) {
 #else
             if (sp_CameraZ > 180) {
 #endif
-                u8 *seen = &D_8009C369;
+                u8 *seen = &g_X17IntroSeen;
                 if (*seen) {
                     Event_TryStart((u8 *)obj, 1, 1);
                 } else {

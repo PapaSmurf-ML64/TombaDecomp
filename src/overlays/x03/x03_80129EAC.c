@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern SBoxAttr x03_objBoxesE[];
-extern u8 g_EvWhatsAFunga, D_8009C36B;
+extern u8 g_EvWhatsAFunga, g_X03AreaFlagC;
 
 /* The trigger stores a halfword continuation across unkC2 and padC3. */
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
@@ -30,7 +30,7 @@ void x03_FacePlayerRunDialogJump(Obj *obj) {
         progress = g_EvWhatsAFunga;
         if (progress != 0xFF) {
             ready = 0;
-            if (D_8009C36B) {
+            if (g_X03AreaFlagC) {
                 /* Read g_EvWhatsAFunga again through game state to preserve the separate flag check. */
                 ready = ((u8 *)&g_GameState)[0x490] != 0xFF;
             }
@@ -239,8 +239,8 @@ void x03_StartInteractOnContactEvent(Obj *obj) {
                     s32 active = g_ItemUseActive == 1 && g_ActiveItemId == 0x7D;
                     if (!active) break;
                     g_ItemUseActive = 0;
-                    if (!D_8009C36B) {
-                        D_8009C36B = 1;
+                    if (!g_X03AreaFlagC) {
+                        g_X03AreaFlagC = 1;
                     }
                     obj->substate++;
                 }

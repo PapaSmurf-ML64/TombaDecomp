@@ -8,7 +8,7 @@ s32 x00_PlayerReachedThreshold(void) {
 #ifdef VERSION_JP
 extern u16 sp_BtnCancel;
 #endif
-extern u8 D_8009C371, g_PlayerHitFlagAlt;
+extern u8 g_X00BananasFlag, g_PlayerHitFlagAlt;
 extern s16 g_PlayerVelX, g_PlayerVelY;
 extern void *x00_npcAnimE, *x00_npcAnimL, *x00_npcAnimC, *x00_npcAnimM, *x00_npcAnimN, *x00_npcAnimO;
 extern struct SpawnDesc x00_spawnDescA;
@@ -177,7 +177,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
         Anim_Tick(actor);
         if (obj->clut == 50) {
             Sound_PlayGetChannel(9);
-            D_8009C371 = 1;
+            g_X00BananasFlag = 1;
             Inventory_Add(3, 1, 1);
         }
         if (--obj->clut == 0) {
@@ -533,7 +533,7 @@ void x00_SpawnApproachEnemyTarget(Obj *obj) {
         if (child) {
             child->active = 1;
             child->type = OBJ_ENEMY_X00_APPROACH_EVENT;
-            if (D_8009C376 == 0) {
+            if (g_X00MonkeyIntroSeen == 0) {
                 child->dirFlags = 1;
                 child->x.h.i = 320;
                 child->y.h.i = -50;
@@ -978,7 +978,7 @@ void x00_SpawnTargetRunEventReady(Obj *obj) {
                 if (child) {
                     child->active = 1;
                     child->type = OBJ_ENEMY_X00_APPROACH_EVENT;
-                    if (D_8009C376 == 0) {
+                    if (g_X00MonkeyIntroSeen == 0) {
                         child->dirFlags = 1;
                         child->x.h.i = 320;
                         child->y.h.i = -50;
@@ -1027,7 +1027,7 @@ void x00_TriggerTwoDelayedMsgEvents(Obj *obj) {
     switch (obj->subtype) {
     case 0:
 #endif
-        progress = &D_8009C36D;
+        progress = &g_X00NpcProgressB;
         switch (*progress) {
         case 0:
             switch (obj->substate) {

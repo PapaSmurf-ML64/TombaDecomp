@@ -808,7 +808,7 @@ void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
             obj->subtype = 0;
             obj->xRef->h.i = 312;
             *(s16 *)((u8 *)obj + 0x16) = -284;
-            D_8009C376 = 1;
+            g_X00MonkeyIntroSeen = 1;
             g_InputLocked = 0;
             g_EventLocked = 0;
             g_HudHidden = 0;

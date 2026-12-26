@@ -1180,7 +1180,7 @@ s32 x09_WaitTimedEventMirrorLinked(Obj *obj) {
 extern u8 g_EvMonsterHunt;
 #endif
 
-extern u8 g_InvRiseAndShinePowder, D_8009C3E6, D_8009C3EB;
+extern u8 g_InvRiseAndShinePowder, g_X09EventFlagA, g_X09MotionPhase;
 extern void *x09_motionAnimD, *x09_motionAnimH;
 
 /* Knocked away: bounce off walls and the floor a few times, then rise while spinning; on the last hit, wait and spawn object 0x8A or 12 (Probably: the reward). */
@@ -1267,12 +1267,12 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
                 if (!(g_EvilPigsDefeated & 1)) {
                     if (obj->subtype == 0) {
                         Obj_SpawnVelMode3(0x8A, 0, (s32)&obj->x, 0, 0);
-                        D_8009C3EB = 1;
+                        g_X09MotionPhase = 1;
                     }
                 } else {
                     if (obj->subtype == 0) {
                         Obj_SpawnVelMode3(12, 0, (s32)&obj->x, 0, 0);
-                        D_8009C3EB = 2;
+                        g_X09MotionPhase = 2;
                     }
                 }
 #endif
@@ -1484,10 +1484,10 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
             if (obj->subtype == 0) {
                 if (!(g_EvilPigsDefeated & 1)) {
                     Obj_SpawnVelMode3(0x8A, 0, (s32)&obj->x, 0, 0);
-                    D_8009C3EB = 1;
+                    g_X09MotionPhase = 1;
                 } else {
                     Obj_SpawnVelMode3(12, 0, (s32)&obj->x, 0, 0);
-                    D_8009C3EB = 2;
+                    g_X09MotionPhase = 2;
                 }
             }
             obj->substate2++;
@@ -1519,7 +1519,7 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
 
     if (!(g_EvilPigsDefeated & 1)) {
         if (g_EvMonsterHunt == 0xFF) {
-            if (!g_InvRiseAndShinePowder && !D_8009C3E6 && !obj->subtype) {
+            if (!g_InvRiseAndShinePowder && !g_X09EventFlagA && !obj->subtype) {
                 pos[0].h.i = 0xD90;
                 pos[1].h.i = -0x244;
                 pos[2].h.i = 0xB9A;
@@ -1530,14 +1530,14 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
         }
         obj->clut = 0x78D2;
     } else {
-        if (!g_InvRiseAndShinePowder && !D_8009C3E6 && !obj->subtype) {
+        if (!g_InvRiseAndShinePowder && !g_X09EventFlagA && !obj->subtype) {
             pos[0].h.i = 0xD90;
             pos[1].h.i = -0x244;
             pos[2].h.i = 0xB9A;
             Obj_SpawnVelMode3(0x8A, 0, (s32)pos, 0, 0);
         }
-        if (D_8009C3EB == 2) {
-            if (!g_InvTearJar && !D_8009C3E9 && !obj->subtype) {
+        if (g_X09MotionPhase == 2) {
+            if (!g_InvTearJar && !g_X01EventPhaseB && !obj->subtype) {
                 pos[0].h.i = 0xBB8;
                 pos[1].h.i = -0x276;
                 pos[2].h.i = 0xB9A;

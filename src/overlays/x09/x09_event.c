@@ -1618,7 +1618,7 @@ done:
     return 0;
 }
 
-extern u8 g_DeathFruitCount[], D_8009C34D[];
+extern u8 g_DeathFruitCount[], g_X09DeathFruitFlags[];
 extern void *x09_eventAnimA, *x09_eventAnimK;
 
 /* Spin while falling, play the impact animation and mark the slot as used. */
@@ -1691,7 +1691,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
         case 1:
             Text_AllocObject(g_DeathFruitCount[0] + 41, 2);
             g_DeathFruitCount[0]++;
-            D_8009C34D[obj->variant] = 1;
+            g_X09DeathFruitFlags[obj->variant] = 1;
             obj->state++;
             break;
         }
@@ -2404,7 +2404,7 @@ void x09_SubmitModelPrims(void *model, void *ot) {
 #endif
 }
 
-extern u8 D_8009C356;
+extern u8 g_X04ToX09Trigger;
 
 /* Set the first object's reaction fields on overlap with a subtype-zero object. */
 void x09_SetFirstObjsReactFields(Obj *obj, Obj *other) {
@@ -2418,7 +2418,7 @@ void x09_SetFirstObjsReactFields(Obj *obj, Obj *other) {
         return;
     }
     if ((u16)(obj->boxHalfH + (obj->y.h.i - other->y.h.i + 32)) <= obj->boxH + 64 &&
-        D_8009C356 == 1) {
+        g_X04ToX09Trigger == 1) {
         ((u8 *)obj)[0xA8] = 8;
         ((u8 *)obj)[0xA0] = 1;
     }
@@ -4460,7 +4460,7 @@ void x09_MarkItemAdvanceEventCounter(Obj *obj) {
         Anim_ReloadCountdown(obj);
         Text_AllocObject(g_DeathFruitCount[0] + 41, 2);
         g_DeathFruitCount[0]++;
-        D_8009C34D[obj->variant] = 1;
+        g_X09DeathFruitFlags[obj->variant] = 1;
         break;
     case 1:
         Obj_MoveXByTable(obj, 1 - obj->dirFlags);
@@ -4521,7 +4521,7 @@ void x09_InitUncollectedItemAnimSpin(Obj *obj) {
         obj->rot = 0;
         Anim_ReloadCountdown(obj);
         obj->state++;
-        if (D_8009C34D[obj->variant]) {
+        if (g_X09DeathFruitFlags[obj->variant]) {
             obj->state = 3;
         }
         if (g_EvDeathFruitJuice == 255) {

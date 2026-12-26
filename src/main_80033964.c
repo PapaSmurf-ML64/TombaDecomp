@@ -6,7 +6,7 @@ extern void x01_InitSubtypeSpriteRunRelease(u8 *);
 
 extern s16 g_ControlLabelIdsA[], g_ControlLabelIdsB[], g_ControlLabelIdsC[], g_ControlLabelIdsD[];
 extern s16 g_NpcLabelGroupA[][4], g_NpcLabelIds[][4];
-extern void *D_8013DAB0, *D_8013829C;
+extern void *g_X01PromptAnim, *g_X03PromptAnim;
 
 /* Set up the object, open its dialogue on contact and advance the player state. */
 void DialogueObj_Update(Obj *obj) {
@@ -49,11 +49,11 @@ void DialogueObj_Update(Obj *obj) {
             if (g_Stage == 1 || g_Stage == 7) {
                 obj->renderFlags = 1;
                 obj->clut = GetClut(208, 485);
-                obj->anim = D_8013DAB0;
+                obj->anim = g_X01PromptAnim;
                 obj->tpage = 7;
             } else {
                 obj->renderFlags = 0;
-                obj->anim = D_8013829C;
+                obj->anim = g_X03PromptAnim;
                 obj->tpage = 8;
             }
             model = sp_StageSpriteModels[0];

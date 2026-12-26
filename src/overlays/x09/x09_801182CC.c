@@ -18,7 +18,7 @@ void x09_MoveUpTimedIntervalSelect(Obj *obj);
 Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index);
 extern void *x09_actorAnims[];
 
-extern u8 D_8009C3E6;
+extern u8 g_X09EventFlagA;
 
 /* Wait for the start flag, set up the collision boxes and pose, then hand over to the sprite update. */
 void x09_WaitStartFlagSetUp(Obj *obj) {
@@ -26,7 +26,7 @@ void x09_WaitStartFlagSetUp(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        if (D_8009C3E6) {
+        if (g_X09EventFlagA) {
             obj->timer = 16;
             obj->substate++;
         }

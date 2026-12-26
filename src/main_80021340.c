@@ -466,13 +466,13 @@ s32 Loader_NopStub(void) {
 void Loader_RingAppend(s32 x, s32 y) { s32 i = sp_LoaderRingWrite; g_LoaderRing[i].a = y; g_LoaderRing[i].b = x; sp_LoaderRingWrite = (i + 1) & 0x7F; }
 
 #ifdef VERSION_JP
-extern u16 D_801FD8E0;
+extern u16 g_CdLoadReadyFlag;
 
 /* JP synchronous CD file read with optional VRAM LoadImage upload. */
 s32 Loader_ReadCdSyncJp(void *dest, Resource *desc) {
     TileRect rect;
 
-    if (D_801FD8E0 != 0) {
+    if (g_CdLoadReadyFlag != 0) {
         return -1;
     }
     sp_LoaderDestPtr = dest;
@@ -499,7 +499,7 @@ void SoundBank_Load(s32 a, s32 i) {
 #ifdef VERSION_JP
     Loader_PublishEntries(((s32 **)g_SoundSubBankTable)[a][i]);
     sp_LoadReady = 0;
-    if (D_801FD8E0 == 0) {
+    if (g_CdLoadReadyFlag == 0) {
         Thread_Open(2, Loader_Thread);
     }
 #else
@@ -512,18 +512,18 @@ void SoundBank_Load(s32 a, s32 i) {
 void Loader_Start(void) { sp_LoadReady = 0; Thread_Open(2, Loader_Thread); }
 
 extern u8 sp_LoadedOverlayId;
-extern s32 D_800782F8[];
-extern u16 D_801FD8E0;
+extern s32 g_LoaderInitList[];
+extern u16 g_CdLoadReadyFlag;
 /* Load sound bank i (if not already loaded) and wait for the loader thread. */
 void SoundBank_LoadAndWait(s32 i)
 {
     if (sp_LoadedOverlayId != i + 1) {
         sp_LoadedOverlayId = i + 1;
-        Loader_PublishEntries(D_800782F8[i]);
+        Loader_PublishEntries(g_LoaderInitList[i]);
         sp_LoadReady = 0;
         Thread_Open(2, Loader_Thread);
         while (sp_LoadReady == 0) {
-            if (D_801FD8E0 == 0) break;
+            if (g_CdLoadReadyFlag == 0) break;
             Thread_Yield(1);
         }
     }
@@ -546,7 +546,7 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
     Loader_PublishEntries(((s32 **)g_SoundSubBankTable)[a][b]);
     sp_LoadReady = 0;
     sp_SoundSubBankEnd = sp_LoaderAllocPtr;
-    if (D_801FD8E0 == 0) {
+    if (g_CdLoadReadyFlag == 0) {
         Thread_Open(2, Loader_Thread);
     }
 #else
@@ -564,7 +564,7 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
 #endif
 }
 
-extern u8 D_800E7388[], g_LoaderScratchDest[];
+extern u8 g_OverlayLoadAddr[], g_LoaderScratchDest[];
 
 /* Each scalar scratchpad symbol names the first slot in a table. */
 typedef u8 *ResourcePointers[];
@@ -628,10 +628,10 @@ s32 Loader_PublishEntries(s32 address) {
 #ifdef VERSION_JP
             redirected = 1;
             saved = dest;
-            dest = (s32)D_800E7388;
+            dest = (s32)g_OverlayLoadAddr;
 #else
             saved = dest;
-            dest = (s32)D_800E7388;
+            dest = (s32)g_OverlayLoadAddr;
             redirected = 1;
 #endif
         }
@@ -732,7 +732,7 @@ void Loader_QueueEntry(s32 i, s32 start) {
 #ifdef VERSION_JP
     Loader_PublishEntries(g_SoundLoadTable[i]);
     sp_LoadReady = 0;
-    if (D_801FD8E0 == 0) {
+    if (g_CdLoadReadyFlag == 0) {
         Thread_Open(2, Loader_Thread);
     }
 #else
@@ -742,7 +742,7 @@ void Loader_QueueEntry(s32 i, s32 start) {
         sp_LoadReady = 0;
         Thread_Open(2, Loader_Thread);
         while (!sp_LoadReady) {
-            if (!D_801FD8E0) {
+            if (!g_CdLoadReadyFlag) {
                 break;
             }
             Thread_Yield(1);

@@ -1407,8 +1407,8 @@ void Item_SpinAndFall(u8 *o) {
 }
 
 extern u8 g_MoveTableBounceK[];
-extern u32 *D_8013A44C;
-extern u32 *D_80134018;
+extern u32 *g_X00EffectAnim;
+extern u32 *g_X04EffectAnim;
 
 typedef struct {
     u8 bounds[4];
@@ -1419,7 +1419,7 @@ typedef struct {
 } DropDescriptor;
 
 extern DropDescriptor g_DropDescs[];
-extern u8 *D_80131D84[];
+extern u8 *g_X10EffectVariantAnims[];
 extern u8 g_MoveTableBounceL[];
 void x00_UploadTexture(s32, s32);
 void PoolEC_Free(u8 *);
@@ -1458,7 +1458,7 @@ void Item_DropUpdate(u8 *o) {
             F_S16(o, 8) = GetClut(224, 496);
             break;
         case 13:
-            F_PTR(o, 0x24) = D_80131D84[F_U8(o, 0xC)];
+            F_PTR(o, 0x24) = g_X10EffectVariantAnims[F_U8(o, 0xC)];
             Anim_ReloadCountdown((Obj *)o);
             break;
         }
@@ -1525,9 +1525,9 @@ void Item_Bounce(u8 *o) {
         F_PTR(o, 0x28) = g_MoveTableBounceK;
         F_U8(o, 5)++;
         if (g_GameState.stage == 0) {
-            F_PTR(o, 0x24) = (u8 *)D_8013A44C;
+            F_PTR(o, 0x24) = (u8 *)g_X00EffectAnim;
         } else {
-            F_PTR(o, 0x24) = (u8 *)D_80134018;
+            F_PTR(o, 0x24) = (u8 *)g_X04EffectAnim;
         }
         Anim_ReloadCountdown((Obj *)o);
         /* fall through */
@@ -1594,10 +1594,10 @@ void Container_UpdateAndOpen(u8 *obj) {
         F_S32(obj, 0x3C) = sp_StageSpriteModels[0];
         if (g_Stage == 0) {
             F_S16(obj, 0x1E) = width;
-            F_PTR(obj, 0x24) = (u8 *)D_8013A44C;
+            F_PTR(obj, 0x24) = (u8 *)g_X00EffectAnim;
         } else {
             F_S16(obj, 0x1E) = 8;
-            F_PTR(obj, 0x24) = (u8 *)D_80134018;
+            F_PTR(obj, 0x24) = (u8 *)g_X04EffectAnim;
         }
         Anim_ReloadCountdown((Obj *)obj);
 #ifndef VERSION_JP

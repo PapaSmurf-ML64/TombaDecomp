@@ -348,7 +348,7 @@ void x00_DispIdxMsgOnSide(Obj *obj) {
 
 /* Use message zero for the first event stage, otherwise use the indexed message. */
 void x00_UseMsgZeroFirstEvent(Obj *obj) {
-    if (D_8009C36D == 1) {
+    if (g_X00NpcProgressB == 1) {
         switch (obj->substate) {
         case 0:
             obj->substate++;
@@ -1760,7 +1760,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
             }
             break;
         case 3:
-            if (D_8009C355 == 1) {
+            if (g_Info3ToX00Trigger == 1) {
                 switch (obj->substate2) {
                 case 0:
                     if ((u16)(obj->xRef->h.i - sp_CameraX + 32) <= 64 &&

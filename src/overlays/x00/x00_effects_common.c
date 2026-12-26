@@ -1594,7 +1594,7 @@ typedef struct {
 } EffectModel;
 
 extern u8 **common_pickupAnimGroupsA[];
-extern u8 D_8009C3E1;
+extern u8 g_CommonEffectCount;
 
 /* Compress the model under the player, count first activations and rebound on release. */
 void common_SpringModelCompress(Obj *o) {
@@ -1671,7 +1671,7 @@ void common_SpringModelCompress(Obj *o) {
                     bits = &g_ChestOpenedBitsHi;
                     *bits |= 1u << upper;
                 }
-                count = &D_8009C3E1;
+                count = &g_CommonEffectCount;
                 if (++*count == 24)
                     Audio_InvalidateAndRestart(63, 0);
             }

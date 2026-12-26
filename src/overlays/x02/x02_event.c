@@ -254,7 +254,7 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
         }
     }
     for (i = 0; i < 6; i++) {
-        if (!D_8009C344[i]) {
+        if (!g_X02SwitchFlags[i]) {
             obj = g_ScriptObjSlots[i + 2];
             obj->y.h.i -= 320;
         }

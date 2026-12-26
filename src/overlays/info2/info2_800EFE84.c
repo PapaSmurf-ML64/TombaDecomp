@@ -4,7 +4,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -147,8 +147,8 @@ void info2_CharMoveThreeStops(Obj *obj) {
         }
         break;
     case 15:
-        if (obj->animSelect != D_8009C309 + 13) {
-            obj->animSelect = D_8009C309 + 13;
+        if (obj->animSelect != g_Info2CharAnimOffset + 13) {
+            obj->animSelect = g_Info2CharAnimOffset + 13;
             obj->anim = info2_objTypesD[obj->subtype].anims[obj->animSelect];
             Anim_ReloadCountdown(obj);
         }
@@ -431,7 +431,7 @@ void info2_CharTaskDraw(Obj *obj) {
     }
 }
 
-extern u8 D_8009C311;
+extern u8 g_Info2CharIntroSeen;
 
 /* Spawns the helper object (kind 2/4 the first time, counted in C311;
    kind 2/5 afterwards, or always once C15B is set). */
@@ -440,9 +440,9 @@ s32 info2_SpawnHelperC311(Obj *obj) {
 
     pos = *(SPos *)&obj->x;
     if (g_EvWhatsUnderForest == 0) {
-        if (D_8009C311 == 0) {
+        if (g_Info2CharIntroSeen == 0) {
             *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(2, 4, &pos);
-            D_8009C311++;
+            g_Info2CharIntroSeen++;
         } else {
             obj->parent = Text_CreateDefault(2, 5, &pos);
             obj->substate2 = 2;
@@ -454,10 +454,10 @@ s32 info2_SpawnHelperC311(Obj *obj) {
     return 1;
 }
 
-extern u8 D_8009C30D;
+extern u8 g_Info2CharProgressA;
 
 /* Probably: spawn the helper object for variant unkBA (kind 3/0, or 4/n
-   with n chosen by variant and progress counter D_8009C30D); variant 1
+   with n chosen by variant and progress counter g_Info2CharProgressA); variant 1
    only sets C311 to 1 or 2 by C15B. Returns the number spawned. */
 s16 info2_SpawnHelperGroupA(Obj *obj) {
     SPos pos;
@@ -472,7 +472,7 @@ s16 info2_SpawnHelperGroupA(Obj *obj) {
         count++;
         break;
     case 1:
-        /* D_8009C311, read through the game state. */
+        /* g_Info2CharIntroSeen, read through the game state. */
         if (((u8 *)&g_GameState)[0x671] == 0) {
             if (g_EvWhatsUnderForest == 0) {
                 ((u8 *)&g_GameState)[0x671] = 1;
@@ -506,7 +506,7 @@ s16 info2_SpawnHelperGroupA(Obj *obj) {
         count++;
         break;
     case 8:
-        switch (D_8009C30D) {
+        switch (g_Info2CharProgressA) {
         case 0:
             obj->parent = Text_CreateDefault(4, 5, &pos);
             break;
@@ -524,7 +524,7 @@ s16 info2_SpawnHelperGroupA(Obj *obj) {
         count++;
         break;
     case 10:
-        if (D_8009C30D == 0) {
+        if (g_Info2CharProgressA == 0) {
             obj->parent = Text_CreateDefault(4, 7, &pos);
         } else {
             obj->parent = Text_CreateDefault(4, 0xB, &pos);
@@ -917,7 +917,7 @@ void info2_SetDirAnimRememberA(Obj *obj, s16 anim, s16 frame) {
 
 extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
-extern u8 D_8009C312;
+extern u8 g_Info2VisitCount;
 
 /* Probably spawns a helper object at this object's position (kind 2/2 if
    C14A is set, kind 2/0 unless C149 is set, in which case it only bumps
@@ -929,7 +929,7 @@ s32 info2_SpawnParentHelperC312(Obj *obj) {
     if (g_EvTreeOfKnowledgeKnows != 0) {
         obj->parent = Text_CreateDefault(2, 2, &pos);
     } else if (g_EvSlot3D != 0) {
-        D_8009C312++;
+        g_Info2VisitCount++;
         return 0;
     } else {
         obj->parent = Text_CreateDefault(2, 0, &pos);

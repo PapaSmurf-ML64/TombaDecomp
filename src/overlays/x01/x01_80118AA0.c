@@ -47,7 +47,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            if (D_8009C3E9 == 2) {
+            if (g_X01EventPhaseB == 2) {
                 obj->substate++;
             }
             break;
@@ -60,7 +60,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
             break;
         case 2:
             if (x01_TrySpawnOnAltTicks(obj)) {
-                D_8009C3E9 = 3;
+                g_X01EventPhaseB = 3;
                 obj->substate++;
             }
             Obj_DispatchIfVisible(obj);
@@ -82,7 +82,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
             }
             break;
         case 5:
-            D_8009C3E9 = 4;
+            g_X01EventPhaseB = 4;
             g_GameState.unk3D = 4;
             Seq_StartStageDefault();
             obj->substate++;
@@ -202,7 +202,7 @@ void x01_MoveCamTowardX2910(Obj *obj) {
             }
             break;
         case 3:
-            D_8009C3E9 = 1;
+            g_X01EventPhaseB = 1;
             Inventory_Remove(13, 1);
             obj->state = 3;
             break;
@@ -1506,7 +1506,7 @@ void x01_InitCollBoundsUpdateSprite(u8 *obj) {
         obj[4] = 1;
         break;
     case 1:
-        if (D_8009C3E9 >= 4) {
+        if (g_X01EventPhaseB >= 4) {
         close:
             obj[4] = 3;
         } else {
@@ -2006,7 +2006,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
 
 extern u8 g_AreaTransitionState, g_EvSourceOfEvilMagic;
 /* This alias of g_GameState.unk75A keeps the two first-visit stores distinct. */
-extern u8 D_8009C3FA[];
+extern u8 g_X01SwitchFlags[];
 
 /* Start an interaction and remember whether the selected event has run. */
 void x01_StartInteractRememberEventRun(Obj *obj) {
@@ -2092,7 +2092,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
                         sp_MovieId = 8;
                         if (!g_GameState.unk75A[1]) {
                             sp_AreaExitRequest = 0;
-                            D_8009C3FA[1] = 1;
+                            g_X01SwitchFlags[1] = 1;
                         } else {
                             sp_AreaExitRequest = 1;
                         }
@@ -2100,7 +2100,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
                         sp_MovieId = 5;
                         if (!g_GameState.unk75A[0]) {
                             sp_AreaExitRequest = 0;
-                            D_8009C3FA[0] = 1;
+                            g_X01SwitchFlags[0] = 1;
                         } else {
                             sp_AreaExitRequest = 1;
                         }

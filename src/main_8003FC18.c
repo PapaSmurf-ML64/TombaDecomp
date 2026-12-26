@@ -311,7 +311,7 @@ void Item_RaiseMaxHealth(Obj *o) {
     }
 }
 
-extern u8 D_8009C3E3;
+extern u8 g_MainEventPhaseB;
 extern u8 g_PlayerSubstate3;
 
 /* Item handler with a timed cutscene: on collect set event 8, play 0xA9,
@@ -322,7 +322,7 @@ void ItemHandler_CollectBitingPlantFlower(Obj *o) {
     Inventory_Add(8, 1, 1);
     Audio_StartUncachedEntry(0xA9, 0, 0);
     if (g_Stage == 0) {
-        D_8009C3E3 = 2;
+        g_MainEventPhaseB = 2;
     }
     ITEM_FINISH(o);
 #else
@@ -331,7 +331,7 @@ void ItemHandler_CollectBitingPlantFlower(Obj *o) {
         Inventory_Add(8, 1, 1);
         Audio_StartUncachedEntry(0xA9, 0, 0);
         if (g_Stage == 0) {
-            D_8009C3E3 = 2;
+            g_MainEventPhaseB = 2;
         }
         if (!(o->variant & 0x80)) {
             StageFlags_Set(o->brightness);
@@ -535,7 +535,7 @@ void ItemHandler_CollectWaterBucket(Obj *o) {
     }
 #ifndef VERSION_JP
     g_FlagAbility40Got = 1;
-    D_8009C3FE = 1;
+    g_HungryMonkeyHintFlag = 1;
 #endif
     o->state++;
 }

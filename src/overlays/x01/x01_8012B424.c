@@ -1894,7 +1894,7 @@ void x01_RotRootChainDetachSpawn(Obj *obj) {
     }
 }
 
-extern s16 D_800A3914;
+extern s16 g_X01CameraWorkFlag;
 void x01_FollowGroundTipEdgeWait(Obj *obj);
 
 /* Run the object update. */
@@ -1956,7 +1956,7 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
                 g_FlagDirtyMirrorState = 1;
                 g_FadeMode = 5;
                 g_CamTargetOffset = 0;
-                D_800A3914 = 0;
+                g_X01CameraWorkFlag = 0;
                 /* Read the position pointer after setting the camera mode. */
                 sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
                 sp_CamTargetY = obj->y.w;

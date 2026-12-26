@@ -5,7 +5,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;

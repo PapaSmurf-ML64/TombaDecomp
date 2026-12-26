@@ -188,7 +188,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
 void x01_AltAnimFramesTimeEvent(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009C3E9 == 1) {
+        if (g_X01EventPhaseB == 1) {
             obj->timer = 0;
             obj->substate++;
         }
@@ -235,12 +235,12 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
         Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->substate++;
-            D_8009C3E9 = 2;
+            g_X01EventPhaseB = 2;
         }
         break;
     case 5:
         Anim_Tick(obj);
-        if (D_8009C3E9 >= 5) {
+        if (g_X01EventPhaseB >= 5) {
             obj->substate++;
         }
         break;
@@ -260,7 +260,7 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
         break;
     case 7:
         if (obj->variant == 2) {
-            D_8009C3E9 = 6;
+            g_X01EventPhaseB = 6;
             g_ItemUseActive = 0;
             g_InputLocked = 0;
             g_EventLocked = 0;

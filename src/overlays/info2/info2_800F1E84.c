@@ -4,7 +4,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -66,17 +66,17 @@ extern volatile u8 g_FlagGotPipe;
 extern u16 info2_propDefaultTpage;
 extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
-extern u8 D_8009C311;
+extern u8 g_Info2CharIntroSeen;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
-extern u8 D_8009C312;
+extern u8 g_Info2VisitCount;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7988 (jtbl_800E7988).
  * The text boundary is provisional: the file starts after info2_CharUpdateB, at or
  * before info2_SelectEvent9Or10Helper. */
 
-extern u8 D_8009C2C8;
+extern u8 g_Info2NpcDialogPhase;
 extern u8 info2_npcDialogIds[][4];
 
 /* Select the event helper or set the progress flag for events 9 and 10. */
@@ -108,13 +108,13 @@ s16 info2_SelectEvent9Or10Helper(Obj *obj) {
         count = 1;
         break;
 bump:
-        D_8009C312++;
+        g_Info2VisitCount++;
         count = 0;
         break;
     }
     case 9:
     case 10: {
-        u8 *flag = &D_8009C30F;
+        u8 *flag = &g_Info2SpeakerFlagA;
 
         if (!*flag) {
             *flag = 1;
@@ -140,7 +140,7 @@ bump:
     case 7:
     case 13:
     case 14:
-        obj->parent = Text_CreateDefault(3, info2_npcDialogIds[obj->variant][D_8009C2C8], &pos);
+        obj->parent = Text_CreateDefault(3, info2_npcDialogIds[obj->variant][g_Info2NpcDialogPhase], &pos);
         count++;
         break;
     case 15:
@@ -540,8 +540,8 @@ s16 info2_SpawnEffectOrAdvance(Obj *obj) {
             *(s16 *)&obj->actionId = 0x69;
             return 1;
         }
-        if (!D_8009C30E) {
-            D_8009C30E++;
+        if (!g_Info2SceneFlagC) {
+            g_Info2SceneFlagC++;
             return 0;
         }
         group = 3;
@@ -555,7 +555,7 @@ s16 info2_SpawnEffectOrAdvance(Obj *obj) {
     if (g_EvWondersOfBlackWater == 255) {
         group = 3;
         if (g_InvCoconuts) {
-            D_8009C313 = 1;
+            g_Info2SpeakerFlagB = 1;
             return 0;
         }
         line = 8;

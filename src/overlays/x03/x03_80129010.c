@@ -449,7 +449,7 @@ void x03_InitObjBoundsChooseAnim(Obj *obj) {
     obj->depth = layer + 1;
 }
 
-extern u8 D_8009C36C, D_8009C3FC;
+extern u8 g_MasterSkiesFlag, g_X03AreaFlagE;
 
 /* Start the progress event and prepare the transition to stage 10. */
 void x03_StartProgEventPrepareTrans(Obj *obj) {
@@ -464,12 +464,12 @@ void x03_StartProgEventPrepareTrans(Obj *obj) {
         if (obj->subtype != 0) break;
         switch (obj->substate) {
         case 0:
-            if (!(D_8009C36C && g_EvMasterOfTheSkies == 0xFF)) {
+            if (!(g_MasterSkiesFlag && g_EvMasterOfTheSkies == 0xFF)) {
                 s32 active = g_ItemUseActive == 1 && g_ActiveItemId == 0x42;
                 if (!active) break;
             }
             {
-                D_8009C36C = 0;
+                g_MasterSkiesFlag = 0;
                 if (g_EvMasterOfTheSkies != 0xFF) Inventory_Remove(0x42, 5);
                 obj->substate++;
                 obj->substate2 = 0;
@@ -502,9 +502,9 @@ void x03_StartProgEventPrepareTrans(Obj *obj) {
                 break;
             case 1:
                 if (g_GameState.unk3D == 1) {
-                    if (!D_8009C3FC) {
+                    if (!g_X03AreaFlagE) {
                         sp_AreaExitRequest = 0;
-                        D_8009C3FC = 1;
+                        g_X03AreaFlagE = 1;
                     } else {
                         sp_AreaExitRequest = 1;
                     }

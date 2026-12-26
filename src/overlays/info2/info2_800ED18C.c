@@ -5,7 +5,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -661,25 +661,25 @@ void info2_Nop2(void) {
 }
 
 extern u8 g_MonsterHuntTalkedA, g_MonsterHuntTalkedB, g_Info2NpcTalkedB, g_Info2NpcTalkCount, g_Info2NpcTalkedC;
-extern u8 D_8009C30C, D_8009C32D;
+extern u8 g_Info2SceneFlagB, g_Info2MacroDialogPhase;
 
 /* Separate expansions keep the two switch targets and defer taking the address of pos. */
 #define CYCLE_LINE(obj, pos) { \
     if (g_EvDrinkForGrownups == 255) { \
         obj->parent = Text_CreateDefault(1, 4, &pos); \
     } else { \
-        switch (D_8009C32D) { \
+        switch (g_Info2MacroDialogPhase) { \
         case 0: \
             obj->parent = Text_CreateDefault(1, 1, &pos); \
-            D_8009C32D = 1; \
+            g_Info2MacroDialogPhase = 1; \
             break; \
         case 1: \
             obj->parent = Text_CreateDefault(1, 2, &pos); \
-            D_8009C32D = 2; \
+            g_Info2MacroDialogPhase = 2; \
             break; \
         case 2: \
             obj->parent = Text_CreateDefault(1, 3, &pos); \
-            D_8009C32D = 0; \
+            g_Info2MacroDialogPhase = 0; \
             *(s16 *)&obj->actionId = 0x2C; \
             obj->substate2 = 2; \
             break; \
@@ -708,8 +708,8 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
             }
         } else if (g_EvDeathFruitJuice != 255) {
             g_DeathFruitTalked = 1;
-        } else if (D_8009C292 == 2) {
-            D_8009C293 = 1;
+        } else if (g_Info2QuestStageA == 2) {
+            g_Info2QuestTriggerA = 1;
         }
         count++;
         break;
@@ -724,7 +724,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         } else if (g_EvDeathFruitJuice != 255) {
             g_DeathFruitTalked = 1;
         } else {
-            D_8009C293 = 1;
+            g_Info2QuestTriggerA = 1;
         }
         count++;
         break;
@@ -803,9 +803,9 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
             obj->parent = Text_CreateDefault(2, 0x5C, &pos);
             count++;
         } else if (g_EvWheresBabyMouse == 255 && g_EvDrinkForGrownups == 255) {
-            D_8009C30C = 1;
-            if (!D_8009C305) {
-                D_8009C305++;
+            g_Info2SceneFlagB = 1;
+            if (!g_Info2SceneFlagA) {
+                g_Info2SceneFlagA++;
             }
         } else {
             g_Info2NpcTalkedB = 1;
@@ -898,7 +898,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
 
 #undef CYCLE_LINE
 
-extern u8 g_EvRedFortuneTeller, D_8009C346;
+extern u8 g_EvRedFortuneTeller, g_Info2SevenFriendsFlag;
 
 /* Face the player, handle follow-up messages and restore the saved direction. */
 void info2_TalkFaceAndRestoreA(Obj *obj) {
@@ -1032,7 +1032,7 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         pos = *(SPos *)&obj->x;
         pos.y += 80;
         obj->parent = Text_CreateDefault(2, 0x63, &pos);
-        progress = &D_8009C346;
+        progress = &g_Info2SevenFriendsFlag;
         if (!*progress) {
             *progress = 1;
             g_Info2DialogClearCount++;

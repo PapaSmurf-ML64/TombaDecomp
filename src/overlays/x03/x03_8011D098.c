@@ -2,9 +2,9 @@
 
 s32 Contact_TestBoxOverlapB(u8 *, u8 *);
 
-extern u8 D_8009C3E4[];
-extern u8 D_8009C36A[];
-extern u8 D_8009C365[];
+extern u8 g_X03TriggerFlagsC[];
+extern u8 g_X03TriggerFlagsB[];
+extern u8 g_X03TriggerFlagsA[];
 
 /* Move the object in depth, trigger its event, then restore the saved state. */
 void x03_MoveObjInDepthTrigger(Obj *obj) {
@@ -57,27 +57,27 @@ void x03_MoveObjInDepthTrigger(Obj *obj) {
                 }
                 break;
             case 7:
-                if (!D_8009C3E4[0]) {
+                if (!g_X03TriggerFlagsC[0]) {
                     Inventory_Add(7, 1, 1);
-                    D_8009C3E4[0] = 1;
+                    g_X03TriggerFlagsC[0] = 1;
                 }
                 break;
             case 8:
-                if (!D_8009C3E4[1]) {
+                if (!g_X03TriggerFlagsC[1]) {
                     Inventory_Add(31, 1, 1);
-                    D_8009C3E4[1] = 1;
+                    g_X03TriggerFlagsC[1] = 1;
                 }
                 break;
             case 9:
-                if (!D_8009C36A[0]) {
+                if (!g_X03TriggerFlagsB[0]) {
                     Inventory_Add(103, 1, 1);
-                    D_8009C36A[0] = 1;
+                    g_X03TriggerFlagsB[0] = 1;
                 }
                 break;
             case 55:
-                if (!D_8009C365[0]) {
+                if (!g_X03TriggerFlagsA[0]) {
                     Inventory_Add(55, 1, 1);
-                    D_8009C365[0] = 1;
+                    g_X03TriggerFlagsA[0] = 1;
                 }
                 break;
             default:

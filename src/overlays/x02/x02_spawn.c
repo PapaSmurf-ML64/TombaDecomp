@@ -44,7 +44,7 @@ void x02_SelectSubstateProgFlagsReset(Obj *obj) {
 
 void x02_ChangeStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame);
 void Gfx_DrawScreenFade(s32);
-extern u8 g_PlayerHitFlag, g_CameraTransitionFlag, D_8009C352, g_EvBaronsStrength, g_EvAMansBestFriend, g_InvBaron;
+extern u8 g_PlayerHitFlag, g_CameraTransitionFlag, g_X02MotionPhase, g_EvBaronsStrength, g_EvAMansBestFriend, g_InvBaron;
 
 /* Run the progress sequence with orbiting sprites and timed dialogue. */
 void x02_RunProgSeqOrbitSprites(Obj *obj) {
@@ -553,7 +553,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         break;
     case 12:
         Gfx_DrawScreenFade(obj->clut);
-        D_8009C352 = 1;
+        g_X02MotionPhase = 1;
         obj->substate2++;
         break;
     case 13:
@@ -581,7 +581,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         break;
     case 16:
         if (--obj->clut <= 0) {
-            D_8009C352 = 2;
+            g_X02MotionPhase = 2;
             obj->clut = 300;
             obj->substate2++;
         }
@@ -773,7 +773,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
             obj->clut = 60;
 #else
             *(volatile s16 *)&obj->clut = 60;
-            D_8009C343 = 1;
+            g_X02AreaFlagA = 1;
 #endif
             obj->substate2++;
         }

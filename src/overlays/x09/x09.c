@@ -1,8 +1,8 @@
 #include "common.h"
 
 extern void (*g_AreaObjHandlers[])(Obj *);
-extern u8 D_8009BCA5;
-extern u8 D_8009C356;
+extern u8 g_X09EnteredFlag;
+extern u8 g_X04ToX09Trigger;
 
 /* Update area zero: wait for the flag, start the area, then run the subtype handler and the area triggers. */
 void x09_Area0Update(Obj *obj) {
@@ -17,7 +17,7 @@ void x09_Area0Update(Obj *obj) {
         } else {
             obj->subtype = 0;
             obj->substate++;
-            D_8009BCA5 = 1;
+            g_X09EnteredFlag = 1;
             if (g_Area == 0 && g_AreaEntry == 5) {
                 g_GameplayActive = 1;
             }
@@ -35,7 +35,7 @@ void x09_Area0Update(Obj *obj) {
         break;
     case 2:
         g_AreaObjHandlers[obj->subtype](obj);
-        if (D_8009C356 == 1 && g_PlayerAreaFlag == 2 && (u16)(sp_CameraX - 0xB44) < 0x60) {
+        if (g_X04ToX09Trigger == 1 && g_PlayerAreaFlag == 2 && (u16)(sp_CameraX - 0xB44) < 0x60) {
             Player_ApproachAxisBy3(0xB74);
             if (sp_CameraZ > 0xBB8) {
                 Event_TryStart((u8 *)obj, 1, 3);
@@ -479,7 +479,7 @@ void x09_ApplyParentMatrix(Obj *obj) {
 }
 
 extern u32 g_ActiveTargetObj;
-extern u8 D_8009C3E6;
+extern u8 g_X09EventFlagA;
 void x09_OscRotRevAccelTwo(Obj *obj);
 void x09_DispatchMoveUpdateSubstate(Obj *obj);
 void x09_SpawnChildGroupSubtypeRetaining(Obj *obj);
@@ -539,7 +539,7 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
             rotation.z = obj->rot;
             RotMatrix(&rotation, matrix);
             if (obj->subtype == 0 && g_ItemUseActive && g_ActiveItemId == 0x8A) {
-                D_8009C3E6 = 1;
+                g_X09EventFlagA = 1;
             }
         }
         break;

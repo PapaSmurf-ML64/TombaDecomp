@@ -445,14 +445,14 @@ void x01_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
-extern u8 D_8009C362, g_InvBaron;
+extern u8 g_BaronHintSeen, g_InvBaron;
 
 /* Spawn the trigger target and link a second object to it in modes 1 and 2. */
 void x01_SpawnTriggerTargetLinkSecond(X01Trigger *trigger) {
     Obj *target;
     Obj *partner;
 
-    if (!D_8009C362 && !g_InvBaron && g_InfoCarriedItemState && g_InfoCarriedItemState != 0xFF && g_InfoCarriedItemState < 3) {
+    if (!g_BaronHintSeen && !g_InvBaron && g_InfoCarriedItemState && g_InfoCarriedItemState != 0xFF && g_InfoCarriedItemState < 3) {
         target = Actor_AllocEnemy();
         if (target) {
             target->active = 1;
@@ -1261,7 +1261,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
         partner->y.h.i = target->y.h.i + lift->partnerY;
         lift->y -= 8;
         if (--lift->delay <= 0) {
-            D_8009C337 = 1;
+            g_LeafButterflyReadyFlag = 1;
             g_GameState.unk3D = 3;
             lift->phase++;
         }

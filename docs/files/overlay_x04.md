@@ -194,7 +194,7 @@ The local code starts at `x04_Turn90DegreesAdjustTilt`. The next routine starts 
 | `x04_RunContactEventFollowUp` | Run event 14 and an optional follow-up, then bounce until the actor leaves. |
 | `x04_SpawnListCloseChildrenOn` | Spawn objects and check progress flags for linked children with `unkBA == 1`. |
 | `x04_SpawnListProgByteEquals` | Spawn the second list when `g_EvUnbreakableWire` equals 1. |
-| `x04_SpawnTextAndOverlayActors` | Spawn the third list when `g_EvHideAndGoSeek` is set and `D_8009C333` is clear. |
+| `x04_SpawnTextAndOverlayActors` | Spawn the third list when `g_EvHideAndGoSeek` is set and `g_X04AreaFlagA` is clear. |
 | `x04_SetProgressBit` | Set the selected progress flag bit. Proposed name: `x04_SetProgressBit`. |
 | `x04_InitActorUpdateSubstatesAdvance` | Initialize the actor, run its active substates, advance or release it. |
 | `x04_StartContactEventWaitHelper` | Start contact event 1 and wait for the helper, with a 200-tick delay if flag 0x38 is clear. |
@@ -210,10 +210,10 @@ All other functions in this file are still `INCLUDE_ASM`.
 
 ## Contact and item timing
 
-`x04_SpawnObjPlayerWaitStop` reads the progress flag at `D_8009C28C[item - 0x2E]`
+`x04_SpawnObjPlayerWaitStop` reads the progress flag at `g_X04ItemCollected[item - 0x2E]`
 before checking whether the item is in the range 0x2E through 0x32.
 After spawning a moving object it waits for `x04_MoveTowardTargetCoordsClear` to clear
-`D_8009C291`, then waits another 60 ticks.
+`g_X04EventFlagA`, then waits another 60 ticks.
 
 In `x04_FaceContactRunEvent0`, substate 2 advances to 9 when the decremented
 timer is nonzero. Both initial values, 4 and 200, therefore advance

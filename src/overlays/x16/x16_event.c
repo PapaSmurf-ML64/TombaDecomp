@@ -390,7 +390,7 @@ void x16_StartDirAnimIdxChanges(Obj *obj, s16 anim, s16 frame) {
     }
 }
 
-extern u8 D_8009C3DE, D_8009C3DF;
+extern u8 g_X16EventFlagA, g_X16EventFlagB;
 
 /* Select the contact dialogue, then restore the idle animation and facing. */
 void x16_SelectContactDialogRestoreIdle(Obj *obj) {
@@ -415,16 +415,16 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
             if (g_EvICantSwim != 0xFF) {
                 if (g_InvBananaJuice) {
                     obj->parent = Text_CreateDefault(2, 0x14, &pos);
-                } else if (!D_8009C3DE) {
+                } else if (!g_X16EventFlagA) {
                     obj->parent = Text_CreateDefault(2, 0xD, &pos);
-                    D_8009C3DE = 1;
+                    g_X16EventFlagA = 1;
                 } else {
                     obj->parent = Text_CreateDefault(2, 0xE, &pos);
                 }
                 obj->substate2 = 1;
-            } else if (!D_8009C3DF) {
+            } else if (!g_X16EventFlagB) {
                 obj->parent = Text_CreateDefault(2, 0xA, &pos);
-                D_8009C3DF = 1;
+                g_X16EventFlagB = 1;
                 obj->substate2 = 1;
             } else {
                 obj->parent = Text_CreateDefault(2, 0xB, &pos);

@@ -8,7 +8,7 @@ typedef struct {
 extern Pair16 g_MoveTableBounceA[];
 extern X04Command *x04_motionCommands[];
 extern void *x04_actorAnimC, *x04_actorAnimD, *x04_actorAnimE, *x04_actorAnimF;
-extern u8 D_8009BCA3;
+extern u8 g_X04MovementFlag;
 extern volatile u32 sp_CommonSpriteModel;
 
 /* Select an event script from progress and execute one command per update. */
@@ -291,7 +291,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 Obj_MoveXByTable(obj, 0);
                 if (obj->x.h.i > 260) {
                     *(void **)((u8 *)obj + 0x24) = x04_actorAnimC;
-                    D_8009BCA3 = 1;
+                    g_X04MovementFlag = 1;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
                     obj->unkB8 = 0;

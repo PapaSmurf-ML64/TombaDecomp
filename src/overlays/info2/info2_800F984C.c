@@ -4,7 +4,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -79,11 +79,11 @@ extern volatile u8 g_FlagGotPipe;
 extern u16 info2_propDefaultTpage;
 extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
-extern u8 D_8009C311;
+extern u8 g_Info2CharIntroSeen;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
-extern u8 D_8009C312;
+extern u8 g_Info2VisitCount;
 extern SBoxAttr info2_objBoxesG[];
 extern u8 g_EvSlot63;
 extern SBoxAttr info2_objBoxesH[];
@@ -100,7 +100,7 @@ extern u8 g_HudHidden;
  * The text boundary is provisional: the file starts after info2_SceneDispatchC292, at or
  * before info2_DialogueThreeSpeakers. */
 
-extern u8 g_Info2DialogueSeen, D_8009C331;
+extern u8 g_Info2DialogueSeen, g_Info2DialogueFlagC;
 
 /* Handle three speakers and move the first with the player after both flags are set. */
 void info2_DialogueThreeSpeakers(Obj *obj) {
@@ -301,7 +301,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
     case 11:
         if (--obj->clut <= 0) {
             g_Info2Entry2Flag = 0;
-            D_8009C331 = 1;
+            g_Info2DialogueFlagC = 1;
             obj->substate2++;
         }
         break;
@@ -389,7 +389,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
     } else {
         stage = 0;
     }
-    /* Storing D_8009C30D through the game state keeps it before the first ID read. */
+    /* Storing g_Info2CharProgressA through the game state keeps it before the first ID read. */
     ((u8 *)&g_GameState)[0x66D] = stage;
     {
         Info2Spawn *list = info2_spawnListC;
@@ -461,7 +461,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
                 obj->z.h.i = 0;
                 obj->animSelect = p->animation;
                 if (i == 15) {
-                    obj->animSelect += D_8009C309;
+                    obj->animSelect += g_Info2CharAnimOffset;
                 }
                 obj->unkB6 = p->character;
                 obj->unkB8 = i++;
@@ -514,13 +514,13 @@ void info2_PopulateAreaActorsD(Obj *parent) {
     s16 i;
 
     if (g_EvCivilizationMachine == 255) {
-        D_8009C2C8 = 3;
+        g_Info2NpcDialogPhase = 3;
     } else if (g_EvBreakTheRustyDoor) {
-        D_8009C2C8 = 2;
+        g_Info2NpcDialogPhase = 2;
     } else if (g_EvCivilizationMachine) {
-        D_8009C2C8 = 1;
+        g_Info2NpcDialogPhase = 1;
     } else {
-        D_8009C2C8 = 0;
+        g_Info2NpcDialogPhase = 0;
     }
     list = info2_spawnListD;
     i = 0;
@@ -534,23 +534,23 @@ void info2_PopulateAreaActorsD(Obj *parent) {
 
         switch (p->variant) {
         case 8:
-            if (!D_8009C2C8) {
+            if (!g_Info2NpcDialogPhase) {
                 continue;
             }
             break;
         /* Separate checks preserve the variant dispatch. */
         case 11:
-            if (D_8009C2C8) {
+            if (g_Info2NpcDialogPhase) {
                 continue;
             }
             break;
         case 12:
-            if (D_8009C2C8) {
+            if (g_Info2NpcDialogPhase) {
                 continue;
             }
             break;
         case 15:
-            if (D_8009C2C8 != 3) {
+            if (g_Info2NpcDialogPhase != 3) {
                 continue;
             }
             break;
@@ -585,7 +585,7 @@ propsOnly:
         Info2Prop *p = info2_propsStageD1;
         s16 i;
 
-        if (D_8009C310 == 4) {
+        if (g_Info2LayoutPhase == 4) {
             p = info2_propsStageD2;
         }
         i = 0;
@@ -605,7 +605,7 @@ propsOnly:
                 obj->z.h.i = 0;
                 obj->animSelect = p->animation;
                 if (i == 15) {
-                    obj->animSelect += D_8009C309;
+                    obj->animSelect += g_Info2CharAnimOffset;
                 }
                 obj->unkB6 = p->character;
                 obj->unkB8 = i++;

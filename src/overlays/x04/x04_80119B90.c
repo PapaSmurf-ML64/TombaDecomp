@@ -936,7 +936,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
     }
 }
 
-extern u8 D_8009C3F9;
+extern u8 g_X04EventPhaseC;
 
 /* Spawn a type 0x3C child and advance g_CamBoundMaxX by 320, or shrink the active child. */
 void x04_SpawnShrinkSpriteChild(Obj *obj) {
@@ -947,7 +947,7 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009C3F9) {
+        if (g_X04EventPhaseC) {
             if (obj->subtype == 1) {
                 obj->state = 3;
             } else {
@@ -973,7 +973,7 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
         if (obj->subtype == 1) {
             switch (obj->substate) {
             case 0:
-                if (D_8009C3F9 == 1) {
+                if (g_X04EventPhaseC == 1) {
                     obj->substate++;
                 }
                 break;
@@ -1014,7 +1014,7 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
             }
             nextLimit = &g_CamBoundMaxX;
             *nextLimit += 320;
-            D_8009C3F9 = 1;
+            g_X04EventPhaseC = 1;
             obj->state = 3;
         }
         break;

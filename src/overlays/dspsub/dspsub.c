@@ -41,7 +41,7 @@ void dspsub_RestoreSavedCounters(void) {
         g_GemLevels[2] = g_SacredFishSaved[5];
         g_AbilityFlags = g_SacredFishSaved[6];
         g_EquippedPants = g_SacredFishSaved[7];
-        if (D_8009C3FE || g_EvAHungryMonkey == 255) {
+        if (g_HungryMonkeyHintFlag || g_EvAHungryMonkey == 255) {
             g_AbilityFlags |= 0x40;
         }
         g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
@@ -4650,7 +4650,7 @@ extern DPosition dspsub_mapMarkerPosA[], dspsub_mapMarkerPosB[], dspsub_mapMarke
 #ifdef VERSION_JP
 extern DPosition dspsub_jpHpPosA[], dspsub_jpHpPosB[], dspsub_msgTriggerPos[];
 extern void *dspsub_areaMsgStreams[], *dspsub_stageMsgByArea[], **dspsub_stageAreaMsgStreams[];
-extern s16 D_800B07B8;
+extern s16 g_JpHudMenuActive;
 void Hud_DrawDigitBackdrop(void *, s32, s32);
 void Render_DrawScreenSpaceParts(Obj *);
 #else
@@ -4677,7 +4677,7 @@ void dspsub_DrawScreen(void) {
 
     switch (*(s16 *)&g_CardMenuCmd) {
     case 0:
-        D_800B07B8 = 1;
+        g_JpHudMenuActive = 1;
         dspsub_DrawMenuFrames(ctx);
         {
             DPosition *hp;

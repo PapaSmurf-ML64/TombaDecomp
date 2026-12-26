@@ -93,7 +93,7 @@ shared return path.
 | 1 | Reduce signed halfword `0x82` by 8, with a minimum of `0x100`. Add its value times 256 to both 16.16 Y positions. Once object Y is at least the signed player halfword at `0xF2` minus 30, test `Coll_ProbeSideA(obj, x, y + 16)`. A nonzero low halfword result loads a timer of 30, advances the substate, and calls `Anim_SetFromTableA8(obj, 0)`. |
 | 2 | Decrement the timer at `0x20`. Advance on −1. |
 | 3 | Add half an integer unit to the player's 16.16 Y word. Test `Coll_ProbeSideA(player, x, y + 20)`. A nonzero low halfword result advances the substate and calls `Anim_SetFromTableA8(obj, 0)`. |
-| 4 | Reload the object timer to 30, set player halfword `0x2E` to 1, and call `common_SetHudAnimAndLatch(player, 1, 0)`. Advance, clear `D_8009C361`, and set object byte 0 to 2. |
+| 4 | Reload the object timer to 30, set player halfword `0x2E` to 1, and call `common_SetHudAnimAndLatch(player, 1, 0)`. Advance, clear `g_TransitionEventFlag`, and set object byte 0 to 2. |
 | 5 | Call `Anim_Tick(player)`, decrement the player's integer X by one, and decrement the timer. On −1, reload 30, advance, set player halfword `0x2E` to 1, and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
 | 6 | Decrement the timer. On −1, advance, clear `g_PlayerControlMode`, and set player bytes 4–6 to 5, `0x65`, and 0. |
 | 7 | Set object byte 4 to 3 when `g_AreaTransitionState` equals 1. |

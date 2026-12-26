@@ -7,7 +7,7 @@ typedef struct {
     void **animations;
 } X05ObjectConfig;
 
-extern u8 D_8009C370;
+extern u8 g_X05AreaFlagA;
 extern X05ObjectConfig x05_subtypeConfig[];
 
 /* Dispatch the area update and advance the sequence at the camera threshold. */
@@ -92,7 +92,7 @@ extern void *x05_variantAnims[];
 void x05_InitAnimObjProgCounter(Obj *obj) {
     switch (obj->state) {
     case 0:
-        if (D_8009C3E9 < 6) {
+        if (g_X01EventPhaseB < 6) {
             obj->state = 3;
             break;
         }
@@ -426,7 +426,7 @@ void x05_SelectHelperEventFlagSet(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            if (D_8009C370) {
+            if (g_X05AreaFlagA) {
                 obj->parent = Text_CreateDefault(2, 0x66, &pos);
             } else {
                 obj->parent = Text_CreateDefault(2, 0x65, &pos);
@@ -452,7 +452,7 @@ void x05_SelectHelperEventFlagSet(Obj *obj) {
         break;
     case 1:
         if (obj->parent->state == 2) {
-            u8 *flag = &D_8009C370;
+            u8 *flag = &g_X05AreaFlagA;
 
             obj->parent->state = 3;
             if (!*flag) {
@@ -771,7 +771,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
         if (!g_EvFoodForFuel) {
             child->state = 2;
         }
-        if (D_8009C370) {
+        if (g_X05AreaFlagA) {
             child->state = 2;
         }
     }

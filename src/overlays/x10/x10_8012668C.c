@@ -269,7 +269,7 @@ void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
         }
         break;
     case 21:
-        D_8009C3E0 = 1;
+        g_X10CameraEventPhase = 1;
         g_InputLocked = 0;
         g_EventLocked = 0;
         g_Player.active = 1;
@@ -293,7 +293,7 @@ void x10_HandleContactDialogTriggersRelease(Obj *obj) {
         obj->substate2++;
         obj->anim = ((X10Event *)obj)->animations[4];
         Anim_ReloadCountdown(obj);
-        if (D_8009C3E0 >= 2) {
+        if (g_X10CameraEventPhase >= 2) {
             obj->substate = 2;
         }
         break;
@@ -332,7 +332,7 @@ void x10_HandleContactDialogTriggersRelease(Obj *obj) {
                     g_EventLocked = 1;
                     obj->substate = 2;
                     obj->substate2 = 3;
-                    D_8009C3E0 = 2;
+                    g_X10CameraEventPhase = 2;
                 }
             }
         }
@@ -381,7 +381,7 @@ void x10_StartDialogOnContactSet(Obj *obj) {
             obj->parent = Text_CreateDefault(2, 24, &obj->x);
             obj->anim = ((X10Event *)obj)->animations[5];
             Anim_ReloadCountdown(obj);
-            D_8009C3E0 = 3;
+            g_X10CameraEventPhase = 3;
         } else {
             trigger = &g_ItemUseActive;
             if (*trigger && g_ActiveItemId == 3) {
@@ -442,14 +442,14 @@ void x10_StartDialogOnContactSet(Obj *obj) {
             obj->parent = Text_CreateDefault(2, 24, &obj->x);
             obj->anim = ((X10Event *)obj)->animations[5];
             Anim_ReloadCountdown(obj);
-            D_8009C3E0 = 3;
+            g_X10CameraEventPhase = 3;
             obj->substate2 = 2;
         }
         break;
     }
 }
 
-extern u8 D_8009C284;
+extern u8 g_FlagInitState;
 extern s16 x10_eventTextIds[];
 /* Move the player through the dialogue sequence and request a stage transition. */
 void x10_MovePlayerDialogSeqRequest(Obj *obj) {
@@ -478,7 +478,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
 #endif
             obj->timer = 60;
             obj->substate2++;
-            D_8009C3E0 = 4;
+            g_X10CameraEventPhase = 4;
         }
         break;
     case 2:
@@ -546,7 +546,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
         x10_OscPlayersHeightMoveMode(obj, 2);
 #endif
         obj->substate2++;
-        obj->parent = Text_CreateDefault(2, x10_eventTextIds[D_8009C284], &obj->x);
+        obj->parent = Text_CreateDefault(2, x10_eventTextIds[g_FlagInitState], &obj->x);
         break;
     case 8:
 #ifdef VERSION_JP
@@ -642,7 +642,7 @@ extern void *x10_eventAnims[];
 void x10_InitEventObjDispatchFour(Obj *obj) {
     switch (obj->state) {
     case 0:
-        if (g_EvICantSwim == 255 || D_8009C3E0 == 4) {
+        if (g_EvICantSwim == 255 || g_X10CameraEventPhase == 4) {
             obj->state = 3;
             break;
         }
@@ -666,7 +666,7 @@ void x10_InitEventObjDispatchFour(Obj *obj) {
             obj->unkA7 = 0;
             obj->state++;
         } while (0);
-        if (D_8009C3E0) {
+        if (g_X10CameraEventPhase) {
             if (!g_Area) {
                 obj->substate = 1;
                 obj->x.h.i = 3172;

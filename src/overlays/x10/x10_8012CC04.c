@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern SBoxAttr x10_objBoxesB[];
-extern u8 D_8009C334, D_8009C332, g_EvTakeOut, g_InvYansLunchBox;
+extern u8 g_X10AreaFlagA, g_Info2TakeOutSubPhase, g_EvTakeOut, g_InvYansLunchBox;
 
 /* Handle contact, branch through the dialogue sequence, and bounce until inactive. */
 void x10_HandleContactBranchDialogSeq(Obj *obj) {
@@ -18,7 +18,7 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
             g_PlayerState = 5;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
-            D_8009C334 = 1;
+            g_X10AreaFlagA = 1;
             /* Read through the byte offset after writing the event flags. */
             *(u16 *)obj->padBC = *(u16 *)((u8 *)obj + 0x2E);
             obj->dirFlags = obj->onFlaggedCell & 1;
@@ -75,7 +75,7 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
         g_PlayerMoveSpeed = 0;
         facing = *(u16 *)obj->padBC;
         /* Keep the counter address between the facing load and its restore. */
-        do { count = &D_8009C332; } while (0);
+        do { count = &g_Info2TakeOutSubPhase; } while (0);
         sp_FadeLevel = 0;
         obj->dirFlags = facing;
         g_PlayerState = 1;
@@ -139,7 +139,7 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
 void x10_WaitProgCondsActivateSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (g_EvHideAndGoSeek == 1 && D_8009C334 == 0) {
+        if (g_EvHideAndGoSeek == 1 && g_X10AreaFlagA == 0) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -181,7 +181,7 @@ void x10_InitWaitTwoProgFlags(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (g_EvHideAndGoSeek == 1 && D_8009C334 == 0) {
+            if (g_EvHideAndGoSeek == 1 && g_X10AreaFlagA == 0) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             }

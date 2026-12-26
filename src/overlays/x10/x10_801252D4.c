@@ -315,7 +315,7 @@ void x10_RunDialogs1014Handle(Obj *obj) {
     }
 }
 
-extern u8 D_8009C296[];
+extern u8 g_X10DialogueFlags[];
 
 /* Select the dialogue sequence from progress and record each completed conversation. */
 void x10_SelectDialogSeqProgRecord(Obj *obj) {
@@ -335,9 +335,9 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
         g_HudHidden = 1;
 #endif
         if (g_EvWhatsUnderwater == 0xFF) {
-            obj->substate2 = !D_8009C296[1] ? 15 : 18;
+            obj->substate2 = !g_X10DialogueFlags[1] ? 15 : 18;
         } else {
-            obj->substate2 = !D_8009C296[0] ? 2 : 8;
+            obj->substate2 = !g_X10DialogueFlags[0] ? 2 : 8;
         }
         break;
     case 2:
@@ -405,7 +405,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            D_8009C296[0] = 1;
+            g_X10DialogueFlags[0] = 1;
             obj->substate2 = 30;
         }
         break;
@@ -454,7 +454,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            D_8009C296[1] = 1;
+            g_X10DialogueFlags[1] = 1;
             obj->substate2 = 30;
         }
         break;

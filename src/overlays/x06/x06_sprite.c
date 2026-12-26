@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009C336;
+extern u8 g_X06AreaFlagA;
 extern void *x06_spriteAnimsA[], *x06_spriteAnimsB[];
 
 void x06_SpawnClockDigitList(s16 index, s16 x, s16 y);
@@ -42,7 +42,7 @@ void x06_RaceCountdown(Obj *obj) {
                 Sound_PlayGetChannel(254);
                 obj->timer = 30;
                 obj->substate++;
-                if (D_8009C336 == 1) {
+                if (g_X06AreaFlagA == 1) {
                     obj->substate = 5;
                 }
             }
@@ -56,7 +56,7 @@ void x06_RaceCountdown(Obj *obj) {
         case 2:
             obj->substate++;
             obj->parent = Text_CreateDefault(2, 0, &obj->x);
-            D_8009C336 = 1;
+            g_X06AreaFlagA = 1;
             obj->anim = x06_spriteAnimsB[0];
             Anim_ReloadCountdown(obj);
             break;
@@ -2877,12 +2877,7 @@ void x06_AnimIconZeroDrawGauge(u8 *context, s32 unused, s16 x, s16 y) {
     Gfx_AddTileFront(&rect, 32, 32, 32);
 }
 
-#ifdef VERSION_JP
-extern u16 *D_jp_80011DF8[];
-#define D_8001225C D_jp_80011DF8
-#else
-extern u16 *D_8001225C[];
-#endif
+extern u16 *g_HudCountIconAnims[];
 
 /* Draw one or two counter digits and the accompanying icon. */
 void x06_DrawCounterDigits(u8 *context, s16 x, s16 y) {
@@ -2894,7 +2889,7 @@ void x06_DrawCounterDigits(u8 *context, s16 x, s16 y) {
         Gfx_DrawTransSprtFrame(context, x - 5, y, icon);
         Gfx_DrawTransSprtFrame(context, x + 5, y, *g_HudDigitAnims[(*count - 1) % 10]);
     } else {
-        icon = *D_8001225C[*count];
+        icon = *g_HudCountIconAnims[*count];
         Gfx_DrawTransSprtFrame(context, x, y, icon);
     }
     Gfx_DrawTransSprtFrame(context, x, y - 4, g_HudSprtFrame);

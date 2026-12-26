@@ -126,12 +126,12 @@ selected step and clears `unk6` when it selects a new one.
 
 | Priority | Condition | Step | Counter change on selection |
 |---|---|---|---|
-| 1 | `D_8009C310 == 1` | 2, `info2_AdvanceProgressC310` | None |
-| 2 | `D_8009C30F == 1` | 1, `info2_DialogueMoveUpRight` | Increment `D_8009C30F` |
-| 3 | `D_8009C312 == 1` | 3, `info2_SceneStepC310Alt` | Increment `D_8009C312` |
+| 1 | `g_Info2LayoutPhase == 1` | 2, `info2_AdvanceProgressC310` | None |
+| 2 | `g_Info2SpeakerFlagA == 1` | 1, `info2_DialogueMoveUpRight` | Increment `g_Info2SpeakerFlagA` |
+| 3 | `g_Info2VisitCount == 1` | 3, `info2_SceneStepC310Alt` | Increment `g_Info2VisitCount` |
 
 Step 2 puts the player in state 4 and uses two 30-update waits. It increments
-`D_8009C310` after each wait and once more on the following update, when it
+`g_Info2LayoutPhase` after each wait and once more on the following update, when it
 returns the player to state 1 and clears the task's step and sub-state.
 
 ## Not matched
@@ -239,9 +239,9 @@ From the source comments; not yet described in the sections above.
 | `info2_DialogueTwoSpeakersA` | Start the two-speaker conversation at line 4, 11, 13 or 18 according to progress. Line 14 uses the first speaker’s position for the second speaker. |
 | `info2_DialogueItemExchange` | Choose a conversation and exchange 5, 10 or 15 units of item 0x37 according to progress and inventory. |
 | `info2_DialogueWalkLeft` | Run the first dialogue or, when both flags equal 1, move the speaker around the player before moving both left. |
-| `info2_DialogueTwoSpeakersB` | Alternate lines 19 through 27 between two speakers. When `D_8009C294` is set, start at line 26. |
+| `info2_DialogueTwoSpeakersB` | Alternate lines 19 through 27 between two speakers. When `g_Info2TwoSpeakerSeen` is set, start at line 26. |
 | `info2_RunHelperInteraction` | Start an interaction with the speaker, wait for the helper to finish and restore player control. |
-| `info2_PopulateAreaActorsB` | Spawn actors from `info2_spawnListB` at their listed indices. `D_8009C331` disables the task and `g_FlagGotPipe` skips slot 1. |
+| `info2_PopulateAreaActorsB` | Spawn actors from `info2_spawnListB` at their listed indices. `g_Info2DialogueFlagC` disables the task and `g_FlagGotPipe` skips slot 1. |
 | `info2_DialogueThreeSpeakers` | Handle contact with three speakers. When both progress flags are set, move the first speaker with the player after a 60-update delay. |
 | `info2_ScriptedWalkUp84` | Move the player up for 84 frames. The first walk sets the progress flag halfway through and again at the end. |
 | `info2_PopulateIndexedSlots` | Allocate actors from the spawn list and register each successful allocation at its original index. |

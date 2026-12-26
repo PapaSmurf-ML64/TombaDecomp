@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern void *x02_motionSubtypeAnims[];
-extern u8 D_8009C352;
+extern u8 g_X02MotionPhase;
 
 typedef struct {
     s16 command;
@@ -338,7 +338,7 @@ void x02_StartSubtypeAnimWaitEvent(Obj *obj) {
         obj->substate2++;
         break;
     case 1:
-        if (D_8009C352 == 2) {
+        if (g_X02MotionPhase == 2) {
             obj->substate = 2;
             obj->substate2 = 0;
         }
@@ -381,7 +381,7 @@ void x02_WaitTimerMoveSignalLinked(Obj *obj) {
 void x02_AdvanceObjEventFlagsAnim(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009C352 == 1) {
+        if (g_X02MotionPhase == 1) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -394,7 +394,7 @@ void x02_AdvanceObjEventFlagsAnim(Obj *obj) {
             obj->substate2++;
             break;
         case 1:
-            if (D_8009C352 == 2) {
+            if (g_X02MotionPhase == 2) {
                 obj->substate = 2;
                 obj->substate2 = 0;
             }

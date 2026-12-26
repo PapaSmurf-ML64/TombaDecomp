@@ -207,7 +207,7 @@ void x03_SetBoundsPalAnimRunning(Obj *obj) {
     }
 }
 
-extern u8 D_8009C372;
+extern u8 g_X03AreaFlagD;
 extern void *x03_effectAnimB, *x03_effectAnimC, *x03_effectAnimD, *x03_effectAnimE;
 
 /* Mark the first completion and restore the player on subsequent completions. */
@@ -253,14 +253,14 @@ void x03_MarkFirstCompletionRestorePlayer(Obj *obj) {
             obj->anim = x03_effectAnimB;
             obj->substate2 = 0;
             /* Check the shared flag after restoring the idle animation. */
-            if (*(volatile u8 *)&D_8009C372) {
+            if (*(volatile u8 *)&g_X03AreaFlagD) {
                 g_InputLocked = 0;
                 g_EventLocked = 0;
                 g_Player.state = 1;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
             } else {
-                *(volatile u8 *)&D_8009C372 = 1;
+                *(volatile u8 *)&g_X03AreaFlagD = 1;
             }
         }
         break;
@@ -356,14 +356,14 @@ void x03_MarkFirstCompletionRestorePlayer2(Obj *obj) {
             obj->anim = x03_effectAnimB;
             obj->substate2 = 0;
             /* Check the shared flag after restoring the idle animation. */
-            if (*(volatile u8 *)&D_8009C372) {
+            if (*(volatile u8 *)&g_X03AreaFlagD) {
                 g_InputLocked = 0;
                 g_EventLocked = 0;
                 g_Player.state = 1;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
             } else {
-                *(volatile u8 *)&D_8009C372 = 1;
+                *(volatile u8 *)&g_X03AreaFlagD = 1;
             }
         }
         break;
@@ -1421,7 +1421,7 @@ void x03_WaitActorsCueJumpPlayer(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        trigger = &D_8009C372;
+        trigger = &g_X03AreaFlagD;
         if (*trigger == 1) {
             s32 left;
 
@@ -1526,7 +1526,7 @@ void x03_WaitActorsCueJumpPlayer(Obj *obj) {
     }
 }
 
-extern u8 g_EvFirePigBag, D_8009C364;
+extern u8 g_EvFirePigBag, g_X03AreaFlagB;
 
 /* Run the first actor's conversation, skipping the reward on repeat visits. */
 void x03_RunFirstActorsConversationSkipping(Obj *obj) {
@@ -1565,7 +1565,7 @@ void x03_RunFirstActorsConversationSkipping(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             obj->substate2++;
-            if (D_8009C364) {
+            if (g_X03AreaFlagB) {
                 pos = *(SPos *)&actor->x;
                 actor->parent = Text_CreateDefault(7, 2, &pos);
                 x03_SelectAnimStartingFrameObj(actor, 3, 0);
@@ -1621,7 +1621,7 @@ void x03_RunFirstActorsConversationSkipping(Obj *obj) {
             actor->parent->state = 3;
             actor->dirFlags = 0;
             Inventory_Add(141, 1, 1);
-            D_8009C364 = 1;
+            g_X03AreaFlagB = 1;
             obj->clut = 60;
             obj->substate2 = 25;
         }
@@ -1721,7 +1721,7 @@ void x03_InitEventSelectUpdateArea(Obj *obj) {
     }
 }
 
-extern u8 D_8009C335;
+extern u8 g_X03AreaFlagA;
 extern SpawnRecord *x03_spawnListD;
 
 /* Spawn type 0x1A and 0x32 objects when the progress flags permit. */
@@ -1736,7 +1736,7 @@ void x03_SpawnTextAndOverlayActors(Obj *parent) {
         parent->state = 3;
         return;
     }
-    if (D_8009C335) {
+    if (g_X03AreaFlagA) {
         parent->state = 3;
         return;
     }
@@ -2348,7 +2348,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
             g_EventLocked = 1;
             g_HudHidden = 1;
             g_PlayerControlMode = 2;
-            D_8009C335 = 1;
+            g_X03AreaFlagA = 1;
             /* Keep the facing save and restore ordered with the event flags. */
             *(u16 *)((u8 *)obj + 0xBC) = *(volatile u16 *)&obj->dirFlags;
             obj->dirFlags = 1;
@@ -2407,7 +2407,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
         g_HudHidden = 0;
         g_PlayerMoveSpeed = 0;
         *(volatile u16 *)&obj->dirFlags = *(u16 *)((u8 *)obj + 0xBC);
-        count = &D_8009C332;
+        count = &g_Info2TakeOutSubPhase;
         sp_FadeLevel = 0;
         (*count)++;
         obj->onFlaggedCell = 0;
@@ -2466,7 +2466,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
 void x03_StartSubstateProgPermitsUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (g_EvHideAndGoSeek == 1 && !D_8009C335) {
+        if (g_EvHideAndGoSeek == 1 && !g_X03AreaFlagA) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -2507,7 +2507,7 @@ void x03_InitActorStartSubstateProg(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (g_EvHideAndGoSeek == 1 && !D_8009C335) {
+            if (g_EvHideAndGoSeek == 1 && !g_X03AreaFlagA) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             }

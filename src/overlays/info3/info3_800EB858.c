@@ -479,9 +479,9 @@ void info3_PatrolDiagX(Obj *obj) {
     }
 }
 
-extern u8 g_EvUndergroundTreasure, g_EvDigLikeAMole, g_EvBlueFortuneTeller, D_8009C3DC;
+extern u8 g_EvUndergroundTreasure, g_EvDigLikeAMole, g_EvBlueFortuneTeller, g_Info3DialogueSeenB;
 
-extern u8 D_8009C354;
+extern u8 g_Info3IntroSeen;
 
 /* Spawn the dialogue object for event unkBA at the object's position,
    choosing the text from progress flags. Some texts also set substate 2
@@ -537,7 +537,7 @@ s16 info3_SelectCueOrSubstate(Obj *obj) {
         count++;
         break;
     case 7: {
-        u8 *seen = &D_8009C3DC;
+        u8 *seen = &g_Info3DialogueSeenB;
 
         if (*seen == 0) {
             obj->parent = Text_CreateDefault(6, 9, &pos);
@@ -576,7 +576,7 @@ s16 info3_SelectCueOrSubstate(Obj *obj) {
             obj->substate2 = 4;
         } else if ((u32)g_AdventurePoints > 500000) {
 #ifdef VERSION_JP
-            if (D_8009C354 == 0) {
+            if (g_Info3IntroSeen == 0) {
                 obj->parent = Text_CreateDefault(5, 2, &pos);
             } else {
                 obj->parent = Text_CreateDefault(5, 3, &pos);
@@ -680,7 +680,7 @@ void info3_TalkSequence(Obj *obj) {
     case 5:
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
-            u8 *once = &D_8009C354;
+            u8 *once = &g_Info3IntroSeen;
 
             obj->parent->state = 3;
             obj->timer = 4;

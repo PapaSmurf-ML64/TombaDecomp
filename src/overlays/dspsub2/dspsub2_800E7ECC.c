@@ -551,7 +551,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                     u8 *state;
                     /* A single pass keeps the base of all three fields
                      * outside the retries. Copy g_MaxHealth to g_HudHealth. */
-                    do { state = &D_8009C284; } while (0);
+                    do { state = &g_FlagInitState; } while (0);
                     *state = g_ControlScheme;
                     *(u8 *)((u32)state - 0x5AC) = *(u8 *)((u32)state - 0x5AB);
                 }

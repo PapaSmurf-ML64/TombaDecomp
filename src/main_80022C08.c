@@ -670,7 +670,7 @@ typedef union {
 
 extern u16 g_UiQuadU[], g_UiQuadV[];
 extern MenuSize g_MenuBoxSizes[][6];
-extern s16 D_8007B314[], D_8007B316[];
+extern s16 g_UiQuadClutX[], g_UiQuadClutY[];
 
 /* Expand a menu texture about its center and prepend it to the ordering table. */
 void Menu_DrawScaledRect(s16 x, s16 y, s16 index, s16 page, s16 angle) {
@@ -731,7 +731,7 @@ void Menu_DrawScaledRect(s16 x, s16 y, s16 index, s16 page, s16 angle) {
     quad->v2 = quad->v0 + g_MenuBoxSizes[i][1].lo - 1;
     quad->u3 = quad->u1;
     quad->v3 = quad->v2;
-    quad->clut = GetClut(D_8007B314[i * 6], D_8007B316[i * 6]);
+    quad->clut = GetClut(g_UiQuadClutX[i * 6], g_UiQuadClutY[i * 6]);
     quad->page = page;
 
     ot = (MenuTag *)sp_CurFrameBuffer;

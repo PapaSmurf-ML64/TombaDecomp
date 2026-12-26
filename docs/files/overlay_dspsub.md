@@ -105,7 +105,7 @@ The first two routines handle the same requests as `func_800E7A74` and
   preset fields from independently indexed columns.
 - `dspsub_RestoreSavedCounters` restores three pairs of counters, the menu flags
   and the preset selector. It sets bit 6 in the menu flags when
-  `D_8009C3FE` is nonzero or `g_EvAHungryMonkey` equals 255.
+  `g_HungryMonkeyHintFlag` is nonzero or `g_EvAHungryMonkey` equals 255.
 
 ## Menu rendering
 

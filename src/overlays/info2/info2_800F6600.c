@@ -4,7 +4,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -80,11 +80,11 @@ extern volatile u8 g_FlagGotPipe;
 extern u16 info2_propDefaultTpage;
 extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
-extern u8 D_8009C311;
+extern u8 g_Info2CharIntroSeen;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
-extern u8 D_8009C312;
+extern u8 g_Info2VisitCount;
 extern SBoxAttr info2_objBoxesG[];
 extern u8 g_EvSlot63;
 extern SBoxAttr info2_objBoxesH[];
@@ -98,7 +98,7 @@ extern STypeAttr info2_objTypesJ[];
  * The text boundary is provisional: the file starts after info2_CharUpdateE, at or
  * before info2_DialogueTwoSpeakersA. */
 
-extern u8 D_8009C292, g_DeathFruitTalked, g_HudHidden;
+extern u8 g_Info2QuestStageA, g_DeathFruitTalked, g_HudHidden;
 
 /* Run the two-speaker conversation from the progress-dependent starting line. */
 void info2_DialogueTwoSpeakersA(Obj *obj) {
@@ -320,7 +320,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
             second->parent = Text_CreateDefault(2, 18, &pos);
             info2_SetOwnAnim(first, 3, 0);
             info2_SetOwnAnim(second, 11, 0);
-            D_8009C292 = 1;
+            g_Info2QuestStageA = 1;
             obj->substate2++;
         }
         break;
@@ -353,7 +353,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
     }
 }
 
-extern u8 g_EvSomeCheesePlease, D_8009C374, g_InvCheese;
+extern u8 g_EvSomeCheesePlease, g_Info2DialogPhaseD, g_InvCheese;
 extern u8 g_Info2NpcTalkedA;
 
 /* Select the conversation by progress, exchange items and release the player after a delay. */
@@ -378,7 +378,7 @@ void info2_DialogueItemExchange(Obj *obj) {
 #ifdef VERSION_JP
         if (g_EvSomeCheesePlease == 0xFF) {
 #else
-        if (D_8009C374 >= 2) {
+        if (g_Info2DialogPhaseD >= 2) {
 #endif
             pos = *(SPos *)&speaker->x;
             pos.x += 16;
@@ -490,7 +490,7 @@ void info2_DialogueItemExchange(Obj *obj) {
                 obj->substate2 = 7;
             }
 #else
-            switch (D_8009C374) {
+            switch (g_Info2DialogPhaseD) {
             case 0:
                 if (g_InvCheese < 10) {
                     obj->substate2 = 9;
@@ -532,7 +532,7 @@ void info2_DialogueItemExchange(Obj *obj) {
             Audio_InvalidateAndRestart(0x2F, 0);
             obj->substate2 = 9;
 #else
-            u8 *progress = &D_8009C374;
+            u8 *progress = &g_Info2DialogPhaseD;
 
             speaker->parent->state = 3;
             Inventory_Add(0x1F, 1, 1);
@@ -558,7 +558,7 @@ void info2_DialogueItemExchange(Obj *obj) {
             Audio_InvalidateAndRestart(0x2F, 0);
             obj->substate2 = 9;
 #else
-            u8 *progress = &D_8009C374;
+            u8 *progress = &g_Info2DialogPhaseD;
 
             speaker->parent->state = 3;
             Inventory_Add(0x5E, 1, 1);
@@ -1211,7 +1211,7 @@ void info2_SceneStepWalkDown(Obj *obj) {
 }
 
 extern u8 g_EvMousePigBag;
-extern u8 D_8009C293, D_8009C305, g_Info2NpcTalkedD, D_8009C32F;
+extern u8 g_Info2QuestTriggerA, g_Info2SceneFlagA, g_Info2NpcTalkedD, g_Info2AreaTriggerB;
 
 /* Probably: idle step of the task. Picks the next step (unk5) from the
    pending event flags, clearing each one it takes; later flags override
@@ -1228,8 +1228,8 @@ void info2_SceneStepMultiFlag(Obj *obj) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
-        if (D_8009C293 != 0) {
-            D_8009C293 = 0;
+        if (g_Info2QuestTriggerA != 0) {
+            g_Info2QuestTriggerA = 0;
             obj->substate = 8;
             obj->substate2 = 0;
         }
@@ -1248,8 +1248,8 @@ void info2_SceneStepMultiFlag(Obj *obj) {
     }
     if (((u8 *)&g_GameState)[0x66C] != 0) {
         ((u8 *)&g_GameState)[0x66C] = 0;
-        if (D_8009C305 == 1) {
-            D_8009C305++;
+        if (g_Info2SceneFlagA == 1) {
+            g_Info2SceneFlagA++;
             g_EvMousePigBag = 2;
         }
         obj->substate = 10;
@@ -1285,15 +1285,15 @@ void info2_SceneStepMultiFlag(Obj *obj) {
             obj->substate = 0xB;
             obj->substate2 = 0;
         }
-        if (D_8009C32F != 0) {
-            D_8009C32F = 0;
+        if (g_Info2AreaTriggerB != 0) {
+            g_Info2AreaTriggerB = 0;
             obj->substate = 0xC;
             obj->substate2 = 0;
         }
     }
 }
 
-extern u8 D_8009C294;
+extern u8 g_Info2TwoSpeakerSeen;
 
 /* Alternate two speakers, skipping the opening exchange on repeat visits. */
 void info2_DialogueTwoSpeakersB(Obj *obj) {
@@ -1314,7 +1314,7 @@ void info2_DialogueTwoSpeakersB(Obj *obj) {
         obj->substate2++;
         break;
     case 1: {
-        u8 *seen = &D_8009C294;
+        u8 *seen = &g_Info2TwoSpeakerSeen;
 
         g_HudHidden = 1;
         obj->substate2++;
@@ -1447,7 +1447,7 @@ void info2_DialogueTwoSpeakersB(Obj *obj) {
         first->substate2 = 0;
         second->substate = 0;
         second->substate2 = 0;
-        D_8009C293 = 0;
+        g_Info2QuestTriggerA = 0;
         g_InputLocked = 0;
         g_HudHidden = 0;
         g_EventLocked = 0;
@@ -1540,10 +1540,10 @@ void info2_RunHelperInteraction(Obj *obj) {
     }
 }
 
-/* Step dispatcher by unk5; first moves flag D_8009C292 from 1 to 2 unless
+/* Step dispatcher by unk5; first moves flag g_Info2QuestStageA from 1 to 2 unless
    the map selection g_PlayerBrightness is 1. Step 9 is info2_WaitFlagStartAudio inlined. */
 void info2_SceneDispatchC292(Obj *obj) {
-    /* D_8009C292, read through the game state so its address is loaded once. */
+    /* g_Info2QuestStageA, read through the game state so its address is loaded once. */
     if (g_PlayerBrightness != 1 && ((u8 *)&g_GameState)[0x5F2] == 1) {
         ((u8 *)&g_GameState)[0x5F2] = 2;
     }
@@ -1632,7 +1632,7 @@ typedef struct {
 } Info2Spawn;
 
 extern Info2Spawn *info2_spawnListB;
-extern u8 D_8009C331;
+extern u8 g_Info2DialogueFlagC;
 
 /* Spawn the actor list unless disabled, skipping slot one when its flag is set. */
 void info2_PopulateAreaActorsB(Obj *owner) {
@@ -1645,7 +1645,7 @@ void info2_PopulateAreaActorsB(Obj *owner) {
     register s32 active __asm__("s6");
 
     parent->state = 1;
-    if (D_8009C331) {
+    if (g_Info2DialogueFlagC) {
         parent->state = 3;
         return;
     }

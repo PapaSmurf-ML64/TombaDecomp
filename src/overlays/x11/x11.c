@@ -127,7 +127,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
             break;
         }
         obj->state = state + 1;
-        D_8009C3EA = 0;
+        g_X11EventPhase = 0;
 #ifdef VERSION_JP
         obj->rotX = 0;
         obj->rotY = 1024;
@@ -172,7 +172,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
             break;
         }
         if (obj->variant != 1) {
-            if (D_8009C3EA == 4) {
+            if (g_X11EventPhase == 4) {
 #ifdef VERSION_JP
                 obj->velX2 = -512;
                 obj->x.w -= 0x20000;
@@ -196,11 +196,11 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
             if (x11_BlendThreeModelPairsOvershoot(obj)) {
                 obj->timer = 30;
                 obj->substate++;
-                D_8009C3EA = 1;
+                g_X11EventPhase = 1;
             }
             break;
         case 2:
-            event = &D_8009C3EA;
+            event = &g_X11EventPhase;
             if (*event == 2) {
                 obj->substate++;
             }
@@ -216,7 +216,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
             break;
         case 3:
             if (x11_RevThreeModelTransSelect(obj)) {
-                D_8009C3EA = 3;
+                g_X11EventPhase = 3;
                 obj->substate = 4;
             }
             break;
@@ -226,7 +226,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
             obj->x.w += obj->velX2 << 8;
             if (!--obj->timer) {
                 obj->substate = 4;
-                D_8009C3EA = 5;
+                g_X11EventPhase = 5;
             }
             break;
         }

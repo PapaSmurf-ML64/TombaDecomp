@@ -47,7 +47,7 @@ void Item_Update(Obj *obj) {
             obj->state = 3;
             break;
         }
-        if (obj->subtype == ITEM_BANANAS && obj->variant == 1 && (g_EvICantSwim != 255 || D_8009C371)) {
+        if (obj->subtype == ITEM_BANANAS && obj->variant == 1 && (g_EvICantSwim != 255 || g_X00BananasFlag)) {
             obj->state = 3;
             break;
         }
@@ -1041,7 +1041,7 @@ void Coll_ApplyGroundSlope(Obj *obj) {
 
 /* Try the center and both sides, then apply the ground attributes on a hit. */
 s16 Coll_ProbeGroundThreePoints(Obj *obj, s32 yOffset, s32 keepY) {
-    s16 *bounds = D_80114670[((s16 *)obj->anim)[1]];
+    s16 *bounds = g_CommonAnimBounds[((s16 *)obj->anim)[1]];
     s16 first, second, hit;
     s32 mode = keepY;
     s32 offset = yOffset;

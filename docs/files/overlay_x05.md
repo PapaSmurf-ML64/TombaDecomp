@@ -30,13 +30,13 @@ All 16 functions match. Both jump tables now belong to x05 rodata. Refresh gener
 `x05_SpawnHelperTriggerRestoreFlags` and `x05_SelectHelperEventFlagSet` start a helper at the object's
 position when contact is set. Both save `unk2E` at offset `0xBC`
 and use the low contact bit as the temporary facing. The first
-starts helper `0x33`. The second starts `0x65` while `D_8009C370`
+starts helper `0x33`. The second starts `0x65` while `g_X05AreaFlagA`
 is clear and `0x66` once it is set.
 
 Both wait for the helper to reach state 2 before moving it to state 3
 and restoring the saved facing. On the first completion of the second
 handler, it calls `Inventory_Add(0x41, 1, 1)` before setting
-`D_8009C370`. Both handlers clear the contact and interaction state.
+`g_X05AreaFlagA`. Both handlers clear the contact and interaction state.
 They restore the player to state 1 only when `g_GameState.unk7` is clear.
 
 `x05_StartHelper62PlayCue` follows
@@ -78,7 +78,7 @@ After the list, the initializer attempts two more type `0x32`
 allocations with fixed placements. The first uses update selector 5
 and starts in state 2 if `g_EvRedHiddenPowers` is clear. The second uses
 selector 6 and starts in state 2 if `g_EvFoodForFuel` is clear or
-`D_8009C370` is set. For both fixed objects and type `0x32` objects
+`g_X05AreaFlagA` is set. For both fixed objects and type `0x32` objects
 from the list, bit `0x10` of `g_EvilPigsDefeated` adds 2 to object byte
 `0x03` and subtracts 12 from integer Y.
 

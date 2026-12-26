@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern void (*g_AreaObjHandlers[])(Obj *);
-extern u8 D_8009C3E0, g_HudHidden;
+extern u8 g_X10CameraEventPhase, g_HudHidden;
 
 /* Run the current area callback and select an exit from the camera and player state. */
 void x10_AreaExits(Obj *obj) {
@@ -52,7 +52,7 @@ void x10_AreaExits(Obj *obj) {
                         Event_TryStart((u8 *)obj, 1, 0);
                     }
                 }
-            } else if (D_8009C3E0 >= 2 && sp_CameraX >= 3211 && sp_CameraY >= -96) {
+            } else if (g_X10CameraEventPhase >= 2 && sp_CameraX >= 3211 && sp_CameraY >= -96) {
                 Event_TryStart((u8 *)obj, 1, 1);
             }
             break;

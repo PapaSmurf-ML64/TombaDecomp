@@ -440,7 +440,7 @@ void x04_AreaExits(Obj *obj) {
                     g_PlayerControlMode = 0;
                     g_InputLocked = 1;
                     g_EventLocked = 1;
-                    D_8009C356 = 1;
+                    g_X04ToX09Trigger = 1;
                 }
             }
             if (player->unkA2 == 2) {

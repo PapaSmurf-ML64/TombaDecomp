@@ -261,7 +261,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
         } else {
             switch (obj->subtype) {
             case 2:
-                if (D_8009C343) {
+                if (g_X02AreaFlagA) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = x02_anims[1].anims[0];
@@ -282,7 +282,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 3:
-                if (D_8009C344[0]) {
+                if (g_X02SwitchFlags[0]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = x02_anims[1].anims[0];
@@ -303,7 +303,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 4:
-                if (D_8009C344[1]) {
+                if (g_X02SwitchFlags[1]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = x02_anims[1].anims[0];
@@ -324,7 +324,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 5:
-                if (D_8009C344[2]) {
+                if (g_X02SwitchFlags[2]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = x02_anims[1].anims[0];
@@ -345,7 +345,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 6:
-                if (D_8009C344[3]) {
+                if (g_X02SwitchFlags[3]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = x02_anims[1].anims[0];
@@ -366,7 +366,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 7:
-                if (D_8009C344[4]) {
+                if (g_X02SwitchFlags[4]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = x02_anims[1].anims[0];
@@ -387,7 +387,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 8:
-                if (D_8009C344[5]) {
+                if (g_X02SwitchFlags[5]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = x02_anims[1].anims[0];

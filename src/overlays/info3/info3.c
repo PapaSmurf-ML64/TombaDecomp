@@ -85,7 +85,7 @@ void info3_ClampToBarriers(Obj *obj) {
     }
 }
 
-extern u8 D_8009C355;
+extern u8 g_Info3ToX00Trigger;
 
 /* Apply area barriers, update the object and check five event triggers. */
 void info3_AreaUpdate(Obj *obj) {
@@ -120,7 +120,7 @@ void info3_AreaUpdate(Obj *obj) {
                 break;
             }
             if ((u16)(player->y.h.i + 744) < 128) {
-                D_8009C355 = 1;
+                g_Info3ToX00Trigger = 1;
                 Event_TryStart((u8 *)obj, 1, 2);
                 break;
             }
@@ -1098,7 +1098,7 @@ void info3_PlayerDescendLanding(Obj *obj) {
         g_EventLocked = 1;
         g_InputLocked = 1;
         obj->substate2++;
-        if (D_8009C361) {
+        if (g_TransitionEventFlag) {
             effect = Actor_AllocEnemy();
             if (effect) {
                 effect->active = 2;

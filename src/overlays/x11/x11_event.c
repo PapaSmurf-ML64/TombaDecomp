@@ -63,7 +63,7 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
         }
         break;
     case 2:
-        if (D_8009C3EA == 1) {
+        if (g_X11EventPhase == 1) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = x11_objBoxes[obj->subtype].anims[2];
@@ -76,12 +76,12 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
     case 3:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009C3EA = 2;
+            g_X11EventPhase = 2;
             obj->substate2++;
         }
         break;
     case 4:
-        if (D_8009C3EA == 3) {
+        if (g_X11EventPhase == 3) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(2, 8, &pos);
             obj->substate2++;
@@ -290,7 +290,7 @@ void x11_RunMsgs7820(Obj *obj) {
         break;
 #ifdef VERSION_JP
     case 5: {
-        u8 *event = &D_8009C3EA;
+        u8 *event = &g_X11EventPhase;
         if (*event == 1) {
             obj->velX2 = -512;
             obj->dirFlags = 1;
@@ -319,7 +319,7 @@ void x11_RunMsgs7820(Obj *obj) {
         break;
 #else
     case 5:
-        if (D_8009C3EA == 1) {
+        if (g_X11EventPhase == 1) {
             obj->timer = 8;
             obj->substate2++;
         }
@@ -340,7 +340,7 @@ void x11_RunMsgs7820(Obj *obj) {
             /* Keep both movement stores before the event flag update. */
             *(volatile s16 *)&obj->velX2 = -512;
             *(volatile s16 *)&obj->timer = 60;
-            D_8009C3EA = 4;
+            g_X11EventPhase = 4;
             obj->substate2++;
         } else {
             obj->x.w -= 0x4000;
@@ -1031,7 +1031,7 @@ void x11_RunInteractMsg5(Obj *obj) {
     }
 }
 
-extern u8 D_8009C347;
+extern u8 g_X11AreaFlagA;
 
 /* Start the interaction, count the first contact and restore facing on cleanup. */
 void x11_StartInteractCountFirstContact(Obj *obj) {
@@ -1052,8 +1052,8 @@ void x11_StartInteractCountFirstContact(Obj *obj) {
             obj->dirFlags = obj->onFlaggedCell & 1;
             /* Keep the pointer store before the flag check. */
             *(Obj *volatile *)&obj->parent = Text_CreateDefault(3, 21, &pos);
-            if (!D_8009C347) {
-                D_8009C347 = 1;
+            if (!g_X11AreaFlagA) {
+                g_X11AreaFlagA = 1;
                 g_Info2DialogClearCount++;
             }
             Text_AllocObject(g_Info2DialogClearCount + 0x32, 2);

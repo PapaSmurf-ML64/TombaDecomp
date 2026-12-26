@@ -4,7 +4,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -67,11 +67,11 @@ extern volatile u8 g_FlagGotPipe;
 extern u16 info2_propDefaultTpage;
 extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
-extern u8 D_8009C311;
+extern u8 g_Info2CharIntroSeen;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
-extern u8 D_8009C312;
+extern u8 g_Info2VisitCount;
 extern SBoxAttr info2_objBoxesG[];
 extern u8 g_EvSlot63;
 
@@ -79,11 +79,11 @@ extern u8 g_EvSlot63;
  * The text boundary is provisional: the file starts after info2_CharUpdateC, at or
  * before info2_SpawnHelperGroupB. */
 
-extern u8 D_8009C30D;
+extern u8 g_Info2CharProgressA;
 s16 info2_SpawnEffectOrAdvance(Obj *obj);
 
 /* Probably: spawn the helper object for variant unkBA (kind 2 or 5, n
-   chosen by progress flags and the stage choice D_8009C30D); as
+   chosen by progress flags and the stage choice g_Info2CharProgressA); as
    info2_SpawnHelperGroupC. Returns the number spawned. */
 s16 info2_SpawnHelperGroupB(Obj *obj) {
     SPos pos;
@@ -141,11 +141,11 @@ s16 info2_SpawnHelperGroupB(Obj *obj) {
         count++;
         break;
     case 6:
-        obj->parent = Text_CreateDefault(5, D_8009C30D == 2 ? 0xF : 1, &pos);
+        obj->parent = Text_CreateDefault(5, g_Info2CharProgressA == 2 ? 0xF : 1, &pos);
         count++;
         break;
     case 7:
-        switch (D_8009C30D) {
+        switch (g_Info2CharProgressA) {
         case 0:
             obj->parent = Text_CreateDefault(5, 2, &pos);
             break;
@@ -163,7 +163,7 @@ s16 info2_SpawnHelperGroupB(Obj *obj) {
         count++;
         break;
     case 9:
-        switch (D_8009C30D) {
+        switch (g_Info2CharProgressA) {
         case 0:
             obj->parent = Text_CreateDefault(5, 4, &pos);
             break;
@@ -185,11 +185,11 @@ s16 info2_SpawnHelperGroupB(Obj *obj) {
         count++;
         break;
     case 12:
-        obj->parent = Text_CreateDefault(5, D_8009C30D == 2 ? 0x12 : 7, &pos);
+        obj->parent = Text_CreateDefault(5, g_Info2CharProgressA == 2 ? 0x12 : 7, &pos);
         count++;
         break;
     case 13:
-        switch (D_8009C30D) {
+        switch (g_Info2CharProgressA) {
         case 0:
             obj->parent = Text_CreateDefault(5, 8, &pos);
             break;
@@ -207,7 +207,7 @@ s16 info2_SpawnHelperGroupB(Obj *obj) {
         count++;
         break;
     case 15:
-        obj->parent = Text_CreateDefault(5, D_8009C30D != 0 ? 0xE : 0xA, &pos);
+        obj->parent = Text_CreateDefault(5, g_Info2CharProgressA != 0 ? 0xE : 0xA, &pos);
         count++;
         break;
     }

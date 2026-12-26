@@ -910,7 +910,7 @@ void info_PlayerDescendLanding(Obj *obj) {
         g_EventLocked = 1;
         g_InputLocked = 1;
         obj->substate2++;
-        if (D_8009C361) {
+        if (g_TransitionEventFlag) {
             effect = Actor_AllocEnemy();
             if (effect) {
                 effect->active = 2;

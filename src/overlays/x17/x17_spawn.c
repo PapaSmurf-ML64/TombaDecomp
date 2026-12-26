@@ -81,7 +81,7 @@ void x17_SpawnActorListApplyRelease(Obj *parent) {
 
 /* Clear byte 0x1E of g_PlayerWork when the player value is in range. */
 void x17_ClearByte1ED8009b698(void) {
-    if ((u32)((u16)g_PlayerXRef[1] - 0x100) < 0x90 && D_8009C33E == 0) {
+    if ((u32)((u16)g_PlayerXRef[1] - 0x100) < 0x90 && g_X17AreaEventFlagA == 0) {
         g_PlayerWork[0x1E] = 0;
     }
 }
@@ -99,7 +99,7 @@ void x17_InitObjApplyRangeCheck(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if ((u32)((u16)g_PlayerXRef[1] - 0x100) < 0x90 && D_8009C33E == 0) {
+        if ((u32)((u16)g_PlayerXRef[1] - 0x100) < 0x90 && g_X17AreaEventFlagA == 0) {
             g_PlayerWork[0x1E] = 0;
         }
         break;

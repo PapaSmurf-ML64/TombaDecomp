@@ -62,13 +62,13 @@ void x10_RotFirstSubtypeDropOthers(Obj *obj) {
     }
 }
 
-extern u8 D_8009C3E0;
+extern u8 g_X10CameraEventPhase;
 
 /* Initialize subtype bounds and start the action on contact or a camera trigger. */
 void x10_InitSubtypeBoundsStartAction(Obj *obj) {
     switch (obj->state) {
     case 0:
-        if (D_8009C3E0) {
+        if (g_X10CameraEventPhase) {
             obj->state = 3;
             break;
         }

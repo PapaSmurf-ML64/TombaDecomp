@@ -40,7 +40,7 @@ void dspsub3_RestoreSettings(void) {
         g_GemLevels[2] = g_SacredFishSaved[5];
         g_AbilityFlags = g_SacredFishSaved[6];
         g_EquippedPants = g_SacredFishSaved[7];
-        if (D_8009C3FE || g_EvAHungryMonkey == 255) {
+        if (g_HungryMonkeyHintFlag || g_EvAHungryMonkey == 255) {
             g_AbilityFlags |= 0x40;
         }
         g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];

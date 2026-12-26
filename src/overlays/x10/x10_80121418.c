@@ -914,7 +914,7 @@ void x10_DispatchWaveMovePlayerEvent(Obj *obj) {
                 if (g_Stage == 1) {
                     g_LeafButterflySpawned++;
                 } else {
-                    D_8009C330++;
+                    g_LeafButterflyHintCount++;
                 }
                 obj->state = 3;
                 obj->substate = 0;

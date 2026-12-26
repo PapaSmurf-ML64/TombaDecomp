@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 g_EvThePumpRocks, D_8009C3E2;
+extern u8 g_EvThePumpRocks, g_X10EventPhaseB;
 
 /* Save the palette and alternate it with the next four rows twelve times. */
 void x10_PaletteFlash(Obj *obj) {
@@ -169,7 +169,7 @@ void x10_DialogueSequence(Obj *obj) {
     case 10:
         obj->substate = 0;
         obj->substate2 = 0;
-        D_8009C3E2 = 1;
+        g_X10EventPhaseB = 1;
         break;
     }
 }
@@ -261,7 +261,7 @@ void x10_RunDialogs810Record(Obj *obj) {
     case 8:
         obj->substate = 0;
         obj->substate2 = 0;
-        D_8009C3E2 = 2;
+        g_X10EventPhaseB = 2;
         break;
     }
 }
@@ -405,7 +405,7 @@ playTurn:
     case 7:
         obj->substate = 0;
         obj->substate2 = 0;
-        D_8009C3E2 = 3;
+        g_X10EventPhaseB = 3;
         break;
     }
 }
@@ -484,7 +484,7 @@ void x10_ApplyPlayersHorizVelSelect(Obj *obj) {
         obj->state = 1;
         obj->substate2 = 0;
         if (g_EvThePumpRocks != 0xFF) {
-            if (!D_8009C3E2) {
+            if (!g_X10EventPhaseB) {
                 obj->substate = 1;
             } else {
                 obj->substate = 2;
@@ -839,7 +839,7 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
             } while (0);
             count = g_LeafButterflyDelivered;
             if (g_InvLeafButterfly + count < 30) {
-                limit = 5 - D_8009C330;
+                limit = 5 - g_LeafButterflyHintCount;
                 if (limit > 0 && g_GameState.spawnCount < limit && !(Rand() & 3)) {
                     common_SpawnType1FCounted((s32)obj, 0, *cameraX, (s16)(sp_CameraY + 20), sp_CameraZ);
                 }
@@ -866,7 +866,7 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
         obj->state = 3;
         return;
     }
-    if (D_8009C334) {
+    if (g_X10AreaFlagA) {
         obj->state = 3;
         return;
     }

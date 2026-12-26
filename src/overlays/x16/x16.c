@@ -4,7 +4,7 @@ void x16_SetPlayerModeAdjustPlayer(Obj *obj);
 void x16_SpawnList1(Obj *obj);
 void x16_SpawnList2(Obj *obj);
 
-extern u8 D_8009C368;
+extern u8 g_X16IntroSeen;
 
 /* Dispatch area exits and run the timed camera movement on the first transition. */
 void x16_AreaExits(Obj *obj) {
@@ -27,7 +27,7 @@ void x16_AreaExits(Obj *obj) {
         case 1:
         case 4:
             if (sp_CameraZ > 200) {
-                u8 *flag = &D_8009C368;
+                u8 *flag = &g_X16IntroSeen;
                 if (!*flag) {
                     *flag = 1;
                     player->state = 5;

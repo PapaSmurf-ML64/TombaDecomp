@@ -25,11 +25,11 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
     case 0:
         obj->tpage = 12;
         if (obj->variant == 1) {
-            if (D_8009C3E3 == 2) {
+            if (g_MainEventPhaseB == 2) {
                 obj->state = 3;
                 break;
             }
-            if (D_8009C3E3 == 1) {
+            if (g_MainEventPhaseB == 1) {
                 if (!obj->subtype) {
                     pos[0].h.i = obj->xRef->h.i;
                     pos[1].h.i = obj->y.h.i - 16;
@@ -702,7 +702,7 @@ void x00_SwingLinkedPartsLowerRot(Obj *obj) {
         switch (obj->subtype) {
         case 0:
             obj->rotY = 0;
-            D_8009C3E3 = 1;
+            g_MainEventPhaseB = 1;
             break;
         case 1:
             /* Reset the base angle before loading the target. */

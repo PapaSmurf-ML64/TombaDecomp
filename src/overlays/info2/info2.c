@@ -29,7 +29,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -1042,7 +1042,7 @@ void info2_PadMove(Obj *obj) {
 
 extern u8 g_EvSomethingsCookin, g_EvWheredTheLightsGo;
 extern u8 g_BaccusRoadNpcState, g_EvCantStopCrying, g_EvPeachFlowerGas;
-extern u8 D_8009C32E, D_8009C32F, D_8009C33F;
+extern u8 g_Info2AreaFlagA, g_Info2AreaTriggerB, g_Info2AreaTriggerC;
 
 /* Event start, as info3 func_800E8EF8: 0 = reset movement and face the
    current direction, 1 = idle; while g_ItemUseActive is set, run the action for
@@ -1101,7 +1101,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
 #endif
                 if ((u16)(obj->y.h.i - 0xB6) < 0x14) {
                     hit = 1;
-                    D_8009C32E = 1;
+                    g_Info2AreaFlagA = 1;
                 }
             }
             if (!hit) {
@@ -1116,7 +1116,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
             if (*(s32 *)&g_Stage == 0x20013 &&
                 (u16)(obj->xRef->h.i - 6) < 0x30 &&
                 (u16)(obj->y.h.i - 0xE9) < 0x60) {
-                D_8009C33F = 1;
+                g_Info2AreaTriggerC = 1;
                 g_ItemUseActive = 0;
             }
             break;
@@ -1124,7 +1124,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
             if (g_EvPeachFlowerGas != 0xFF && g_Stage == 5 &&
                 (u16)(obj->xRef->h.i - 0x90) < 0x30 &&
                 (u16)(obj->y.h.i - 0xB6) < 0x14) {
-                D_8009C32F = 1;
+                g_Info2AreaTriggerB = 1;
             }
             Inventory_Remove(g_ActiveItemId, 1);
             g_ItemUseActive = 0;
@@ -1311,7 +1311,7 @@ void info2_PlayerDescendLanding(Obj *obj) {
         g_EventLocked = 1;
         g_InputLocked = 1;
         obj->substate2++;
-        if (D_8009C361) {
+        if (g_TransitionEventFlag) {
             effect = Actor_AllocEnemy();
             if (effect) {
                 effect->active = 2;

@@ -346,3 +346,13 @@ g_Stage04ObjLayouts = 0x80132CAC; // absolute:True
 g_Stage03ObjLayouts = 0x80137998; // absolute:True
 g_Stage00ObjLayouts = 0x80139330; // absolute:True
 g_Stage01ObjLayouts = 0x8013CC1C; // absolute:True
+
+// Remaining cross-overlay symbols referenced from main_*.c.
+g_OverlayLoadAddr = 0x800E7388; // absolute:True
+g_CommonAnimBounds = 0x80114670; // absolute:True
+g_X10EffectVariantAnims = 0x80131D84; // absolute:True
+g_X04EffectAnim = 0x80134018; // absolute:True
+g_X03PromptAnim = 0x8013829C; // absolute:True
+g_X00EffectAnim = 0x8013A44C; // absolute:True
+g_X01PromptAnim = 0x8013DAB0; // absolute:True
+g_CdLoadReadyFlag = 0x801FD8E0; // absolute:True

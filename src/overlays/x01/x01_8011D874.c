@@ -887,7 +887,7 @@ void x01_InitInteractUpdateProgPermits(u8 *obj) {
         }
         break;
     wait:
-        progress = &D_8009C3E9;
+        progress = &g_X01EventPhaseB;
         if (*progress >= 4) {
             *progress = 5;
             obj[6]++;
@@ -908,7 +908,7 @@ void x01_InitInteractUpdateProgPermits(u8 *obj) {
     }
 }
 
-extern volatile u8 D_8009C3EC;
+extern volatile u8 g_CivilizationMachineFlag;
 
 /* Update the model on contact and move the other subtypes with the event. */
 void x01_UpdateModelOnContactMove(Obj *obj) {
@@ -928,7 +928,7 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
             *(volatile s16 *)&obj->boxH = 87;
             obj->active = 1;
             obj->onFlaggedCell = 0;
-            if (D_8009C3EC || g_EvCivilizationMachine == 255) {
+            if (g_CivilizationMachineFlag || g_EvCivilizationMachine == 255) {
                 /* Two views keep the model base loads separate. */
                 *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[13] + (u8 *)sp_StageModels[15];
             }
@@ -960,12 +960,12 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
         case 0:
             substate = obj->substate;
             if (!substate) {
-                if (D_8009C3EC || g_EvCivilizationMachine == 255) {
+                if (g_CivilizationMachineFlag || g_EvCivilizationMachine == 255) {
                     obj->substate = substate + 1;
                 } else if (obj->onFlaggedCell) {
                     Audio_StartUncachedEntry(24, 0, 1);
                     /* Publish the event flag before fetching the model offset. */
-                    D_8009C3EC = 1;
+                    g_CivilizationMachineFlag = 1;
                     *(u8 **)((u8 *)obj + 0xA0) = ((volatile s32 *)sp_ModelFile)[13] + (u8 *)sp_StageModels[15];
                     effect = Actor_AllocEffect();
                     if (effect) {

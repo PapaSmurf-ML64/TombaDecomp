@@ -59,7 +59,7 @@ position copied from the speaker and shifted up by 80.
 
 In `x02_ChooseSpriteAnimProgFlags`, subtype 1 uses animation 4, 2 or 0 according to
 `g_EvSevenFriends`. Subtypes 2–8 use bits in `g_EvilPigsDefeated` when `g_EvSevenFriends`
-is clear and individual flags from `D_8009C343` through `D_8009C349`
+is clear and individual flags from `g_X02AreaFlagA` through `g_X17AreaFlagB`
 otherwise.
 
 In `x02_CommandList`, `unkB4` selects a list in `x02_motionCommands`, and

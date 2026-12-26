@@ -145,7 +145,7 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
         obj->y.w -= obj->velY << 8;
         player->y.w -= obj->velY << 8;
         if (g_AreaTransitionState == 1) {
-            D_8009C361 = 1;
+            g_TransitionEventFlag = 1;
             if (*(u32 *)&g_Stage == 0x7000E && g_EvilPigsDefeated == 0xFF) {
                 obj->substate2++;
             } else {
@@ -246,7 +246,7 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
             player->state = 5;
             player->substate = 4;
             player->substate2 = 2;
-            D_8009C361 = 0;
+            g_TransitionEventFlag = 0;
             obj->active = 2;
             obj->state = 3;
         }
@@ -384,7 +384,7 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
         obj->y.w -= obj->velY << 8;
         player->y.w -= obj->velY << 8;
         if (g_AreaTransitionState == 1) {
-            D_8009C361 = 1;
+            g_TransitionEventFlag = 1;
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
@@ -503,7 +503,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
             player->state = 4;
             player->substate = 5;
             player->substate2 = 2;
-            D_8009C361 = 0;
+            g_TransitionEventFlag = 0;
             obj->active = 2;
             obj->state = 3;
         }
@@ -763,7 +763,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
         }
         switch (obj->scriptControl) {
         case 0:
-            switch (D_8009C361) {
+            switch (g_TransitionEventFlag) {
             case 0:
                 Transition_WalkAndRaisePlayer(obj);
                 break;
@@ -775,7 +775,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
         case 1:
         case 2:
         case 3:
-            switch (D_8009C361) {
+            switch (g_TransitionEventFlag) {
             case 0:
                 Transition_RaiseWithAnimHandler(obj);
                 break;

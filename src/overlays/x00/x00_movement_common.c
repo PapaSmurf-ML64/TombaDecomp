@@ -1122,7 +1122,7 @@ void common_ActorLifecyclePause45(Obj *o) {
     }
 }
 
-/* Spawn a type-0xA object at the player position (D_800A53A8..B0). */
+/* Spawn a type-0xA object at the player position (g_Player.x..z). */
 void common_SpawnLaunchBounceItemAtPlayer(s32 a0, s32 a1, s32 a2) {
     Obj *p;
     if ((p = PoolEC_Alloc()) != NULL) {
@@ -1554,7 +1554,7 @@ void common_RiseUntilGroundProbe(Obj *o) {
     }
 }
 
-extern u8 D_8009BCA3;
+extern u8 g_X04MovementFlag;
 
 /* Set the stage animation, check for ground and wait for a state change. */
 void common_SetStageAnimCheckGround(Obj *o) {
@@ -1588,7 +1588,7 @@ void common_SetStageAnimCheckGround(Obj *o) {
             o->substate++;
         /* fall through */
     case 1:
-        if (D_8009BCA3) {
+        if (g_X04MovementFlag) {
             o->state = 2;
             o->substate = 0;
         }
@@ -1914,7 +1914,7 @@ void common_SelectStageGfxDispatch(Obj *o) {
             o->dirFlags = 0;
             enabled = 0;
             if (o->unk9A == 1)
-                enabled = D_8009C305 == 2;
+                enabled = g_Info2SceneFlagA == 2;
             if (!enabled) {
                 o->state = 3;
                 break;

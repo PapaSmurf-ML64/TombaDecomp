@@ -1977,7 +1977,7 @@ void common_UpdateSelectedAnim76(Obj *o) {
 }
 #endif
 
-extern u8 g_SharedObjAnimF[], g_SharedObjAnimM[], D_8009C36C;
+extern u8 g_SharedObjAnimF[], g_SharedObjAnimM[], g_MasterSkiesFlag;
 s32 common_PlayerStateStubD464(void);
 void common_UpdateHorizSpeed(Obj *);
 
@@ -2262,7 +2262,7 @@ void common_PlayerStandingUpdate(Obj *o) {
             o->state = 5;
             o->substate = 101;
             o->substate2 = 0;
-            D_8009C36C = 1;
+            g_MasterSkiesFlag = 1;
             break;
         }
     } else if (g_PlayerWork[30] >= 31) {
@@ -9250,7 +9250,7 @@ void common_ApplyStageHeightDrift(Obj *o) {
             do {
                 o->unk56 = -228;
             } while (0);
-            if (D_8009C3E0 == 4) {
+            if (g_X10CameraEventPhase == 4) {
                 above = o->y.h.i <= -228;
             } else {
                 o->pad9F[2] = 0;
@@ -15495,7 +15495,7 @@ void common_DescendToSavedHeight(Obj *o) {
         if (*(s32 *)&g_Stage == 0x30000)
             Effect_SpawnSubtypeDispatchChild(o, 0, 0);
         o->substate2++;
-        if (D_8009C361) {
+        if (g_TransitionEventFlag) {
             effect = Actor_AllocEnemy();
             if (effect) {
                 effect->active = 2;

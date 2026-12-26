@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009C295;
+extern u8 g_X04FlaggedCellCleared;
 
 extern void *x04_effectAnimC, *x04_effectAnimD, *x04_effectAnimA, *x04_effectAnimB;
 
@@ -401,7 +401,7 @@ void x04_RunEvent13OnContact(Obj *obj) {
     }
 }
 
-extern u8 g_EvTheTroubledThief, g_EvWhatTheThiefForgot, D_8009C3EE;
+extern u8 g_EvTheTroubledThief, g_EvWhatTheThiefForgot, g_X04EventPhaseB;
 
 /* Run the item 0x90 contact sequence, including the rise and exit jump. */
 void x04_RunItem90ContactSeq(Obj *obj) {
@@ -418,9 +418,9 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x6C) = 32;
             *(s16 *)((u8 *)obj + 0x6E) = 64;
             obj->onFlaggedCell = 0;
-            if (D_8009C3EE == 0) {
+            if (g_X04EventPhaseB == 0) {
                 obj->substate2 = 1;
-            } else if (D_8009C3EE == 1) {
+            } else if (g_X04EventPhaseB == 1) {
                 obj->substate2 = 4;
             } else {
                 obj->state = 3;
@@ -436,7 +436,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         if ((sp_CameraY < -0x40B && (g_Player.unkAA || g_PlayerContactState)) ||
             sp_CameraY == -0x450) {
             obj->substate2++;
-            D_8009C3EE = 1;
+            g_X04EventPhaseB = 1;
             g_InputLocked = 1;
             g_EventLocked = 1;
             *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(3, 0, &obj->x);
@@ -478,7 +478,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             obj->substate2 = 6;
         } else if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009C3EE = 1;
+            g_X04EventPhaseB = 1;
             g_InputLocked = 1;
             g_EventLocked = 1;
             g_Player.state = 5;
@@ -657,7 +657,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         g_EventLocked = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        D_8009C3EE = 2;
+        g_X04EventPhaseB = 2;
         obj->substate2 = 0;
         break;
     }
@@ -1054,7 +1054,7 @@ void x04_InitAdvanceReleaseObjState2(Obj *obj) {
     }
 }
 
-extern u8 D_8009C333;
+extern u8 g_X04AreaFlagA;
 extern SpawnRecord *x04_spawnListC;
 
 /* Spawn type 0x1A and 0x32 objects when the progress flags permit. */
@@ -1069,7 +1069,7 @@ void x04_SpawnTextAndOverlayActors(Obj *parent) {
         parent->state = 3;
         return;
     }
-    if (D_8009C333) {
+    if (g_X04AreaFlagA) {
         parent->state = 3;
         return;
     }
@@ -1144,7 +1144,7 @@ void x04_InitAdvanceReleaseObjState3(Obj *obj) {
 
 /* Clear the progress flag. */
 void x04_ClearProgFlag(void) {
-    D_8009C291 = 0;
+    g_X04EventFlagA = 0;
 }
 
 extern u8 g_EvLargeKeyHole, g_InvBigKey, g_EvSmallKeyHole;
@@ -1209,7 +1209,7 @@ void x04_RunEventFirstTrigger(Obj *obj) {
             timer = &g_PlayerTimer;
         } while (0);
         remaining = *timer;
-        D_8009C291 = 1;
+        g_X04EventFlagA = 1;
         g_InputLocked = 0;
         g_EventLocked = 0;
         g_GameState.unk6 = 0;
@@ -1289,7 +1289,7 @@ void x04_RunEventSecondTrigger(Obj *obj) {
             timer = &g_PlayerTimer;
         } while (0);
         remaining = *timer;
-        D_8009C291 = 1;
+        g_X04EventFlagA = 1;
         g_InputLocked = 0;
         g_EventLocked = 0;
         g_GameState.unk6 = 0;
@@ -1466,7 +1466,7 @@ extern volatile u16 x04_childBDirFlags, x04_childBSubtype, x04_childBVariant, x0
 
 /* Spawn a type-0x32 object when the progress flag is clear and advance the spawner. */
 void x04_SpawnOverlayActorIfClear(Obj *o) {
-    if (D_8009C295 == 0) {
+    if (g_X04FlaggedCellCleared == 0) {
         u8 *child = Actor_AllocEnemy();
 
         if (child != NULL) {
@@ -1483,7 +1483,7 @@ void x04_SpawnOverlayActorIfClear(Obj *o) {
                 child[0x6B] = 0;
                 *(u16 *)(child + 0x1A) = z;
             }
-            D_8009C291 = 0;
+            g_X04EventFlagA = 0;
         }
     }
     o->state++;
@@ -1507,7 +1507,7 @@ void x04_SpawnCfgChildProgSuppresses(Obj *obj) {
         if (g_EvilPigsDefeated & 8) {
             goto release;
         }
-        if (D_8009C295 == 0) {
+        if (g_X04FlaggedCellCleared == 0) {
             u8 *child = Actor_AllocEnemy();
 
             if (child != NULL) {
@@ -1524,7 +1524,7 @@ void x04_SpawnCfgChildProgSuppresses(Obj *obj) {
                     child[0x6B] = 0;
                     *(u16 *)(child + 0x1A) = z;
                 }
-                D_8009C291 = 0;
+                g_X04EventFlagA = 0;
             }
         }
         {
@@ -1587,7 +1587,7 @@ void x04_SpawnCfgPosStartPlayer(s16 index, s16 fixed) {
 }
 
 extern SpawnData x04_defaultSpawn;
-extern u8 D_8009C28C[];
+extern u8 g_X04ItemCollected[];
 
 /* Spawn the base object and one fixed object per enabled progress flag. */
 void x04_SpawnBaseObjOneFixed(Obj *parent) {
@@ -1605,7 +1605,7 @@ void x04_SpawnBaseObjOneFixed(Obj *parent) {
         obj->z.h.i = x04_defaultSpawn.z;
     }
     for (i = 0; i < 5; i++) {
-        if (D_8009C28C[i]) {
+        if (g_X04ItemCollected[i]) {
             SpawnData *data = &x04_spawnData[i];
             Obj *child = Actor_AllocEnemy();
 
@@ -1637,7 +1637,7 @@ void x04_SpawnObjPlayerWaitStop(Obj *obj) {
             item = g_ActiveItemId;
             index = item - 0x2E;
             /* Check progress first, then mask the item for both signed comparisons. */
-            if (D_8009C28C[index] || (item & 255) >= 0x33) {
+            if (g_X04ItemCollected[index] || (item & 255) >= 0x33) {
                 break;
             }
             if ((item & 255) >= 0x2E) {
@@ -1659,7 +1659,7 @@ void x04_SpawnObjPlayerWaitStop(Obj *obj) {
                     child->velY = 3;
                     child->velX = 3;
                 }
-                D_8009C28C[index] = 1;
+                g_X04ItemCollected[index] = 1;
                 Inventory_Remove(index + 0x2E, 1);
                 g_Player.state = 5;
                 g_Player.substate = 0;
@@ -1667,12 +1667,12 @@ void x04_SpawnObjPlayerWaitStop(Obj *obj) {
                 g_GameState.unk7 = 1;
                 g_GameState.eventLock = 1;
                 obj->substate2++;
-                D_8009C291 = 1;
+                g_X04EventFlagA = 1;
             }
         }
         break;
     case 1:
-        if (!D_8009C291) {
+        if (!g_X04EventFlagA) {
             obj->substate2++;
         }
         break;
@@ -1713,7 +1713,7 @@ void x04_EnterSubstate2FiveProg(Obj *obj) {
         return;
     }
     for (i = 0; i < 5; i++) {
-        if (!D_8009C28C[i]) {
+        if (!g_X04ItemCollected[i]) {
             return;
         }
     }
@@ -1782,7 +1782,7 @@ void x04_DispatchSubstateCheckProgIn(Obj *obj) {
                 return;
             }
             for (i = 0; i < 5; i++) {
-                if (!D_8009C28C[i]) {
+                if (!g_X04ItemCollected[i]) {
                     return;
                 }
             }
@@ -1831,7 +1831,7 @@ void x04_SkipDisabledEventsInitDispatch(Obj *obj) {
                     return;
                 }
                 for (i = 0; i < 5; i++) {
-                    if (!D_8009C28C[i]) {
+                    if (!g_X04ItemCollected[i]) {
                         return;
                     }
                 }
@@ -2054,7 +2054,7 @@ void x04_InitUpdateReleaseActorLifecycle2(Obj *obj) {
 }
 
 extern SAnimSet x04_animSets[];
-extern u8 g_EvTakeOut, D_8009C332, g_InvYansLunchBox;
+extern u8 g_EvTakeOut, g_Info2TakeOutSubPhase, g_InvYansLunchBox;
 
 /* Run the contact event and optional follow-up, then bounce until the actor leaves. */
 void x04_RunContactEventFollowUp(Obj *obj) {
@@ -2072,7 +2072,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            D_8009C333 = 1;
+            g_X04AreaFlagA = 1;
             /* Scalar accesses keep the facing changes between flag updates. */
             *(u16 *)obj->padBC = *(u16 *)((u8 *)obj + 0x2E);
             obj->dirFlags = obj->onFlaggedCell & 1;
@@ -2137,7 +2137,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
         g_Player.moveSpeed = 0;
         facing = *(u16 *)obj->padBC;
         /* Keep the counter address live while restoring the player. */
-        counter = &D_8009C332;
+        counter = &g_Info2TakeOutSubPhase;
         sp_FadeLevel = 0;
         *(u16 *)((u8 *)obj + 0x2E) = facing;
         count = *counter;
@@ -2210,7 +2210,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
 void x04_WaitProgFlagsRunningUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (g_EvHideAndGoSeek == 1 && !D_8009C333) {
+        if (g_EvHideAndGoSeek == 1 && !g_X04AreaFlagA) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -2254,7 +2254,7 @@ void x04_StartSubstateProgFlagsPermit(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (g_EvHideAndGoSeek == 1 && !D_8009C333) {
+            if (g_EvHideAndGoSeek == 1 && !g_X04AreaFlagA) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             }

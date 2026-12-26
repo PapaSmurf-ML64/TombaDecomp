@@ -576,7 +576,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
     }
 }
 
-extern void *g_SubtypeEffectAnims[], *D_800123C8;
+extern void *g_SubtypeEffectAnims[], *g_SubtypeDefaultAnim;
 extern u8 g_SubtypeSfxIds[];
 
 /* Animate the subtype, positioning subtype 2 beside the player. */
@@ -604,7 +604,7 @@ void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
 #else
             obj->renderFlags = 0x80;
             obj->tpage = 19;
-            obj->anim = D_800123C8;
+            obj->anim = g_SubtypeDefaultAnim;
             Sound_PlayGetChannel(g_SubtypeSfxIds[obj->subtype]);
 #endif
         }

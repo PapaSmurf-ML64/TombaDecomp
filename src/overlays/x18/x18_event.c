@@ -13,7 +13,7 @@ void x18_UpdateStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame) {
     }
 }
 
-extern u8 D_8009C348;
+extern u8 g_X18AreaFlagA;
 
 /* In the interaction handlers, volatile keeps the timer write after the player
  * reset and the saved facing read before the scratchpad reset. */
@@ -47,8 +47,8 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
             } else {
                 /* Keep the helper store ahead of the progress check. */
                 *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 13, &pos);
-                if (!D_8009C348) {
-                    D_8009C348 = 1;
+                if (!g_X18AreaFlagA) {
+                    g_X18AreaFlagA = 1;
                     g_Info2DialogClearCount++;
                 }
                 Text_AllocObject(g_Info2DialogClearCount + 50, 2);
@@ -320,7 +320,7 @@ void x18_SpawnList2(Obj *parent) {
 }
 
 extern u8 g_EvWhatTheWitchLost, g_EvPowerUpForTools;
-extern u8 D_8009C341, D_8009C342;
+extern u8 g_X18SwitchFlagA, g_X18SwitchFlagB;
 
 /* Initialize the task and set two progress flags, or advance its closing state. */
 void x18_InitTaskSetTwoProg(Obj *obj) {
@@ -328,14 +328,14 @@ void x18_InitTaskSetTwoProg(Obj *obj) {
     case 0:
         x18_SpawnList2(obj);
         if (g_EvWhatTheWitchLost == 0xFF) {
-            D_8009C341 = 1;
+            g_X18SwitchFlagA = 1;
         } else {
-            D_8009C341 = 0;
+            g_X18SwitchFlagA = 0;
         }
         if (g_EvPowerUpForTools == 0xFF) {
-            D_8009C342 = 1;
+            g_X18SwitchFlagB = 1;
         } else {
-            D_8009C342 = 0;
+            g_X18SwitchFlagB = 0;
         }
         obj->state++;
         break;
@@ -1249,7 +1249,7 @@ void x18_RunObjInteractRestoreOrientation(Obj *obj) {
     }
 }
 
-extern u8 D_8009C358[];
+extern u8 g_X18EventFlags[];
 
 /* Track six event flags and select the message for the first missing one. */
 void x18_PickMissingFlagMsg(Obj *obj) {
@@ -1281,22 +1281,22 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         pos = *(SPos *)&obj->x;
         switch (g_ActiveItemId) {
         case 8:
-            D_8009C358[0] = 1;
+            g_X18EventFlags[0] = 1;
             break;
         case 102:
-            D_8009C358[1] = 1;
+            g_X18EventFlags[1] = 1;
             break;
         case 103:
-            D_8009C358[2] = 1;
+            g_X18EventFlags[2] = 1;
             break;
         case 104:
-            D_8009C358[3] = 1;
+            g_X18EventFlags[3] = 1;
             break;
         case 105:
-            D_8009C358[4] = 1;
+            g_X18EventFlags[4] = 1;
             break;
         case 106:
-            D_8009C358[5] = 1;
+            g_X18EventFlags[5] = 1;
             break;
         }
         Inventory_Remove(g_ActiveItemId, 1);
@@ -1304,7 +1304,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         for (i = 0; i < 6; i++) {
         }
         for (i = 0; i < 6; i++) {
-            if (!D_8009C358[i]) {
+            if (!g_X18EventFlags[i]) {
                 break;
             }
         }
@@ -1415,7 +1415,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             for (i = 0; i < 6; i++) {
-                if (!D_8009C358[i]) {
+                if (!g_X18EventFlags[i]) {
                     break;
                 }
             }
@@ -1488,7 +1488,7 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
         if (g_EvTakeTwoOfThese == 0xFF) {
             obj->substate = 9;
         } else if (g_EvPowerUpForTools == 0xFF) {
-            if (D_8009C342) {
+            if (g_X18SwitchFlagB) {
                 obj->substate = 7;
             } else {
                 obj->substate = 6;
@@ -1499,7 +1499,7 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
             obj->substate = 2;
         } else if (g_EvWhatTheWitchLost != 0xFF) {
             obj->substate = 3;
-        } else if (D_8009C341) {
+        } else if (g_X18SwitchFlagA) {
             obj->substate = 5;
         } else {
             obj->substate = 4;
@@ -1509,7 +1509,7 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
     } else if (g_ItemUseActive) {
         switch (g_ActiveItemId) {
         case 0x99:
-            if (g_EvPowerUpForTools == 0xFF && D_8009C342 && g_EvTakeTwoOfThese != 0xFF) {
+            if (g_EvPowerUpForTools == 0xFF && g_X18SwitchFlagB && g_EvTakeTwoOfThese != 0xFF) {
                 obj->substate = 8;
                 obj->substate2 = 0;
             }
@@ -1533,7 +1533,7 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
         g_GameState.unk8 = 0;
         switch (g_GameState.unk9) {
         case 0x99:
-            if (g_EvPowerUpForTools == 0xFF && D_8009C342 && g_EvTakeTwoOfThese != 0xFF) {
+            if (g_EvPowerUpForTools == 0xFF && g_X18SwitchFlagB && g_EvTakeTwoOfThese != 0xFF) {
                 obj->substate = 8;
                 obj->substate2 = 0;
             }

@@ -4,7 +4,7 @@ extern SAnimSet info2_npcAnimSetsB[];
 extern SAnimSet info2_npcAnimSetsC[];
 extern SAnimSet info2_npcAnimSetsD[];
 extern SAnimSet info2_npcAnimSetsE[];
-extern u8 D_8009C310;
+extern u8 g_Info2LayoutPhase;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
@@ -79,11 +79,11 @@ extern volatile u8 g_FlagGotPipe;
 extern u16 info2_propDefaultTpage;
 extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
-extern u8 D_8009C311;
+extern u8 g_Info2CharIntroSeen;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
-extern u8 D_8009C312;
+extern u8 g_Info2VisitCount;
 extern SBoxAttr info2_objBoxesG[];
 extern u8 g_EvSlot63;
 extern SBoxAttr info2_objBoxesH[];
@@ -203,21 +203,21 @@ void info2_DialogueMoveUpRight(Obj *obj) {
     }
 }
 
-extern u8 D_8009C310;
-extern u8 D_8009C312;
+extern u8 g_Info2LayoutPhase;
+extern u8 g_Info2VisitCount;
 
 /* Probably advances a pair of one-shot progress flags (1 -> 2) and picks the
    next sub-state: 2 if C310 is set, 1 after bumping C30F, 3 after C312. */
 void info2_PickProgressSubstate(Obj *obj) {
     u8 next;
 
-    if (D_8009C310 == 1) {
+    if (g_Info2LayoutPhase == 1) {
         next = 2;
-    } else if (D_8009C30F == 1) {
-        D_8009C30F++;
+    } else if (g_Info2SpeakerFlagA == 1) {
+        g_Info2SpeakerFlagA++;
         next = 1;
-    } else if (D_8009C312 == 1) {
-        D_8009C312++;
+    } else if (g_Info2VisitCount == 1) {
+        g_Info2VisitCount++;
         next = 3;
     } else {
         return;
@@ -226,7 +226,7 @@ void info2_PickProgressSubstate(Obj *obj) {
     obj->substate2 = 0;
 }
 
-/* Progress step: three timed stages each bumping D_8009C310, then put the
+/* Progress step: three timed stages each bumping g_Info2LayoutPhase, then put the
    player back to state 1 and reset. */
 void info2_AdvanceProgressC310(Obj *obj) {
     switch (obj->substate2) {
@@ -239,7 +239,7 @@ void info2_AdvanceProgressC310(Obj *obj) {
         break;
     case 1:
         if (--obj->clut <= 0) {
-            u8 *p = &D_8009C310;
+            u8 *p = &g_Info2LayoutPhase;
             (*p)++;
             obj->clut = 0x1E;
             obj->substate2++;
@@ -247,13 +247,13 @@ void info2_AdvanceProgressC310(Obj *obj) {
         break;
     case 2:
         if (--obj->clut <= 0) {
-            u8 *p = &D_8009C310;
+            u8 *p = &g_Info2LayoutPhase;
             (*p)++;
             obj->substate2++;
         }
         break;
     case 3: {
-        u8 *p = &D_8009C310;
+        u8 *p = &g_Info2LayoutPhase;
         g_Player.state = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -324,8 +324,8 @@ void info2_SceneStepC310Alt(Obj *obj) {
     }
 }
 
-extern u8 D_8009C310;
-extern u8 D_8009C312;
+extern u8 g_Info2LayoutPhase;
+extern u8 g_Info2VisitCount;
 void info2_AdvanceProgressC310(Obj *obj);
 void info2_SceneStepC310Alt(Obj *obj);
 
@@ -336,13 +336,13 @@ void info2_ProgressStepDispatch(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        if (D_8009C310 == 1) {
+        if (g_Info2LayoutPhase == 1) {
             next = 2;
-        } else if (D_8009C30F == 1) {
-            D_8009C30F++;
+        } else if (g_Info2SpeakerFlagA == 1) {
+            g_Info2SpeakerFlagA++;
             next = 1;
-        } else if (D_8009C312 == 1) {
-            D_8009C312++;
+        } else if (g_Info2VisitCount == 1) {
+            g_Info2VisitCount++;
             next = 3;
         } else {
             break;
@@ -382,13 +382,13 @@ void info2_AreaTaskD(Obj *obj) {
 
             switch (obj->substate) {
             case 0:
-                if (D_8009C310 == 1) {
+                if (g_Info2LayoutPhase == 1) {
                     next = 2;
-                } else if (D_8009C30F == 1) {
-                    D_8009C30F++;
+                } else if (g_Info2SpeakerFlagA == 1) {
+                    g_Info2SpeakerFlagA++;
                     next = 1;
-                } else if (D_8009C312 == 1) {
-                    D_8009C312++;
+                } else if (g_Info2VisitCount == 1) {
+                    g_Info2VisitCount++;
                     next = 3;
                 } else {
                     break;
@@ -444,7 +444,7 @@ void info2_PopulateAreaActorsE(Obj *parent) {
     } else {
         stage = 0;
     }
-    /* Storing D_8009C30D through the game state keeps it before the first ID read. */
+    /* Storing g_Info2CharProgressA through the game state keeps it before the first ID read. */
     ((u8 *)&g_GameState)[0x66D] = stage;
     {
         Info2Spawn *list = info2_spawnListE;
@@ -509,7 +509,7 @@ void info2_PopulateAreaActorsE(Obj *parent) {
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
             if (i == 15) {
-                obj->animSelect += D_8009C309;
+                obj->animSelect += g_Info2CharAnimOffset;
             }
             obj->unkB6 = p->character;
             obj->unkB8 = i++;
@@ -611,7 +611,7 @@ void info2_TwoSpeakerDialogue(Obj *obj) {
 }
 
 extern Obj *g_SceneSpeakerObjE;
-extern u8 D_8009C306;
+extern u8 g_Info2SceneCountA;
 
 /* Run the dialogue, advance the progress counters, and restore player control. */
 void info2_RunDialogue(Obj *obj) {
@@ -642,7 +642,7 @@ void info2_RunDialogue(Obj *obj) {
             (*progress)++;
             obj->substate2 = 2;
             Audio_StartUncachedEntry(0x63, 0, 0);
-            D_8009C306++;
+            g_Info2SceneCountA++;
         }
         break;
     }
@@ -901,7 +901,7 @@ void info2_ScriptedWalkUp84(Obj *obj) {
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
         next = 2;
-        if (D_8009C309) {
+        if (g_Info2CharAnimOffset) {
             next = 1;
         }
         obj->substate2 = next;
@@ -930,13 +930,13 @@ void info2_ScriptedWalkUp84(Obj *obj) {
             py = &g_PlayerY;
             (*py)--;
             if (obj->clut == 42) {
-                D_8009C309 = 1;
+                g_Info2CharAnimOffset = 1;
             }
             if (obj->clut >= 11) {
                 g_PlayerInView = 0;
             }
         } else {
-            D_8009C309 = 2;
+            g_Info2CharAnimOffset = 2;
             g_InputLocked = 0;
             g_EventLocked = 0;
             g_PlayerInView = 1;
@@ -1159,8 +1159,8 @@ void info2_EventTriggerStep(Obj *obj) {
     }
 }
 
-extern u8 D_8009C30E;
-extern u8 D_8009C313;
+extern u8 g_Info2SceneFlagC;
+extern u8 g_Info2SpeakerFlagB;
 void info2_CheckSevenTriggerPoints(Obj *obj);
 
 /* Picks the next sub-state (unk5) from the selector, progress flags and the
@@ -1169,7 +1169,7 @@ void info2_PickNextSubstate(Obj *obj) {
     obj->substate2 = 0;
     if (g_PlayerBrightness == 4 && g_EvHideAndGoSeek == 0) {
         obj->substate++;
-    } else if (D_8009C306 == 1) {
+    } else if (g_Info2SceneCountA == 1) {
         obj->substate = 2;
     } else {
         info2_CheckSevenTriggerPoints(obj);
@@ -1187,14 +1187,14 @@ void info2_PickNextSubstate(Obj *obj) {
         }
     }
     {
-        u8 *p = &D_8009C30E;
+        u8 *p = &g_Info2SceneFlagC;
         u8 c = *p;
         u8 next;
         if (c == 1) {
             *p = c + 1;
             next = 7;
-        } else if (D_8009C313 == 1) {
-            D_8009C313 = 0;
+        } else if (g_Info2SpeakerFlagB == 1) {
+            g_Info2SpeakerFlagB = 0;
             next = 6;
         } else {
             return;
@@ -1427,7 +1427,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
     if (p->id == 255) {
         goto props;
     }
-    /* Reach D_8009C337 at offset 0x179 from the shared progress base. */
+    /* Reach g_LeafButterflyReadyFlag at offset 0x179 from the shared progress base. */
     flags = &g_EvLeafButterflies;
     end = 255;
     group = 13;
@@ -1435,7 +1435,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
     for (; p->id != end; p = &list[++i]) {
         Obj *obj;
 
-        if (i == 5 && D_8009C332 != 4) {
+        if (i == 5 && g_Info2TakeOutSubPhase != 4) {
             continue;
         }
         if (i == 7 && (*flags == end || !flags[0x179])) {
@@ -1696,7 +1696,7 @@ void info2_TwoMsgFadeScene(Obj *obj) {
 
 extern Obj *g_SceneSpeakerObj;
 extern Obj *g_PlayerParent;
-extern u8 D_8009C33F, g_EvImSoHungry, D_8009C337;
+extern u8 g_Info2AreaTriggerC, g_EvImSoHungry, g_LeafButterflyReadyFlag;
 
 /* Probably: event task with the speaker g_SceneSpeakerObj, by step unk5:
    0 = wait for flag C33F (from events 30 and 31 while C15E is set, go to
@@ -1711,13 +1711,13 @@ void info2_AreaSceneDispatchF(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        if (D_8009C33F != 0) {
+        if (g_Info2AreaTriggerC != 0) {
             if ((u32)(g_ActiveItemId - 30) < 2 && g_EvImSoHungry != 0xFF) {
                 obj->substate = 1;
             }
-            D_8009C33F = 0;
+            g_Info2AreaTriggerC = 0;
             g_ItemUseActive = 0;
-        } else if (g_EvLeafButterflies != 0xFF && D_8009C337 != 0) {
+        } else if (g_EvLeafButterflies != 0xFF && g_LeafButterflyReadyFlag != 0) {
             obj->substate = 4;
         }
         break;

@@ -611,7 +611,7 @@ extern int sp_RandSeed;
 #endif
 
 extern u8 sp_DebugGiveItems, sp_DebugSkipStartItems;
-extern u8 D_8009C3F8, g_Inv100YearOldBell, g_InvFunkyParasol, g_InvWoodBoomerang, g_InvStoneBoomerang, g_InvIronBoomerang;
+extern u8 g_StartupEventState, g_Inv100YearOldBell, g_InvFunkyParasol, g_InvWoodBoomerang, g_InvStoneBoomerang, g_InvIronBoomerang;
 extern u8 g_InvBlackjack, g_InvNormalPants, g_InvGrapple, g_InvGrapplejack;
 
 /* Initialize the camera, stage defaults and starting item list. */
@@ -656,7 +656,7 @@ void Game_InitStateDefaults(void) {
     g_LeafButterflyDelivered = enabled;
     g_EventFlags[0] = enabled;
     g_MotocrossTime3rd = 0x691;
-    D_8009C284 = state;
+    g_FlagInitState = state;
 
     if (!skipList) {
         if (sp_DebugGiveItems) {
@@ -733,7 +733,7 @@ void Game_InitStateDefaults(void) {
         g_AdventurePoints = 0;
         *stage = 0;
         g_LastSaveSlot = state;
-        D_8009C3F8 = state;
+        g_StartupEventState = state;
     } while (0);
     do {
         state = (u16)g_ControlScheme;
@@ -757,7 +757,7 @@ void Game_InitStateDefaults(void) {
     g_MotocrossTime1st = 0x5DA;
     g_MotocrossTime2nd = 0x639;
     g_MotocrossTime3rd = 0x691;
-    D_8009C284 = state;
+    g_FlagInitState = state;
 
     if (!skipList) {
         if (sp_DebugGiveItems) {
@@ -1620,7 +1620,7 @@ void Card_Init(void) {
 }
 
 extern u8 g_PrimBuffers[];
-extern u8 D_80010000[], D_80010008[], sp_DebugFlags[];
+extern u8 g_StartupTextStr0[], g_StartupTextStr1[], sp_DebugFlags[];
 void Loader_QueueSound(s32);
 void Loader_QueueEntry(s32, s32);
 void Startup_SubmitSprites(u8 color, s32 flag);
@@ -1698,8 +1698,8 @@ void Startup_TaskLoop(void) {
             if (--STARTUP_TIMER(task) == -1) {
                 STARTUP_STATE(task)++;
             }
-            Text_DrawGlyphs8(80, 96, 0, D_80010000);
-            Text_DrawGlyphs8(80, 112, 0, D_80010008);
+            Text_DrawGlyphs8(80, 96, 0, g_StartupTextStr0);
+            Text_DrawGlyphs8(80, 112, 0, g_StartupTextStr1);
             break;
         case 4:
             STARTUP_STATE(sp_CurThread) = 0;

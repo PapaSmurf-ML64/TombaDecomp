@@ -355,7 +355,7 @@ void Effect_SpawnPlayerAuraWithMode(s32 id, s32 param, s32 mode) {
     }
 }
 
-/* Spawns an object of type 0x4E with id a0 and param a1 at the player's position (D_800A53A8..B0). */
+/* Spawns an object of type 0x4E with id a0 and param a1 at the player's position (g_Player.x..z). */
 void Effect_SpawnPlayerAuraAtPlayer(s32 id, s32 param) {
     u8 *o = Actor_AllocEffect();
     if (o != NULL) {

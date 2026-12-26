@@ -2,7 +2,7 @@
 
 extern SAnimSet x17_animsA[];
 extern SAnimSet x17_animsB[];
-extern u8 g_EvWiseMan10000, D_8009C349, g_InvKeyToOlPond;
+extern u8 g_EvWiseMan10000, g_X17AreaFlagB, g_InvKeyToOlPond;
 
 extern void *x17_eventAnimA;
 extern void *x17_eventAnimB;
@@ -42,7 +42,7 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x1E) = 6;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
-            if (D_8009C33E) {
+            if (g_X17AreaEventFlagA) {
                 obj->anim = x17_eventAnimB;
             } else {
                 obj->anim = x17_eventAnimA;
@@ -362,7 +362,7 @@ void x17_WalkLeft(Obj *obj) {
         Anim_Tick(obj);
         if (--obj->timer <= 0) {
             Inventory_Remove(60, 1);
-            D_8009C33E = 1;
+            g_X17AreaEventFlagA = 1;
             g_Player.state = 1;
             g_Player.substate = 0x31;
             g_Player.substate2 = 0;
@@ -396,8 +396,8 @@ void x17_StartScriptedInteractOnContact(Obj *obj) {
             Anim_Step(obj, 0);
             /* Keep the pointer store before the flag check. */
             *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 0x30, &pos);
-            if (!D_8009C349) {
-                D_8009C349 = 1;
+            if (!g_X17AreaFlagB) {
+                g_X17AreaFlagB = 1;
                 g_Info2DialogClearCount++;
             }
             Text_AllocObject(g_Info2DialogClearCount + 0x32, 2);
@@ -453,7 +453,7 @@ void x17_DispatchActorInteractHandleTimed(Obj *obj) {
             obj->substate2 = 0;
         }
         if (g_EvBreakTheRustyDoor != 0xFF) {
-            if (D_8009C33E == 1) {
+            if (g_X17AreaEventFlagA == 1) {
                 obj->substate = 4;
             } else {
                 obj->substate = 1;
@@ -487,7 +487,7 @@ void x17_DispatchActorInteractHandleTimed(Obj *obj) {
             break;
         case 1:
             if (--obj->timer <= 0) {
-                D_8009C33E = 1;
+                g_X17AreaEventFlagA = 1;
                 g_Player.state = 1;
                 g_Player.substate = 0x20;
                 g_Player.substate2 = 0;
@@ -680,7 +680,7 @@ void x17_InitUpdateReleaseActorSecond(Obj *obj) {
 void x17_Nop2(void) {
 }
 
-extern u8 D_8009C36F;
+extern u8 g_X17AreaEventDoneA;
 
 /* Shake the camera, switch player animations and move the player right. */
 void x17_CameraShake(Obj *obj) {
@@ -698,14 +698,14 @@ void x17_CameraShake(Obj *obj) {
                 g_PlayerSubstate = 0x65;
                 g_PlayerSubstate2 = 0;
                 obj->substate2 = 1;
-                if (D_8009C33E && !D_8009C36F) {
+                if (g_X17AreaEventFlagA && !g_X17AreaEventDoneA) {
                     *(s16 *)((u8 *)obj + 8) = 30;
                     *(s32 *)((u8 *)obj + 0x10) = sp_CamPosX;
                     obj->y.w = sp_CamPosY;
                     g_GameState.unk1 = 1;
                     Sound_Play2(0x28, 0x7F);
                     obj->substate2 = 3;
-                    D_8009C36F = 1;
+                    g_X17AreaEventDoneA = 1;
                 }
                 g_GameplayActive = 1;
             }
@@ -748,7 +748,7 @@ void x17_CameraShake(Obj *obj) {
         if (g_AreaEntry) {
             if (g_PlayerZRef[1] < 100) {
                 obj->substate2 = 2;
-                if (D_8009C33E && !D_8009C36F) {
+                if (g_X17AreaEventFlagA && !g_X17AreaEventDoneA) {
                     g_PlayerState = 5;
                     g_PlayerSubstate = 100;
                     g_PlayerSubstate2 = 0;
@@ -760,7 +760,7 @@ void x17_CameraShake(Obj *obj) {
                     g_GameState.unk1 = 1;
                     Sound_Play2(0x28, 0x7F);
                     obj->substate2 = 3;
-                    D_8009C36F = 1;
+                    g_X17AreaEventDoneA = 1;
                     g_InputLocked = 1;
                     g_EventLocked = 1;
                 }

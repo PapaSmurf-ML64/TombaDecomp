@@ -960,7 +960,7 @@ void x04_ChangeAnimResetFrameIdx(Obj *obj, s16 anim, s16 frame) {
     }
 }
 
-extern u8 D_8009C345;
+extern u8 g_X04AreaFlagB;
 
 /* Count the first contact, run event 1 and restore the previous facing. */
 void x04_CountFirstContactRunEvent(Obj *obj) {
@@ -983,8 +983,8 @@ void x04_CountFirstContactRunEvent(Obj *obj) {
                 obj->lastAnimIndex = anim;
             }
             *(u16 *)obj->padBC = obj->dirFlags;
-            if (!D_8009C345) {
-                D_8009C345 = 1;
+            if (!g_X04AreaFlagB) {
+                g_X04AreaFlagB = 1;
                 g_Info2DialogClearCount++;
             }
             Text_AllocObject(g_Info2DialogClearCount + 50, 2);
