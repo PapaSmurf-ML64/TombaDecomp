@@ -653,7 +653,7 @@ void x10_MoveUpwardParentsSidesSave(Obj *obj) {
             u8 *lock = &g_GameState.eventLock;
             g_GameState.lockMode = 0;
             *lock = 0;
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             *lock = 0;
             obj->y.h.i = edge;
             obj->originX = obj->xRef->w - parent->xRef->w;

@@ -120,7 +120,7 @@ void x14_AreaUpdate(Obj *obj) {
         g_AreaEntry = 0;
         break;
     case 4:
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         Audio_InvalidateAndRestart(x14_areaBgmIds[g_Area], 0);
         *(s16 *)obj->pad48 = 340;
         obj->substate++;
@@ -502,7 +502,7 @@ void x14_InitSpriteAnimParentsTbl(Obj *obj) {
             break;
         case 1: {
             Obj *parent = obj->parent;
-            s8 *offset = (s8 *)obj->child + (parent->unkB8 & 0xE);
+            s8 *offset = (s8 *)obj->child + (parent->workB & 0xE);
 
             obj->x.h.i = parent->x.h.i + offset[0];
             {
@@ -759,7 +759,7 @@ void x14_InitSpriteUpdateAnimTrigger(Obj *obj) {
 #ifdef VERSION_JP
                 g_CameraTransitionFlag = 2;
 #else
-                g_GameState.unk4 = 2;
+                g_GameState.cameraTransitionFlag = 2;
 #endif
                 obj->dirFlags = 0x60;
                 Gfx_DrawScreenFade(0x60);
@@ -832,11 +832,11 @@ void x14_SetUpSubtypeAnimUpdate(Obj *obj) {
         obj->tpage = 12;
         obj->velX2 = 0x80;
         if (subtype == 0) {
-            obj->unkA5 = 0;
-            obj->unkA6 = 0x40;
+            obj->actionFlag = 0;
+            obj->ceilingHitSide = 0x40;
         } else {
-            *(s8 *)&obj->unkA5 = -80;
-            obj->unkA6 = 0;
+            *(s8 *)&obj->actionFlag = -80;
+            obj->ceilingHitSide = 0;
         }
         subtype = ((volatile Obj *)obj)->subtype;
         obj->rot = 0;

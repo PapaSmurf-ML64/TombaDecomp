@@ -24,18 +24,18 @@ extern SMapView g_MapView;
    was compiled with. Fold these into include/obj.h and include/globals.h
    when those headers gain the fields. */
 
-/* Obj fields past 0xC1 (g_Player.unkC2 and g_PlayerClut2 on the player). */
+/* Obj fields past 0xC1 (g_Player.pantsType and g_PlayerClut2 on the player). */
 typedef struct ObjViewC2 {
     u8 pad0[0xC2];
-    u8 unkC2;
+    u8 pantsType;
     u8 padC3;
-    u16 unkC4;
+    u16 clut2;
 } ObjViewC2;
 
 /* g_GameState field 0x4A (g_AreaEntry). */
 typedef struct GameStateView4A {
     u8 pad0[0x4A];
-    u16 unk4A;
+    u16 areaEntry;
 } GameStateView4A;
 
 s32 GetGraphType(void);

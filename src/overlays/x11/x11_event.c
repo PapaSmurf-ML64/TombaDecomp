@@ -1294,12 +1294,12 @@ void x11_SpawnList(Obj *parent) {
             obj->y.h.i = entry->y;
             obj->z.h.i = entry->z;
             obj->animSelect = entry->variant;
-            obj->unkB8 = entry->unk10;
-            obj->unkBA = entry->unk0E;
+            obj->workB = entry->workB;
+            obj->workC = entry->workC;
             obj->animIndex = entry->animIndex;
             obj->animStartFrame = entry->animStartFrame;
-            obj->unk78 = entry->unk0A;
-            obj->unk7A = entry->unk0C;
+            obj->limitX = entry->limitX;
+            obj->limitY = entry->limitY;
             obj->parent = parent;
             if (i == type) {
                 if (flags[0] != 1) {

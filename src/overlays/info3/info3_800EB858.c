@@ -302,18 +302,18 @@ void info3_PatrolVertical(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
+        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->limitY - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velY2 = -obj->velY2;
@@ -350,18 +350,18 @@ void info3_PatrolHorizontal(Obj *obj) {
             obj->xRef->w += obj->velX2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
+        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->limitX - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -400,18 +400,18 @@ void info3_PatrolDiagY(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
+        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->limitY - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -451,18 +451,18 @@ void info3_PatrolDiagX(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
+        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->limitX - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -493,7 +493,7 @@ s16 info3_SelectCueOrSubstate(Obj *obj) {
     pos = *(SPos *)&obj->x;
     count = 0;
     *(s16 *)((u8 *)obj + 0xAC) = 0;
-    switch (obj->unkBA) {
+    switch (obj->workC) {
     case 0:
         obj->parent = Text_CreateDefault(6, 0, &pos);
         count++;
@@ -722,7 +722,7 @@ void info3_TalkSequence(Obj *obj) {
 void info3_PlatformTask(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        switch ((u16)obj->unkB8) {
+        switch ((u16)obj->workB) {
         case 0:
             switch (obj->substate2) {
             case 0: {
@@ -765,12 +765,12 @@ void info3_PlatformTask(Obj *obj) {
         break;
     }
     if (g_PlayerBrightness != 0) {
-        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
+        if (g_PlayerBrightness == *(u8 *)&obj->workA) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
         }
-    } else if (obj->unkB6 != 0) {
+    } else if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -809,7 +809,7 @@ void info3_CharInitFromSubtype(Obj *obj) {
 #else
     if (g_EvMillionYearOldWish) {
 #endif
-        s32 id = obj->unkBA;
+        s32 id = obj->workC;
 
         if (id < 6) {
             if (id >= 4) {
@@ -906,12 +906,12 @@ void info3_NpcDialogueUpdate(Obj *obj) {
         break;
     }
     if (g_PlayerBrightness) {
-        if (g_PlayerBrightness == (u8)obj->unkB6) {
+        if (g_PlayerBrightness == (u8)obj->workA) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
         }
-    } else if (obj->unkB6 != 0) {
+    } else if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -1006,13 +1006,13 @@ void info3_PopulateIndexedSlots(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             slots[(s16)i] = obj;
             obj->parent = parent;
         }
@@ -1086,9 +1086,9 @@ void info3_Interaction95Wait200(Obj *obj) {
 void info3_RestorePlayerControl(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (g_GameState.unk2 != 0) {
+        if (g_GameState.gameplayActive != 0) {
             g_Player.substate = 2;
-            g_GameState.unk7 = 1;
+            g_GameState.inputLocked = 1;
             g_GameState.eventLock = 1;
             g_Player.substate2 = 0;
             obj->clut = 200;
@@ -1099,7 +1099,7 @@ void info3_RestorePlayerControl(Obj *obj) {
     case 1:
         if (--obj->clut <= 0) {
             g_GameState.eventLock = 0;
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             g_Player.actionId = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -1291,9 +1291,9 @@ void info3_AreaStepDispatch(Obj *obj) {
     case 2:
         switch (obj->substate2) {
         case 0:
-            if (g_GameState.unk2 != 0) {
+            if (g_GameState.gameplayActive != 0) {
                 g_Player.substate = 2;
-                g_GameState.unk7 = 1;
+                g_GameState.inputLocked = 1;
                 g_GameState.eventLock = 1;
                 g_Player.substate2 = 0;
                 obj->clut = 200;
@@ -1304,7 +1304,7 @@ void info3_AreaStepDispatch(Obj *obj) {
         case 1:
             if (--obj->clut <= 0) {
                 g_GameState.eventLock = 0;
-                g_GameState.unk7 = 0;
+                g_GameState.inputLocked = 0;
                 g_Player.actionId = 0;
                 g_Player.state = 1;
                 g_Player.substate = 0;

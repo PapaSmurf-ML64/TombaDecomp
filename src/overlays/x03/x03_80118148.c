@@ -536,7 +536,7 @@ void x03_InitLinksRotTblsOffsets(Obj *obj) {
             y = *(volatile s32 *)&link->y.w;
             z = *(volatile s32 *)&link->z.w;
             *(volatile u16 *)&link->animSelect = 0;
-            link->unkB6 = 0;
+            link->workA = 0;
             angles = (ChainAngles *)((u8 *)link + 0xB8);
             angles->x = x03_angleTable;
             angles->y = x03_angleTable;
@@ -643,15 +643,15 @@ void x03_PickMotionLastLinksContacts(Obj *obj) {
             case 1:
             case 3:
             case 4:
-                if (!obj->unkB6) {
+                if (!obj->workA) {
                     active = 1;
                     obj->animSelect = link->hitFlag;
-                    obj->unkB6 = 4;
+                    obj->workA = 4;
                 }
                 break;
             default:
-                if (obj->unkB6) {
-                    obj->unkB6--;
+                if (obj->workA) {
+                    obj->workA--;
                 }
                 break;
             }
@@ -661,10 +661,10 @@ void x03_PickMotionLastLinksContacts(Obj *obj) {
                 active = 1;
                 break;
             case 2:
-                if (!obj->unkB6) {
+                if (!obj->workA) {
                     active = 1;
                     obj->animSelect = 4;
-                    obj->unkB6 = 4;
+                    obj->workA = 4;
                 }
                 break;
             }
@@ -764,7 +764,7 @@ void x03_ChooseChainInitUpdateArea(Obj *obj) {
     switch (obj->state) {
     case 0:
 #ifndef VERSION_JP
-        obj->unkA4 = 0;
+        obj->interactFlag = 0;
 #endif
         switch (g_Area) {
         case 0:
@@ -1419,7 +1419,7 @@ extern void *x03_propAnimsA[];
 void x03_IdleFacePlayerEntersRange(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unkA7 = 0;
+        obj->eventFlag = 0;
         obj->drawMode = 7;
         *(u16 *)((u8 *)obj + 0xAC) = 0;
         obj->substate2++;
@@ -1467,14 +1467,14 @@ void x03_IdleFacePlayerEntersRange(Obj *obj) {
         {
             s32 sample;
 
-            if ((obj->unkA7 += 2) > 128) {
-                obj->unkA7 = 0;
+            if ((obj->eventFlag += 2) > 128) {
+                obj->eventFlag = 0;
             }
             /* Keep the unsigned load and sign extension separate before shifting. */
-            sample = (u16)g_SinTable256[obj->unkA7];
+            sample = (u16)g_SinTable256[obj->eventFlag];
             sample = (s16)sample;
             sample >>= 6;
-            obj->unkA6 = sample;
+            obj->ceilingHitSide = sample;
         }
         break;
     }
@@ -1493,14 +1493,14 @@ void x03_TrackPlayerStartPullingOn(Obj *obj) {
         {
             s32 sample;
 
-            if ((obj->unkA7 += 2) > 128) {
-                obj->unkA7 = 0;
+            if ((obj->eventFlag += 2) > 128) {
+                obj->eventFlag = 0;
             }
             /* Keep the unsigned load and sign extension separate before shifting. */
-            sample = (u16)g_SinTable256[obj->unkA7];
+            sample = (u16)g_SinTable256[obj->eventFlag];
             sample = (s16)sample;
             sample >>= 6;
-            obj->unkA6 = sample;
+            obj->ceilingHitSide = sample;
         }
         x03_TurnTowardAngleInSteps(obj, 0, 0);
         if (x03_CheckPlayerEligibilityDepthApproach(obj)) {

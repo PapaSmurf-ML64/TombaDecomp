@@ -42,7 +42,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             obj->anim = x04_actorAnimsE[0];
             obj->originX = obj->xRef->h.i;
             obj->originY = obj->y.h.i;
-            obj->unkA7 = obj->depth;
+            obj->eventFlag = obj->depth;
             break;
         case 1:
         case 2:
@@ -151,7 +151,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                 obj->active = 1;
                 obj->state = 1;
                 obj->substate = 0;
-                obj->depth = obj->unkA7;
+                obj->depth = obj->eventFlag;
                 break;
             }
             Sound_PlayGetChannel(0xF7);
@@ -165,12 +165,12 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             obj->state = 3;
             break;
         case 3:
-            obj->unk7A = 10;
-            obj->depth = obj->unkA7;
+            obj->limitY = 10;
+            obj->depth = obj->eventFlag;
             obj->substate++;
             break;
         case 4:
-            if (--obj->unk7A == -1) {
+            if (--obj->limitY == -1) {
                 obj->substate++;
             }
             switch (obj->substate2) {
@@ -387,13 +387,13 @@ void x04_SelectContactEvent03(Obj *obj) {
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
         obj->substate2++;
         break;
     case 1:
 #ifdef VERSION_JP
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
 #endif
         pos = *(SPos *)&obj->x;
         if (g_EvWhatsUnderwater == 0xFF) {
@@ -417,9 +417,9 @@ void x04_SelectContactEvent03(Obj *obj) {
         break;
     case 3:
         g_Player.state = 1;
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_GameState.eventLock = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_Player.moveSpeed = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -444,13 +444,13 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
         obj->substate2++;
         break;
 #ifdef VERSION_JP
     case 1:
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         obj->substate2++;
         break;
 #endif
@@ -517,9 +517,9 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
         break;
     case 15:
         g_Player.state = 1;
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_GameState.eventLock = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_Player.moveSpeed = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -547,9 +547,9 @@ void x04_EventSequence(Obj *obj) {
         /* Only the integer x coordinate is initialized for this call. */
         pos.x = 0;
         Obj_SpawnVelMode0(0x7E, 0, (s32)&pos);
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_Player.active = 4;
         g_Player.state = 5;
         g_Player.substate = 0x65;
@@ -772,9 +772,9 @@ void x04_EventSequence(Obj *obj) {
         g_Player.state = 1;
         g_Player.padC8[2] = 0;
         g_Player.pad9F[2] = 0;
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_GameState.eventLock = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_Player.moveSpeed = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -1008,8 +1008,8 @@ void x04_CountFirstContactRunEvent(Obj *obj) {
         break;
     case 9:
         g_GameState.eventLock = 0;
-        g_GameState.unk7 = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.inputLocked = 0;
+        g_GameState.hudHidden = 0;
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         sp_FadeLevel = 0;

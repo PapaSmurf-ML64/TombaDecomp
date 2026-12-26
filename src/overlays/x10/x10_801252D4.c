@@ -559,8 +559,8 @@ void x10_OscPlayersHeightMoveMode(Obj *obj, s32 mode) {
     s32 offset;
 
     if (mode >= 2) {
-        obj->unkA7 += 2;
-        offset = g_SinTable[obj->unkA7];
+        obj->eventFlag += 2;
+        offset = g_SinTable[obj->eventFlag];
         g_Player.y.w = obj->originY;
         g_Player.y.w += offset * 64;
         if (mode == 3) {
@@ -581,8 +581,8 @@ void x10_OscPlayersHeightMoveMode(Obj *obj, s32 mode) {
             }
         }
     } else {
-        obj->unkA7 += 8;
-        offset = g_SinTable[obj->unkA7];
+        obj->eventFlag += 8;
+        offset = g_SinTable[obj->eventFlag];
         g_Player.y.w = obj->originY;
         g_Player.y.w += offset * 128;
         if (mode && !(sp_FrameCount & 31)) {

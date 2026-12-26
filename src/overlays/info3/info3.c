@@ -417,9 +417,9 @@ void info3_PlayerInitFromMode(Obj *obj) {
 #endif
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)((u8 *)obj + 0x1E) = 0;
-        ((ObjViewC2 *)&g_Player)->unkC2 = g_EquippedPants;
+        ((ObjViewC2 *)&g_Player)->pantsType = g_EquippedPants;
         g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
-        ((ObjViewC2 *)&g_Player)->unkC4 = g_PantsClutTable[g_EquippedPants][0];
+        ((ObjViewC2 *)&g_Player)->clut2 = g_PantsClutTable[g_EquippedPants][0];
         p = g_PlayerWork;
         *(u16 *)(p + 0x28) = 0xFFFF;
         *(u16 *)(p + 0x2A) = 0xFFFF;
@@ -427,7 +427,7 @@ void info3_PlayerInitFromMode(Obj *obj) {
         p[0] = 0;
         obj->inView = 1;
         obj->drawMode = 1;
-        obj->unkA5 = 0;
+        obj->actionFlag = 0;
         *(s16 *)((u8 *)obj + 0xB0) = 0;
         *(s16 *)((u8 *)obj + 0x80) = 0;
         *(s16 *)((u8 *)obj + 0x82) = 0;
@@ -446,12 +446,12 @@ void info3_PlayerInitFromMode(Obj *obj) {
             obj->subtype = 2;
         }
 #endif
-        obj->dirFlags = info3_entryDirFlags[((GameStateView4A *)&g_GameState)->unk4A];
-        if (((GameStateView4A *)&g_GameState)->unk4A) {
+        obj->dirFlags = info3_entryDirFlags[((GameStateView4A *)&g_GameState)->areaEntry];
+        if (((GameStateView4A *)&g_GameState)->areaEntry) {
             obj->dirFlags = 4;
         }
-        obj->unk9A = g_GameState.unk38;
-        obj->health = g_GameState.unk38;
+        obj->displayHealth = g_GameState.hudHealth;
+        obj->health = g_GameState.hudHealth;
         obj->depth = -8;
         obj->model = sp_AreaSpriteModels[0];
         obj->anim = g_MapAnimIdleDown;
@@ -828,9 +828,9 @@ void info3_PadMove(Obj *obj) {
             direction = obj->dirFlags;
             if (direction & 8) {
                 obj->moveSpeed = 0;
-                obj->unkB6 = 0;
+                obj->workA = 0;
             } else {
-                obj->unkB6 = (direction & 7) << 5;
+                obj->workA = (direction & 7) << 5;
                 speed = g_PadHeld[0] & sp_BtnConfirm;
                 if (speed == 0) {
                     speed = 0x180;
@@ -839,7 +839,7 @@ void info3_PadMove(Obj *obj) {
                 }
                 obj->moveSpeed = speed;
             }
-            Obj_SetVelocityFromAngle(obj, (s16)obj->unkB6, obj->moveSpeed);
+            Obj_SetVelocityFromAngle(obj, (s16)obj->workA, obj->moveSpeed);
             Obj_ApplyVelocity(obj);
             if (g_EvMillionYearOldWish != 0 && g_EvDigLikeAMole != 0xFF) {
                 if ((u16)(obj->xRef->h.i - 0x546) < 0x64 &&
@@ -882,9 +882,9 @@ extern u8 g_EvSomethingsCookin, g_EvWheredTheLightsGo;
 void info3_PlayerApplyEvent(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unkA4 = 0;
-        obj->unkA5 = 0;
-        obj->unkA7 = 0;
+        obj->interactFlag = 0;
+        obj->actionFlag = 0;
+        obj->eventFlag = 0;
         obj->groundState = 0;
         obj->moveSpeed = 0;
         obj->velX2 = 0;
@@ -892,7 +892,7 @@ void info3_PlayerApplyEvent(Obj *obj) {
         g_PlayerWork[8] = 0;
         *(s16 *)(g_PlayerWork + 0x20) = 0;
         obj->rot = 0;
-        OBJ_UNK_E0(obj) = 0;
+        OBJ_INVULN_TIMER(obj) = 0;
         obj->timer2 = 0;
         obj->dirFlags |= 8;
         info3_UpdateDirAnim(obj);
@@ -963,11 +963,11 @@ void info3_PlayerApplyEvent(Obj *obj) {
             break;
         case 14:
             obj->active = 4;
-            obj->unkA4 = 0;
-            obj->unkA5 = 0;
+            obj->interactFlag = 0;
+            obj->actionFlag = 0;
             obj->groundState = 1;
             obj->inView = 1;
-            obj->unkA7 = 0;
+            obj->eventFlag = 0;
             obj->active = 4;
             obj->moveSpeed = 0;
             obj->velX2 = 0;
@@ -1011,7 +1011,7 @@ void info3_PlayerAscendTransition(Obj *obj) {
         /* Scalar stores preserve initialization order and all three rotation clears. */
         *(s16 *)((u8 *)obj + 0x20) = 30;
         *(volatile s32 *)&obj->rot = 0;
-        OBJ_UNK_E0(obj) = 0;
+        OBJ_INVULN_TIMER(obj) = 0;
         *(s16 *)((u8 *)obj + 0x22) = 0;
         *(volatile s32 *)&obj->rot = 0;
         *(s16 *)((u8 *)obj + 0x7C) = 0;
@@ -1071,11 +1071,11 @@ void info3_PlayerDescendLanding(Obj *obj) {
         *(u16 *)(state + 0x2E) = 0xFFFF;
         *(u16 *)(state + 0x28) = 0xFFFF;
         *(u16 *)(state + 0x2A) = 0xFFFF;
-        obj->unkA4 = 0;
-        obj->unkA5 = 0;
+        obj->interactFlag = 0;
+        obj->actionFlag = 0;
         obj->groundState = 2;
         obj->actionId = 0;
-        obj->unkA7 = 0;
+        obj->eventFlag = 0;
         obj->moveSpeed = 0;
         obj->velX2 = 0;
         obj->velY2 = 0x1000;
@@ -1113,7 +1113,7 @@ void info3_PlayerDescendLanding(Obj *obj) {
         g_PlayerWork[8] = 1;
         obj->contactState = 0;
         obj->slopeAngle = 0;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         obj->velY2 -= 0x3000;
         if (obj->velY2 < 0x200) {
             obj->velY2 = 0x200;
@@ -1162,7 +1162,7 @@ void info3_PlayerTimedTransition(Obj *obj) {
         state = obj->substate2;
         /* Keep both rotation clears emitted by the original. */
         *(volatile s32 *)&obj->rot = 0;
-        OBJ_UNK_E0(obj) = 0;
+        OBJ_INVULN_TIMER(obj) = 0;
         obj->timer = 0x1E;
         obj->timer2 = 0;
         *(volatile s32 *)&obj->rot = 0;
@@ -1249,7 +1249,7 @@ void info3_PlayerDispatchMode(Obj *obj) {
             {
                 u16 dir = obj->dirFlags;
 
-                obj->unkB6 = (dir & 7) << 5;
+                obj->workA = (dir & 7) << 5;
                 Obj_SetVelocityFromAngle2(obj, (dir & 7) << 5, obj->moveSpeed);
             }
             Obj_ApplyVelocity(obj);
@@ -1730,7 +1730,7 @@ void info3_DrawRotatedPortraitParts(Obj *obj) {
         if (*count & 2) {
             poly->clut = obj->clut;
         } else {
-            poly->clut = obj->unkC4;
+            poly->clut = obj->clut2;
         }
         if ((obj->dirFlags & 7) >= 3 && (obj->dirFlags & 7) <= 5) {
             *px = -(*px + part->w);

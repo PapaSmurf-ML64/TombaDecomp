@@ -18,7 +18,7 @@ void x10_InitRotRangeTurnOn(Obj *obj) {
             obj->drawMode = 17;
             obj->rotX = 0;
             obj->rotY = 0;
-            obj->unk7A = 0;
+            obj->limitY = 0;
             obj->velX = 0;
             obj->velY = 0;
             obj->velX2 = 0;
@@ -403,7 +403,7 @@ void x10_FocusCamScaleUpObj(Obj *obj) {
             child->scriptControl = 1;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         if (--obj->timer == -1) {
@@ -450,8 +450,8 @@ void x10_StartTimedAreaTransOn(Obj *obj) {
         break;
     case 2:
         if (!obj->timer) {
-            g_GameState.unk3D = 3;
-            g_GameState.unk4 = 1;
+            g_GameState.areaTransitionState = 3;
+            g_GameState.cameraTransitionFlag = 1;
 #ifndef VERSION_JP
             sp_ScreenFlashFlag = 1;
 #endif
@@ -465,7 +465,7 @@ void x10_StartTimedAreaTransOn(Obj *obj) {
             obj->substate2++;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         obj->animIndex += 128;
@@ -473,8 +473,8 @@ void x10_StartTimedAreaTransOn(Obj *obj) {
             obj->animIndex = 0x4000;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
-        if (g_GameState.unk3D == 1) {
+        obj->limitX = obj->animIndex;
+        if (g_GameState.areaTransitionState == 1) {
             /* Update the task before writing the color channels. */
             ((volatile STask *)sp_CurThread)->exitRequest = 7;
             ((volatile STask *)sp_CurThread)->step = 0;
@@ -534,7 +534,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
         }
         if (!g_EvilPigGateX10) {
             obj->substate = 0;
-            obj->unk78 = obj->animStartFrame = obj->animIndex = 0x800;
+            obj->limitX = obj->animStartFrame = obj->animIndex = 0x800;
         } else {
             if (!obj->variant) {
                 obj->substate = 2;
@@ -543,7 +543,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
                 obj->substate = 1;
                 obj->active = 2;
             }
-            obj->unk78 = obj->animStartFrame = obj->animIndex = 0x1000;
+            obj->limitX = obj->animStartFrame = obj->animIndex = 0x1000;
         }
         break;
     case 1:
@@ -556,7 +556,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
             }
             obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
-            obj->unk78 = parent->unk78;
+            obj->limitX = parent->limitX;
             {
                 s32 dx = (obj->originX >> 16) * obj->animIndex;
                 s32 dy = (obj->originY >> 16) * obj->animIndex;

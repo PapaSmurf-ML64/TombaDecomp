@@ -28,13 +28,13 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         obj->substate3++;
         obj->anim = x01_frameAnimH;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         if (obj->xRef->h.i > 2370) {
             obj->active = 2;
@@ -127,7 +127,7 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
         } else {
@@ -185,7 +185,7 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
         } else {
@@ -248,13 +248,13 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         obj->substate3++;
         obj->anim = x01_frameAnimI;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         /* fall through */
     case 5:
@@ -291,13 +291,13 @@ void x01_PlayWaitingAnim90Ticks(Obj *obj) {
         obj->substate3++;
         obj->anim = x01_frameAnimB;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 1:
@@ -329,13 +329,13 @@ void x01_LaunchObjSpinApplyingGravity(Obj *obj) {
         obj->substate2++;
         obj->anim = x01_frameAnimG;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 1:
@@ -373,13 +373,13 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         obj->substate2++;
         obj->anim = x01_frameAnimE;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
@@ -458,7 +458,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
         } else {
@@ -516,7 +516,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
         } else {
@@ -562,13 +562,13 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
             *(s16 *)&obj->actionId = 8;
             obj->anim = x01_frameAnimF;
             {
-                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             if (obj->velX <= 0) {
                 g_PlayerActionId = 3;
@@ -582,13 +582,13 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         *(s16 *)&obj->actionId = 6;
         obj->anim = x01_frameAnimD;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         Obj_MoveYByFacingTable(obj);
         if (obj->hitFlag == 1) {
@@ -613,7 +613,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
         break;
@@ -621,13 +621,13 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         *(s16 *)&obj->actionId = 9;
         obj->anim = x01_frameAnimG;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         obj->substate2++;
         break;
@@ -683,7 +683,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
         } else {
@@ -701,13 +701,13 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         obj->substate2++;
         obj->anim = x01_frameAnimD;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
@@ -734,7 +734,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
         break;
@@ -746,13 +746,13 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             obj->substate2++;
             obj->anim = x01_frameAnimE;
             {
-                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             {
                 Obj *child;
@@ -800,7 +800,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
         break;
@@ -809,13 +809,13 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             *(s16 *)&obj->actionId = 8;
             obj->anim = x01_frameAnimF;
             {
-                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             obj->substate2++;
             obj->timer = 14;
@@ -845,7 +845,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
         break;
@@ -877,7 +877,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
         } else {
@@ -900,7 +900,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
                 obj->rot = (-slope) & 255;
                 obj->moveSpeed = slope;
                 *(s16 *)obj->padAE = sp_GroundSurface;
-                obj->unkB6 = (u8)((u16)(-slope) << 2);
+                obj->workA = (u8)((u16)(-slope) << 2);
             }
             obj->groundState = 0;
             if (obj->dirFlags) {
@@ -924,13 +924,13 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             *(s16 *)&obj->actionId = 6;
             obj->anim = x01_frameAnimD;
             {
-                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             obj->substate2++;
         }
@@ -939,13 +939,13 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         *(s16 *)&obj->actionId = 6;
         obj->anim = x01_frameAnimD;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
@@ -972,7 +972,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
         break;
@@ -980,13 +980,13 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         *(s16 *)&obj->actionId = 9;
         obj->anim = x01_frameAnimG;
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         obj->substate2++;
         break;
@@ -1027,7 +1027,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         obj->rot = 0;
         /* Read the phase before the facing and set both before the frame. */
         phase = *(volatile u8 *)&obj->substate2;
-        facing = *(volatile u16 *)&obj->unk7A;
+        facing = *(volatile u16 *)&obj->limitY;
         phase++;
         obj->dirFlags = 1 - facing;
         obj->substate2 = phase;
@@ -1036,13 +1036,13 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->anim = x01_frameAnimK;
         } while (0);
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         /* fall through */
     case 1:
@@ -1111,7 +1111,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
         } else {
@@ -1132,13 +1132,13 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                     obj->anim = x01_frameAnimC;
                 } while (0);
                 {
-                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
 #ifndef VERSION_JP
                 Effect_SpawnOverlaySpriteChild((u8 *)obj);
@@ -1154,13 +1154,13 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 *(s16 *)&obj->actionId = 4;
                 obj->anim = x01_frameAnimJ;
                 {
-                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             }
         }
@@ -1215,7 +1215,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
         } else {
@@ -1231,13 +1231,13 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                     obj->anim = x01_frameAnimC;
                 } while (0);
                 {
-                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
 #ifndef VERSION_JP
                 Effect_SpawnOverlaySpriteChild((u8 *)obj);
@@ -1256,13 +1256,13 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                     obj->anim = x01_frameAnimC;
                 } while (0);
                 {
-                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
 #ifndef VERSION_JP
                 Effect_SpawnOverlaySpriteChild((u8 *)obj);
@@ -1276,13 +1276,13 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->substate2++;
             obj->anim = x01_frameAnimL;
             {
-                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -1308,7 +1308,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
         break;
@@ -1323,13 +1323,13 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->substate2++;
             obj->anim = x01_frameAnimM;
             {
-                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -1355,7 +1355,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
         break;
@@ -1368,13 +1368,13 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->substate2++;
             obj->anim = x01_frameAnimN;
             {
-                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -1400,7 +1400,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
         break;
@@ -1439,7 +1439,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
         break;
@@ -1456,7 +1456,7 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
         obj->wallFlags = 0;
         obj->hitFlag = 0;
         obj->moveTable = g_MoveTableBounceH;
-        obj->unkC4 = obj->dirFlags;
+        obj->clut2 = obj->dirFlags;
         if (!obj->variant) {
             obj->substate2 = 2;
             *(s16 *)&obj->actionId = 0;
@@ -1472,13 +1472,13 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
         }
         obj->anim = x01_frameAnimA[*(s16 *)&obj->actionId];
         {
-            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 1:
@@ -1522,7 +1522,7 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
             *(s16 *)obj->padAE = sp_GroundSurface;
-            obj->unkB6 = (u8)((u16)(-slope) << 2);
+            obj->workA = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
         } else {
@@ -2184,7 +2184,7 @@ void x01_FollowSlopeDistinguishBlockedPath(Obj *obj) {
         *(s16 *)&obj->actionId = 3;
         obj->anim = x01_effectAnimC;
         Anim_ReloadCountdown(obj);
-        obj->unkB6 = 0;
+        obj->workA = 0;
         obj->substate2++;
         /* fall through */
     case 1:

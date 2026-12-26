@@ -83,10 +83,10 @@ void x09_WaitStartFlagSetUp(Obj *obj) {
             obj->anim = x09_actorAnims[3];
             Anim_ReloadCountdown(obj);
             x09_CopyFourCoordPairsFrame(obj);
-            g_GameState.unk8 = 0;
-            g_GameState.unk7 = 0;
+            g_GameState.itemUseActive = 0;
+            g_GameState.inputLocked = 0;
             g_GameState.eventLock = 0;
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
             Inventory_Remove(0x8A, 1);
         }
         Obj_DispatchIfVisible(obj);
@@ -122,7 +122,7 @@ void x09_InitUpdateSpritePairResuming(Obj *obj) {
             obj->rotX = 0;
             obj->rotY = 0;
             obj->rot = 0;
-            obj->unk5C = obj->x.h.i;
+            obj->auxWork32 = obj->x.h.i;
             *(s32 *)obj->pad60 = obj->y.h.i;
             obj->scale = obj->z.h.i;
             if (obj->dirFlags & 0x80) {
@@ -135,7 +135,7 @@ void x09_InitUpdateSpritePairResuming(Obj *obj) {
         break;
     }
     case 1:
-        if (g_GameState.unk2C != 32 && g_GameplayActive == 1) {
+        if (g_GameState.depthLayerCur != 32 && g_GameplayActive == 1) {
             obj->state = state + 1;
             break;
         }
@@ -150,7 +150,7 @@ void x09_InitUpdateSpritePairResuming(Obj *obj) {
         }
         break;
     case 2:
-        if (g_GameState.unk2C == 32) {
+        if (g_GameState.depthLayerCur == 32) {
             obj->state = state - 1;
         }
         break;

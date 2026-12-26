@@ -33,7 +33,7 @@ Obj *x09_SpawnChildSignedOffsetTbl(Obj *parent, s32 index) {
         return NULL;
     }
     child->active = 1;
-    child->unk1D = 0;
+    child->texSlot = 0;
     child->type = OBJ_ENEMY_X09_RESPAWN_ENEMY;
     subtype = x09_spawnOffsets[index].subtype;
     child->variant = 0;

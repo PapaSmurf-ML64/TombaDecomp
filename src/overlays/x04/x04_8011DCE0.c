@@ -209,7 +209,7 @@ void x04_SetContactReactObjMode(Obj *obj, Obj *other) {
             other->substate = 0;
             other->substate2 = 0;
             other->hitFlag = 0;
-            other->unk7A = otherX < x;
+            other->limitY = otherX < x;
         }
         break;
     }
@@ -281,12 +281,12 @@ void x04_PairOnContactActivateLinked(Obj *obj, Obj *other) {
             obj->y.h.i = other->y.h.i - (other->boxHalfH + obj->boxHalfH);
             obj->y.h.frac = 0;
             obj->hitFlag = 1;
-            if (!obj->unkA6) {
+            if (!obj->ceilingHitSide) {
                 if (side >= 0) {
-                    obj->unkBE = 8;
+                    obj->groundAttr = 8;
                     obj->slopeAngle = 2;
                 } else {
-                    obj->unkBE = 9;
+                    obj->groundAttr = 9;
                     obj->slopeAngle = -2;
                 }
             }
@@ -402,11 +402,11 @@ void x04_RecordContactTargetsFacingSide(Obj *obj, Obj *other) {
 #endif
         obj->contactState = 9;
         if (obj->dirFlags & 1) {
-            obj->unkB8 = other->boxHalfW;
+            obj->workB = other->boxHalfW;
         } else {
-            obj->unkB8 = -other->boxHalfW;
+            obj->workB = -other->boxHalfW;
         }
-        obj->unkBA = 10;
+        obj->workC = 10;
         obj->velY2 = 0;
         sp_ScanCount = 0;
         sp_ContactObj = other;
@@ -618,46 +618,46 @@ s32 x04_AdvanceAnimReportRepeatFlagged(Obj *obj) {
 
     if (--obj->animTimer == 0) {
         frame = obj->anim;
-        switch (frame->unk6 & 0xC000) {
+        switch (frame->duration & 0xC000) {
         case 0:
             obj->anim = frame + 1;
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             break;
         case 0x4000:
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             break;
         case 0x8000:
-            obj->animTimer = frame->unk6 & 0x3FFF;
+            obj->animTimer = frame->duration & 0x3FFF;
             return 1;
         case 0xC000:
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             return 1;
         }
@@ -677,19 +677,19 @@ s32 x04_MoveOnOrdinaryFramesReport(Obj *obj) {
 
     if (--obj->animTimer == 0) {
         frame = obj->anim;
-        switch (frame->unk6 & 0xC000) {
+        switch (frame->duration & 0xC000) {
         case 0:
             obj->anim = frame + 1;
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
-            move = ((Frame8 *)obj->anim)->unk4;
+            move = ((Frame8 *)obj->anim)->offset;
             magnitude = move & 255;
             dx = magnitude;
             dy = move >> 8;
@@ -703,15 +703,15 @@ s32 x04_MoveOnOrdinaryFramesReport(Obj *obj) {
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
-            move = ((Frame8 *)obj->anim)->unk4;
+            move = ((Frame8 *)obj->anim)->offset;
             magnitude = move & 255;
             dx = magnitude;
             dy = move >> 8;
@@ -722,11 +722,11 @@ s32 x04_MoveOnOrdinaryFramesReport(Obj *obj) {
             obj->y.h.i += dy;
             break;
         case 0x8000:
-            obj->animTimer = frame->unk6 & 0x3FFF;
+            obj->animTimer = frame->duration & 0x3FFF;
             return 1;
         /* Separate cases preserve the duration mask in each branch. */
         case 0xC000:
-            obj->animTimer = frame->unk6 & 0x3FFF;
+            obj->animTimer = frame->duration & 0x3FFF;
             return 1;
         }
     }
@@ -762,7 +762,7 @@ s32 x04_ProbeGround(Obj *obj) {
     }
     obj->moveSpeed = slope;
     obj->rot = -obj->moveSpeed & 255;
-    obj->unkB6 = ((u16)-slope << 2) & 255;
+    obj->workA = ((u16)-slope << 2) & 255;
     surface = sp_GroundSurface;
     obj->groundState = 0;
     type = (sp_GroundAttr >> 5) & 15;
@@ -878,13 +878,13 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
             *(u16 *)&obj->actionId = 30;
             obj->anim = x04_actorAnimsA[30];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         break;
@@ -922,13 +922,13 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
             *(u16 *)&obj->actionId = 29;
             obj->anim = x04_actorAnimsA[29];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         break;
@@ -943,13 +943,13 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
             *(u16 *)&obj->actionId = 30;
             obj->anim = x04_actorAnimsA[30];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         break;
@@ -982,13 +982,13 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
                 *(u16 *)&obj->actionId = 29;
                 obj->anim = x04_actorAnimsA[29];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             }
         }
@@ -1004,13 +1004,13 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
             *(u16 *)&obj->actionId = 30;
             obj->anim = x04_actorAnimsA[30];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         break;
@@ -1032,13 +1032,13 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
                 *(u16 *)&obj->actionId = 31;
                 obj->anim = x04_actorAnimsA[31];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             }
         } else {
@@ -1068,13 +1068,13 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
                 *(u16 *)&obj->actionId = 23;
                 obj->anim = x04_actorAnimsA[23];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             }
         }
@@ -1116,13 +1116,13 @@ void x04_JumpSpawnLandingEffectOn(Obj *obj) {
         *(u16 *)&obj->actionId = 22;
         obj->anim = x04_actorAnimsA[22];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 2:
@@ -1177,13 +1177,13 @@ void x04_JumpSpawnLandingEffectOn(Obj *obj) {
         *(u16 *)&obj->actionId = 23;
         obj->anim = x04_actorAnimsA[23];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 5:
@@ -1211,13 +1211,13 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
         *(u16 *)&obj->actionId = 32;
         obj->anim = x04_actorAnimsA[32];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         obj->groundState = 1;
         /* Fall through. */
@@ -1282,13 +1282,13 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
                 *(u16 *)&obj->actionId = 34;
                 obj->anim = x04_actorAnimsA[34];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             } else {
                 obj->groundState = 1;
@@ -1300,13 +1300,13 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
                 *(u16 *)&obj->actionId = 33;
                 obj->anim = x04_actorAnimsA[33];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             }
         }
@@ -1351,13 +1351,13 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
                     *(u16 *)&obj->actionId = 34;
                     obj->anim = x04_actorAnimsA[34];
                     {
-                        u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                        u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                         obj->boxHalfW = *box++;
                         obj->boxW = *box++;
                         obj->boxHalfH = *box++;
                         obj->boxH = *box;
-                        obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                        obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                     }
                 } else if (work->repeats--) {
                     obj->velY -= 128;
@@ -1378,13 +1378,13 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
                     *(u16 *)&obj->actionId = 34;
                     obj->anim = x04_actorAnimsA[34];
                     {
-                        u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                        u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                         obj->boxHalfW = *box++;
                         obj->boxW = *box++;
                         obj->boxHalfH = *box++;
                         obj->boxH = *box;
-                        obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                        obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                     }
                 }
             }
@@ -1396,13 +1396,13 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
             *(u16 *)&obj->actionId = 42;
             obj->anim = x04_actorAnimsA[42];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -1418,13 +1418,13 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
             *(u16 *)&obj->actionId = 43;
             obj->anim = x04_actorAnimsA[43];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -1438,13 +1438,13 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
             *(u16 *)&obj->actionId = 44;
             obj->anim = x04_actorAnimsA[44];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -1481,13 +1481,13 @@ void x04_MoveFacingDirIncreasingSpeed(Obj *obj) {
         *(u16 *)&obj->actionId = 9;
         obj->anim = x04_actorAnimsA[9];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         x04_ProbeGround(obj);
         break;
@@ -1502,13 +1502,13 @@ void x04_MoveFacingDirIncreasingSpeed(Obj *obj) {
             *(u16 *)&obj->actionId = 17;
             obj->anim = x04_actorAnimsA[17];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         } else {
             obj->y.h.i += 2;
@@ -1564,13 +1564,13 @@ void x04_MoveFacingDirIncreasingSpeed(Obj *obj) {
         *(u16 *)&obj->actionId = 18;
         obj->anim = x04_actorAnimsA[18];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         /* Fall through. */
     case 4:
@@ -1596,13 +1596,13 @@ void x04_MoveFacingDirIncreasingSpeed(Obj *obj) {
             *(u16 *)&obj->actionId = 19;
             obj->anim = x04_actorAnimsA[19];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         break;
@@ -1614,13 +1614,13 @@ void x04_MoveFacingDirIncreasingSpeed(Obj *obj) {
             *(u16 *)&obj->actionId = 39;
             obj->anim = x04_actorAnimsA[39];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -1659,13 +1659,13 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
         *(u16 *)&obj->actionId = 15;
         obj->anim = x04_actorAnimsA[15];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         /* Fall through. */
     case 1:
@@ -1684,13 +1684,13 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
                 *(u16 *)&obj->actionId = 16;
                 obj->anim = x04_actorAnimsA[16];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             } else {
                 obj->substate2 = 0;
@@ -1716,13 +1716,13 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
             *(u16 *)&obj->actionId = 15;
             obj->anim = x04_actorAnimsA[15];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         break;
@@ -1743,13 +1743,13 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
                 *(u16 *)&obj->actionId = 16;
                 obj->anim = x04_actorAnimsA[16];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             } else {
                 obj->substate2 = 0;
@@ -1787,13 +1787,13 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
             *(u16 *)&obj->actionId = 15;
             obj->anim = x04_actorAnimsA[15];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         break;
@@ -1830,13 +1830,13 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
             *(u16 *)&obj->actionId = 16;
             obj->anim = x04_actorAnimsA[16];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         break;
@@ -1877,13 +1877,13 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         *(u16 *)&obj->actionId = 7;
         obj->anim = x04_actorAnimsA[7];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 2:
@@ -1921,13 +1921,13 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         *(u16 *)&obj->actionId = anim;
         obj->anim = x04_actorAnimsA[anim];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 4:
@@ -1935,7 +1935,7 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         x04_ProbeGround(obj);
         if (obj->animTimer == 1) {
             done = x04_AdvanceAnimReportRepeatFlagged(obj);
-            cue = ((Frame8 *)obj->anim)->unk4;
+            cue = ((Frame8 *)obj->anim)->offset;
             if (cue) {
                 Sound_Play(cue >> 8, cue & 255);
             }
@@ -1959,13 +1959,13 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
                 }
                 obj->anim = x04_actorAnimsA[*(s16 *)&obj->actionId];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             }
         }
@@ -1975,7 +1975,7 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         x04_ProbeGround(obj);
         if (obj->animTimer == 1) {
             done = x04_AdvanceAnimReportRepeatFlagged(obj);
-            cue = ((Frame8 *)obj->anim)->unk4;
+            cue = ((Frame8 *)obj->anim)->offset;
             if (cue) {
                 Sound_Play(cue >> 8, cue & 255);
             }
@@ -2009,13 +2009,13 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         obj->anim = x04_actorAnimsA[*(s16 *)&obj->actionId];
 #endif
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 7:
@@ -2038,19 +2038,19 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         *(u16 *)&obj->actionId = 6;
         obj->anim = x04_actorAnimsA[6];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 9:
         if (obj->animTimer == 1) {
             done = x04_AdvanceAnimReportRepeatFlagged(obj);
-            cue = ((Frame8 *)obj->anim)->unk4;
+            cue = ((Frame8 *)obj->anim)->offset;
             if (cue) {
                 Sound_Play(cue >> 8, cue & 255);
             }
@@ -2070,13 +2070,13 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         *(u16 *)&obj->actionId = 10;
         obj->anim = x04_actorAnimsA[10];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 11:
@@ -2109,13 +2109,13 @@ void x04_StartSpinningAnimIncreaseVert(Obj *obj) {
         *(u16 *)&obj->actionId = 38;
         obj->anim = x04_actorAnimsA[38];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 1:
@@ -2171,13 +2171,13 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
         *(u16 *)&obj->actionId = 35;
         obj->anim = x04_actorAnimsA[35];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
@@ -2191,13 +2191,13 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
             *(u16 *)&obj->actionId = 36;
             obj->anim = x04_actorAnimsA[36];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             effect = Actor_AllocEffect();
             if (effect) {
@@ -2221,13 +2221,13 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
             *(u16 *)&obj->actionId = 37;
             obj->anim = x04_actorAnimsA[37];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             obj->substate2++;
             obj->timer = 14;
@@ -2255,7 +2255,7 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
             }
             obj->moveSpeed = slope;
             obj->rot = -obj->moveSpeed & 255;
-            obj->unkB6 = ((u16)-slope << 2) & 255;
+            obj->workA = ((u16)-slope << 2) & 255;
             surface = sp_GroundSurface;
             obj->groundState = 0;
             type = (sp_GroundAttr >> 5) & 15;
@@ -2269,13 +2269,13 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
             *(u16 *)&obj->actionId = 35;
             obj->anim = x04_actorAnimsA[35];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
             obj->substate2++;
         }
@@ -2284,13 +2284,13 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
         *(u16 *)&obj->actionId = 35;
         obj->anim = x04_actorAnimsA[35];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
@@ -2301,13 +2301,13 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
         *(u16 *)&obj->actionId = 38;
         obj->anim = x04_actorAnimsA[38];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         obj->substate2++;
         break;
@@ -2328,18 +2328,18 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
         obj->groundState = 1;
         obj->hitFlag = 0;
         obj->rot = 0;
-        obj->dirFlags = 1 - obj->unk7A;
+        obj->dirFlags = 1 - obj->limitY;
         obj->substate2++;
         *(u16 *)&obj->actionId = 41;
         obj->anim = x04_actorAnimsA[41];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         /* Fall through. */
     case 1:
@@ -2398,13 +2398,13 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
                 *(u16 *)&obj->actionId = 34;
                 obj->anim = x04_actorAnimsA[34];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
 #ifndef VERSION_JP
                 Effect_SpawnOverlaySpriteChild((u8 *)obj);
@@ -2421,13 +2421,13 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
                 *(u16 *)&obj->actionId = 33;
                 obj->anim = x04_actorAnimsA[33];
                 {
-                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
                     obj->boxHalfH = *box++;
                     obj->boxH = *box;
-                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                 }
             }
         }
@@ -2468,13 +2468,13 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
                     *(u16 *)&obj->actionId = 34;
                     obj->anim = x04_actorAnimsA[34];
                     {
-                        u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                        u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                         obj->boxHalfW = *box++;
                         obj->boxW = *box++;
                         obj->boxHalfH = *box++;
                         obj->boxH = *box;
-                        obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                        obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                     }
 #ifndef VERSION_JP
                     Effect_SpawnOverlaySpriteChild((u8 *)obj);
@@ -2494,13 +2494,13 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
                     *(u16 *)&obj->actionId = 34;
                     obj->anim = x04_actorAnimsA[34];
                     {
-                        u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                        u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                         obj->boxHalfW = *box++;
                         obj->boxW = *box++;
                         obj->boxHalfH = *box++;
                         obj->boxH = *box;
-                        obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                        obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
                     }
 #ifndef VERSION_JP
                     Effect_SpawnOverlaySpriteChild((u8 *)obj);
@@ -2515,13 +2515,13 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
             *(u16 *)&obj->actionId = 42;
             obj->anim = x04_actorAnimsA[42];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -2537,13 +2537,13 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
             *(u16 *)&obj->actionId = 43;
             obj->anim = x04_actorAnimsA[43];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -2557,13 +2557,13 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
             *(u16 *)&obj->actionId = 44;
             obj->anim = x04_actorAnimsA[44];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
@@ -2600,13 +2600,13 @@ void x04_SelectVariantsAnimUpdateMotion(Obj *obj) {
         *(u16 *)&obj->actionId = x04_variantActionIds[obj->variant];
         obj->anim = x04_actorAnimsA[*(u16 *)&obj->actionId];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 1:
@@ -2637,13 +2637,13 @@ void x04_WaitInRangeRunTimed(Obj *obj) {
         *(u16 *)&obj->actionId = 45;
         obj->anim = x04_actorAnimsA[45];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 1:
@@ -2671,13 +2671,13 @@ void x04_WaitInRangeRunTimed(Obj *obj) {
         *(u16 *)&obj->actionId = 48;
         obj->anim = x04_actorAnimsA[48];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 4:
@@ -2687,13 +2687,13 @@ void x04_WaitInRangeRunTimed(Obj *obj) {
             *(u16 *)&obj->actionId = 66;
             obj->anim = x04_actorAnimsA[66];
             {
-                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
                 obj->boxHalfH = *box++;
                 obj->boxH = *box;
-                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
             }
         }
         break;
@@ -2718,13 +2718,13 @@ void x04_WaitInRangeLandingSwitch(Obj *obj) {
         *(u16 *)&obj->actionId = 15;
         obj->anim = x04_actorAnimsA[15];
         {
-            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->hitbox];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
             obj->boxHalfH = *box++;
             obj->boxH = *box;
-            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->duration & 0x3FFF;
         }
         break;
     case 1:
@@ -2776,9 +2776,9 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
             obj->boxH = 32;
             obj->dirFlags &= 1;
             if (obj->dirFlags) {
-                obj->unkB8 = -16;
+                obj->workB = -16;
             } else {
-                obj->unkB8 = 16;
+                obj->workB = 16;
             }
             model = sp_CommonSpriteModel;
             obj->tpage = 1;
@@ -2972,17 +2972,17 @@ void x04_SetUpLinkedPartChoose(Obj *obj) {
         obj->originY = obj->y.h.i;
         switch (obj->subtype) {
         case 0:
-            obj->unk7A = 2;
+            obj->limitY = 2;
             break;
         case 1:
-            obj->unk7A = -2;
+            obj->limitY = -2;
             break;
         case 2:
-            obj->unk7A = -1;
+            obj->limitY = -1;
             obj->active = 2;
             break;
         }
-        obj->depth = obj->unk7A;
+        obj->depth = obj->limitY;
         break;
     case 1:
         if (g_Area < 4) {
@@ -3168,8 +3168,8 @@ void x04_BounceLinkedParentAdjustingFour(Obj *obj) {
     s16 bounceY;
     X04Corner *a = (X04Corner *)&obj->animSelect;
     X04Corner *b = (X04Corner *)obj->padBC;
-    X04Corner *c = (X04Corner *)&obj->unkC4;
-    X04Corner *d = (X04Corner *)&obj->unkCC;
+    X04Corner *c = (X04Corner *)&obj->clut2;
+    X04Corner *d = (X04Corner *)&obj->auxParamB;
     Obj *part;
 
     switch (obj->substate2) {
@@ -3563,11 +3563,11 @@ void x04_RockPlayerLinkedPartsTogether(Obj *obj) {
             obj->rotY = 16;
             g_PlayerXRef[1] = obj->xRef->h.i;
             g_PlayerY = obj->y.h.i - 10;
-            obj->depth = g_Player.depth + obj->unk7A;
+            obj->depth = g_Player.depth + obj->limitY;
             break;
         case 2:
             obj->rotY = -16;
-            obj->depth = g_Player.depth + obj->unk7A;
+            obj->depth = g_Player.depth + obj->limitY;
             break;
         }
         obj->scriptControl = 0;
@@ -3662,7 +3662,7 @@ void x04_RockPlayerLinkedPartsTogether(Obj *obj) {
                 obj->active = 1;
             }
         }
-        obj->depth = obj->unk7A;
+        obj->depth = obj->limitY;
         break;
     case 6:
         break;
@@ -3726,7 +3726,7 @@ void x04_AnimObjSpawnChildPos(Obj *obj) {
                 child->subtype = obj->subtype;
                 child->variant = obj->variant;
                 child->brightness = obj->brightness;
-                child->unk1D = obj->unk1D;
+                child->texSlot = obj->texSlot;
             }
             obj->state = 3;
             break;

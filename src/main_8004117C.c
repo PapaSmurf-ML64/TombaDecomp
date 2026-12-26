@@ -818,7 +818,7 @@ s16 Coll_ProbeAwayFromCam(Obj *obj) {
     /* Preserve both offsets in v1 until each gets its own limit. */
     register s16 size asm("v1");
 
-    if (obj->unkAA || obj->active == 5) {
+    if (obj->throwAngle || obj->active == 5) {
         return 0;
     }
     distance = obj->xRef->h.i - sp_CameraX;
@@ -861,9 +861,9 @@ s16 Coll_ProbeAwayFromCam(Obj *obj) {
     if (hit) {
         if (side == (obj->dirFlags & 1)) {
             if (!side) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
         }
     } else {
@@ -871,9 +871,9 @@ s16 Coll_ProbeAwayFromCam(Obj *obj) {
         if (hit) {
             if (side == (obj->dirFlags & 1)) {
                 if (!side) {
-                    obj->unkA6 = 2;
+                    obj->ceilingHitSide = 2;
                 } else {
-                    obj->unkA6 = 3;
+                    obj->ceilingHitSide = 3;
                 }
             }
         } else {
@@ -881,9 +881,9 @@ s16 Coll_ProbeAwayFromCam(Obj *obj) {
             if (hit) {
                 if (side == (obj->dirFlags & 1)) {
                     if (!side) {
-                        obj->unkA6 = 2;
+                        obj->ceilingHitSide = 2;
                     } else {
-                        obj->unkA6 = 3;
+                        obj->ceilingHitSide = 3;
                     }
                 }
             }
@@ -894,17 +894,17 @@ s16 Coll_ProbeAwayFromCam(Obj *obj) {
     if (Coll_ProbeCeiling(target, obj->xRef->h.i + second, obj->y.h.i + far, side)) {
         if (side == (obj->dirFlags & 1)) {
             if (!side) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
         }
     } else if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + second, obj->y.h.i + near, side)) {
         if (side == (obj->dirFlags & 1)) {
             if (!side) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
         }
     }
@@ -976,7 +976,7 @@ void Coll_ApplyGroundSlope(Obj *obj) {
     surface = sp_GroundSurface;
     sp_GroundHitThisFrame = 1;
     obj->pad9F[1] = 0;
-    obj->unkBE = 0;
+    obj->groundAttr = 0;
     flags = sp_GroundAttr;
     obj->slopeAngle = slope;
 #endif
@@ -987,21 +987,21 @@ void Coll_ApplyGroundSlope(Obj *obj) {
     if (!(flags & 0x3000)) {
         switch (type) {
         case 0:
-            obj->unkBE = 0;
+            obj->groundAttr = 0;
             break;
         case 1:
-            obj->unkBE = 2;
+            obj->groundAttr = 2;
             break;
         case 2:
-            obj->unkBE = 16;
+            obj->groundAttr = 16;
             break;
         case 3:
-            obj->unkBE = 32;
+            obj->groundAttr = 32;
             break;
         }
         {
-            u32 merged = high | obj->unkBE;
-            obj->unkBE = merged;
+            u32 merged = high | obj->groundAttr;
+            obj->groundAttr = merged;
         }
     } else {
         /* Isolate the two switch inputs in v0 and v1 to preserve both sources. */
@@ -1057,11 +1057,11 @@ s16 Coll_ProbeGroundThreePoints(Obj *obj, s32 yOffset, s32 keepY) {
     obj->hitFlag = 0;
     obj->slopeAngle = 0;
 #ifdef VERSION_JP
-    obj->unkBE = 0;
+    obj->groundAttr = 0;
     obj->pad9F[1] = 0;
 #else
     obj->pad9F[1] = 0;
-    obj->unkBE = 0;
+    obj->groundAttr = 0;
 #endif
     if (airborne) {
         if (obj->velX2 >= 0) {

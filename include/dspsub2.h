@@ -18,18 +18,18 @@ typedef struct {
 
 /* Save file summary read from a card (dspsub2_cardSlotSummaries[slot][15]). */
 typedef struct {
-    s16 slot, unk2, unk4, unk6;
-    s32 unk8, unkC;
-    s16 unk10, unk12;
+    s16 slot, stage, area, lives;
+    s32 adventurePoints, playFrames;
+    s16 eventsCleared, eventProgress;
 } CardSummary;
 
 /* Save/load menu state block at g_CardMenuState. */
 typedef struct {
-    u8 state, phase, prompt, unk3;
+    u8 state, phase, prompt, pad3;
     s16 pollTimer, timer;
     u8 pad8[0x12 - 8];
     s16 mode;
-    s16 unk14, unk16, slot, message, saving;
+    s16 prevSelection, selection, slot, message, saving;
 } CardMenu;
 
 extern CardState dspsub2_cardStates[];       /* both card slots */

@@ -41,8 +41,8 @@ void x03_Patrol(Obj *obj) {
         } else {
             obj->x.h.i++;
         }
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->timer = 60;
@@ -66,18 +66,18 @@ void x03_Patrol(Obj *obj) {
             }
 #endif
             if (obj->dirFlags & 1) {
-                if (obj->x.h.i < (s16)obj->unkB6) {
+                if (obj->x.h.i < (s16)obj->workA) {
                     outside = 1;
                     goto checkPauseBounds;
                 }
 #ifndef VERSION_JP
             } else if (obj->y.h.i < -1130) {
-                if (obj->x.h.i > obj->unkB8 - 20) {
+                if (obj->x.h.i > obj->workB - 20) {
                     outside = 1;
                     goto checkPauseBounds;
                 }
 #endif
-            } else if (obj->x.h.i > obj->unkB8) {
+            } else if (obj->x.h.i > obj->workB) {
                 outside = 1;
                 goto checkPauseBounds;
             }
@@ -85,7 +85,7 @@ void x03_Patrol(Obj *obj) {
         checkPauseBounds:
             if (outside) {
             turnAfterPause:
-                obj->unkA5 = obj->substate2;
+                obj->actionFlag = obj->substate2;
                 obj->slopeAngle = 1;
                 obj->substate2 = 4;
                 obj->substate3 = 0;
@@ -102,8 +102,8 @@ void x03_Patrol(Obj *obj) {
 #ifdef VERSION_JP
             u8 _flags = obj->wallFlags;
 #endif
-            obj->unkA7 += 2;
-            obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+            obj->eventFlag += 2;
+            obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
             {
                 s32 outside;
 #ifdef VERSION_JP
@@ -126,18 +126,18 @@ void x03_Patrol(Obj *obj) {
                 }
 #endif
                 if (obj->dirFlags & 1) {
-                    if (obj->x.h.i < (s16)obj->unkB6) {
+                    if (obj->x.h.i < (s16)obj->workA) {
                         outside = 1;
                         goto checkWalkBounds;
                     }
 #ifndef VERSION_JP
                 } else if (obj->y.h.i < -1130) {
-                    if (obj->x.h.i > obj->unkB8 - 20) {
+                    if (obj->x.h.i > obj->workB - 20) {
                         outside = 1;
                         goto checkWalkBounds;
                     }
 #endif
-                } else if (obj->x.h.i > obj->unkB8) {
+                } else if (obj->x.h.i > obj->workB) {
                     outside = 1;
                     goto checkWalkBounds;
                 }
@@ -145,7 +145,7 @@ void x03_Patrol(Obj *obj) {
             checkWalkBounds:
                 if (outside) {
                 turnAfterWalk:
-                    obj->unkA5 = obj->substate2;
+                    obj->actionFlag = obj->substate2;
                     obj->slopeAngle = 4;
                     obj->substate2 = 4;
                     obj->substate3 = 0;
@@ -159,7 +159,7 @@ void x03_Patrol(Obj *obj) {
         if (Anim_Tick(obj) && !obj->timer) {
             obj->timer = 60;
             obj->substate2++;
-            obj->unkA6 = (obj->unkA6 + 1) & 1;
+            obj->ceilingHitSide = (obj->ceilingHitSide + 1) & 1;
         }
         break;
     case 3:
@@ -168,10 +168,10 @@ void x03_Patrol(Obj *obj) {
         } else {
             obj->x.w += 0x8000;
         }
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         if (Anim_Tick(obj)) {
-            if (*(s8 *)&obj->unkA6) {
+            if (*(s8 *)&obj->ceilingHitSide) {
                 if ((Rand() & 3) == 1) {
                     obj->substate++;
                     obj->substate2 = 0;
@@ -204,18 +204,18 @@ void x03_Patrol(Obj *obj) {
             }
 #endif
             if (obj->dirFlags & 1) {
-                if (obj->x.h.i < (s16)obj->unkB6) {
+                if (obj->x.h.i < (s16)obj->workA) {
                     outside = 1;
                     goto checkArcBounds;
                 }
 #ifndef VERSION_JP
             } else if (obj->y.h.i < -1130) {
-                if (obj->x.h.i > obj->unkB8 - 20) {
+                if (obj->x.h.i > obj->workB - 20) {
                     outside = 1;
                     goto checkArcBounds;
                 }
 #endif
-            } else if (obj->x.h.i > obj->unkB8) {
+            } else if (obj->x.h.i > obj->workB) {
                 outside = 1;
                 goto checkArcBounds;
             }
@@ -223,7 +223,7 @@ void x03_Patrol(Obj *obj) {
         checkArcBounds:
             if (outside) {
             turnAfterArc:
-                obj->unkA5 = obj->substate2;
+                obj->actionFlag = obj->substate2;
                 obj->slopeAngle = 4;
                 obj->substate2 = 4;
                 obj->substate3 = 0;
@@ -246,7 +246,7 @@ void x03_Patrol(Obj *obj) {
                 u16 animation;
 
                 obj->dirFlags = 1 - obj->dirFlags;
-                phase = obj->unkA5;
+                phase = obj->actionFlag;
                 animation = obj->slopeAngle;
                 obj->velX2 = obj->dirFlags << 2;
                 ANIMATION(obj) = animation;
@@ -256,8 +256,8 @@ void x03_Patrol(Obj *obj) {
             }
             break;
         }
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         break;
     }
 }
@@ -286,8 +286,8 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         if (Anim_Tick(obj)) {
             ANIMATION(obj) = 3;
             obj->substate2++;
@@ -298,8 +298,8 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
         }
         break;
     case 2:
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         if (Anim_Tick(obj)) {
             obj->substate2++;
         }
@@ -486,8 +486,8 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
         break;
     }
     Anim_Tick(obj);
-    obj->unkA7 += 2;
-    obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+    obj->eventFlag += 2;
+    obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
     obj->velX -= 8;
     if (obj->velX < 64) {
         obj->velX = 64;
@@ -508,7 +508,7 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         phase = obj->substate2;
-        facing = obj->unk7A;
+        facing = obj->limitY;
         obj->velY = -1024;
         obj->moveTable = g_MoveTableBounceD;
         obj->groundState = 1;
@@ -525,13 +525,13 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
             s32 step;
 
             Anim_Tick(obj);
-            Obj_MoveXByTable(obj, obj->unk7A);
+            Obj_MoveXByTable(obj, obj->limitY);
 #ifdef VERSION_JP
-            step = (obj->unk7A & 1) ? -16 : 16;
+            step = (obj->limitY & 1) ? -16 : 16;
 #else
-            step = (obj->unk7A & 1) ? -14 : 14;
+            step = (obj->limitY & 1) ? -14 : 14;
 #endif
-            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i, obj->unk7A);
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i, obj->limitY);
             obj->velY += 64;
             obj->y.w += obj->velY * 256;
         }
@@ -547,13 +547,13 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
             s32 step;
 
             Anim_Tick(obj);
-            Obj_MoveXByTable(obj, obj->unk7A);
+            Obj_MoveXByTable(obj, obj->limitY);
 #ifdef VERSION_JP
-            step = (obj->unk7A & 1) ? -16 : 16;
+            step = (obj->limitY & 1) ? -16 : 16;
 #else
-            step = (obj->unk7A & 1) ? -14 : 14;
+            step = (obj->limitY & 1) ? -14 : 14;
 #endif
-            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i, obj->unk7A);
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i, obj->limitY);
             obj->velY += 64;
             obj->y.w += obj->velY * 256;
         }
@@ -599,8 +599,8 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
         }
         break;
     case 5:
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->timer = 60;
@@ -611,8 +611,8 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
         }
         break;
     case 6:
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->active = 1;
@@ -640,7 +640,7 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
         obj->substate2++;
         obj->anim = x03_actorAnimsC[10];
         Anim_ReloadCountdown(obj);
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         break;
     case 1:
         obj->substate2++;
@@ -649,7 +649,7 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
         if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             obj->hitFlag = 0;
         }
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         break;
     case 2:
         obj->substate2++;
@@ -707,8 +707,8 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
 #endif
         break;
     case 5:
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         Anim_Tick(obj);
         obj->dirFlags = g_Player.dirFlags & 1;
         Obj_MoveXByFacingTable(obj);
@@ -791,7 +791,7 @@ void x03_StartSubtypeAnimAccelSpin(Obj *obj) {
         obj->fixedDepth = 1;
         obj->depth = 4;
         obj->rot = 0;
-        obj->dirFlags = obj->unk7A & 1;
+        obj->dirFlags = obj->limitY & 1;
         if (obj->substate == 0) {
             obj->velY = 0;
         } else {
@@ -846,9 +846,9 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
             obj->active = 2;
             obj->velX = 0;
             obj->velY = 0;
-            obj->unkA6 = 0;
+            obj->ceilingHitSide = 0;
             obj->velX2 = 0;
-            obj->unkA7 = 0;
+            obj->eventFlag = 0;
             obj->boxHalfW = 8;
             obj->boxW = 16;
             obj->boxHalfH = 8;
@@ -1001,7 +1001,7 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
             obj->velX = 0;
             obj->velY = 0;
             obj->velX2 = 0;
-            obj->unkA7 = 0;
+            obj->eventFlag = 0;
             obj->x.h.i = home->x;
             obj->y.h.i = home->y;
             obj->z.h.i = home->z;

@@ -69,10 +69,10 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             obj->substate++;
             g_InputLocked = 1;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             break;
         case 4:
-            if (g_GameState.unk3D == 1) {
+            if (g_GameState.areaTransitionState == 1) {
                 sp_MainState = 1;
                 sp_MovieId = 9;
                 sp_FadeLevel = 2;
@@ -83,7 +83,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
             break;
         case 5:
             g_X01EventPhaseB = 4;
-            g_GameState.unk3D = 4;
+            g_GameState.areaTransitionState = 4;
             Seq_StartStageDefault();
             obj->substate++;
             break;
@@ -339,7 +339,7 @@ void x01_InitLinkedPartsSelectMotion(Obj *obj) {
         obj->originY = obj->y.w;
         obj->animIndex = 0;
         obj->animStartFrame = x01_variantAnimStarts[obj->variant];
-        obj->unk9A = 0;
+        obj->displayHealth = 0;
         switch (obj->subtype) {
         case 0:
             obj->anim = x01_stageAnimH;
@@ -442,7 +442,7 @@ void x01_InitLinkedPartsSelectMotion(Obj *obj) {
 clearContact:
         obj->onFlaggedCell = 0;
         obj->hitFlag = 0;
-        obj->unk9A = 0;
+        obj->displayHealth = 0;
         break;
     case 2:
         obj->state = state + 1;
@@ -527,7 +527,7 @@ void x01_RestoreStartingPosInitStrip(Obj *obj) {
 /* Oscillate around the saved x position and halve the swing at each full cycle. */
 s32 x01_OscXPosHalveSwing(Obj *obj) {
     /* Multiplication by -1 keeps both acceleration loads signed. */
-    obj->xRef->w = obj->originX + g_SinTable[(obj->rotX >> 8) & 255] * (s8)obj->unkA6 * 16;
+    obj->xRef->w = obj->originX + g_SinTable[(obj->rotX >> 8) & 255] * (s8)obj->ceilingHitSide * 16;
     obj->rotX += obj->velX;
     obj->velX += obj->velX2;
     if (obj->velX == obj->animIndex) {
@@ -585,7 +585,7 @@ void x01_OscSpawnObjOnReturn(Obj *obj) {
                     obj->velX = -512;
                     obj->velX2 = 16;
                 }
-                obj->unkA6 = 32;
+                obj->ceilingHitSide = 32;
                 obj->timer = 2;
             }
         }
@@ -887,7 +887,7 @@ void x01_SwingDampAroundSavedPos(Obj *obj) {
         obj->rotX = 0;
         obj->rotY = 0;
         obj->animIndex = 0;
-        if (obj->unk9A) {
+        if (obj->displayHealth) {
             if ((obj->dirFlags >> 1) & 1) {
                 obj->animIndex = 768;
                 obj->velX = 768;
@@ -910,14 +910,14 @@ void x01_SwingDampAroundSavedPos(Obj *obj) {
             }
             obj->timer = 2;
         }
-        obj->unkA6 = 64;
+        obj->ceilingHitSide = 64;
         obj->onFlaggedCell = 0;
         obj->substate2++;
         break;
     case 1:
-        obj->xRef->w = obj->originX + g_SinTable[(obj->rotX >> 8) & 255] * (s8)obj->unkA6 * 16;
-        obj->y.w = obj->originY - (s8)obj->unkA6 * 65536 +
-                   g_CosTable256[(obj->rotX >> 8) & 255] * (s8)obj->unkA6 * 16;
+        obj->xRef->w = obj->originX + g_SinTable[(obj->rotX >> 8) & 255] * (s8)obj->ceilingHitSide * 16;
+        obj->y.w = obj->originY - (s8)obj->ceilingHitSide * 65536 +
+                   g_CosTable256[(obj->rotX >> 8) & 255] * (s8)obj->ceilingHitSide * 16;
         obj->rotX += obj->velX;
         obj->velX += obj->velX2;
         if (obj->velX == obj->animIndex) {
@@ -937,7 +937,7 @@ void x01_SwingDampAroundSavedPos(Obj *obj) {
             obj->substate2 = 1;
             obj->velY = 832;
             obj->rotY = 0;
-            obj->unkA6 = 32;
+            obj->ceilingHitSide = 32;
             obj->brightness = 0;
             if (!g_GameState.area) {
                 Sound_PlayGetChannel(66);
@@ -1672,8 +1672,8 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
             g_SwingPoints[i] = x01_swingInitPoints[i];
         }
         sample = &g_SwingSampleBuf;
-        obj->unkA5 = 16;
-        obj->unkA6 = 8;
+        obj->actionFlag = 16;
+        obj->ceilingHitSide = 8;
         if (!obj->parent) {
             prev = obj;
             for (j = 0; j < 6; j++) {
@@ -1696,10 +1696,10 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                         obj->y.w = (g_SwingPoints[0].y + sample->y) << 16;
                         obj->z.w = (g_SwingPoints[0].x + sample->x) << 16;
                         obj->animSelect = g_SwingPoints[0].y + sample->y;
-                        obj->unkB6 = g_SwingPoints[0].y + sample->y;
-                        obj->unkB8 = 0;
-                        obj->unkBA = 0;
-                        *(u16 *)&obj->unkC2 = 0xFFFF;
+                        obj->workA = g_SwingPoints[0].y + sample->y;
+                        obj->workB = 0;
+                        obj->workC = 0;
+                        *(u16 *)&obj->pantsType = 0xFFFF;
                     } else {
                         part = Actor_AllocProp();
                         if (part) {
@@ -1707,7 +1707,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                             part->dispatchList = 4;
                             part->active = 1;
                             part->type = OBJ_PROP_X01_SWING_PATH;
-                            part->unkA4 = 0;
+                            part->interactFlag = 0;
                             part->brightness = 0;
                             part->subtype = j;
                             part->variant = i;
@@ -1728,11 +1728,11 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                             prev->child = part;
                             prev = part;
                             part->animSelect = g_SwingPointY[j][0] + sample->y;
-                            part->unkB6 = g_SwingPointY[j][0] + sample->y;
-                            part->unkB8 = 0;
-                            part->unkBA = 0;
+                            part->workA = g_SwingPointY[j][0] + sample->y;
+                            part->workB = 0;
+                            part->workC = 0;
                             *(s16 *)part->padBC = part->x.h.i;
-                            *(s16 *)&part->unkBE = part->y.h.i;
+                            *(s16 *)&part->groundAttr = part->y.h.i;
                             *(s16 *)((u8 *)part + 0xC0) = part->z.h.i;
                         }
                         /* The original assumes the last allocation succeeded here. */
@@ -1761,7 +1761,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                 if ((part->hitFlag || (part->subtype >= 4 && g_PlayerXRef[1] >= 1456)) &&
                     part->variant >= 3 && g_SwingSegCount[part->subtype][0] - part->variant >= 4) {
                     sample->activeIndex = part->subtype;
-                    if (sample->activeIndex != *(u16 *)&obj->unkC2) {
+                    if (sample->activeIndex != *(u16 *)&obj->pantsType) {
                         s32 k;
                         for (k = 5 * sizeof(SwingPoint); k >= 0; k -= sizeof(SwingPoint)) {
                             *(s16 *)((u8 *)g_SwingActiveFlags + k) = 1;
@@ -1772,7 +1772,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                     break;
                 }
             }
-            *(u16 *)&obj->unkC2 = sample->activeIndex;
+            *(u16 *)&obj->pantsType = sample->activeIndex;
         }
 #ifdef VERSION_JP
         if (Obj_DispatchIfVisible(obj)) {
@@ -1788,27 +1788,27 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                 sample->count = g_SwingSegCount[obj->subtype][0];
                 sample->index = obj->subtype;
                 x01_ComputePosArcTwoSwing(sample);
-                obj->unkB6 = g_SwingPointY[obj->subtype][0] + sample->y;
-                if (obj->animSelect != obj->unkB6) {
-                    obj->animSelect += (obj->unkB6 - obj->animSelect) >> 2;
+                obj->workA = g_SwingPointY[obj->subtype][0] + sample->y;
+                if (obj->animSelect != obj->workA) {
+                    obj->animSelect += (obj->workA - obj->animSelect) >> 2;
                 }
                 obj->xRef->w = (g_SwingPoints[obj->subtype].x + sample->x) << 16;
                 obj->y.w = obj->animSelect << 16;
                 /* Reuse the loop counter to keep the X delta across the sound call. */
                 i = (u16)obj->xRef->h.i - *(u16 *)obj->padBC;
-                dy = obj->y.h.i - *(s16 *)&obj->unkBE;
+                dy = obj->y.h.i - *(s16 *)&obj->groundAttr;
                 *(s16 *)obj->padBC = obj->xRef->h.i;
-                *(s16 *)&obj->unkBE = obj->y.h.i;
+                *(s16 *)&obj->groundAttr = obj->y.h.i;
                 if (sample->activeIndex != -1 && obj->subtype == sample->activeIndex) {
                     if (obj->hitFlag) {
-                        if (!*(u16 *)&obj->unkB8) {
-                            (*(u16 *)&obj->unkB8)++;
-                            if (!obj->unkBA) {
+                        if (!*(u16 *)&obj->workB) {
+                            (*(u16 *)&obj->workB)++;
+                            if (!obj->workC) {
                                 Sound_PlayGetChannel(77);
                             } else {
                                 Sound_PlayGetChannel(78);
                             }
-                            obj->unkBA ^= 1;
+                            obj->workC ^= 1;
                         }
                         if (!g_PlayerGroundState) {
                             /* The X store must precede the Y load. */
@@ -1817,7 +1817,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                         }
                         obj->hitFlag = 0;
                     } else {
-                        obj->unkB8 = 0;
+                        obj->workB = 0;
                     }
                 }
                 start.x = obj->xRef->h.i;
@@ -2005,7 +2005,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
 }
 
 extern u8 g_AreaTransitionState, g_EvSourceOfEvilMagic;
-/* This alias of g_GameState.unk75A keeps the two first-visit stores distinct. */
+/* This alias of g_GameState.x01SwitchFlags keeps the two first-visit stores distinct. */
 extern u8 g_X01SwitchFlags[];
 
 /* Start an interaction and remember whether the selected event has run. */
@@ -2090,7 +2090,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
 #else
                     if (g_EvSourceOfEvilMagic) {
                         sp_MovieId = 8;
-                        if (!g_GameState.unk75A[1]) {
+                        if (!g_GameState.x01SwitchFlags[1]) {
                             sp_AreaExitRequest = 0;
                             g_X01SwitchFlags[1] = 1;
                         } else {
@@ -2098,7 +2098,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
                         }
                     } else {
                         sp_MovieId = 5;
-                        if (!g_GameState.unk75A[0]) {
+                        if (!g_GameState.x01SwitchFlags[0]) {
                             sp_AreaExitRequest = 0;
                             g_X01SwitchFlags[0] = 1;
                         } else {
@@ -2159,7 +2159,7 @@ void x01_WiderVariantUsesSignedLow(Obj *obj) {
         obj->rotX = 0;
         obj->rotY = 0;
         obj->rot = 0;
-        obj->unk7A = 0;
+        obj->limitY = 0;
         obj->velX = 0;
         obj->velY = 0;
         obj->velX2 = 0;
@@ -2289,7 +2289,7 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
             obj->rotX = 0;
             obj->rotY = 0;
             obj->rot = 0;
-            obj->unk7A = 0;
+            obj->limitY = 0;
             obj->velX = 0;
             obj->velY = 0;
             obj->velX2 = 0;
@@ -2316,7 +2316,7 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
             obj->state++;
             break;
         }
-        if (obj->variant && g_GameState.unk576 == 4) {
+        if (obj->variant && g_GameState.flagDirtyMirrorState == 4) {
             position[0].h.i = obj->xRef->h.i;
             position[1].h.i = obj->y.h.i - 24;
             position[2].h.i = obj->xRef2->h.i;
@@ -2334,7 +2334,7 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
         switch (obj->substate) {
         case 0:
             x01_TiltContactSlowStopCenter(obj);
-            if (g_GameState.unk576 == 1) {
+            if (g_GameState.flagDirtyMirrorState == 1) {
                 obj->rot = 0;
                 obj->velX = 0;
                 obj->originZ = 0;
@@ -2343,14 +2343,14 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
             }
             break;
         case 1:
-            if (g_GameState.unk576 >= 2) {
+            if (g_GameState.flagDirtyMirrorState >= 2) {
                 obj->originZ += 64;
                 if (obj->originZ > 910) {
                     obj->originZ = 910;
                 }
                 obj->rot = obj->originZ & 4095;
                 if (obj->rot >= 512) {
-                    g_GameState.unk576 = 3;
+                    g_GameState.flagDirtyMirrorState = 3;
                     obj->substate++;
                 }
             }
@@ -2361,7 +2361,7 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
                 obj->originZ = 910;
             }
             obj->rot = obj->originZ & 4095;
-            if (g_GameState.unk576 == 4) {
+            if (g_GameState.flagDirtyMirrorState == 4) {
                 obj->rot = 0;
                 obj->velX = 0;
                 obj->originZ = 0;
@@ -2499,7 +2499,7 @@ void x01_ClearEntryFlagsUpdateObj(Obj *obj) {
             } while (--count);
         }
 #else
-        flags = &obj->unkA5;
+        flags = &obj->actionFlag;
         count = (*(u16 **)((u8 *)obj + 0xA0))[2];
         do {
             *flags++ = 0;

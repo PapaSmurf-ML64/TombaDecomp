@@ -45,7 +45,7 @@ void Player_MovementSetup(u8 *o)
     player = &g_Player;
     switch ((s8)o[0x70]) {
     case 0:
-        if (player->unkA4) {
+        if (player->interactFlag) {
             o[0x70] = 5;
             if (!(player->dirFlags & 1)) {
                 o[0x71] = 1;
@@ -207,7 +207,7 @@ void Player_MovementSetup(u8 *o)
         }
         /* fall through */
     case 6:
-        if (!player->unkA4) o[0x70]++;
+        if (!player->interactFlag) o[0x70]++;
         break;
     case 7:
         {
@@ -1187,7 +1187,7 @@ void Area_ApplyTransition(Obj *obj)
     Obj *player = &g_Player;
     u16 *stage;
 
-    if (g_GameState.unk0) {
+    if (g_GameState.paused) {
 #ifdef VERSION_EU
         g_TransitionActive = 0;
 #endif
@@ -1255,8 +1255,8 @@ void Area_ApplyTransition(Obj *obj)
         if (((u8 *)obj)[0x3F] == 2) {
             g_TransitionActive = 0;
             obj->substate2 = 3;
-            g_GameState.unk4 = 0;
-            g_GameState.unk3D = 3;
+            g_GameState.cameraTransitionFlag = 0;
+            g_GameState.areaTransitionState = 3;
         } else if (((u8 *)obj)[0x3F] == 3) {
             g_TransitionActive = 0;
             obj->substate2 = 4;
@@ -1335,7 +1335,7 @@ void Area_ApplyTransition(Obj *obj)
             }
             break;
         case 4:
-            if (!player->unkA2) {
+            if (!player->slopeState) {
                 player->state = 5;
                 player->substate = 0x41;
                 player->substate2 = 0;
@@ -1365,7 +1365,7 @@ void Area_ApplyTransition(Obj *obj)
         if (Camera_TurnQuarter(obj)) obj->substate2++;
         break;
     case 3:
-        if (g_GameState.unk3D != 1) break;
+        if (g_GameState.areaTransitionState != 1) break;
         /* fall through */
     case 4:
         sp_CurThread->exitRequest = 7;

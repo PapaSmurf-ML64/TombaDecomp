@@ -222,12 +222,12 @@ void Render_DispatchObjects(void *p) {
     if ((obj->drawMode & 0x10) && !PTR(obj, 0xA0)) {
         return;
     }
-    if (*(s32 *)&g_Stage == 9 && g_GameState.unk2C != 32 &&
+    if (*(s32 *)&g_Stage == 9 && g_GameState.depthLayerCur != 32 &&
         g_GameplayActive == 1 && obj->z.h.i < 2925 && (obj->dispatchList & 0x7F) != 8) {
         return;
     }
     if (g_Stage == 10 && (!g_Area || g_Area == 4) &&
-        g_GameState.unk2C && (u16)(obj->z.h.i + 9) < 19 && (obj->dispatchList & 0x7F) != 8) {
+        g_GameState.depthLayerCur && (u16)(obj->z.h.i + 9) < 19 && (obj->dispatchList & 0x7F) != 8) {
         return;
     }
     if (*(s32 *)&g_Stage == 6) {
@@ -372,7 +372,7 @@ void Render_Frame(void) {
 #endif
         Pause_DrawMenuPanels();
     }
-    switch (g_GameState.unk3D) {
+    switch (g_GameState.areaTransitionState) {
     case 1:
     case 4:
         Gfx_DrawScreenFade(255);
@@ -512,7 +512,7 @@ void Player_DrawSprite(void *obj_arg) {
         if (count & 2) {
             q->clut = obj->clut;
         } else {
-            q->clut = obj->unkC4;
+            q->clut = obj->clut2;
         }
         q->u0 = ((u8 *)part)[0] + ((u8)sp_CurBufIdx << 6) + 4;
         q->v0 = ((u8 *)part)[1] + 4;
@@ -2782,7 +2782,7 @@ void Render_DrawScoreDigits(Obj *obj) {
     sy = (u32)sp_ProjXY >> 16;
     for (i = 0; i < 6; i++) {
 #endif
-        if (((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->active > 0) {
+        if (((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->auxParamA]))->active > 0) {
             s16 *frame = (s16 *)obj->model;
             s16 *anim = (*(s16 ***)g_Pool214Stack)[((u16 *)&obj->animSelect)[i]];
 
@@ -2824,15 +2824,15 @@ void Render_DrawScoreDigits(Obj *obj) {
                     *(volatile u8 *)&q->v3 = v2;
                 }
             }
-            q->x0 = sx + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->x0 / 100;
-            q->y0 = sy + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->y0 / 100;
-            q->x1 = sx + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->x1 / 100;
+            q->x0 = sx + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->auxParamA]))->x0 / 100;
+            q->y0 = sy + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->auxParamA]))->y0 / 100;
+            q->x1 = sx + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->auxParamA]))->x1 / 100;
             {
                 register u16 x0 asm("a0") = *(volatile u16 *)&q->x0;
                 *(volatile u16 *)&q->x2 = x0;
                 q->y1 = *(volatile u16 *)&q->y0;
             }
-            q->y2 = sy + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->y1 / 100;
+            q->y2 = sy + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->auxParamA]))->y1 / 100;
             q->x3 = q->x1;
             q->y3 = q->y2;
             q->tpage = obj->tpage;
@@ -2904,15 +2904,15 @@ void Render_DrawScoreDigits(Obj *obj) {
                 *(volatile u8 *)&q->v3 = v2;
             }
         }
-        q->x0 = sx + (s16)g_ScoreSlotTails[*(u16 *)&obj->unkC6].x0 / 100;
-        q->y0 = sy + (s16)g_ScoreSlotTails[*(u16 *)&obj->unkC6].y0 / 100;
-        q->x1 = sx + (s16)g_ScoreSlotTails[*(u16 *)&obj->unkC6].x1 / 100;
+        q->x0 = sx + (s16)g_ScoreSlotTails[*(u16 *)&obj->auxParamA].x0 / 100;
+        q->y0 = sy + (s16)g_ScoreSlotTails[*(u16 *)&obj->auxParamA].y0 / 100;
+        q->x1 = sx + (s16)g_ScoreSlotTails[*(u16 *)&obj->auxParamA].x1 / 100;
         {
             register u16 x0 asm("a0") = *(volatile u16 *)&q->x0;
             *(volatile u16 *)&q->x2 = x0;
             q->y1 = *(volatile u16 *)&q->y0;
         }
-        q->y2 = sy + (s16)g_ScoreSlotTails[*(u16 *)&obj->unkC6].y1 / 100;
+        q->y2 = sy + (s16)g_ScoreSlotTails[*(u16 *)&obj->auxParamA].y1 / 100;
         q->x3 = q->x1;
         q->y3 = q->y2;
         q->tpage = obj->tpage;
@@ -3098,7 +3098,7 @@ void Text_DrawList(void *p) {
         SetSprt(spr);
         spr->b = spr->g = spr->r = 128;
         id &= 0xFFF;
-        if (!g_ImageSlots[id].unk9) {
+        if (!g_ImageSlots[id].attr) {
             spr->x = g_TextListHeaders[TEXT_LIST].x + g_TextDisplayLists[TEXT_LIST][i].x;
 #ifdef VERSION_JP
             if (g_ImageSlots[id].advance > 10) {
@@ -3132,11 +3132,11 @@ void Text_DrawList(void *p) {
     mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, 0, 0);
     AddPrim(sp_CurFrameBuffer + 8, mode);
-    s.m = obj->unkB6;
-    s.r[0] = *(s16 *)&obj->unkBE;
+    s.m = obj->workA;
+    s.r[0] = *(s16 *)&obj->groundAttr;
     s.r[1] = *(s16 *)&obj->padBF[1];
-    s.r[2] = *(s16 *)&obj->unkC2;
-    s.r[3] = obj->unkC4;
+    s.r[2] = *(s16 *)&obj->pantsType;
+    s.r[3] = obj->clut2;
     sp_NextPrim += 12;
     Gfx_DrawWindow(&s, 0, obj->tpage);
 }
@@ -3658,10 +3658,10 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
             *(volatile u8 *)&q->u3 = w + u;
             *(volatile u8 *)&q->v3 = v_reg + h;
         }
-        q->x0 = (s16)xy + ((s8)part[0xE] * (u16)obj->unkB8) / 200;
-        q->y0 = (xy >> 16) + ((s8)part[0xF] * (u16)obj->unkB8) / 200;
+        q->x0 = (s16)xy + ((s8)part[0xE] * (u16)obj->workB) / 200;
+        q->y0 = (xy >> 16) + ((s8)part[0xF] * (u16)obj->workB) / 200;
         {
-            s32 dx = (s32)(w * (u16)obj->unkB8) / 100;
+            s32 dx = (s32)(w * (u16)obj->workB) / 100;
             /* Reload y0 into v1 and x0 into v0 around the multiply-divide. */
             register u16 y0 asm("v1") = *(volatile u16 *)&q->y0;
             register u16 x0 asm("v0") = *(volatile u16 *)&q->x0;
@@ -3670,7 +3670,7 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
             q->x2 = x0;
             q->x1 = *(volatile u16 *)&q->x0 + dx - 1;
         }
-        q->y2 = q->y0 + ((s32)(h * (u16)obj->unkB8) / 100) - 1;
+        q->y2 = q->y0 + ((s32)(h * (u16)obj->workB) / 100) - 1;
     }
     q->x3 = q->x1;
     q->y3 = q->y2;
@@ -4513,7 +4513,7 @@ void Text_DrawListFiltered(s32 list) {
         SetSprt(p);
         p->code |= 1;
         id &= 0xFFF;
-        if (g_ImageSlots[id].unk9 == 0) {
+        if (g_ImageSlots[id].attr == 0) {
             p->x = g_TextListHeaders[list].x + g_TextDisplayLists[list][i].x;
             if (g_ImageSlots[id].advance > 10) {
                 p->y = g_TextListHeaders[list].y + g_TextDisplayLists[list][i].y - 2;
@@ -5079,7 +5079,7 @@ void Gfx_UpdateTrail(obj, x, y)
             TrailQuads *trail = (TrailQuads *)g_CurrentEffect;
             s16 *p;
 
-            trail->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
+            trail->angle[0] = (*(s16 *)&obj->throwAngle + 128) & 255;
             {
                 s16 *corners = trail->points[0];
                 s32 angle = trail->angle[0];
@@ -5120,7 +5120,7 @@ void Gfx_UpdateTrail(obj, x, y)
             TrailQuads *trail = (TrailQuads *)g_CurrentEffect;
             s16 *p;
 
-            trail->angle[1] = (*(s16 *)&obj->unkAA + 128) & 255;
+            trail->angle[1] = (*(s16 *)&obj->throwAngle + 128) & 255;
             {
                 s16 *corners = trail->points[1];
                 s32 angle = trail->angle[1];
@@ -5197,7 +5197,7 @@ void Gfx_UpdateTrail(obj, x, y)
             TrailQuads *trail = (TrailQuads *)g_CurrentEffect;
             s16 *p;
 
-            trail->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
+            trail->angle[0] = (*(s16 *)&obj->throwAngle + 128) & 255;
             {
                 s16 *corners = trail->points[0];
                 s32 angle = trail->angle[0];
@@ -5275,7 +5275,7 @@ void Gfx_UpdateTrail(obj, x, y)
         TrailQuads *clear;
         s16 *p;
         register TrailQuads *current __asm__("$18") = (TrailQuads *)g_CurrentEffect;
-        current->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
+        current->angle[0] = (*(s16 *)&obj->throwAngle + 128) & 255;
         {
             s16 *corners = current->points[0];
             s32 angle = current->angle[0];

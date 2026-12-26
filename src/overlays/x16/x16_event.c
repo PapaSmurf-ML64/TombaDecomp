@@ -19,12 +19,12 @@ void x16_StartPlayerHelperWaitTimed(Obj *obj) {
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
         obj->substate2++;
         break;
     case 1:
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         obj->substate2++;
         break;
     case 2:
@@ -51,9 +51,9 @@ void x16_StartPlayerHelperWaitTimed(Obj *obj) {
         }
         break;
     case 15:
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_GameState.eventLock = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_Player.moveSpeed = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
@@ -73,13 +73,13 @@ void x16_LockPlayerTimedEventRestore(Obj *obj) {
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
         obj->substate2++;
         break;
     case 1: {
         u8 next;
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         Audio_InvalidateAndRestart(0x61, 0);
         Inventory_Remove(0x3E, g_InvIronWheel);
         next = obj->substate2 + 1;
@@ -89,9 +89,9 @@ void x16_LockPlayerTimedEventRestore(Obj *obj) {
     }
     case 2:
         if (--obj->clut <= 0) {
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             g_GameState.eventLock = 0;
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
             g_Player.moveSpeed = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -122,7 +122,7 @@ void x16_AdvanceEventPlayerInRange(Obj *obj) {
 #endif
             return;
         }
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         state = 1;
     }
     obj->substate = state;
@@ -149,7 +149,7 @@ void x16_CheckPlayerRangeRunEvent(Obj *obj) {
 #endif
                     break;
                 }
-                g_GameState.unk6 = 1;
+                g_GameState.hudHidden = 1;
                 state = 1;
             }
             obj->substate = state;
@@ -199,7 +199,7 @@ void x16_AdvanceRangeGatedEventSubstates(Obj *obj) {
 #endif
                         break;
                     }
-                    g_GameState.unk6 = 1;
+                    g_GameState.hudHidden = 1;
                     state = 1;
                 }
                 obj->substate = state;
@@ -236,7 +236,7 @@ void x16_StartContactAnimWaitHelper(Obj *obj) {
             pos = *(SPos *)&obj->x;
             g_Player.state = 5;
             g_GameState.eventLock = 1;
-            g_GameState.unk7 = 1;
+            g_GameState.inputLocked = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             g_PlayerControlMode = 2;
@@ -259,7 +259,7 @@ void x16_StartContactAnimWaitHelper(Obj *obj) {
         break;
     case 9:
         g_GameState.eventLock = 0;
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_Player.moveSpeed = 0;
         flags = *(u16 *)obj->padBC;
         sp_FadeLevel = 0;
@@ -550,7 +550,7 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
     case 9:
         sp_FadeLevel = 0;
         g_GameState.eventLock = 0;
-        g_GameState.unk8 = 0;
+        g_GameState.itemUseActive = 0;
         g_Player.moveSpeed = 0;
         obj->anim = x16_objBoxes[obj->subtype].anims[0];
         Anim_Step(obj, 0);

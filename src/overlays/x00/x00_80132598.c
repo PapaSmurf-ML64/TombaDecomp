@@ -163,7 +163,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                     obj->timer = 2;
                 } while (0);
                 if (!g_EvTakeMeHome) {
-                    obj->unk78 = 1;
+                    obj->limitX = 1;
                     obj->xRef->h.i = g_PlayerXRef[1];
                     g_PlayerY = obj->y.h.i - obj->boxHalfH;
                     Audio_StartUncachedEntry(3, 0, 0);
@@ -189,7 +189,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             break;
         case 2:
 #ifndef VERSION_JP
-            if (obj->unk78) {
+            if (obj->limitX) {
                 g_EventLocked = 0;
                 g_InputLocked = 0;
             }

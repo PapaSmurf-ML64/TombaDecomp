@@ -85,13 +85,13 @@ void x16_AreaExits(Obj *obj) {
             g_NextStage = 16;
             g_NextArea = 5;
             g_NextEntry = 0;
-            g_GameState.unk4 = 0;
-            g_GameState.unk3D = 3;
+            g_GameState.cameraTransitionFlag = 0;
+            g_GameState.areaTransitionState = 3;
             obj->substate++;
         }
         /* fall through */
     case 6:
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
@@ -225,7 +225,7 @@ void x16_RunTimedTransActivateTwo(Obj *obj) {
             child->scriptControl = 1;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         if (--obj->timer == -1) {
@@ -284,8 +284,8 @@ void x16_StartStage14Area2(Obj *obj) {
         s16 secondScale;
 
         if (timer == 0) {
-            g_GameState.unk3D = 3;
-            g_GameState.unk4 = 1;
+            g_GameState.areaTransitionState = 3;
+            g_GameState.cameraTransitionFlag = 1;
 #ifndef VERSION_JP
             sp_ScreenFlashFlag = 1;
 #endif
@@ -303,7 +303,7 @@ void x16_StartStage14Area2(Obj *obj) {
         /* Keep both scale reads and the order of the coordinate writes. */
         secondScale = *(volatile s16 *)&obj->animIndex;
         *(volatile s16 *)&obj->animStartFrame = scale;
-        obj->unk78 = secondScale;
+        obj->limitX = secondScale;
         break;
     }
     case 3: {
@@ -317,8 +317,8 @@ void x16_StartStage14Area2(Obj *obj) {
         /* Keep both scale reads and the order of the coordinate writes. */
         secondScale = *(volatile s16 *)&obj->animIndex;
         *(volatile s16 *)&obj->animStartFrame = scale;
-        *(volatile s16 *)&obj->unk78 = secondScale;
-        if (g_GameState.unk3D == 1) {
+        *(volatile s16 *)&obj->limitX = secondScale;
+        if (g_GameState.areaTransitionState == 1) {
             volatile STask *task = sp_CurThread;
 
             task->exitRequest = 7;
@@ -392,7 +392,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
         }
         obj->animIndex = scale;
         obj->animStartFrame = scale;
-        obj->unk78 = scale;
+        obj->limitX = scale;
         break;
     case 1:
         if (obj->variant) {
@@ -402,7 +402,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
             }
             obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
-            obj->unk78 = parent->unk78;
+            obj->limitX = parent->limitX;
             dx = (obj->originX >> 16) * obj->animIndex * 16;
             dy = (obj->originY >> 16) * obj->animIndex * 16;
             obj->xRef->w = parent->xRef->w + dx;
@@ -593,12 +593,12 @@ void x16_SpawnList1(Obj *obj) {
                 child->y.h.i = entry->y;
                 child->z.h.i = entry->z;
                 child->animSelect = entry->variant;
-                child->unkB8 = entry->unk10;
-                child->unkBA = entry->unk0E;
+                child->workB = entry->workB;
+                child->workC = entry->workC;
                 child->animIndex = entry->animIndex;
                 child->animStartFrame = entry->animStartFrame;
-                child->unk78 = entry->unk0A;
-                child->unk7A = entry->unk0C;
+                child->limitX = entry->limitX;
+                child->limitY = entry->limitY;
                 child->parent = obj;
             }
         }
@@ -675,12 +675,12 @@ void x16_SpawnList2(Obj *obj) {
                 child->y.h.i = entry->y;
                 child->z.h.i = entry->z;
                 child->animSelect = entry->variant;
-                child->unkB8 = entry->unk10;
-                child->unkBA = entry->unk0E;
+                child->workB = entry->workB;
+                child->workC = entry->workC;
                 child->animIndex = entry->animIndex;
                 child->animStartFrame = entry->animStartFrame;
-                child->unk78 = entry->unk0A;
-                child->unk7A = entry->unk0C;
+                child->limitX = entry->limitX;
+                child->limitY = entry->limitY;
                 child->parent = obj;
             }
         }

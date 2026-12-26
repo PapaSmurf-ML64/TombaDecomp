@@ -41,7 +41,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
             }
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
-            if (!obj->unkBA) {
+            if (!obj->workC) {
                 obj->parent = Text_CreateDefault(3, 23, &pos);
                 obj->substate2++;
             } else {
@@ -222,17 +222,17 @@ void x18_SpawnList1(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->parent = parent;
             }
             /* The original checks the new slot even if allocation failed. */
-            if (obj->unkBA == one) {
-                if (flags[0] != obj->unkBA) {
+            if (obj->workC == one) {
+                if (flags[0] != obj->workC) {
                     obj->state = 2;
                 }
                 if (*(u8 *)((u32)flags + 0x19F)) {
@@ -307,12 +307,12 @@ void x18_SpawnList2(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->parent = parent;
             }
         }
@@ -722,7 +722,7 @@ void x18_RunMsg5RestoreAnim(Obj *obj) {
         obj->substate2 = 9;
         break;
     case 9:
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_GameState.eventLock = 0;
         /* Keep the player reset before the animation check and the facing restore before the state reset. */
         g_Player.moveSpeed = 0;
@@ -1263,7 +1263,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         g_EventLocked = 1;
         g_PlayerControlMode = 2;
         g_InputLocked = 1;
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         g_PlayerState = 5;
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
@@ -1446,7 +1446,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
             obj->lastAnimIndex = 0;
         }
         g_ItemUseActive = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_InputLocked = 0;
         g_EventLocked = 0;
         g_PlayerMoveSpeed = 0;
@@ -1529,9 +1529,9 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
         g_ItemUseActive = 0;
     }
 #else
-    } else if (g_GameState.unk8) {
-        g_GameState.unk8 = 0;
-        switch (g_GameState.unk9) {
+    } else if (g_GameState.itemUseActive) {
+        g_GameState.itemUseActive = 0;
+        switch (g_GameState.activeItemId) {
         case 0x99:
             if (g_EvPowerUpForTools == 0xFF && g_X18SwitchFlagB && g_EvTakeTwoOfThese != 0xFF) {
                 obj->substate = 8;

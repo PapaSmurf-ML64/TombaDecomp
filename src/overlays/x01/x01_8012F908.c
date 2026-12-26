@@ -64,7 +64,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
         {
             s16 offset, side;
 
-            if (*(s16 *)&obj->unkB6) {
+            if (*(s16 *)&obj->workA) {
                 if (!obj->slopeAngle) {
                     if (obj->dirFlags & 1) {
                         offset = -16;
@@ -194,7 +194,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
         {
             s16 offset, side;
 
-            if (*(s16 *)&obj->unkB6) {
+            if (*(s16 *)&obj->workA) {
                 if (!obj->slopeAngle) {
                     if (obj->dirFlags & 1) {
                         offset = -16;
@@ -272,7 +272,7 @@ void x01_FollowCeilChangeStateWall(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->moveTable = g_MoveTableBounceE;
-        obj->unkB6 = 1;
+        obj->workA = 1;
         obj->substate2++;
         /* fall through */
     case 1:
@@ -311,7 +311,7 @@ void x01_AdvanceFallEnterLandingState(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unkB6 = 0;
+        obj->workA = 0;
         obj->velY = 0;
         obj->substate2++;
         break;
@@ -680,7 +680,7 @@ void x01_FollowParentReleaseSpreadModel(Obj *obj) {
         obj->z.h.i = parent->z.h.i;
         /* Keep both reads of the model base. */
         *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)*(u8 *volatile *)&sp_ModelFile)[11] + *(u8 *volatile *)&sp_ModelFile;
-        obj->unkA4 = 1;
+        obj->interactFlag = 1;
         break;
     case 1:
         parent = obj->parent;
@@ -809,7 +809,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
         obj->moveTable = g_MoveTableBounceA;
         obj->velY2 = 512;
         obj->health = 3;
-        obj->unk9A = 3;
+        obj->displayHealth = 3;
         obj->rotX = 0;
         obj->rotY = -1024;
         obj->rot = 0;
@@ -842,7 +842,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                 child->rotY = -1024;
                 child->rot = 0;
                 child->drawMode = obj->drawMode;
-                child->unk1D = obj->unk1D;
+                child->texSlot = obj->texSlot;
                 child->parent = obj;
                 obj->child = child;
             } else {
@@ -862,8 +862,8 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
             if (obj->hitFlag) {
                 obj->hitFlag = 0;
                 obj->substate++;
-                obj->unk78 = ((obj->originZ + 2048) & 4095) >> 4;
-                obj->velX2 = common_slopeVelTable[((obj->unk78 - 64u) >> 3) & 15];
+                obj->limitX = ((obj->originZ + 2048) & 4095) >> 4;
+                obj->velX2 = common_slopeVelTable[((obj->limitX - 64u) >> 3) & 15];
             } else {
                 obj->y.h.i += 5;
                 if (obj->y.h.i > sp_ViewY[0]) {
@@ -871,8 +871,8 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                         obj->state = 1;
                         obj->substate = 0;
                         obj->x.h.i = obj->animSelect;
-                        obj->y.h.i = obj->unkB6;
-                        obj->z.h.i = obj->unkB8;
+                        obj->y.h.i = obj->workA;
+                        obj->z.h.i = obj->workB;
                     }
                 }
             }
@@ -883,8 +883,8 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                     obj->state = 1;
                     obj->substate = 0;
                     obj->x.h.i = obj->animSelect;
-                    obj->y.h.i = obj->unkB6;
-                    obj->z.h.i = obj->unkB8;
+                    obj->y.h.i = obj->workA;
+                    obj->z.h.i = obj->workB;
                 }
             } else {
                 obj->y.h.i += 5;
@@ -901,8 +901,8 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                         obj->state = 1;
                         obj->substate = 0;
                         obj->x.h.i = obj->animSelect;
-                        obj->y.h.i = obj->unkB6;
-                        obj->z.h.i = obj->unkB8;
+                        obj->y.h.i = obj->workA;
+                        obj->z.h.i = obj->workB;
                     }
                 } else {
                     obj->xRef->h.i = 1600;
@@ -925,10 +925,10 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                 }
             }
             if (obj->hitFlag) {
-                obj->unk78 = ((obj->originZ + 2048) & 4095) >> 4;
+                obj->limitX = ((obj->originZ + 2048) & 4095) >> 4;
                 obj->hitFlag = 0;
                 obj->velY2 = 256;
-                change = common_slopeVelTable[((obj->unk78 - 64u) >> 3) & 15];
+                change = common_slopeVelTable[((obj->limitX - 64u) >> 3) & 15];
                 if (!change) {
                     s16 magnitude;
                     if (obj->velX2 < 0) {
@@ -966,8 +966,8 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                             state->nextSound = obj->rot - 1536;
                         }
                     }
-                    obj->velY = speed * g_SinTable256[obj->unk78] >> 12;
-                    obj->velX = speed * g_CosTable256[obj->unk78] >> 12;
+                    obj->velY = speed * g_SinTable256[obj->limitX] >> 12;
+                    obj->velX = speed * g_CosTable256[obj->limitX] >> 12;
                 } else {
                     obj->velY = 0;
                     obj->velX = 0;
@@ -1000,8 +1000,8 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                     obj->state = 1;
                     obj->substate = 0;
                     obj->x.h.i = obj->animSelect;
-                    obj->y.h.i = obj->unkB6;
-                    obj->z.h.i = obj->unkB8;
+                    obj->y.h.i = obj->workA;
+                    obj->z.h.i = obj->workB;
                 }
             } else {
                 Obj_MoveXByTable(obj, 0);
@@ -1021,8 +1021,8 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                     obj->state = 1;
                     obj->substate = 0;
                     obj->x.h.i = obj->animSelect;
-                    obj->y.h.i = obj->unkB6;
-                    obj->z.h.i = obj->unkB8;
+                    obj->y.h.i = obj->workA;
+                    obj->z.h.i = obj->workB;
                 }
             } else if (obj->hitFlag) {
                 obj->substate = 3;
@@ -1907,7 +1907,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
 void x01_FollowParentAngleLimitingSeparation(Obj *obj) {
     s32 unused[1]; /* Keep the original local frame. */
     Obj *settings = *(Obj **)&obj->padA8;
-    s16 delay = settings->unk7A;
+    s16 delay = settings->limitY;
     s16 limit = settings->animIndex;
     u8 delta = (obj->parent->rotX - obj->rotX) & 255;
 
@@ -1977,7 +1977,7 @@ void x01_MoveChainContactRockHead(Obj *obj) {
         break;
     case 1:
         obj->timer = 300;
-        obj->unk7A = 8;
+        obj->limitY = 8;
         obj->substate3 = 0;
         obj->scriptControl = 1;
         obj->substate2++;
@@ -2060,7 +2060,7 @@ void x01_MoveChainContactRockHead(Obj *obj) {
         } else {
             obj->substate2 = 27;
         }
-        obj->unk7A = 16;
+        obj->limitY = 16;
         obj->animIndex = 32;
         obj->substate3 = 0;
         obj->active = 1;
@@ -2527,7 +2527,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
     obj->hitFlag = 0;
     obj->brightness = 0;
     obj->health = 2;
-    obj->unk9A = 2;
+    obj->displayHealth = 2;
     obj->dirFlags = 0;
     obj->boxHalfW = 8;
     obj->boxW = 16;
@@ -2554,7 +2554,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
         part->onFlaggedCell = 0;
         part->hitFlag = 0;
         part->health = 2;
-        part->unk9A = 2;
+        part->displayHealth = 2;
         part->x.w = obj->x.w;
         part->y.w = obj->y.w;
         part->z.w = obj->z.w;
@@ -2608,7 +2608,7 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
         *(s16 *)((u8 *)obj->xRef2 + 2) = g_PlayerZRef[1];
         *(s32 *)((u8 *)obj + 0x8C) = g_PlayerRotZ;
         obj->depth = g_PlayerDepth + offset->layer;
-        if (g_GameState.unk0) {
+        if (g_GameState.paused) {
             break;
         }
         switch (g_Area) {

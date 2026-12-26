@@ -92,7 +92,7 @@ s16 info2_SpawnHelperGroupB(Obj *obj) {
     pos = *(SPos *)&obj->x;
     count = 0;
     *(s16 *)((u8 *)obj + 0xAC) = 0;
-    switch (obj->unkBA) {
+    switch (obj->workC) {
     case 0:
         obj->parent = Text_CreateDefault(2, 10, &pos);
         count++;
@@ -251,18 +251,18 @@ void info2_PatrolVertD(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
+        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->limitY - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velY2 = -obj->velY2;
@@ -299,18 +299,18 @@ void info2_PatrolHorizD(Obj *obj) {
             obj->xRef->w += obj->velX2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
+        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->limitX - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -349,18 +349,18 @@ void info2_PatrolDiagSameD(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
+        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->limitY - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -400,18 +400,18 @@ void info2_PatrolDiagOppD(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
+        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->limitX - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -511,7 +511,7 @@ void info2_TalkFaceAndRestoreC(Obj *obj) {
 void info2_CharUpdateD(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        switch ((u16)obj->unkB8) {
+        switch ((u16)obj->workB) {
         case 0:
             switch (obj->substate2) {
             case 0: {
@@ -557,12 +557,12 @@ void info2_CharUpdateD(Obj *obj) {
         break;
     }
     if (g_PlayerBrightness != 0) {
-        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
+        if (g_PlayerBrightness == *(u8 *)&obj->workA) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
         }
-    } else if (obj->unkB6 != 0) {
+    } else if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -716,18 +716,18 @@ void info2_PatrolVertE(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
+        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->limitY - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velY2 = -obj->velY2;
@@ -764,18 +764,18 @@ void info2_PatrolHorizE(Obj *obj) {
             obj->xRef->w += obj->velX2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
+        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->limitX - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -814,18 +814,18 @@ void info2_PatrolDiagYE(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
+        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->limitY - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -865,18 +865,18 @@ void info2_PatrolDiagXE(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
+        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->limitX - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;

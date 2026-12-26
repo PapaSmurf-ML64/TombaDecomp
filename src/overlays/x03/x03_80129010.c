@@ -21,11 +21,11 @@ static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
             g_Player.state = 5;
             g_Player.substate = 98;
             g_InputLocked = 1;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             obj->substate2++;
             break;
         case 1:
-            if (g_GameState.unk3D == 1) {
+            if (g_GameState.areaTransitionState == 1) {
                 sp_MainState = 1;
                 sp_MovieId = a1;
                 sp_FadeLevel = 2;
@@ -40,12 +40,12 @@ static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
     case 2:
         switch (obj->substate2) {
         case 0:
-            g_GameState.unk3D = 4;
+            g_GameState.areaTransitionState = 4;
             Seq_StartStageDefault();
             obj->substate2++;
             /* fall through */
         case 1:
-            if (!g_GameState.unk3D) {
+            if (!g_GameState.areaTransitionState) {
                 g_Player.moveSpeed = 0;
                 g_Player.state = 1;
                 g_Player.substate = 0;
@@ -158,7 +158,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
             g_Player.substate = 101;
             g_Player.substate2 = 0;
             g_Player.dirFlags = 0;
-            g_GameState.unk7 = 1;
+            g_GameState.inputLocked = 1;
             g_GameState.eventLock = 1;
             g_Player.xRef->h.i = obj->xRef->h.i;
             g_Player.y.h.i = obj->y.h.i - 16;
@@ -173,7 +173,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         g_Player.substate = 101;
         g_Player.substate2 = 0;
         g_Player.dirFlags = 0;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
         g_Player.xRef->h.i = obj->xRef->h.i;
         *playerY = obj->y.h.i - 16;
@@ -339,23 +339,23 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         }
         break;
     case 100:
-        g_GameState.unk3D = 4;
+        g_GameState.areaTransitionState = 4;
         obj->substate2 = NEXT_PHASE(obj);
         break;
     case 101:
-        g_GameState.unk3D = 3;
+        g_GameState.areaTransitionState = 3;
         obj->substate2 = NEXT_PHASE(obj);
         break;
     case 102:
-        g_GameState.unk3D = 4;
+        g_GameState.areaTransitionState = 4;
         obj->substate2 = 104;
         break;
     case 103:
-        g_GameState.unk3D = 3;
+        g_GameState.areaTransitionState = 3;
         obj->substate2 = 104;
         break;
     case 104:
-        if (g_GameState.unk3D != 3 && g_GameState.unk3D != 4) {
+        if (g_GameState.areaTransitionState != 3 && g_GameState.areaTransitionState != 4) {
             obj->substate2 = NEXT_PHASE(obj);
         }
         break;
@@ -373,7 +373,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
     case 122:
         g_InputLocked = 0;
         g_EventLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_ItemUseActive = 0;
         g_Player.groundState = 0;
         g_Player.moveSpeed = 0;
@@ -497,11 +497,11 @@ void x03_StartProgEventPrepareTrans(Obj *obj) {
                 g_Player.state = 5;
                 g_Player.substate = 98;
                 g_InputLocked = 1;
-                g_GameState.unk3D = 3;
+                g_GameState.areaTransitionState = 3;
                 obj->substate2++;
                 break;
             case 1:
-                if (g_GameState.unk3D == 1) {
+                if (g_GameState.areaTransitionState == 1) {
                     if (!g_X03AreaFlagE) {
                         sp_AreaExitRequest = 0;
                         g_X03AreaFlagE = 1;
@@ -550,11 +550,11 @@ void x03_UnusedDuplicateJpAreaWarp(Obj *obj, s32 a1) {
             g_Player.state = 5;
             g_Player.substate = 98;
             g_InputLocked = 1;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             obj->substate2++;
             break;
         case 1:
-            if (g_GameState.unk3D == 1) {
+            if (g_GameState.areaTransitionState == 1) {
                 sp_MainState = 1;
                 sp_MovieId = a1;
                 sp_FadeLevel = 2;
@@ -569,12 +569,12 @@ void x03_UnusedDuplicateJpAreaWarp(Obj *obj, s32 a1) {
     case 2:
         switch (obj->substate2) {
         case 0:
-            g_GameState.unk3D = 4;
+            g_GameState.areaTransitionState = 4;
             Seq_StartStageDefault();
             obj->substate2++;
             /* fall through */
         case 1:
-            if (!g_GameState.unk3D) {
+            if (!g_GameState.areaTransitionState) {
                 g_Player.moveSpeed = 0;
                 g_Player.state = 1;
                 g_Player.substate = 0;

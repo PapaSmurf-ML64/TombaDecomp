@@ -39,7 +39,7 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
             obj->tpage = 4;
             obj->z.h.i = 200;
             /* Read g_InvNavyEvilPigBag after the depth store via the game-state array. */
-            if (!g_GameState.unk796) {
+            if (!g_GameState.invNavyEvilPigBag) {
                 obj->originX = 76;
             } else {
                 obj->originX = 152;
@@ -278,9 +278,9 @@ void x09_PathMove(Obj *obj) {
         x09_PathPlace(obj);
         if (path->segment >= 0x6C) {
             obj->substate++;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             g_NextStage = 9;
-            g_GameState.unk4 = 0;
+            g_GameState.cameraTransitionFlag = 0;
             g_NextArea = 0;
             g_NextEntry = 2;
         }
@@ -295,7 +295,7 @@ void x09_PathMove(Obj *obj) {
             }
             x09_PathPlace(obj);
         }
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
@@ -416,7 +416,7 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
         obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
-        obj->unk5C = obj->x.h.i;
+        obj->auxWork32 = obj->x.h.i;
         *(s32 *)((u8 *)obj + 0x60) = obj->y.h.i;
         obj->scale = obj->z.h.i;
         /* Index g_MouseFormActive through the flag table to keep the load after the saves. */
@@ -685,7 +685,7 @@ void x09_LoadSubtypeBoundsSaveInit(Obj *obj) {
             obj->rotX = 0;
             obj->rotY = 0;
             obj->rot = 0;
-            obj->unk5C = obj->x.h.i;
+            obj->auxWork32 = obj->x.h.i;
             *(s32 *)((u8 *)obj + 0x60) = obj->y.h.i;
             obj->scale = obj->z.h.i;
             x09_MapObjsSubtypeChildOffset(obj);
@@ -693,7 +693,7 @@ void x09_LoadSubtypeBoundsSaveInit(Obj *obj) {
         }
         break;
     case 1:
-        if (g_GameState.unk2C == 32 || g_GameplayActive != 1) {
+        if (g_GameState.depthLayerCur == 32 || g_GameplayActive != 1) {
             x09_ApplyParentMatrix(obj);
             range = obj->boxW - obj->boxHalfW;
             if (range < obj->boxHalfW) range = obj->boxHalfW + 16;

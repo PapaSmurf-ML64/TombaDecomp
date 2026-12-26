@@ -474,7 +474,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
             g_PlayerY = -210;
             obj->originY = -210 * 65536;
 #ifndef VERSION_JP
-            obj->unkA7 = 0;
+            obj->eventFlag = 0;
 #endif
             obj->timer = 60;
             obj->substate2++;
@@ -513,7 +513,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
 #ifdef VERSION_JP
         g_Player.y.h.i -= 18;
 #else
-        obj->unkA7 = 0;
+        obj->eventFlag = 0;
         g_Player.y.h.i = -226;
 #endif
         g_PlayerDirFlags = 0;
@@ -617,7 +617,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
             g_NextStage = 10;
             g_NextEntry = 3;
             g_NextArea = 0;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             g_CameraTransitionFlag = 0;
             obj->substate2++;
         }
@@ -628,7 +628,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
 #else
         x10_OscPlayersHeightMoveMode(obj, 4);
 #endif
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
@@ -663,7 +663,7 @@ void x10_InitEventObjDispatchFour(Obj *obj) {
             obj->hitFlag = 0;
             obj->onFlaggedCell = 0;
             ((X10Event *)obj)->animations = x10_eventAnims;
-            obj->unkA7 = 0;
+            obj->eventFlag = 0;
             obj->state++;
         } while (0);
         if (g_X10CameraEventPhase) {
@@ -1066,13 +1066,13 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
     s32 inRange;
     switch (obj->substate2) {
     case 0:
-        obj->unkA7 = 0;
+        obj->eventFlag = 0;
         obj->substate2++;
         /* fall through */
     case 1:
         obj->substate2++;
         Obj_SetFacingByX(obj);
-        obj->unk7A = obj->dirFlags;
+        obj->limitY = obj->dirFlags;
         obj->timer = x10_randTimerShort[Rand() & 7];
         if (obj->animSelect) {
             s16 left = x10_triggerRects[1][0];
@@ -1136,7 +1136,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
                 }
                 obj->substate2 = 3;
             } else {
-                obj->unk7A = 1 - obj->dirFlags;
+                obj->limitY = 1 - obj->dirFlags;
                 if (obj->animSelect) {
                     s16 left = x10_triggerRects[37][0];
                     s16 width = x10_triggerRects[37][1];
@@ -1202,9 +1202,9 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
         break;
     case 4:
         Obj_SetFacingByX(obj);
-        obj->unk7A = 1 - obj->dirFlags;
+        obj->limitY = 1 - obj->dirFlags;
         Anim_Tick(obj);
-        if (obj->unk7A) {
+        if (obj->limitY) {
             obj->xRef->w -= 32768;
         } else {
             obj->xRef->w += 32768;
@@ -1215,7 +1215,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate2 = 1;
         } else {
-            s16 direction = obj->unk7A;
+            s16 direction = obj->limitY;
             s16 distance = 16;
 
             if (direction & 1) {
@@ -1231,7 +1231,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
     if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
         obj->hitFlag = 0;
     }
-    if (!obj->unkA7) {
+    if (!obj->eventFlag) {
         if (!((sp_FrameCount + sp_LoopIdx) & 3)) {
             u16 offset;
             s32 width;
@@ -1257,7 +1257,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
                 }
             }
             if (inRange) {
-                obj->unkA7 = 1;
+                obj->eventFlag = 1;
                 obj->timer2 = x10_randTimerLong[Rand() & 15];
             }
         }
@@ -1974,14 +1974,14 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         {
             s16 distance = 16;
 
-            if (obj->unk7A & 1) {
+            if (obj->limitY & 1) {
                 distance = -16;
             }
-            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->unk7A);
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->limitY);
         }
         obj->velY += 64;
         obj->y.w += obj->velY << 8;
@@ -1998,14 +1998,14 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
             obj->velY = 1024;
         }
         obj->y.w += obj->velY << 8;
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         {
             s16 distance = 16;
 
-            if (obj->unk7A & 1) {
+            if (obj->limitY & 1) {
                 distance = -16;
             }
-            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->unk7A);
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->limitY);
         }
         {
             if (obj->hitFlag == 1) {
@@ -2029,7 +2029,7 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
         if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
             obj->hitFlag = 0;
         }
-        if (obj->unk7A & 1) {
+        if (obj->limitY & 1) {
             obj->xRef->w -= obj->velX << 8;
         } else {
             obj->xRef->w += obj->velX << 8;
@@ -2037,10 +2037,10 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
         {
             s16 distance = 16;
 
-            if (obj->unk7A & 1) {
+            if (obj->limitY & 1) {
                 distance = -16;
             }
-            frontHit = Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->unk7A);
+            frontHit = Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->limitY);
         }
         if (frontHit) {
             obj->velX = 0;
@@ -2167,11 +2167,11 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                 obj->boxW = 20;
                 obj->boxHalfH = 32;
                 obj->boxH = 58;
-                obj->unk9A = 0;
+                obj->displayHealth = 0;
                 obj->onFlaggedCell = 0;
                 obj->contactState = 0;
                 *(s32 *)((u8 *)obj + 0x8C) = 0;
-                obj->unkA7 = 0;
+                obj->eventFlag = 0;
                 *(s16 *)((u8 *)obj + 0x1E) = 1;
                 obj->renderFlags = 0;
             } while (0);
@@ -2345,7 +2345,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                 if (child) {
                     child->active = 2;
                     child->type = OBJ_EFFECT_X10_FALLING_LEAVES;
-                    child->dirFlags = obj->unk7A;
+                    child->dirFlags = obj->limitY;
                     if (obj->dirFlags) {
                         child->x.h.i = obj->x.h.i - 13;
                     } else {
@@ -2388,16 +2388,16 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                     Anim_ReloadCountdown(obj);
                 }
             }
-        } else if (!obj->unk9A) {
+        } else if (!obj->displayHealth) {
             s32 x = obj->xRef->h.i;
-            s16 direction = obj->unk7A;
+            s16 direction = obj->limitY;
             s32 index = ((X10Anim *)obj)->index;
             s16 left = x10_boxBLeft;
             s16 width = x10_boxBWidth;
             s16 top = x10_boxBTop;
             s16 height = x10_boxBHeight;
 
-            obj->unk9A = 15;
+            obj->displayHealth = 15;
             obj->dirFlags = 1 - direction;
             obj->originY = index;
             obj->boxHalfW = left;
@@ -2410,7 +2410,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
             Anim_ReloadCountdown(obj);
         } else {
             Anim_Tick(obj);
-            if (obj->unk7A) {
+            if (obj->limitY) {
                 obj->originX--;
             } else {
                 obj->originX++;
@@ -2424,16 +2424,16 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
             {
                 s16 distance = 16;
 
-                if (obj->unk7A & 1) {
+                if (obj->limitY & 1) {
                     distance = -16;
                 }
-                Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->unk7A);
+                Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->limitY);
             }
             obj->y.h.i += 2;
             if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
                 obj->hitFlag = 0;
             }
-            if (--obj->unk9A == 0) {
+            if (--obj->displayHealth == 0) {
                 obj->onFlaggedCell = 0;
                 {
                     s16 animation = obj->originY;
@@ -2530,7 +2530,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                 spawn->variant = 0;
                 obj->health = 3;
                 obj->subtype = spawn->type;
-                obj->unk9A = 0;
+                obj->displayHealth = 0;
                 obj->onFlaggedCell = 0;
                 obj->contactState = 0;
                 obj->x.h.i = spawn->x;

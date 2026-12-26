@@ -247,10 +247,10 @@ void info2_NpcCheckSelector(Obj *obj) {
         break;
     }
     if (g_PlayerBrightness != 0) {
-        if (g_PlayerBrightness == (u8)obj->unkB6) {
+        if (g_PlayerBrightness == (u8)obj->workA) {
             goto show;
         }
-    } else if (obj->unkB6 == 0) {
+    } else if (obj->workA == 0) {
         goto show;
     }
     obj->brightness = 0;
@@ -361,12 +361,12 @@ void info2_NpcDialogueUpdate(Obj *obj) {
         break;
     }
     if (g_PlayerBrightness) {
-        if (g_PlayerBrightness == (u8)obj->unkB6) {
+        if (g_PlayerBrightness == (u8)obj->workA) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
         }
-    } else if (obj->unkB6 != 0) {
+    } else if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -476,18 +476,18 @@ void info2_PatrolVertA(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
+        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->limitY - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velY2 = -obj->velY2;
@@ -524,18 +524,18 @@ void info2_PatrolHorizA(Obj *obj) {
             obj->xRef->w += obj->velX2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
+        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->limitX - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -574,18 +574,18 @@ void info2_PatrolDiagYA(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
+        if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->limitY - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -625,18 +625,18 @@ void info2_PatrolDiagXA(Obj *obj) {
             obj->y.w += obj->velY2 * 256;
         }
         obj->hitFlag = 0;
-        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
+        if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->limitX - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
             }
-            if (obj->xRef->h.i > obj->unk78) {
-                obj->xRef->h.i = obj->unk78;
+            if (obj->xRef->h.i > obj->limitX) {
+                obj->xRef->h.i = obj->limitX;
             }
             if (obj->y.h.i < obj->animStartFrame) {
                 obj->y.h.i = obj->animStartFrame;
             }
-            if (obj->y.h.i > obj->unk7A) {
-                obj->y.h.i = obj->unk7A;
+            if (obj->y.h.i > obj->limitY) {
+                obj->y.h.i = obj->limitY;
             }
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
@@ -695,7 +695,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
     pos = *(SPos *)&obj->x;
     count = 0;
     *(s16 *)&obj->actionId = 0;
-    switch (obj->unkBA) {
+    switch (obj->workC) {
     case 0:
         /* Store the direction before reading the progress flag. */
         *(volatile u16 *)&obj->dirFlags = obj->hitFlag - 1;
@@ -966,7 +966,7 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
                 obj->timer = 2;
             }
             obj->substate2++;
-            if (obj->unkBA == 14) {
+            if (obj->workC == 14) {
                 obj->substate2 = 4;
             }
         }
@@ -1058,7 +1058,7 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
 void info2_CharUpdateA(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        switch ((u16)obj->unkB8) {
+        switch ((u16)obj->workB) {
         case 0:
             switch (obj->substate2) {
             case 0: {
@@ -1106,12 +1106,12 @@ void info2_CharUpdateA(Obj *obj) {
         break;
     }
     if (g_PlayerBrightness != 0) {
-        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
+        if (g_PlayerBrightness == *(u8 *)&obj->workA) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
         }
-    } else if (obj->unkB6 != 0) {
+    } else if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -1132,7 +1132,7 @@ void info2_CharInitTableFDD7C(Obj *obj) {
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->renderFlags = 0;
-    if (obj->unkB6 != 0) {
+    if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -1174,7 +1174,7 @@ void info2_CharInitTableFDDC4(Obj *obj) {
     obj->anim = info2_objTypesB[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
-    if (obj->unkB6 != 0) {
+    if (obj->workA != 0) {
         obj->brightness = 0;
         obj->clut = 0x7F48;
     } else {
@@ -1190,12 +1190,12 @@ void info2_CharInitTableFDDC4(Obj *obj) {
    character (g_PlayerBrightness), otherwise darkens it; then finishes the task. */
 void info2_CharSetSelectHighlightA(Obj *obj) {
     if (g_PlayerBrightness != 0) {
-        if (g_PlayerBrightness == (u8)obj->unkB6) {
+        if (g_PlayerBrightness == (u8)obj->workA) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
         }
-    } else if (obj->unkB6 != 0) {
+    } else if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -1216,7 +1216,7 @@ void info2_CharTaskSelectA(Obj *obj) {
         obj->anim = info2_objTypesB[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
-        if (obj->unkB6 != 0) {
+        if (obj->workA != 0) {
             obj->brightness = 0;
             obj->clut = 0x7F48;
         } else {
@@ -1229,12 +1229,12 @@ void info2_CharTaskSelectA(Obj *obj) {
         break;
     case 1:
         if (g_PlayerBrightness != 0) {
-            if (g_PlayerBrightness == (u8)obj->unkB6) {
+            if (g_PlayerBrightness == (u8)obj->workA) {
                 obj->brightness = 0x80;
             } else {
                 obj->brightness = 0;
             }
-        } else if (obj->unkB6 != 0) {
+        } else if (obj->workA != 0) {
             obj->brightness = 0;
         } else {
             obj->brightness = 0x80;
@@ -1261,7 +1261,7 @@ void info2_CharInitTableFDDD0(Obj *obj) {
     obj->anim = info2_objTypesC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
-    if (obj->unkB6 != 0) {
+    if (obj->workA != 0) {
         obj->brightness = 0;
         obj->clut = 0x7FC8;
     } else {

@@ -833,8 +833,8 @@ void Contact_RegisterShiftedBoxHit(Obj *a, Obj *b) {
     }
     a->contactState = 3;
     a->velY2 = 0;
-    a->unkB8 = offsetX;
-    a->unkBA = 0;
+    a->workB = offsetX;
+    a->workC = 0;
     b->hitFlag = 2;
     sp_ScanCount = 0;
     sp_ContactObj = b;
@@ -958,17 +958,17 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
             a->contactState = 10;
         }
         if (a->dirFlags & 1) {
-            a->unkB8 = 8;
+            a->workB = 8;
             a->xRef->h.i = b->xRef->h.i + 8;
         } else {
-            a->unkB8 = -5;
+            a->workB = -5;
             a->xRef->h.i = b->xRef->h.i - 5;
         }
         break;
     case 0x11:
         a->contactState = distance < 8 ? 11 : 10;
         a->dirFlags = 0;
-        a->unkB8 = -8;
+        a->workB = -8;
         a->xRef->h.i = b->xRef->h.i - 8;
         break;
     case 0x10:
@@ -979,10 +979,10 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
             a->contactState = 10;
         }
         if (a->dirFlags & 1) {
-            a->unkB8 = 8;
+            a->workB = 8;
             a->xRef->h.i = b->xRef->h.i + 8;
         } else {
-            a->unkB8 = -8;
+            a->workB = -8;
             a->xRef->h.i = b->xRef->h.i - 8;
         }
         break;
@@ -991,17 +991,17 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
             return 0;
         }
         if (a->dirFlags & 1) {
-            a->unkB8 = 8;
+            a->workB = 8;
             a->xRef->h.i = b->xRef->h.i + 8;
         } else {
-            a->unkB8 = -8;
+            a->workB = -8;
             a->xRef->h.i = b->xRef->h.i - 8;
         }
         a->contactState = 10;
         b->hitFlag = 1;
         break;
     }
-    a->unkBA = y;
+    a->workC = y;
     a->velY2 = 0;
     sp_ScanCount = 0;
     sp_ContactObj = b;
@@ -1505,7 +1505,7 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
                 u8 *base = *block;
 
                 *(u8 **)((u8 *)g_StageCtrlObj + 0xA0) = base + *(u32 *)(table + offset + 4);
-                g_StageCtrlObj->unkA4 = 1;
+                g_StageCtrlObj->interactFlag = 1;
             }
         }
         break;
@@ -1531,7 +1531,7 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
                 u8 *base = *block;
 
                 *(u8 **)((u8 *)g_StageCtrlObj + 0xA0) = base + *(u32 *)(table + offset + 4);
-                g_StageCtrlObj->unkA4 = 1;
+                g_StageCtrlObj->interactFlag = 1;
             }
         }
         break;
@@ -1555,7 +1555,7 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
                 u8 *base = *block;
 
                 *(u8 **)((u8 *)g_StageCtrlObj + 0xA0) = base + *(u32 *)(table + offset + 4);
-                g_StageCtrlObj->unkA4 = 1;
+                g_StageCtrlObj->interactFlag = 1;
             }
         }
         break;
@@ -1573,7 +1573,7 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
     }
     g_StageCtrlObj->dispatchList |= p[1] & 0x80;
     g_StageCtrlObj->active = 1;
-    g_StageCtrlObj->unk1D = p[0];
+    g_StageCtrlObj->texSlot = p[0];
     g_StageCtrlObj->type = p[2];
     g_StageCtrlObj->subtype = p[4];
     g_StageCtrlObj->variant = p[3];
@@ -1645,7 +1645,7 @@ void Stage_TransitionParams(Obj *obj) {
         /* Separate the two steps so GCC keeps the fade address as the
          * base for the stage and flag reads, then clears the counter. */
         do {
-            fade = &g_GameState.unk3D;
+            fade = &g_GameState.areaTransitionState;
         } while (0);
         do {
             stage = g_GameState.stage;
@@ -1653,7 +1653,7 @@ void Stage_TransitionParams(Obj *obj) {
         } while (0);
         g_ScreenFadeAlpha = 0;
         p = g_StageMapScripts[stage];
-        if (stage == 4 && (g_GameState.unk98B & 8)) {
+        if (stage == 4 && (g_GameState.evilPigsDefeated & 8)) {
             p = g_DefaultMapScript;
         }
         p += g_Area * 4;
@@ -1674,7 +1674,7 @@ void Stage_TransitionParams(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        g_GameState.unk3D = 2;
+        g_GameState.areaTransitionState = 2;
         g_ScreenFadeAlpha += 8;
         if (!g_ScreenFadeAlpha) {
 #ifndef VERSION_JP
@@ -1682,20 +1682,20 @@ void Stage_TransitionParams(Obj *obj) {
                 sp_ScreenFlashFlag = 0;
             }
 #endif
-            g_GameState.unk3D = 0;
+            g_GameState.areaTransitionState = 0;
             obj->state++;
         }
         break;
     case 2:
-        if (g_GameState.unk3D == 3) {
+        if (g_GameState.areaTransitionState == 3) {
             obj->state++;
         }
         break;
     case 3:
-        g_GameState.unk3D = 2;
+        g_GameState.areaTransitionState = 2;
         g_ScreenFadeAlpha -= 8;
         if (!g_ScreenFadeAlpha) {
-            g_GameState.unk3D = 1;
+            g_GameState.areaTransitionState = 1;
             obj->state++;
             g_BgColorR0 = 0;
             g_BgColorG0 = 0;
@@ -1706,7 +1706,7 @@ void Stage_TransitionParams(Obj *obj) {
         }
         break;
     case 4:
-        if (g_GameState.unk3D == 4) {
+        if (g_GameState.areaTransitionState == 4) {
             obj->state = 0;
         }
         break;

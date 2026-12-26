@@ -983,12 +983,12 @@ void x01_TurnPlayerTargetTowardShow(Obj *obj) {
         message = g_Player.parent;
         if (message->state == 2) {
             message->state = 3;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             obj->substate++;
         }
         break;
     case 2:
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             g_EvReadySetGo = 1;
             g_ReadySetGoPhase = 0;
             g_ReadySetGoStarted = 0;
@@ -1106,7 +1106,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
             *(u8 **)((u8 *)first + 0xA0) = *(u8 *volatile *)&sp_StageAnimData + ((u32 *)table)[1];
             first->x.h.i = 3522;
             first->y.h.i = -933;
-            first->unkA4 = 1;
+            first->interactFlag = 1;
             first->z.h.i = 2176;
         }
         ((X01Trigger *)obj)->target = first;
@@ -1130,7 +1130,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
             *(u8 **)((u8 *)second + 0xA0) = *(u8 *volatile *)&sp_StageAnimData + ((u32 *)table)[2];
             second->x.h.i = 3522;
             second->y.h.i = -933;
-            second->unkA4 = 1;
+            second->interactFlag = 1;
             second->z.h.i = 2176;
         }
         obj->state = 1;
@@ -1262,12 +1262,12 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
         lift->y -= 8;
         if (--lift->delay <= 0) {
             g_LeafButterflyReadyFlag = 1;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             lift->phase++;
         }
         break;
     case 5:
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             g_NextStage = 19;
             g_NextArea = 2;
             g_NextEntry = 1;
@@ -1580,9 +1580,9 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
                 child->variant = 0;
                 index = Rand() & 3;
                 child->x.w = sp_CamPosX32.x;
-                child->y.w = x01_spawnOffsetPairs[index].unk2 * 65536;
+                child->y.w = x01_spawnOffsetPairs[index].dy * 65536;
                 /* Store z before reloading the spawner to increment its count. */
-                *(volatile s32 *)&child->z.w = x01_spawnOffsetPairs[index].unk0 * 65536;
+                *(volatile s32 *)&child->z.w = x01_spawnOffsetPairs[index].dx * 65536;
                 (*(s16 *)&((Obj *)g_ActiveTargetObj)->drawMode)++;
             }
         }

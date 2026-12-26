@@ -421,13 +421,13 @@ void info2_PopulateAreaActorsC(Obj *parent) {
                     obj->y.h.i = p->y;
                     obj->z.h.i = 0;
                     obj->animSelect = p->animation;
-                    obj->unkB6 = p->character;
-                    obj->unkB8 = p->field12;
-                    obj->unkBA = p->field10;
+                    obj->workA = p->character;
+                    obj->workB = p->field12;
+                    obj->workC = p->field10;
                     obj->animIndex = p->param[0];
                     obj->animStartFrame = p->param[1];
-                    obj->unk78 = p->param[2];
-                    obj->unk7A = p->param[3];
+                    obj->limitX = p->param[2];
+                    obj->limitY = p->param[3];
                     g_ScriptObjSlots[(s16)i] = obj;
                     obj->parent = owner;
                 }
@@ -463,8 +463,8 @@ void info2_PopulateAreaActorsC(Obj *parent) {
                 if (i == 15) {
                     obj->animSelect += g_Info2CharAnimOffset;
                 }
-                obj->unkB6 = p->character;
-                obj->unkB8 = i++;
+                obj->workA = p->character;
+                obj->workB = i++;
             }
         }
     }
@@ -569,13 +569,13 @@ void info2_PopulateAreaActorsD(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->x + p->param[0];
             obj->animStartFrame = p->y + p->param[1];
-            obj->unk78 = p->x + p->param[2];
-            obj->unk7A = p->y + p->param[3];
+            obj->limitX = p->x + p->param[2];
+            obj->limitY = p->y + p->param[3];
             slots[(s16)i] = obj;
             obj->parent = owner;
         }
@@ -607,8 +607,8 @@ propsOnly:
                 if (i == 15) {
                     obj->animSelect += g_Info2CharAnimOffset;
                 }
-                obj->unkB6 = p->character;
-                obj->unkB8 = i++;
+                obj->workA = p->character;
+                obj->workB = i++;
             }
         }
     }

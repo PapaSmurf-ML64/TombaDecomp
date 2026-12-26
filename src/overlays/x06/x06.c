@@ -148,13 +148,13 @@ void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
             Sound_PlayGetChannel(259);
             obj->substate++;
             g_InputLocked = 1;
-            g_GameState.unk6 = 1;
-            g_GameState.unk20 = 3;
+            g_GameState.hudHidden = 1;
+            g_GameState.bossIntroFlag = 3;
         }
         goto track;
     case 5:
         if (target->animTimer >= 200) {
-            g_GameState.unk20 = 0;
+            g_GameState.bossIntroFlag = 0;
             *(s16 *)&obj->pad48[2] = 110;
             obj->substate++;
         }
@@ -165,12 +165,12 @@ void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
             g_NextStage = 6;
             g_NextArea = 1;
             g_NextEntry = 0;
-            g_GameState.unk4 = 0;
-            g_GameState.unk3D = 3;
+            g_GameState.cameraTransitionFlag = 0;
+            g_GameState.areaTransitionState = 3;
         }
         goto track;
     case 7:
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
@@ -329,7 +329,7 @@ void x06_ScorePopupUpdate(ScoreDisplay *o) {
             o->obj.state++;
         }
         for (i = 0; i < 6; i++) {
-            s32 offset = o->display.slot * sizeof(Unk3348);
+            s32 offset = o->display.slot * sizeof(ScorePopupSlot);
             ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
@@ -395,7 +395,7 @@ void x06_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        g_ScorePopupPool[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].active = -1;
         o->obj.state++;
         break;
     case 3:
@@ -413,7 +413,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (g_ScorePopupPool[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].active == -1) {
             break;
         }
     }
@@ -465,7 +465,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     pos = 0;
     top = 0;
     for (i = 0; i < 6; i++) {
-        s32 offset = o->display.slot * sizeof(Unk3348);
+        s32 offset = o->display.slot * sizeof(ScorePopupSlot);
         ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
@@ -557,7 +557,7 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
         sp_CameraX32 = *(volatile s32 *)&obj->x.w;
         sp_CameraY32 = *(volatile s32 *)&obj->y.w;
         sp_CameraZ32 = *(volatile s32 *)&obj->z.w;
-        g_GameState.unk2C = 0;
+        g_GameState.depthLayerCur = 0;
         break;
     case 2:
         break;

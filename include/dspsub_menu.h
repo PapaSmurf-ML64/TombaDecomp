@@ -4,7 +4,7 @@
     /* Keep the common zero in a3 so both sort paths reuse it.
      * Pin the output and order pointers to keep the table bases
      * in v1 for the initial order and a0 when cycling. */
-    register u16 *order __asm__("$3") = &g_GameState.unk96E;
+    register u16 *order __asm__("$3") = &g_GameState.inventoryDirtyFlags;
     u16 index = *order;
     register s32 n __asm__("$7") = 0;
     register u8 *items __asm__("$10");
@@ -15,7 +15,7 @@
             index &= 0x7FFF;
             *order = index;
         } while (0);
-        items = g_GameState.unk86C;
+        items = g_GameState.menuItemList;
         base = (u8 *)MENU_SORT_ORDER;
         {
             s32 j;
@@ -45,7 +45,7 @@
         }
     } else {
         register u8 *base __asm__("$4");
-        items = g_GameState.unk86C;
+        items = g_GameState.menuItemList;
         if (++*order > 3) {
             *order = 0;
             n = 0;

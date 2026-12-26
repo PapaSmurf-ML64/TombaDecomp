@@ -60,19 +60,19 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
         obj->state++;
         switch (obj->subtype) {
         case 0:
-            obj->unk7A = 2;
+            obj->limitY = 2;
             break;
         case 1:
-            obj->unk7A = -2;
+            obj->limitY = -2;
             break;
         case 2:
-            obj->unk7A = -1;
+            obj->limitY = -1;
             obj->active = 2;
             break;
         }
         break;
     case 1:
-        obj->depth = g_Player.depth + obj->unk7A;
+        obj->depth = g_Player.depth + obj->limitY;
         if (!Obj_DispatchIfVisible(obj)) break;
         if (!obj->substate) {
             if (obj->variant == 1) {
@@ -938,7 +938,7 @@ extern u8 g_MoveTableBounceA[];
 typedef struct { Fix32 x, y, z; } X00Position;
 
 #define FLAP_TIMER(obj) (*(u16 *)&(obj)->padBC[0])
-#define START_X(obj) (*(s16 *)&(obj)->unkBE)
+#define START_X(obj) (*(s16 *)&(obj)->groundAttr)
 #define START_Y(obj) (*(u16 *)&(obj)->padBF[1])
 #define FLAP_DIR(obj) (*(u16 *)&(obj)->padC8[0])
 #define AUDIBLE(obj) (*(u16 *)&(obj)->padC8[2])
@@ -1058,7 +1058,7 @@ void x00_PatrolEnemy(Obj *obj) {
                 case 2:
                 default: goto animate;
                 }
-                *(volatile u16 *)&obj->unkBA = ((Rand() & 1) << 5) + 32;
+                *(volatile u16 *)&obj->workC = ((Rand() & 1) << 5) + 32;
                 FLAP_TIMER(obj) = 56;
                 *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
                 *(u16 *)&obj->actionId = 11;
@@ -1071,8 +1071,8 @@ void x00_PatrolEnemy(Obj *obj) {
         break;
     case 5:
         step = obj->dirFlags ? -32 : 32;
-        dx = ((obj->xRef->w - obj->originX) >> 16) + obj->unkBA;
-        if (--obj->timer2 == 0 || (u16)dx > obj->unkBA * 2 ||
+        dx = ((obj->xRef->w - obj->originX) >> 16) + obj->workC;
+        if (--obj->timer2 == 0 || (u16)dx > obj->workC * 2 ||
             Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
             *(volatile s16 *)&obj->timer2 = 60;
             *(u16 *)&obj->actionId = 2;
@@ -1329,8 +1329,8 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             from.y = obj->y.h.i;
             to.x = g_PlayerXRef[1];
             to.y = g_PlayerY;
-            *(u16 *)&obj->unkCC = Math_AngleBetween(from, to) + 256;
-            obj->unkB6 = 0;
+            *(u16 *)&obj->auxParamB = Math_AngleBetween(from, to) + 256;
+            obj->workA = 0;
             obj->timer2 = 120;
             obj->scriptControl = 1;
             obj->substate3++;
@@ -1341,10 +1341,10 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
         from.y = obj->y.h.i;
         to.x = g_PlayerXRef[1];
         to.y = g_PlayerY;
-        *(u16 *)&obj->unkCC = Math_AngleBetween(from, to) + 256;
-        obj->xRef->w += Math_CosScale(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
-        obj->y.w += Math_SinScale(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
-        if (obj->unkB6 < 1024) obj->unkB6 += 32;
+        *(u16 *)&obj->auxParamB = Math_AngleBetween(from, to) + 256;
+        obj->xRef->w += Math_CosScale(*(u16 *)&obj->auxParamB & 248, obj->workA) << 8;
+        obj->y.w += Math_SinScale(*(u16 *)&obj->auxParamB & 248, obj->workA) << 8;
+        if (obj->workA < 1024) obj->workA += 32;
         if (obj->scriptControl == 2) {
             *(u16 *)&obj->actionId = 18;
             obj->anim = x00_effectAnimN;
@@ -1523,16 +1523,16 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         obj->moveTable = g_MoveTableBounceA;
         obj->timer = 1;
         obj->depth = -9;
-        obj->unkC4 = -1;
+        obj->clut2 = -1;
         obj->state++;
         obj->scriptControl = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         obj->substate3 = 0;
         obj->animSelect = 0;
-        *(u16 *)&obj->unkC6 = 0;
+        *(u16 *)&obj->auxParamA = 0;
         *(u16 *)&obj->padC8[2] = 0;
-        *(s16 *)&obj->unkBE = obj->xRef->h.i;
+        *(s16 *)&obj->groundAttr = obj->xRef->h.i;
         *(s16 *)&obj->padBF[1] = obj->y.h.i;
         *(s16 *)&obj->padBF[3] = obj->xRef2->h.i;
         obj->scale = 4096;
@@ -1673,12 +1673,12 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         Actor_FreeEnemy(obj);
         break;
     }
-    if (*(u16 *)&obj->padC8[2] == 1 && obj->unkC4 != *(u16 *)obj->anim) {
-        obj->unkC4 = *(u16 *)obj->anim;
-        *(u16 *)&obj->unkC6 ^= 1;
+    if (*(u16 *)&obj->padC8[2] == 1 && obj->clut2 != *(u16 *)obj->anim) {
+        obj->clut2 = *(u16 *)obj->anim;
+        *(u16 *)&obj->auxParamA ^= 1;
         {
-            s16 index = obj->unkC4;
-            s32 slot = *(u16 *)&obj->unkC6;
+            s16 index = obj->clut2;
+            s32 slot = *(u16 *)&obj->auxParamA;
             TileRect rect;
             /* Keep the decode destination in the third argument register.
                GCC otherwise saves its address across the call. */

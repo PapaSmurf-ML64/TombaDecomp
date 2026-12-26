@@ -129,7 +129,7 @@ void x14_InitAreaModelDispatchTwo(Obj *obj) {
         } else {
             ((X14ModelObject *)obj)->model = *base + offsets[0];
         }
-        obj->unkA4 = 1;
+        obj->interactFlag = 1;
         obj->boxHalfW = 16;
         obj->boxW = 32;
         obj->boxHalfH = 320;
@@ -170,7 +170,7 @@ s32 x14_SpawnBossVortex(Obj *obj) {
         child->type = OBJ_ENEMY_BOSS_VORTEX;
         child->drawMode = 2;
         child->subtype = obj->dirFlags;
-        child->animSelect = obj->unkB8;
+        child->animSelect = obj->workB;
         child->x.h.i = obj->x.h.i;
         child->y.h.i = obj->y.h.i;
         z = (u16)obj->z.h.i;
@@ -204,9 +204,9 @@ void x14_DrawPlayerTowardObjSpin(Obj *obj) {
         obj->tpage = 1;
         obj->renderFlags = 128;
         obj->scriptControl = 0;
-        obj->unkA5 = 0;
-        obj->unkA6 = 0;
-        obj->unkA7 = 0;
+        obj->actionFlag = 0;
+        obj->ceilingHitSide = 0;
+        obj->eventFlag = 0;
         obj->dirFlags = 0;
         obj->rotX = 0;
         obj->rotY = 0;
@@ -240,13 +240,13 @@ void x14_DrawPlayerTowardObjSpin(Obj *obj) {
                 break;
             }
             if (!obj->timer) {
-                obj->unkA5 += 2;
-                if (obj->unkA5 >= 192) {
-                    *(s8 *)&obj->unkA5 = (s8)192;
+                obj->actionFlag += 2;
+                if (obj->actionFlag >= 192) {
+                    *(s8 *)&obj->actionFlag = (s8)192;
                 }
-                level = obj->unkA5;
-                obj->unkA5 = level;
-                obj->unkA6 = level;
+                level = obj->actionFlag;
+                obj->actionFlag = level;
+                obj->ceilingHitSide = level;
             } else {
                 obj->timer--;
             }
@@ -282,13 +282,13 @@ checked:
                 Sound_PlayGetChannel(g_Area == 7 ? 239 : 202);
             }
             obj->timer2++;
-            obj->unkA5++;
-            if (obj->unkA5 >= 240) {
-                *(s8 *)&obj->unkA5 = (s8)240;
+            obj->actionFlag++;
+            if (obj->actionFlag >= 240) {
+                *(s8 *)&obj->actionFlag = (s8)240;
             }
-            level = obj->unkA5;
-            obj->unkA5 = level;
-            obj->unkA6 = level;
+            level = obj->actionFlag;
+            obj->actionFlag = level;
+            obj->ceilingHitSide = level;
             {
                 s16 target = obj->xRef->h.i;
                 s16 position = player->xRef->h.i;
@@ -681,9 +681,9 @@ void x14_RelaunchCamMoveChildObj(Obj *obj) {
                 effect->drawMode = 10;
                 effect->subtype = 0;
                 effect->variant = 0;
-                effect->unkA5 = 0;
-                effect->unkA6 = 0;
-                effect->unkA7 = 0;
+                effect->actionFlag = 0;
+                effect->ceilingHitSide = 0;
+                effect->eventFlag = 0;
                 effect->velX2 = 80;
                 effect->rot = obj->rot;
                 effect->x.h.i = obj->x.h.i;
@@ -1241,18 +1241,18 @@ void x14_AnimTwoVariantsExpandFixed(Obj *obj) {
         break;
     case 2:
         if (obj->variant) {
-            level = obj->unkA5 + 4;
+            level = obj->actionFlag + 4;
             obj->inView = 1;
             obj->y.h.i--;
             obj->anim = NULL;
             if (level > 255) {
-                *(s8 *)&obj->unkA5 = -1;
+                *(s8 *)&obj->actionFlag = -1;
             } else {
-                obj->unkA5 = level;
+                obj->actionFlag = level;
             }
             {
                 /* Reuse v0 for the first bound so v1 can advance through the row. */
-                register u32 offset __asm__("v0") = (obj->unkA5 >> 4) * sizeof(*x14_animHitboxTableB);
+                register u32 offset __asm__("v0") = (obj->actionFlag >> 4) * sizeof(*x14_animHitboxTableB);
                 register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)x14_animHitboxTableB);
                 register s16 first __asm__("v0") = *row++;
 
@@ -1267,13 +1267,13 @@ void x14_AnimTwoVariantsExpandFixed(Obj *obj) {
             if ((obj->velX2 -= 2) <= 0) {
                 obj->velX2 = 0;
             }
-            level = obj->unkA5 + 4;
+            level = obj->actionFlag + 4;
             if (level > 255) {
-                *(s8 *)&obj->unkA5 = -1;
+                *(s8 *)&obj->actionFlag = -1;
             } else {
-                obj->unkA5 = level;
+                obj->actionFlag = level;
             }
-            obj->unkA6 = obj->unkA5;
+            obj->ceilingHitSide = obj->actionFlag;
         }
         if (--obj->timer == -1) {
             obj->active = 2;
@@ -1320,9 +1320,9 @@ void x14_DispatchBossRollingAttack(Obj *obj) {
             obj->boxH = 8;
             obj->drawMode = 10;
             obj->velX2 = 192;
-            obj->unkA5 = 0;
-            obj->unkA6 = 0;
-            obj->unkA7 = 0;
+            obj->actionFlag = 0;
+            obj->ceilingHitSide = 0;
+            obj->eventFlag = 0;
             obj->renderFlags = 128;
             break;
         }

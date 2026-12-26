@@ -73,7 +73,7 @@ void x10_AccelPosResetReachingEnd(Obj *obj) {
                 if (obj->scriptControl) {
                     g_MouseFormActive = 0;
                     g_InputLocked = 1;
-                    g_GameState.unk0 = 1;
+                    g_GameState.paused = 1;
                     g_HudHidden = 1;
                     g_BossIntroFlag[0]++;
                 }

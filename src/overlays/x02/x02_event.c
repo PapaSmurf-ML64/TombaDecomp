@@ -35,23 +35,23 @@ void x02_AreaFade(Obj *obj) {
         break;
     }
     case 1:
-        g_GameState.unk3D = 2;
+        g_GameState.areaTransitionState = 2;
         if ((g_ScreenFadeAlpha += 8) == 0) {
-            g_GameState.unk3D = 0;
+            g_GameState.areaTransitionState = 0;
             obj->state++;
         }
         break;
     case 2:
-        if (g_GameState.unk3D == 3) {
-            g_GameState.unk3D = 2;
+        if (g_GameState.areaTransitionState == 3) {
+            g_GameState.areaTransitionState = 2;
             g_ScreenFadeAlpha = -g_ScreenFadeAlpha;
             obj->state++;
         }
         break;
     case 3:
-        g_GameState.unk3D = 2;
+        g_GameState.areaTransitionState = 2;
         if ((g_ScreenFadeAlpha -= 8) == 0) {
-            g_GameState.unk3D = 1;
+            g_GameState.areaTransitionState = 1;
             obj->state++;
             g_BgColorR0 = 0;
             g_BgColorG0 = 0;
@@ -62,13 +62,13 @@ void x02_AreaFade(Obj *obj) {
         }
         break;
     case 4:
-        if (g_GameState.unk3D == 4) {
+        if (g_GameState.areaTransitionState == 4) {
             obj->state = 0;
         }
         break;
     case 5:
-        if (g_GameState.unk3D == 3) {
-            g_GameState.unk3D = 2;
+        if (g_GameState.areaTransitionState == 3) {
+            g_GameState.areaTransitionState = 2;
             g_ScreenFadeAlpha = -g_ScreenFadeAlpha;
             obj->state = 3;
         } else if (g_EvWheredTheLightsGo == 0xFF) {
@@ -87,7 +87,7 @@ void x02_SpawnGoldFlowerIfReady(Obj *obj) {
     SPos pos;
     s8 spawned = 0;
 
-    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
+    if ((u32)g_GameState.adventurePoints >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -102,7 +102,7 @@ void x02_SpawnGoldFlowerIfReady(Obj *obj) {
 void x02_SpawnGoldFlowerIfReady(void) {
     SPos pos;
 
-    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
+    if ((u32)g_GameState.adventurePoints >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -124,7 +124,7 @@ void x02_LockPlayerCtrlProgEvent(Obj *obj) {
             break;
         }
         progress = g_EvPlantFlowerGarden;
-        if (!progress || progress == 0xFF || (u32)g_GameState.unk34 < g_NextVitalityAP) {
+        if (!progress || progress == 0xFF || (u32)g_GameState.adventurePoints < g_NextVitalityAP) {
             break;
         }
         g_InputLocked = 1;
@@ -175,7 +175,7 @@ void x02_ManageProgObjSpawnUpdate(Obj *obj) {
 #ifdef VERSION_JP
             s8 spawned = 0;
 
-            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
+            if ((u32)g_GameState.adventurePoints >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
@@ -186,7 +186,7 @@ void x02_ManageProgObjSpawnUpdate(Obj *obj) {
                 obj->state = 2;
             }
 #else
-            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
+            if ((u32)g_GameState.adventurePoints >= g_NextVitalityAP && g_EvPlantFlowerGarden && !g_FlagFlowerGardenReady) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
@@ -239,12 +239,12 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
             obj->y.h.i = entry->y;
             obj->z.h.i = entry->z;
             obj->animSelect = entry->variant;
-            obj->unkB8 = entry->unk10;
-            obj->unkBA = entry->unk0E;
+            obj->workB = entry->workB;
+            obj->workC = entry->workC;
             obj->animIndex = entry->animIndex;
             obj->animStartFrame = entry->animStartFrame;
-            obj->unk78 = entry->unk0A;
-            obj->unk7A = entry->unk0C;
+            obj->limitX = entry->limitX;
+            obj->limitY = entry->limitY;
             obj->onFlaggedCell = 0;
             g_ScriptObjSlots[i] = obj;
             obj->parent = parent;
@@ -280,12 +280,12 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 g_ScriptObjSlots[i + 40] = obj;
                 obj->parent = parent;
                 switch (i) {

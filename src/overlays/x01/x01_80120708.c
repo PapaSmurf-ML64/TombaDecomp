@@ -120,16 +120,16 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
         obj->actionId = 0;
         obj->groundState = 0;
         obj->brightness = 0;
-        obj->unkC7 = 1;
+        obj->auxFlag = 1;
         obj->wallFlags = 0;
-        obj->unkC6 = 0;
+        obj->auxParamA = 0;
         OBJ_ACTIVE_WEAPONS(obj) = 0;
         obj->rot = 0;
         obj->velX2 = 0;
         obj->velY2 = 256;
         g_PlayerWork[0] = 0;
-        obj->unkA4 = 1;
-        if ((obj->unkBE & 1) != obj->dirFlags) {
+        obj->interactFlag = 1;
+        if ((obj->groundAttr & 1) != obj->dirFlags) {
             common_SetHudAnimIfChanged(obj, 8);
         } else {
             common_SetHudAnimIfChanged(obj, 17);
@@ -150,11 +150,11 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
             obj->rot = (obj->dirFlags & 1) ? 256 - (obj->brightness >> 2) : obj->brightness >> 2;
             break;
         }
-        if (!obj->unkBE) {
-            if (obj->dirFlags != (obj->unkBE & 1)) {
+        if (!obj->groundAttr) {
+            if (obj->dirFlags != (obj->groundAttr & 1)) {
                 obj->moveSpeed = 0;
             }
-            obj->unkA4 = 0;
+            obj->interactFlag = 0;
 #ifdef VERSION_JP
             {
                 s32 rotY;
@@ -187,7 +187,7 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
             obj->substate2 = 3;
 #endif
         }
-        if (obj->unkBE & 2) {
+        if (obj->groundAttr & 2) {
             obj->substate = 19;
             obj->substate2 = 0;
         }
@@ -198,10 +198,10 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
 
 /* Reset the current action when inactive and launch on a button press. */
 void x01_ResetActionInactiveLaunchOn(Obj *obj) {
-    if (!g_PlayerWork[0] && !obj->unkC6) {
+    if (!g_PlayerWork[0] && !obj->auxParamA) {
         common_SelectMoveAnim((u8 *)obj);
         obj->wallFlags = 0;
-        if (obj->unkBE & 0x20) {
+        if (obj->groundAttr & 0x20) {
             obj->substate = 31;
             obj->substate2 = 1;
         } else {
@@ -221,7 +221,7 @@ void x01_ResetActionInactiveLaunchOn(Obj *obj) {
         /* Keep the position store before the held-button test. */
         *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
         if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
-            obj->unkA7 = 1;
+            obj->eventFlag = 1;
         }
         obj->substate = 2;
         obj->substate2 = 0;
@@ -246,7 +246,7 @@ void x01_StartEffectUpdateMoveAccept(Obj *obj) {
         obj->rot = 0;
         obj->velX2 = 0;
         obj->velY2 = 0;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         obj->substate2++;
         /* fall through */
     case 2:
@@ -265,7 +265,7 @@ void x01_StartEffectUpdateMoveAccept(Obj *obj) {
         obj->anim = g_PlayerIdleAnim;
         Anim_ReloadCountdown(obj);
         obj->moveSpeed = 0;
-        obj->unkA4 = 0;
+        obj->interactFlag = 0;
         obj->contactState = 0;
         obj->velX2 = 0;
         obj->velY2 = 0;
@@ -293,7 +293,7 @@ void x01_StartEffectUpdateMoveAccept(Obj *obj) {
             /* Keep the position store before the held-button test. */
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
             if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
-                obj->unkA7 = 1;
+                obj->eventFlag = 1;
             }
             obj->substate = 2;
             obj->substate2 = 0;
@@ -312,18 +312,18 @@ void x01_MoveEnterAction22On(Obj *obj) {
         obj->pad9F[1] = 0;
 #endif
         common_SetHudAnimIfChanged(obj, 27);
-        obj->unkB6 = 0;
+        obj->workA = 0;
         ((s16 *)g_PlayerWork)[1] = 0;
-        obj->unkA2 = 3;
+        obj->slopeState = 3;
         obj->slopeAngle = 0;
         obj->moveSpeed = 0;
         obj->velX = 0;
         obj->velY = 0;
         obj->rot = 0;
-        obj->unkAA = 1;
+        obj->throwAngle = 1;
         obj->timer = 15;
         g_GameState.eventLock = 1;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         obj->substate2++;
         /* fall through */
     case 1:
@@ -378,19 +378,19 @@ void x01_Descend32TicksCheckGround(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         common_SetHudAnimIfChanged(obj, 23);
-        obj->unkB6 = 0;
+        obj->workA = 0;
         ((s16 *)g_PlayerWork)[1] = 0;
-        obj->unkA2 = 3;
+        obj->slopeState = 3;
         obj->slopeAngle = 0;
         obj->moveSpeed = 0;
         obj->velX = 0;
         obj->velY = 0;
         obj->rot = 0;
-        obj->unkAA = 1;
+        obj->throwAngle = 1;
         obj->timer = 32;
         obj->y.h.i += 8;
         g_GameState.eventLock = 1;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         obj->substate2++;
         /* fall through */
     case 1:
@@ -409,8 +409,8 @@ void x01_Descend32TicksCheckGround(Obj *obj) {
             Coll_ApplyGroundSlope(obj);
 #endif
             g_GameState.eventLock = 0;
-            g_GameState.unk7 = 0;
-            obj->unkAA = 0;
+            g_GameState.inputLocked = 0;
+            obj->throwAngle = 0;
             obj->hitFlag = 0;
             obj->contactState = 0;
             obj->rot = common_slopeRotTable[obj->slopeAngle];
@@ -427,12 +427,12 @@ void x01_Descend32TicksCheckGround(Obj *obj) {
 /* Position the object at its rotated offset from the reference object. */
 void x01_PlaceAtRotatedOffset(Obj *obj) {
     s32 angle = ((u32)g_LinkedObj->rot + 0x400) & 0xFFF;
-    s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
+    s32 x = (rcos(angle) * (s16)obj->workC) >> 12;
     s32 sine = rsin(angle);
-    s32 y = sine * (s16)obj->unkBA;
+    s32 y = sine * (s16)obj->workC;
     Obj *reference = g_LinkedObj;
 
-    obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
+    obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->workB + reference->originX;
     obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
 }
 
@@ -479,7 +479,7 @@ void x01_OnBtnPressResetMove(Obj *obj) {
             *(volatile s16 *)&position->h.i = dest;
         }
         if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
-            obj->unkA7 = 1;
+            obj->eventFlag = 1;
         }
         obj->substate = 2;
         obj->substate2 = 0;

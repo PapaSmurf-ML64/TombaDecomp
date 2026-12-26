@@ -150,7 +150,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         first->depth = -7;
         first->drawMode = 0;
         first->dirFlags = 0;
-        first->unk1D = 5;
+        first->texSlot = 5;
         first->state = 0;
         first->substate = 0;
         first->substate2 = 0;
@@ -165,7 +165,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         second->depth = -7;
         second->drawMode = 0;
         second->dirFlags = 0;
-        second->unk1D = 5;
+        second->texSlot = 5;
         second->state = 0;
         second->substate = 0;
         second->substate2 = 0;
@@ -178,7 +178,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         s32 displacement = offsets[1];
         u8 *data = *base + displacement;
 
-        model->unkA4 = 1;
+        model->interactFlag = 1;
         model->active = 1;
         model->type = OBJ_PROP_X00_ROT_LOWER;
         model->x.w = 2538 << 16;
@@ -189,7 +189,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         model->subtype = 0;
         model->variant = 0;
         model->dirFlags = 0;
-        model->unk1D = 5;
+        model->texSlot = 5;
         model->state = 0;
         model->substate = 0;
         model->substate2 = 0;

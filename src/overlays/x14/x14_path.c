@@ -169,7 +169,7 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
             q = (u8)c1 / 3U;
             poly->g1 = q;
             poly->r1 = q;
-            c2 = obj->unk78;
+            c2 = obj->limitX;
             poly->b2 = c2;
             q = (u8)c2 / 3U;
             poly->g2 = q;
@@ -188,7 +188,7 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
             poly->b1 = c1;
             poly->g1 = c1;
             poly->r1 = c1;
-            c2 = obj->unk78;
+            c2 = obj->limitX;
             poly->b2 = c2;
             poly->g2 = c2;
             poly->r2 = c2;
@@ -206,7 +206,7 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
             poly->b1 = 0;
             poly->g1 = c1;
             poly->r1 = c1;
-            c2 = *(u8 *)&obj->unk78;
+            c2 = *(u8 *)&obj->limitX;
             poly->b2 = 0;
             poly->g2 = c2;
             poly->r2 = c2;
@@ -215,7 +215,7 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
         }
     }
 
-    gte_ldv3(&obj->animSelect, obj->padBC, &obj->unkC4);
+    gte_ldv3(&obj->animSelect, obj->padBC, &obj->clut2);
     gte_rtpt();
     gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
     gte_avsz3();
@@ -282,19 +282,19 @@ void x14_XformSubmitSemiTransparentGouraud2(Obj *obj) {
     q = (u8)c1 / 3U;
     poly->g1 = q;
     poly->r1 = q;
-    c2 = obj->unk78;
+    c2 = obj->limitX;
     poly->b2 = c2;
     q = (u8)c2 / 3U;
     poly->g2 = q;
     poly->r2 = q;
-    c3 = obj->unk7A;
+    c3 = obj->limitY;
     poly->b3 = c3;
     q = (u8)c3 / 3U;
     poly->g3 = q;
     poly->r3 = q;
 
-    v3 = &obj->unkCC;
-    gte_ldv3(&obj->animSelect, obj->padBC, &obj->unkC4);
+    v3 = &obj->auxParamB;
+    gte_ldv3(&obj->animSelect, obj->padBC, &obj->clut2);
     gte_rtpt();
     gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
     gte_ldv0(v3);
@@ -434,7 +434,7 @@ void x14_SpawnFourLinkedPartsRot(Obj *obj) {
                 child->y.w = obj->y.w + child->originY;
                 child->xRef2->w = obj->xRef2->w + child->originZ;
                 *(u8 **)((u8 *)child + 0xA0) = *(u32 *)(*models + 48) + *models;
-                child->unkA4 = 0;
+                child->interactFlag = 0;
                 child->parent = obj;
                 child->child = NULL;
             }

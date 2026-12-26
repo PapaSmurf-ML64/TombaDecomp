@@ -963,3 +963,4 @@ x01_effectAnimP = 0x8013F038;
 x01_effectAnimQ = 0x8013F03C;
 x01_effectAnimR = 0x8013F040;
 x01_effectAnimS = 0x8013F044;
+x01_SpawnSevenSpinFallEffects = 0x801319D0; // type:func

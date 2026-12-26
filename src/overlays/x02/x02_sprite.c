@@ -485,7 +485,7 @@ void x02_RunTimedTransActivateTwo(Obj *obj) {
             child->scriptControl = 1;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         if (--obj->timer == -1) {
@@ -566,7 +566,7 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
         scale = obj->animIndex;
         secondScale = *(volatile s16 *)&obj->animIndex;
         *(volatile s16 *)&obj->animStartFrame = scale;
-        obj->unk78 = secondScale;
+        obj->limitX = secondScale;
         break;
     }
     case 3: {
@@ -579,7 +579,7 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
         scale = obj->animIndex;
         secondScale = *(volatile s16 *)&obj->animIndex;
         *(volatile s16 *)&obj->animStartFrame = scale;
-        *(volatile s16 *)&obj->unk78 = secondScale;
+        *(volatile s16 *)&obj->limitX = secondScale;
         if (g_AreaTransitionState == 1) {
             volatile STask *task = sp_CurThread;
 
@@ -653,7 +653,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
         }
         obj->animIndex = scale;
         obj->animStartFrame = scale;
-        obj->unk78 = scale;
+        obj->limitX = scale;
         break;
     case 1:
         if (obj->variant) {
@@ -664,7 +664,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
             /* Reload the stored scale for both position offsets. */
             *(volatile s16 *)&obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
-            obj->unk78 = parent->unk78;
+            obj->limitX = parent->limitX;
             x = ((Fix32 *)&obj->originX)->h.i * obj->animIndex;
             y = ((Fix32 *)&obj->originY)->h.i * obj->animIndex;
             obj->xRef->w = parent->xRef->w + (x << 4);

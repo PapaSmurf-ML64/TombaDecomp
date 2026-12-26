@@ -18,12 +18,12 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         obj->dirFlags = obj->onFlaggedCell & 1;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
         obj->substate2++;
         break;
     case 1:
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         obj->substate2 = 10;
         break;
     case 10:
@@ -125,23 +125,23 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
         }
         break;
     case 100:
-        g_GameState.unk3D = 4;
+        g_GameState.areaTransitionState = 4;
         obj->substate2 = NEXT_PHASE(obj);
         break;
     case 101:
-        g_GameState.unk3D = 3;
+        g_GameState.areaTransitionState = 3;
         obj->substate2 = NEXT_PHASE(obj);
         break;
     case 102:
-        g_GameState.unk3D = 4;
+        g_GameState.areaTransitionState = 4;
         obj->substate2 = 104;
         break;
     case 103:
-        g_GameState.unk3D = 3;
+        g_GameState.areaTransitionState = 3;
         obj->substate2 = 104;
         break;
     case 104:
-        if (g_GameState.unk3D != 3 && g_GameState.unk3D != 4) {
+        if (g_GameState.areaTransitionState != 3 && g_GameState.areaTransitionState != 4) {
             obj->substate2 = NEXT_PHASE(obj);
         }
         break;
@@ -157,9 +157,9 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
         break;
     case 122:
         obj->dirFlags = 1;
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_GameState.eventLock = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_Player.moveSpeed = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
@@ -309,7 +309,7 @@ void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            g_GameState.unk7 = 1;
+            g_GameState.inputLocked = 1;
             g_GameState.eventLock = 1;
         }
         break;
@@ -373,7 +373,7 @@ void x03_UseHalfwordFacingStoresState(Obj *obj) {
         Anim_Tick(obj);
         if (obj->onFlaggedCell) {
             g_Player.state = 5;
-            g_GameState.unk7 = 1;
+            g_GameState.inputLocked = 1;
             g_GameState.eventLock = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -392,7 +392,7 @@ void x03_UseHalfwordFacingStoresState(Obj *obj) {
             obj->parent->state = 3;
 #ifdef VERSION_JP
             g_Player.state = 1;
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             g_GameState.eventLock = 0;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -428,13 +428,13 @@ void x03_AdvanceOnEventState3(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            g_GameState.unk7 = 1;
+            g_GameState.inputLocked = 1;
             g_GameState.eventLock = 1;
         } else if (obj->onFlaggedCell) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            g_GameState.unk7 = 1;
+            g_GameState.inputLocked = 1;
             g_GameState.eventLock = 1;
             /* Keep the message pointer store ahead of the animation change. */
             *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(6, 6, &pos);
@@ -454,7 +454,7 @@ void x03_AdvanceOnEventState3(Obj *obj) {
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             g_GameState.eventLock = 0;
             Audio_StartUncachedEntry(173, 0, 1);
         }

@@ -131,12 +131,12 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
     case 0:
         result = 1;
         a->active = 2;
-        a->unkA5 = 0;
+        a->actionFlag = 0;
         S16(a, 0xA8) = 0x4FF;
         break;
     case 1:
         result = 0;
-        a->unkA5 = 0;
+        a->actionFlag = 0;
         a->active = 2;
         a->state = 2;
         a->substate = 0;
@@ -151,7 +151,7 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
         result = 0;
         a->active = 2;
         a->state = 2;
-        a->unkA5 = 0;
+        a->actionFlag = 0;
         a->substate = 1;
         a->substate2 = 0;
         break;
@@ -170,7 +170,7 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
         contact = &g_PlayerAttachObj;
         b->onFlaggedCell = 0;
         *contact = 0;
-        a->unkA5 = 0;
+        a->actionFlag = 0;
         a->active = 2;
         if (S16(a, 0xA8) > 0x500) {
             S16(a, 0xA8) = 0x4FF;
@@ -230,7 +230,7 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
     case 9:
         result = 3;
         g_PlayerAttachObj = 0;
-        a->unkA5 = 0;
+        a->actionFlag = 0;
         a->active = 2;
         if (S16(a, 0xA8) > 0x500) {
             S16(a, 0xA8) = 0x4FF;
@@ -666,7 +666,7 @@ s16 Contact_ResolveHorizOrTop(void *source, void *target) {
     }
     if (x - dx < y - dy || height > 0) {
         a->xRef->h.i = b->xRef->h.i + width;
-        a->unkA6 = width < 0 ? 2 : 3;
+        a->ceilingHitSide = width < 0 ? 2 : 3;
         return 2;
     }
     if (a->groundState & 1) {
@@ -725,7 +725,7 @@ s16 Contact_SeparateMinAxis(void *source, void *target) {
     }
     if (x - dx < y - dy) {
         a->xRef->h.i = b->xRef->h.i + width;
-        a->unkA6 = width < 0 ? 2 : 3;
+        a->ceilingHitSide = width < 0 ? 2 : 3;
         return 2;
     }
     if (height <= 0) {
@@ -892,7 +892,7 @@ s32 Contact_ClassifyTopFirst(Obj *a, Obj *b) {
     }
     if ((u16)(x - dx) < 4) {
         a->xRef->h.i = b->xRef->h.i + width;
-        a->unkA6 = width < 0 ? 2 : 3;
+        a->ceilingHitSide = width < 0 ? 2 : 3;
         return 2;
     }
     if (dy <= 0) {
@@ -961,7 +961,7 @@ s32 Contact_SeparateSideOrTopImpulse(Obj *a, Obj *b) {
     }
     if ((u16)(x - dx) < 4) {
         a->xRef->h.i = b->xRef->h.i + width;
-        a->unkA6 = width < 0 ? 2 : 3;
+        a->ceilingHitSide = width < 0 ? 2 : 3;
         return 2;
     }
     if (dy <= 0) {
@@ -975,10 +975,10 @@ s32 Contact_SeparateSideOrTopImpulse(Obj *a, Obj *b) {
         a->y.h.i = top;
         b->hitFlag = 1;
         if (originalX >= 0) {
-            a->unkBE = 8;
+            a->groundAttr = 8;
             a->slopeAngle = 2;
         } else {
-            a->unkBE = 9;
+            a->groundAttr = 9;
             a->slopeAngle = -2;
         }
         return 1;
@@ -1000,7 +1000,7 @@ s32 Contact_SeparateSideOrTopImpulse(Obj *a, Obj *b) {
         return 3;
     }
     a->xRef->h.i = b->xRef->h.i + width;
-    a->unkA6 = width < 0 ? 2 : 3;
+    a->ceilingHitSide = width < 0 ? 2 : 3;
     return 2;
 }
 
@@ -1134,10 +1134,10 @@ void Contact_ResolveShiftedSubtype(Obj *a, Obj *b) {
         a->y.h.i = top;
         b->hitFlag = 1;
         if (originalX >= 0) {
-            a->unkBE = 8;
+            a->groundAttr = 8;
             a->slopeAngle = 2;
         } else {
-            a->unkBE = 9;
+            a->groundAttr = 9;
             a->slopeAngle = -2;
         }
         return;
@@ -2106,7 +2106,7 @@ void Contact_ScanSources(void) {
     while (count) {
         a = *outer++;
         count--;
-        if (!(a->active & 1) || !a->unkA5) {
+        if (!(a->active & 1) || !a->actionFlag) {
             continue;
         }
         inner = (Obj **)sp_ObjList5;
@@ -2163,7 +2163,7 @@ void Contact_DispatchActiveTargets(void) {
     while (count) {
         a = *outer++;
         count--;
-        if (!(a->active & 1) || !a->unkA5) {
+        if (!(a->active & 1) || !a->actionFlag) {
             continue;
         }
         inner = (Obj **)sp_ObjList2;
@@ -2515,7 +2515,7 @@ void Contact_DispatchQueue2Pairs(void) {
     while (count) {
         a = *outer++;
         count--;
-        if (!(a->active & 1) || !a->unkA5) {
+        if (!(a->active & 1) || !a->actionFlag) {
             continue;
         }
         inner = (Obj **)sp_ObjList4;

@@ -96,7 +96,7 @@ void info2_CharSetVariantE2(Obj *obj) {
    is 0, or when g_PlayerBrightness equals unkB6's low byte; else hide it. Then
    mark it active and draw it. */
 void info2_CharDrawActive(Obj *obj) {
-    if ((u16)obj->unkB8 == 5) {
+    if ((u16)obj->workB == 5) {
         switch (g_Info2LayoutPhase) {
         case 0:
         case 1:
@@ -121,12 +121,12 @@ void info2_CharDrawActive(Obj *obj) {
         }
     }
     if (g_PlayerBrightness != 0) {
-        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
+        if (g_PlayerBrightness == *(u8 *)&obj->workA) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
         }
-    } else if (obj->unkB6 != 0) {
+    } else if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -149,7 +149,7 @@ void info2_CharTaskB(Obj *obj) {
         obj->anim = info2_objTypesC[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
-        if (obj->unkB6 != 0) {
+        if (obj->workA != 0) {
             obj->brightness = 0;
             obj->clut = 0x7FC8;
         } else {
@@ -182,7 +182,7 @@ void info2_CharInitTableFDE04(Obj *obj) {
     obj->anim = info2_objTypesD[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
-    if (obj->unkB6 != 0) {
+    if (obj->workA != 0) {
         obj->brightness = 0;
         obj->clut = 0x7FC8;
     } else {

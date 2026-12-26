@@ -32,14 +32,14 @@ void x02_CommandList(Obj *obj) {
             obj->animSelect = 1;
         }
 #else
-        } else if (g_GameState.unk38 < g_GameState.healthMax) {
+        } else if (g_GameState.hudHealth < g_GameState.healthMax) {
             obj->animSelect = 2;
         } else {
             obj->animSelect = 1;
         }
 #endif
         obj->active = 2;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         obj->tpage = 7;
         obj->renderFlags = 0;
         obj->model = sp_TexSlots[3];
@@ -55,7 +55,7 @@ void x02_CommandList(Obj *obj) {
         break;
     case 1:
         cmd = x02_motionCommands[obj->animSelect];
-        cmd += obj->unkB6;
+        cmd += obj->workA;
         player = &g_Player;
         switch (cmd->command) {
         case 0:
@@ -64,7 +64,7 @@ void x02_CommandList(Obj *obj) {
             if (!obj->timer) {
                 obj->timer = cmd->value;
             } else if (--obj->timer == 0) {
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 2:
@@ -95,9 +95,9 @@ void x02_CommandList(Obj *obj) {
                 player->y.w += player->velX2 * 256;
                 Coll_ProbeGroundThreePoints(player, 0, 0);
                 if (obj->xRef->h.i - g_PlayerXRef[1] < 40) {
-                    g_GameState.unk2 = 1;
+                    g_GameState.gameplayActive = 1;
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -126,7 +126,7 @@ void x02_CommandList(Obj *obj) {
                     (sp_PadPressed & sp_BtnConfirm)) {
 #endif
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -150,40 +150,40 @@ void x02_CommandList(Obj *obj) {
         message:
             Anim_ReloadCountdown(obj);
             obj->parent = Text_CreateAtPos(7, cmd->value, 220, 156);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 6:
             if (obj->parent->state >= 2) {
                 obj->anim = x02_motionAnimA;
                 Anim_ReloadCountdown(obj);
                 obj->parent->state++;
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 7:
             Audio_StartUncachedEntry(cmd->value, 0, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 8:
             Audio_InvalidateAndRestart(cmd->value, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 9:
-            g_GameState.unk3D = 3;
-            obj->unkB6++;
+            g_GameState.areaTransitionState = 3;
+            obj->workA++;
             break;
         case 10:
-            if (g_GameState.unk3D == 1) {
-                obj->unkB6++;
+            if (g_GameState.areaTransitionState == 1) {
+                obj->workA++;
             }
             break;
         case 11:
-            g_GameState.unk3D = 4;
-            obj->unkB6++;
+            g_GameState.areaTransitionState = 4;
+            obj->workA++;
             break;
         case 12:
-            if (g_GameState.unk3D == 0) {
-                obj->unkB6++;
+            if (g_GameState.areaTransitionState == 0) {
+                obj->workA++;
             }
             break;
         case 13:
@@ -192,11 +192,11 @@ void x02_CommandList(Obj *obj) {
             sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 14:
             Seq_StartStageDefault();
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 15:
             /* Read the command index after changing control in cases 15 and 16. */
@@ -204,7 +204,7 @@ void x02_CommandList(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             g_InputLocked = 1;
-            obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+            obj->workA = *(volatile u16 *)&obj->workA + 1;
             break;
         case 16:
             g_PlayerMoveSpeed = 0;
@@ -212,7 +212,7 @@ void x02_CommandList(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             g_InputLocked = 0;
-            obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+            obj->workA = *(volatile u16 *)&obj->workA + 1;
             break;
         case 17:
             if (g_PlayerXRef[1] > 104) {
@@ -235,7 +235,7 @@ void x02_CommandList(Obj *obj) {
                     g_GameState.pad3 = 1;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
-                    obj->unkB8 = 0;
+                    obj->workB = 0;
                     obj->substate++;
                 }
                 break;
@@ -247,7 +247,7 @@ void x02_CommandList(Obj *obj) {
                     Stage_DispatchItemOverlayB(obj, (s16 *)&pos, 1);
                     obj->substate = 0;
                     obj->dirFlags = 1;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -259,7 +259,7 @@ void x02_CommandList(Obj *obj) {
                 obj->anim = x02_motionAnimsB[0];
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = g_MoveTableBounceA;
-                obj->unkB8 = 1;
+                obj->workB = 1;
                 obj->substate++;
                 /* fall through */
             case 1:
@@ -268,7 +268,7 @@ void x02_CommandList(Obj *obj) {
                     obj->anim = x02_motionAnimD;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
-                    obj->unkB8 = 2;
+                    obj->workB = 2;
                     obj->substate++;
                 }
                 break;
@@ -276,43 +276,43 @@ void x02_CommandList(Obj *obj) {
                 if (--obj->timer2 == 0) {
                     obj->substate = 0;
                     obj->dirFlags = 1;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
             break;
         case 20:
             Inventory_Add(0x2D, 1, 1);
-            obj->unkB6++;
+            obj->workA++;
             break;
 #ifdef VERSION_JP
         case 21:
-            obj->unkB6++;
+            obj->workA++;
             /* Reload the updated index when saving the loop point. */
-            obj->unkBA = *(volatile u16 *)&obj->unkB6;
+            obj->workC = *(volatile u16 *)&obj->workA;
             obj->substate = 0;
             break;
         case 22:
-            obj->unkB6 = obj->unkBA;
+            obj->workA = obj->workC;
             break;
 #else
         case 21: {
             s32 health = g_GameState.healthMax;
             g_PlayerHealth = health;
             g_PlayerPrevHealth = health;
-            g_GameState.unk38 = health;
+            g_GameState.hudHealth = health;
             Sound_PlayGetChannel(10);
-            obj->unkB6++;
+            obj->workA++;
             break;
         }
         case 22:
-            obj->unkB6++;
+            obj->workA++;
             /* Reload the updated index when saving the loop point. */
-            obj->unkBA = *(volatile u16 *)&obj->unkB6;
+            obj->workC = *(volatile u16 *)&obj->workA;
             obj->substate = 0;
             break;
         case 23:
-            obj->unkB6 = obj->unkBA;
+            obj->workA = obj->workC;
             break;
 #endif
         }

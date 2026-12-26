@@ -84,8 +84,8 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         obj->velY = -0xC00;
         obj->timer = 1;
         obj->animSelect = 0x80;
-        obj->unkB6 = 0;
-        obj->unkB8 = 0x64;
+        obj->workA = 0;
+        obj->workB = 0x64;
         Anim_ReloadCountdown(obj);
         break;
     }
@@ -100,9 +100,9 @@ void Effect_UpdateRisingSprite(Obj *obj) {
                 obj->state++;
             }
         }
-        obj->unkB6 = (obj->unkB6 + 8) & 0xFF;
-        obj->unkB8 += 2;
-        offset = Math_SinTableScale(obj->unkB6, 0x10);
+        obj->workA = (obj->workA + 8) & 0xFF;
+        obj->workB += 2;
+        offset = Math_SinTableScale(obj->workA, 0x10);
         obj->xRef->w = obj->originX + offset * 0x10000;
         obj->y.w += obj->velY * 0x10;
         break;
@@ -164,8 +164,8 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         obj->velY = -0xC00;
         obj->timer = 1;
         obj->animSelect = 0x80;
-        obj->unkB6 = 0;
-        obj->unkB8 = 0x64;
+        obj->workA = 0;
+        obj->workB = 0x64;
         Anim_ReloadCountdown(obj);
         break;
 #endif
@@ -181,9 +181,9 @@ void Effect_UpdateRisingSprite(Obj *obj) {
                 obj->state++;
             }
         }
-        obj->unkB6 = (obj->unkB6 + 8) & 0xFF;
-        obj->unkB8 += 2;
-        offset = Math_SinTableScale(obj->unkB6, 0x10);
+        obj->workA = (obj->workA + 8) & 0xFF;
+        obj->workB += 2;
+        offset = Math_SinTableScale(obj->workA, 0x10);
         obj->xRef->w = obj->originX + offset * 0x10000;
         obj->y.w += obj->velY * 0x10;
         break;

@@ -106,7 +106,7 @@ s16 info2_SpawnHelperGroupC(Obj *obj) {
 
     pos = *(SPos *)&obj->x;
     count = 0;
-    switch (obj->unkBA) {
+    switch (obj->workC) {
     case 0:
         obj->parent = Text_CreateDefault(3, 9, &pos);
         count++;
@@ -186,7 +186,7 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
                 obj->lastAnimIndex = anim;
             }
         }
-        if (obj->unkBA == 14) {
+        if (obj->workC == 14) {
             {
                 s16 anim = obj->dirFlags + 12;
 
@@ -339,7 +339,7 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
 void info2_CharUpdateE(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        switch ((u16)obj->unkB8) {
+        switch ((u16)obj->workB) {
         case 0:
             switch (obj->substate2) {
             case 0: {
@@ -387,12 +387,12 @@ void info2_CharUpdateE(Obj *obj) {
         break;
     }
     if (g_PlayerBrightness != 0) {
-        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
+        if (g_PlayerBrightness == *(u8 *)&obj->workA) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
         }
-    } else if (obj->unkB6 != 0) {
+    } else if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -416,12 +416,12 @@ void info2_CharInitPalette(Obj *obj) {
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->renderFlags = 0;
-    if (obj->unkB6 != 0) {
+    if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
     }
-    switch (obj->unkBA) {
+    switch (obj->workC) {
     case 8:
         obj->renderFlags = 1;
         /* Keep the palette store ahead of the progress flag load. */
@@ -474,7 +474,7 @@ void info2_CharInitTableFE054(Obj *obj) {
     obj->anim = info2_objTypesJ[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
-    if (obj->unkB6 != 0) {
+    if (obj->workA != 0) {
         obj->brightness = 0;
         obj->clut = 0x7F48;
     } else {
@@ -490,12 +490,12 @@ void info2_CharInitTableFE054(Obj *obj) {
    character (g_PlayerBrightness), otherwise darkens it; then finishes the task. */
 void info2_CharSetSelectHighlightB(Obj *obj) {
     if (g_PlayerBrightness != 0) {
-        if (g_PlayerBrightness == (u8)obj->unkB6) {
+        if (g_PlayerBrightness == (u8)obj->workA) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
         }
-    } else if (obj->unkB6 != 0) {
+    } else if (obj->workA != 0) {
         obj->brightness = 0;
     } else {
         obj->brightness = 0x80;
@@ -516,7 +516,7 @@ void info2_CharTaskSelectB(Obj *obj) {
         obj->anim = info2_objTypesJ[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
-        if (obj->unkB6 != 0) {
+        if (obj->workA != 0) {
             obj->brightness = 0;
             obj->clut = 0x7F48;
         } else {
@@ -529,12 +529,12 @@ void info2_CharTaskSelectB(Obj *obj) {
         break;
     case 1:
         if (g_PlayerBrightness != 0) {
-            if (g_PlayerBrightness == (u8)obj->unkB6) {
+            if (g_PlayerBrightness == (u8)obj->workA) {
                 obj->brightness = 0x80;
             } else {
                 obj->brightness = 0;
             }
-        } else if (obj->unkB6 != 0) {
+        } else if (obj->workA != 0) {
             obj->brightness = 0;
         } else {
             obj->brightness = 0x80;
@@ -605,13 +605,13 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             slots[i] = obj;
             obj->parent = parent;
         } else if (p->character & 0x80) {
@@ -625,13 +625,13 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character & 127;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character & 127;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             slots[i] = obj;
             obj->parent = parent;
         } else if (p->character & 0x40) {
@@ -645,13 +645,13 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character & 63;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character & 63;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             slots[i] = obj;
             obj->parent = parent;
         } else {
@@ -668,16 +668,16 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             slots[i] = obj;
             obj->parent = parent;
-            if (obj->unkBA == 21) {
+            if (obj->workC == 21) {
                 if (flags[-0x482] != 1) {
                     obj->state = 2;
                 }
@@ -685,7 +685,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
                     obj->state = 2;
                 }
             }
-            if (obj->unkBA == 22 && g_EvRoadToBaccusLake != end) {
+            if (obj->workC == 22 && g_EvRoadToBaccusLake != end) {
                 obj->state = 2;
             }
             if ((!g_EvWheresBabyMouse || g_EvWheresBabyMouse == end) &&
@@ -739,7 +739,7 @@ props:
         obj->y.h.i = prop->y;
         obj->z.h.i = 0;
         obj->animSelect = prop->animation;
-        obj->unkB6 = prop->character;
+        obj->workA = prop->character;
     }
     if (g_EvDrinkForGrownups == 255) {
         obj = Actor_AllocEnemy();
@@ -755,13 +755,13 @@ props:
             obj->y.h.i = 124;
             obj->z.h.i = 0;
             obj->animSelect = 3;
-            obj->unkB6 = 2;
-            obj->unkB8 = 0;
-            obj->unkBA = 20;
+            obj->workA = 2;
+            obj->workB = 0;
+            obj->workC = 20;
             obj->animIndex = 0;
             obj->animStartFrame = 0;
-            obj->unk78 = 0;
-            obj->unk7A = 0;
+            obj->limitX = 0;
+            obj->limitY = 0;
             g_ScriptObjSlots[20] = obj;
             obj->parent = parent;
         }

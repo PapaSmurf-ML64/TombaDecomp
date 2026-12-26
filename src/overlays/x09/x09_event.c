@@ -34,7 +34,7 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
         obj->x.w = x09_eventPosX[index * 4] * 65536;
         obj->y.w = x09_eventPosY[index * 4] * 65536;
         obj->z.w = x09_eventPosZ[index * 4] * 65536;
-        obj->unkA7 = 0;
+        obj->eventFlag = 0;
         if (!obj->subtype) {
             obj->boxHalfW = 32;
             obj->boxW = 64;
@@ -73,8 +73,8 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
             do {
                 register s32 sample asm("v0");
 
-                obj->unkA7 += 2;
-                sample = g_SinTable[obj->unkA7];
+                obj->eventFlag += 2;
+                sample = g_SinTable[obj->eventFlag];
                 dy = sample + sample;
             } while (0);
             obj->y.w += dy;
@@ -390,7 +390,7 @@ void x09_EventController(Obj *obj) {
         obj->drawMode = 19;
         obj->animIndex = 0xC00;
         obj->animStartFrame = 0xC00;
-        obj->unk78 = 0xC00;
+        obj->limitX = 0xC00;
         obj->rotX = 0;
         obj->rotY = 0;
         obj->rot = 0;
@@ -527,7 +527,7 @@ void x09_RunTimedTransActivateTwo(Obj *obj) {
             child->scriptControl = 1;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         if (--obj->timer == -1) {
@@ -586,8 +586,8 @@ void x09_StartStage14Area5(Obj *obj) {
         s16 secondScale;
 
         if (timer == 0) {
-            g_GameState.unk3D = 3;
-            g_GameState.unk4 = 1;
+            g_GameState.areaTransitionState = 3;
+            g_GameState.cameraTransitionFlag = 1;
 #ifndef VERSION_JP
             sp_ScreenFlashFlag = 1;
 #endif
@@ -605,7 +605,7 @@ void x09_StartStage14Area5(Obj *obj) {
         /* Keep both scale reads and the order of the coordinate writes. */
         secondScale = *(volatile s16 *)&obj->animIndex;
         *(volatile s16 *)&obj->animStartFrame = scale;
-        obj->unk78 = secondScale;
+        obj->limitX = secondScale;
         break;
     }
     case 3: {
@@ -619,8 +619,8 @@ void x09_StartStage14Area5(Obj *obj) {
         /* Keep both scale reads and the order of the coordinate writes. */
         secondScale = *(volatile s16 *)&obj->animIndex;
         *(volatile s16 *)&obj->animStartFrame = scale;
-        *(volatile s16 *)&obj->unk78 = secondScale;
-        if (g_GameState.unk3D == 1) {
+        *(volatile s16 *)&obj->limitX = secondScale;
+        if (g_GameState.areaTransitionState == 1) {
             volatile STask *task = sp_CurThread;
 
             task->exitRequest = 7;
@@ -694,7 +694,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
         }
         obj->animIndex = scale;
         obj->animStartFrame = scale;
-        obj->unk78 = scale;
+        obj->limitX = scale;
         break;
     case 1:
         if (obj->variant) {
@@ -704,7 +704,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
             }
             obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
-            obj->unk78 = parent->unk78;
+            obj->limitX = parent->limitX;
             dx = (obj->originX >> 16) * obj->animIndex * 16;
             dy = (obj->originY >> 16) * obj->animIndex * 16;
             obj->xRef->w = parent->xRef->w + dx;
@@ -995,7 +995,7 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         state = g_PlayerWork;
-        *(s16 *)&obj->unkB6 = -0x420;
+        *(s16 *)&obj->workA = -0x420;
         *(s16 *)(state + 2) = 16;
         *(s16 *)(state + 14) = 0;
         obj->moveSpeed = 2;
@@ -1004,7 +1004,7 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         *(s16 *)(g_PlayerWork + 12) = 0;
         *(u16 *)(g_PlayerWork + 40) = 0xFFFF;
         *(u16 *)(g_PlayerWork + 42) = 0xFFFF;
-        obj->unkAA = 1;
+        obj->throwAngle = 1;
         obj->velX = 0;
         obj->velY = 0;
         obj->slopeAngle = 0;
@@ -1012,7 +1012,7 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         obj->rotY = 0;
         obj->rot = 0;
         common_HandControlAndClear(obj);
-        obj->unkAA = 0;
+        obj->throwAngle = 0;
         obj->anim = g_PlayerClimbAnim;
         Anim_Step(obj, 0);
         obj->originX = obj->xRef->h.i;
@@ -1022,11 +1022,11 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         /* fall through */
     case 1:
         common_AdvanceSwingQuadrant(obj);
-        if (!*(s16 *)&obj->unkB6 && *(s16 *)(g_PlayerWork + 14) > 0) {
+        if (!*(s16 *)&obj->workA && *(s16 *)(g_PlayerWork + 14) > 0) {
             obj->moveSpeed--;
             common_SetHudFieldsTable4578(obj);
         }
-        angle = (s16)obj->unkB6 >> 4;
+        angle = (s16)obj->workA >> 4;
         *(u16 *)(g_PlayerWork + 46) = 0xFFFF;
         g_PlayerWork[1] = 18;
         x09_MoveRotCenterPosSprite(obj, frame, angle);
@@ -1036,7 +1036,7 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         break;
     case 2:
         common_AdvanceSwingQuadrant(obj);
-        if (!*(s16 *)&obj->unkB6) {
+        if (!*(s16 *)&obj->workA) {
             if (*(s16 *)(g_PlayerWork + 14) > 0) {
                 obj->moveSpeed--;
                 common_SetHudFieldsTable4578(obj);
@@ -1046,7 +1046,7 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         }
         common_SetHudAnimIfChanged(obj, 7);
         Anim_Tick(obj);
-        angle = (s16)obj->unkB6 >> 4;
+        angle = (s16)obj->workA >> 4;
         /* Extract the low byte before the signed shift. A mask gives a logical shift. */
         frame = (s32)((u32)angle << 24 >> 24) >> 2;
         x09_MoveRotCenterPosSprite(obj, frame, angle);
@@ -1178,7 +1178,7 @@ void x09_RideCarrierObjOnEntry(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         state = g_PlayerWork;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         state[8] = 0;
         /* The original reloads the pointer after the byte store. */
         again = g_PlayerWork;
@@ -1243,7 +1243,7 @@ void x09_PlayCueSelectAnimAdvance(Obj *obj) {
     Anim_Step(obj, 4);
     index = obj->slopeAngle;
     state = obj->substate2;
-    obj->unkAA = 0;
+    obj->throwAngle = 0;
     obj->rotY = 0;
     rotation = common_slopeRotTable[index];
     obj->substate2 = state + 1;
@@ -1263,7 +1263,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
     case 0:
         obj->rot = 0;
         common_SetHudAnimIfChanged(obj, 9);
-        obj->unkB6 = 0;
+        obj->workA = 0;
         *(s16 *)(g_PlayerWork + 2) = 0;
         obj->moveSpeed = 0;
         obj->originX = obj->xRef->h.i;
@@ -1398,7 +1398,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
                 Anim_Step(obj, 4);
                 index = obj->slopeAngle;
                 state = obj->substate2;
-                obj->unkAA = 0;
+                obj->throwAngle = 0;
                 obj->rotY = 0;
                 rotation = common_slopeRotTable[index];
                 obj->substate2 = state + 1;
@@ -1427,7 +1427,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
             obj->contactState = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
-            obj->unkAA = 0;
+            obj->throwAngle = 0;
             obj->anim = g_PlayerIdleAnim;
             Anim_ReloadCountdown(obj);
             obj->rot = common_slopeRotTable[obj->slopeAngle];
@@ -1449,12 +1449,12 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
     case 0:
         common_SetHudAnimIfChanged(obj, 10);
         obj->rot = 0;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         *(s16 *)(g_PlayerWork + 2) = 0;
         obj->moveSpeed = 0;
         obj->velX = 0;
         obj->velY = 0;
-        obj->unkAA = 1;
+        obj->throwAngle = 1;
         obj->substate2++;
     case 1:
         hits = 0;
@@ -1485,7 +1485,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
             obj->y.w += 0x28000;
             if (obj->hitFlag) {
                 obj->rot = common_slopeRotTable[obj->slopeAngle];
-                obj->unkAA = 0;
+                obj->throwAngle = 0;
                 obj->contactState = 0;
                 obj->substate = 0;
                 obj->substate2 = 0;
@@ -1498,7 +1498,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
             y -= other->y.h.i + (other->boxH - other->boxHalfH);
             if ((u16)x < other->boxW && (obj->hitFlag || x09_SelectCollStreamRunProbe2(obj, x, y, other->subtype))) {
                 obj->rot = common_slopeRotTable[obj->slopeAngle];
-                obj->unkAA = 0;
+                obj->throwAngle = 0;
                 obj->contactState = 0;
                 obj->substate = 0;
                 obj->substate2 = 0;
@@ -1531,7 +1531,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
 #endif
                 obj->substate = 2;
                 obj->substate2 = 3;
-                obj->unkAA = 0;
+                obj->throwAngle = 0;
                 break;
             case 2:
                 obj->contactState = 5;
@@ -1548,11 +1548,11 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
 #endif
         obj->groundState = 1;
         obj->contactState = 0;
-        obj->unkAA = 0;
+        obj->throwAngle = 0;
         /* Keep the X store before the options check. */
         *(volatile s16 *)&obj->xRef->h.i = obj->xRef->h.i + (obj->dirFlags & 1 ? 16 : -16);
         if (g_AbilityFlags & 0x40) {
-            if (g_PadHeld[0] & sp_BtnConfirm) obj->unkA7 = 1;
+            if (g_PadHeld[0] & sp_BtnConfirm) obj->eventFlag = 1;
         }
         obj->substate = 2;
         obj->substate2 = 0;
@@ -1560,22 +1560,22 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
     if (obj->hitFlag) {
         Sound_Play2(0x1C, 0x7F);
         g_PlayerWork[8] = 0;
-        obj->unkA7 = 0;
+        obj->eventFlag = 0;
         obj->actionId = 0;
         obj->groundState = 0;
         obj->contactState = 0;
-        obj->unkAA = 0;
+        obj->throwAngle = 0;
         obj->rot = common_slopeRotTable[obj->slopeAngle];
         obj->substate = 3;
         obj->substate2 = 1;
     } else if (Coll_ProbeGroundThreePoints(obj, 0, 0)) {
         Sound_Play2(0x1C, 0x7F);
         g_PlayerWork[8] = 0;
-        obj->unkA7 = 0;
+        obj->eventFlag = 0;
         obj->actionId = 0;
         obj->groundState = 0;
         obj->contactState = 0;
-        obj->unkAA = 0;
+        obj->throwAngle = 0;
         obj->rot = common_slopeRotTable[obj->slopeAngle];
         obj->substate = 0;
         obj->substate2 = 0;
@@ -1631,7 +1631,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         obj->active = 2;
-        obj->unkA5 = 0;
+        obj->actionFlag = 0;
         obj->health = 0;
         obj->moveTable = g_MoveTableBounceL;
         obj->drawMode = 2;
@@ -1646,7 +1646,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
         obj->y.w += 5 << 16;
         if (x09_FindParentLinkedActor(obj) || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
             obj->active = 2;
-            obj->unkA5 = 0;
+            obj->actionFlag = 0;
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -1664,7 +1664,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
                 obj->fixedDepth = 1;
                 obj->rot = 0;
                 obj->depth = 4;
-                obj->unkA5 = 0;
+                obj->actionFlag = 0;
                 obj->y.h.i -= 10;
                 Sound_PlayGetChannel(7);
                 common_SpawnStageScoreDisplay(500, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -1849,7 +1849,7 @@ void x09_DrawSpriteParts(Obj *obj) {
                 ((u16 *)&quad->uv0)[1] = obj->clut;
             }
             ((u8 *)quad)[7] &= ~1;
-            ((u8 *)quad)[4] = obj->unk5C;
+            ((u8 *)quad)[4] = obj->auxWork32;
             ((u8 *)quad)[5] = *(s32 *)obj->pad60;
             ((u8 *)quad)[6] = obj->scale;
             if (obj->fixedDepth) {
@@ -2485,7 +2485,7 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
     second = obj->xRef->h.i + back - (other->xRef->h.i - other->boxHalfW);
     if ((u16)second < other->boxW) mask |= 2;
     y = obj->y.h.i - (other->y.h.i + (other->boxH - other->boxHalfH));
-    check = !obj->unkAA;
+    check = !obj->throwAngle;
     switch (mask) {
     case 0:
         break;
@@ -2501,11 +2501,11 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
             sp_ScanCount = 0;
         }
         if (check && x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
-            obj->unkA6 = 2;
+            obj->ceilingHitSide = 2;
         }
 #else
         if (check && x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
-            obj->unkA6 = 2;
+            obj->ceilingHitSide = 2;
         }
         if (x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
@@ -2530,11 +2530,11 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
             sp_ScanCount = 0;
         }
         if (check && x09_SelectCollStreamProbeMode(obj, second, y + 8, 1, other->subtype)) {
-            obj->unkA6 = 3;
+            obj->ceilingHitSide = 3;
         }
 #else
         if (check && x09_SelectCollStreamProbeMode(obj, second, y + 8, 1, other->subtype)) {
-            obj->unkA6 = 3;
+            obj->ceilingHitSide = 3;
         }
         if (x09_SelectCollStreamRunProbe(obj, second, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
@@ -2562,17 +2562,17 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
         }
         if (check) {
             if (x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else if (x09_SelectCollStreamProbeMode(obj, second, y + 8, 1, other->subtype)) {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
         }
 #else
         if (check) {
             if (x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else if (x09_SelectCollStreamProbeMode(obj, second, y + 8, 1, other->subtype)) {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
         }
         /* Both ceiling probes use the first column. */
@@ -2623,7 +2623,7 @@ void x09_SelectContactRespSpawnType(Obj *obj, Obj *other) {
     u16 facing;
 
     if ((s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
-        other->unk7A = obj->dirFlags & 1;
+        other->limitY = obj->dirFlags & 1;
         result = Contact_ApplyReactionWithSfx((u8 *)obj, (u8 *)other);
         if (result) {
             if (result == 1) {
@@ -2707,10 +2707,10 @@ void x09_SetContactSideAttachObj(Obj *obj, Obj *other) {
         if ((obj->active & 2) || (other->active & 2) || other->active == 7) {
             if (hit == 1) {
                 if (obj->xRef->h.i > other->xRef->h.i) {
-                    obj->unkBE = 8;
+                    obj->groundAttr = 8;
                     obj->slopeAngle = 1;
                 } else {
-                    obj->unkBE = 9;
+                    obj->groundAttr = 9;
                     obj->slopeAngle = -1;
                 }
             }
@@ -2756,10 +2756,10 @@ void x09_SetContactSideAttachObj(Obj *obj, Obj *other) {
             if (other->active & 2) {
                 if (hit == 1) {
                     if (obj->xRef->h.i > other->xRef->h.i) {
-                        obj->unkBE = 8;
+                        obj->groundAttr = 8;
                         obj->slopeAngle = 1;
                     } else {
-                        obj->unkBE = 9;
+                        obj->groundAttr = 9;
                         obj->slopeAngle = -1;
                     }
                 }
@@ -2779,7 +2779,7 @@ void x09_SetContactSideAttachObj(Obj *obj, Obj *other) {
         case 2:
             if (other->active != 3) {
                 other->active = 3;
-                other->unk7A = obj->xRef->h.i > other->xRef->h.i;
+                other->limitY = obj->xRef->h.i > other->xRef->h.i;
                 other->state = 2;
                 other->substate = 0;
                 other->substate2 = 0;
@@ -2879,10 +2879,10 @@ void x09_SelectContactReactClearScratchpad(Obj *obj, Obj *other) {
                 s32 otherX = other->xRef->h.i;
 
                 if (otherX < x) {
-                    obj->unkBE = 8;
+                    obj->groundAttr = 8;
                     obj->slopeAngle = 1;
                 } else {
-                    obj->unkBE = 9;
+                    obj->groundAttr = 9;
                     obj->slopeAngle = -1;
                 }
             } else {
@@ -2907,11 +2907,11 @@ void x09_SelectContactReactClearScratchpad(Obj *obj, Obj *other) {
 void x09_OnContactResetObjRecord(Obj *obj, Obj *other) {
     if ((s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         obj->contactState = 4;
-        obj->unkB8 = sp_ContactOffset;
-        obj->unkBA = 0;
+        obj->workB = sp_ContactOffset;
+        obj->workC = 0;
         obj->velY2 = 0;
         sp_ScanCount = 0;
-        other->unkA7 = 1;
+        other->eventFlag = 1;
         sp_ContactObj = other;
     }
 }
@@ -3015,7 +3015,7 @@ void x09_CarryObjPlatDisplacementSuccessful(Obj *obj, Obj *other) {
 /* Move both objects into reaction step 5 when a type-0x21 object overlaps its peer. */
 void x09_MoveObjsReactStep5(Obj *obj, Obj *other) {
     if (obj->type != 0x21 || obj == other || other->active == 2 ||
-        obj->active == 2 || obj->unk9A == 0) {
+        obj->active == 2 || obj->displayHealth == 0) {
         return;
     }
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) {
@@ -3105,13 +3105,13 @@ void x09_PlaceObjOffsetRiseChange(Obj *obj) {
 #endif
         if (!(obj->subtype & 0x7F)) {
             parent = obj->parent;
-            obj->xRef->h.i = obj->unkB6 + parent->xRef->h.i;
-            obj->y.h.i = obj->unkB8 + parent->y.h.i;
-            obj->xRef2->h.i = obj->unkBA + parent->xRef2->h.i;
+            obj->xRef->h.i = obj->workA + parent->xRef->h.i;
+            obj->y.h.i = obj->workB + parent->y.h.i;
+            obj->xRef2->h.i = obj->workC + parent->xRef2->h.i;
         } else {
-            obj->xRef->h.i = obj->unkB6;
-            obj->y.h.i = obj->unkB8;
-            obj->xRef2->h.i = obj->unkBA;
+            obj->xRef->h.i = obj->workA;
+            obj->y.h.i = obj->workB;
+            obj->xRef2->h.i = obj->workC;
         }
         break;
     case 1:
@@ -3896,7 +3896,7 @@ void x09_JumpBackwardSlideLandingResume(Obj *obj) {
         /* Keep the state read ahead of the facing read. */
         do {
             state = obj->substate2;
-            facing = obj->unk7A;
+            facing = obj->limitY;
         } while (0);
         obj->velY = -1024;
         obj->moveTable = g_MoveTableBounceA;
@@ -3912,9 +3912,9 @@ void x09_JumpBackwardSlideLandingResume(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         {
-            s16 facing = obj->unk7A;
+            s16 facing = obj->limitY;
             s16 offset = (facing & 1) ? -16 : 16;
 
             Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing);
@@ -3934,9 +3934,9 @@ void x09_JumpBackwardSlideLandingResume(Obj *obj) {
             obj->velY = 1024;
         }
         obj->y.w += obj->velY * 256;
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         {
-            s16 facing = obj->unk7A;
+            s16 facing = obj->limitY;
             s16 offset = (facing & 1) ? -16 : 16;
 
             Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing);
@@ -3958,7 +3958,7 @@ void x09_JumpBackwardSlideLandingResume(Obj *obj) {
         break;
     case 3:
         {
-            s16 facing = obj->unk7A;
+            s16 facing = obj->limitY;
             s16 offset = (facing & 1) ? -16 : 16;
 
             slide = Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing);
@@ -3970,7 +3970,7 @@ void x09_JumpBackwardSlideLandingResume(Obj *obj) {
         if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             obj->hitFlag = 0;
         }
-        if (obj->unk7A & 1) {
+        if (obj->limitY & 1) {
             obj->xRef->w -= obj->velX * 256;
         } else {
             obj->xRef->w += obj->velX * 256;
@@ -4268,7 +4268,7 @@ void x09_DispatchMoveHitReactsRespawn(Obj *obj) {
         }
         break;
     case 1:
-        if (g_GameState.unk2C == 33 && g_GameplayActive == 1) break;
+        if (g_GameState.depthLayerCur == 33 && g_GameplayActive == 1) break;
         if (g_EventLocked && obj->substate != 8) {
             Obj_DispatchIfVisible(obj);
             break;
@@ -4476,7 +4476,7 @@ void x09_MarkItemAdvanceEventCounter(Obj *obj) {
 void x09_AdvanceAnimHideItemEventJp(Obj *obj) {
     if (obj->substate2 == 0) {
         Anim_Tick(obj);
-        if (g_GameState.unk2C == 33 && g_GameplayActive == 1) {
+        if (g_GameState.depthLayerCur == 33 && g_GameplayActive == 1) {
             obj->inView = 0;
         }
     }
@@ -4528,13 +4528,13 @@ void x09_InitUncollectedItemAnimSpin(Obj *obj) {
         if (Obj_DispatchIfVisible(obj)) {
             if (obj->substate2 == 0) {
                 Anim_Tick(obj);
-                if (g_GameState.unk2C == 33 && g_GameplayActive == 1) {
+                if (g_GameState.depthLayerCur == 33 && g_GameplayActive == 1) {
                     obj->inView = 0;
                 }
             }
         }
 #else
-        if (g_GameState.unk2C == 33 && g_GameplayActive == 1) {
+        if (g_GameState.depthLayerCur == 33 && g_GameplayActive == 1) {
             break;
         }
         Anim_Tick(obj);
@@ -4573,7 +4573,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (obj->subtype == 4) {
-            obj->unkA7 = 2;
+            obj->eventFlag = 2;
             obj->boxHalfW = 12;
             obj->boxW = 24;
             obj->boxHalfH = 14;
@@ -4583,8 +4583,8 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
             obj->boxW = 16;
             obj->boxHalfH = 10;
             obj->boxH = 20;
-            obj->unkA7 = obj->dirFlags;
-            obj->unk5C = obj->x.h.i;
+            obj->eventFlag = obj->dirFlags;
+            obj->auxWork32 = obj->x.h.i;
             *(s32 *)obj->pad60 = obj->y.h.i;
             obj->scale = obj->z.h.i;
         }
@@ -4600,15 +4600,15 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
         obj->state++;
         obj->model = sp_StageSpriteModels[0];
         obj->anim = x09_eventVariantAnimsB[obj->variant];
-        if (obj->unkA7 != 1) {
+        if (obj->eventFlag != 1) {
             obj->originX = obj->x.w;
             obj->originY = obj->y.w;
             obj->originZ = obj->z.w;
         }
         break;
     case 1:
-        if (g_GameState.unk2C == 32 || g_GameplayActive != 1) {
-            if (obj->unkA7 == 1) x09_ApplyParentMatrix(obj);
+        if (g_GameState.depthLayerCur == 32 || g_GameplayActive != 1) {
+            if (obj->eventFlag == 1) x09_ApplyParentMatrix(obj);
             Obj_DispatchIfVisible(obj);
         }
         break;
@@ -4630,12 +4630,12 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 Obj_DispatchIfVisible(obj);
-                if (obj->unkA7 == 1) x09_ApplyParentMatrix(obj);
+                if (obj->eventFlag == 1) x09_ApplyParentMatrix(obj);
                 break;
             case 1:
                 Obj_DispatchIfVisible(obj);
                 if (obj->subtype != 3) {
-                    if (obj->unkA7 == 1) {
+                    if (obj->eventFlag == 1) {
                         obj->parent->scriptControl = obj->subtype;
                     } else {
                         obj->parent->scriptControl = obj->subtype;
@@ -4647,7 +4647,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
                 Obj_DispatchIfVisible(obj);
                 if (obj->subtype != 3) {
                     g_MushroomEffect = obj->subtype;
-                    if (obj->unkA7 == 1) obj->parent->scriptControl = obj->subtype;
+                    if (obj->eventFlag == 1) obj->parent->scriptControl = obj->subtype;
                 }
                 obj->substate = 3;
                 obj->substate2 = 0;
@@ -4656,7 +4656,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
                 if (obj->subtype == 3) {
                     Inventory_Add(9, 1, 1);
                     obj->state = 3;
-                } else if (g_GameState.unk2C != 33) {
+                } else if (g_GameState.depthLayerCur != 33) {
                     x09_LowerObjWaitRaiseReset(obj);
                 }
                 break;
@@ -4673,7 +4673,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
 void x09_LowerObjWaitRaiseReset(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (obj->unkA7 == 1) {
+        if (obj->eventFlag == 1) {
             obj->originY += 28 << 16;
             x09_ApplyParentMatrix(obj);
         } else {
@@ -4689,14 +4689,14 @@ void x09_LowerObjWaitRaiseReset(Obj *obj) {
             obj->active = 5;
             obj->timer = 56;
             obj->substate2++;
-            if (obj->unkA7 == 1) {
+            if (obj->eventFlag == 1) {
                 x09_ApplyParentMatrix(obj);
             }
         }
         break;
     case 2:
         Obj_DispatchIfVisible(obj);
-        if (obj->unkA7 == 1) {
+        if (obj->eventFlag == 1) {
             obj->originY -= 0x8000;
             x09_ApplyParentMatrix(obj);
         } else {

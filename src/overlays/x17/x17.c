@@ -119,13 +119,13 @@ void x17_AreaExits(Obj *obj) {
             g_NextStage = 17;
             g_NextArea = 2;
             g_NextEntry = 0;
-            g_GameState.unk4 = 0;
-            g_GameState.unk3D = 3;
+            g_GameState.cameraTransitionFlag = 0;
+            g_GameState.areaTransitionState = 3;
             obj->substate++;
         }
         /* fall through */
     case 6:
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }

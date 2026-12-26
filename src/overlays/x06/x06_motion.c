@@ -56,7 +56,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         }
         obj->active = 2;
         obj->tpage = 8;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         obj->renderFlags = 1;
         obj->clut = GetClut(144, 480);
         /* Load both resources before storing either pointer. */
@@ -75,7 +75,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         break;
     case 1:
         step = x06_motionCommands[obj->animSelect];
-        step += obj->unkB6;
+        step += obj->workA;
         switch (step->command) {
         case 0:
             break;
@@ -83,7 +83,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             if (!obj->timer) {
                 obj->timer = step->argument;
             } else if (--obj->timer == 0) {
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 2:
@@ -97,7 +97,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             case 1:
                 if (g_GameplayActive == 1) {
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -121,7 +121,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
                 if (g_Player.xRef->h.i > 144) {
                     g_Player.xRef->h.i = 144;
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -131,41 +131,41 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             obj->dirFlags = 1;
             Anim_ReloadCountdown(obj);
             obj->parent = Text_CreateAtPos(2, step->argument, 220, 126);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 5:
             obj->anim = x06_actorAnimsB[0];
             obj->dirFlags = 1;
             Anim_ReloadCountdown(obj);
             obj->parent = Text_CreateAtPos(2, step->argument, 220, 126);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 6:
             if (obj->parent->state >= 2) {
                 obj->anim = x06_actorAnimsB[0];
                 Anim_ReloadCountdown(obj);
                 obj->parent->state++;
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 7:
             Inventory_Add(step->argument, 1, 1);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 8:
             Health_Refill();
             Text_AllocObject(step->argument, 3);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 9:
             Audio_StartUncachedEntry(step->argument, 0, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 10:
             switch (obj->substate) {
             case 0:
                 if (g_InventoryCounts[step->argument]) {
-                    obj->unkB6++;
+                    obj->workA++;
                     break;
                 }
                 switch (step->argument) {
@@ -185,20 +185,20 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             case 1:
                 if (--obj->timer == 0) {
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
             break;
         case 11:
             Audio_InvalidateAndRestart(step->argument, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 12:
             switch (obj->substate) {
             case 0:
                 if (g_EventFlags[step->argument] == 0xFF) {
-                    obj->unkB6++;
+                    obj->workA++;
                     break;
                 }
                 Audio_InvalidateAndRestart(step->argument, 0);
@@ -208,7 +208,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             case 1:
                 if (--obj->timer == 0) {
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -217,16 +217,16 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            g_GameState.unk7 = 1;
-            obj->unkB6++;
+            g_GameState.inputLocked = 1;
+            obj->workA++;
             break;
         case 14:
             g_Player.moveSpeed = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            g_GameState.unk7 = 0;
-            obj->unkB6++;
+            g_GameState.inputLocked = 0;
+            obj->workA++;
             break;
         case 15:
             if (g_Player.xRef->h.i > 104) {

@@ -30,7 +30,7 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
         obj->drawMode = 1;
         obj->dirFlags = 1;
         obj->model = sp_StageSpriteModels[0];
-        obj->unk5C = 4096;
+        obj->auxWork32 = 4096;
         *(s32 *)&obj->pad60[0] = 4096;
         obj->scale = 4096;
         obj->timer = 0;
@@ -341,7 +341,7 @@ void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype) {
         parent->z.w = z << 16;
     }
 #endif
-    *(s8 *)&parent->unk1D = -1;
+    *(s8 *)&parent->texSlot = -1;
     *(X00Position *)&parent->originX = *(X00Position *)&parent->x;
     parent->anim = x00_fogParentAnims[0];
     parent->parent = parent;
@@ -369,7 +369,7 @@ void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype) {
         child->type = OBJ_EFFECT_X00_ORBIT_GROUP;
         child->subtype = subtype + 1;
         *(X00Position *)&child->x = *(X00Position *)&parent->x;
-        *(s8 *)&child->unk1D = -1;
+        *(s8 *)&child->texSlot = -1;
         *(X00Position *)&child->originX = *(X00Position *)&child->x;
         child->anim = x00_fogChildAnim;
         parent->child = child;
@@ -394,7 +394,7 @@ void x00_SpawnFourOscSpritesLarger(Obj *parent, s32 subtype) {
             child->type = OBJ_EFFECT_X00_ORBIT_GROUP;
             child->subtype = subtype;
             *(X00Position *)&child->x = *(X00Position *)&parent->x;
-            *(s8 *)&child->unk1D = -1;
+            *(s8 *)&child->texSlot = -1;
             child->anim = x00_fogPartAnims[i];
             child->parent = parent;
             child->child = NULL;
@@ -420,7 +420,7 @@ void x00_AnimInRangeAttemptType(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        if (obj->unk9A == 0 && !(sp_FrameCount & 3)) {
+        if (obj->displayHealth == 0 && !(sp_FrameCount & 3)) {
             s32 inRange;
 
             if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
@@ -445,11 +445,11 @@ void x00_AnimInRangeAttemptType(Obj *obj) {
                 child->y.w = obj->y.h.i << 16;
                 child->xRef2->w = 90 << 16;
                 child->subtype = 5;
-                child->unk1D = obj->unk1D;
+                child->texSlot = obj->texSlot;
                 child->dirFlags = 0;
-                obj->unk9A++;
+                obj->displayHealth++;
                 /* The link points to the active count for this spawn. */
-                *(s16 **)&child->child = &obj->unk9A;
+                *(s16 **)&child->child = &obj->displayHealth;
             }
             obj->timer = 2000;
             obj->substate++;
@@ -475,7 +475,7 @@ void x00_SetSubtypeAnimRunSubtype(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->health = 10;
-        obj->unk9A = 0;
+        obj->displayHealth = 0;
         obj->tpage = 12;
         obj->depth = -5;
         obj->renderFlags = 0;

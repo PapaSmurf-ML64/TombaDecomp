@@ -241,17 +241,17 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         if (!*flag) {
             /* Keep saved stats in their original temporaries and prevent CSE on unk464[0]. */
             register u8 b0 asm("t2") = ((struct { u8 x; } *)g_GemExp)->x;
-            register u8 b1 asm("a1") = g_GameState.unk460[0];
-            register u8 b2 asm("a2") = g_GameState.unk464[1];
-            register u8 b3 asm("a3") = g_GameState.unk460[1];
-            register u8 b4 asm("t0") = g_GameState.unk464[2];
-            register u8 b5 asm("t1") = g_GameState.unk460[2];
+            register u8 b1 asm("a1") = g_GameState.gemLevels[0];
+            register u8 b2 asm("a2") = g_GameState.gemExp[1];
+            register u8 b3 asm("a3") = g_GameState.gemLevels[1];
+            register u8 b4 asm("t0") = g_GameState.gemExp[2];
+            register u8 b5 asm("t1") = g_GameState.gemLevels[2];
             register u32 b6 asm("v1") = 60;
             register u8 b7 asm("a0");
 
-            g_GameState.unk460[4] = b6;
-            g_GameState.unk460[5] = b6;
-            g_GameState.unk460[6] = b6;
+            g_GameState.gemLevels[4] = b6;
+            g_GameState.gemLevels[5] = b6;
+            g_GameState.gemLevels[6] = b6;
             b6 = g_AbilityFlags;
             b7 = g_EquippedPants;
             g_GemLevels[0] = 9;
@@ -518,7 +518,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
             obj->dispatchList = 4;
             obj->type = OBJ_PROP_X01_INTERACT_EVENT;
             obj->subtype = 1;
-            obj->unkA4 = 0;
+            obj->interactFlag = 0;
             obj->brightness = 0;
             obj->active = 2;
             obj->variant = 0;
@@ -727,7 +727,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
 #ifdef VERSION_JP
         dspsub_textDrawCtx.x = 176;
         dspsub_textDrawCtx.y = 96;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
         dspsub_textDrawCtx.clut = 0x7C15;
         dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[1];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
@@ -736,19 +736,19 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
 #ifdef VERSION_EU_SLOT_2
         dspsub_textDrawCtx.x = 80;
         dspsub_textDrawCtx.y = 168;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #elif defined(VERSION_EU_SLOT_4)
         dspsub_textDrawCtx.x = 112;
         dspsub_textDrawCtx.y = 152;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #elif defined(VERSION_EU)
         dspsub_textDrawCtx.x = 96;
         dspsub_textDrawCtx.y = 152;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #else
         dspsub_textDrawCtx.x = 96;
         dspsub_textDrawCtx.y = 136;
-        dspsub_textDrawCtx.page = ctx->unk10;
+        dspsub_textDrawCtx.page = ctx->page;
 #endif
         dspsub_textDrawCtx.clut = 0x7C15;
         dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[1];
@@ -761,7 +761,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
 #ifdef VERSION_JP
         dspsub_textDrawCtx.x = 176;
         dspsub_textDrawCtx.y = 111;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
         dspsub_textDrawCtx.clut = 0x7C15;
         if (index == 255) {
             index = 5;
@@ -773,19 +773,19 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
 #ifdef VERSION_EU_SLOT_2
         dspsub_textDrawCtx.x = 112;
         dspsub_textDrawCtx.y = 152;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #elif defined(VERSION_EU_SLOT_4)
         dspsub_textDrawCtx.x = 112;
         dspsub_textDrawCtx.y = 168;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #elif defined(VERSION_EU)
         dspsub_textDrawCtx.x = 96;
         dspsub_textDrawCtx.y = 168;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #else
         dspsub_textDrawCtx.x = 96;
         dspsub_textDrawCtx.y = 152;
-        dspsub_textDrawCtx.page = ctx->unk10;
+        dspsub_textDrawCtx.page = ctx->page;
 #endif
         dspsub_textDrawCtx.clut = 0x7C15;
         if (index == 255) {
@@ -800,7 +800,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
 #ifdef VERSION_JP
         dspsub_textDrawCtx.x = 176;
         dspsub_textDrawCtx.y = 126;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
         dspsub_textDrawCtx.clut = 0x7C15;
         dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[6];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
@@ -809,15 +809,15 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
 #ifdef VERSION_EU_SLOT_2
         dspsub_textDrawCtx.x = 232;
         dspsub_textDrawCtx.y = 168;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #elif defined(VERSION_EU)
         dspsub_textDrawCtx.x = 240;
         dspsub_textDrawCtx.y = 152;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #else
         dspsub_textDrawCtx.x = 240;
         dspsub_textDrawCtx.y = 136;
-        dspsub_textDrawCtx.page = ctx->unk10;
+        dspsub_textDrawCtx.page = ctx->page;
 #endif
         dspsub_textDrawCtx.clut = 0x7C15;
         dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[6];
@@ -829,7 +829,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
 #ifdef VERSION_JP
         dspsub_textDrawCtx.x = 176;
         dspsub_textDrawCtx.y = 141;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
         dspsub_textDrawCtx.clut = 0x7C15;
         dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[7];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
@@ -838,15 +838,15 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
 #ifdef VERSION_EU_SLOT_2
         dspsub_textDrawCtx.x = 232;
         dspsub_textDrawCtx.y = 152;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #elif defined(VERSION_EU)
         dspsub_textDrawCtx.x = 240;
         dspsub_textDrawCtx.y = 168;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
 #else
         dspsub_textDrawCtx.x = 240;
         dspsub_textDrawCtx.y = 152;
-        dspsub_textDrawCtx.page = ctx->unk10;
+        dspsub_textDrawCtx.page = ctx->page;
 #endif
         dspsub_textDrawCtx.clut = 0x7C15;
         dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[7];
@@ -939,7 +939,7 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
 #ifdef VERSION_JP
         dspsub_textDrawCtx.x = p->x;
         dspsub_textDrawCtx.y = p->y;
-        dspsub_textDrawCtx.page = ctx->unk10 + p->page;
+        dspsub_textDrawCtx.page = ctx->page + p->page;
         dspsub_textDrawCtx.clut = 0x7C15;
         frame = dspsub_menuIconFrames[ctx->cursorCol][p->index];
         if (frame != -1) {
@@ -948,7 +948,7 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
             if (p->index == ctx->cursorRow) {
                 dspsub_textDrawCtx.x = p->x - 10;
                 dspsub_textDrawCtx.y = p->y - 5;
-                dspsub_textDrawCtx.page = ctx->unk10;
+                dspsub_textDrawCtx.page = ctx->page;
                 dspsub_textDrawCtx.clut = 0x79D2;
                 dspsub_textDrawCtx.frame = ((void **)ctx->handlers[0])[5];
                 dspsub_DrawFrameSprites(1);
@@ -958,7 +958,7 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
                     dspsub_textDrawCtx.x = p->x + 30;
                 }
                 dspsub_textDrawCtx.y = p->y - 5;
-                dspsub_textDrawCtx.page = ctx->unk10;
+                dspsub_textDrawCtx.page = ctx->page;
                 dspsub_textDrawCtx.clut = 0x7A12;
                 dspsub_textDrawCtx.frame = ((void **)ctx->handlers[0])[6];
                 dspsub_DrawFrameSprites(1);
@@ -967,7 +967,7 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
 #else
         dspsub_textDrawCtx.x = p->x;
         dspsub_textDrawCtx.y = p->y;
-        dspsub_textDrawCtx.page = ctx->unk10 + p->page;
+        dspsub_textDrawCtx.page = ctx->page + p->page;
         frame = dspsub_menuIconFrames[ctx->cursorCol][p->index];
         if (frame != -1) {
             if (p->index < 4) {
@@ -994,13 +994,13 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
                 p = dspsub_tabPosD;
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawCtx.y = p->y;
-                dspsub_textDrawCtx.page = ctx->unk10 + p->page;
+                dspsub_textDrawCtx.page = ctx->page + p->page;
                 dspsub_textDrawCtx.frame = dspsub_textFrameViews[0];
                 dspsub_DrawFrameQuads(1);
                 p++;
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawCtx.y = p->y;
-                dspsub_textDrawCtx.page = ctx->unk10 + p->page;
+                dspsub_textDrawCtx.page = ctx->page + p->page;
                 dspsub_textDrawCtx.frame = dspsub_textFrameViews[1];
                 dspsub_DrawFrameQuads(1);
             } else {
@@ -1029,7 +1029,7 @@ void dspsub_DrawCompletedIcons(D3Ctx *ctx) {
     for (; p->x != -1; p++) {
         dspsub_textDrawCtx.x = p->x;
         dspsub_textDrawCtx.y = p->y;
-        dspsub_textDrawCtx.page = ctx->unk10 + p->page + 2;
+        dspsub_textDrawCtx.page = ctx->page + p->page + 2;
 #ifdef VERSION_EU
         index = dspsub_itemGridSlots[ctx->pad14 * 10 + p->index] - 1;
 #elif defined(VERSION_JP)
@@ -1072,15 +1072,15 @@ void dspsub_DrawEntryPage(D3Ctx *ctx) {
         dspsub_textDrawCtx.x = p->x + 20;
 #ifdef VERSION_JP
         dspsub_textDrawCtx.y = p->y - 3;
-        dspsub_textDrawCtx.page = ctx->unk10 + p->page;
+        dspsub_textDrawCtx.page = ctx->page + p->page;
         index = dspsub_itemGridSlots[ctx->pad14 * 16 + p->index] - 1;
 #elif defined(VERSION_EU)
         dspsub_textDrawCtx.y = p->y - 8;
-        dspsub_textDrawCtx.page = ctx->unk10 + p->page;
+        dspsub_textDrawCtx.page = ctx->page + p->page;
         index = dspsub_itemGridSlots[ctx->pad14 * 10 + p->index] - 1;
 #else
         dspsub_textDrawCtx.y = p->y - 8;
-        dspsub_textDrawCtx.page = ctx->unk10;
+        dspsub_textDrawCtx.page = ctx->page;
         index = dspsub_itemGridSlots[ctx->pad14 * 8 + p->index] - 1;
 #endif
         if (!g_EventFlags[index] || g_EventFlags[index] == 255) {
@@ -1093,7 +1093,7 @@ void dspsub_DrawEntryPage(D3Ctx *ctx) {
         dspsub_textDrawCtx.font = dspsub_defaultFont;
 #ifdef VERSION_JP
         dspsub_DrawGlyphStream(5);
-        if (ctx->unk1E == ctx->pad14 * 16 + p->index) {
+        if (ctx->selectedIndex == ctx->pad14 * 16 + p->index) {
             tile->len = 3;
             tile->code = 0x60;
             tile->r0 = 0;
@@ -1113,9 +1113,9 @@ void dspsub_DrawEntryPage(D3Ctx *ctx) {
 #else
         dspsub_DrawGlyphStream(5, 1);
 #ifdef VERSION_EU
-        if (ctx->unk1E == ctx->pad14 * 10 + p->index) {
+        if (ctx->selectedIndex == ctx->pad14 * 10 + p->index) {
 #else
-        if (ctx->unk1E == ctx->pad14 * 8 + p->index) {
+        if (ctx->selectedIndex == ctx->pad14 * 8 + p->index) {
 #endif
             tile->len = 3;
             tile->code = 0x60;
@@ -1171,7 +1171,7 @@ void dspsub_CountEntries(D3Ctx *ctx) {
         for (; i < 3; i++) {
             dspsub_textDrawCtx.x = 8 + i * 10;
             row->y = y;
-            dspsub_textDrawPage = ctx->unk10;
+            dspsub_textDrawPage = ctx->page;
             row->clut = 0x7C15;
             dspsub_textDrawFont = ((void **)ctx->handlers[5])[*d++];
             dspsub_DrawFrameSprites(1);
@@ -1185,7 +1185,7 @@ void dspsub_CountEntries(D3Ctx *ctx) {
     dspsub_textDrawY = 200;
 #endif
     /* Read the raw halfword after writing the separator position. */
-    dspsub_textDrawPage = *(u16 *)&ctx->unk10;
+    dspsub_textDrawPage = *(u16 *)&ctx->page;
     dspsub_textDrawClut = 0x7C15;
     dspsub_textDrawFont = (*(void ***)&ctx->handlers[4])[24];
     dspsub_DrawFrameSprites(1);
@@ -1221,7 +1221,7 @@ void dspsub_CountEntries(D3Ctx *ctx) {
             dspsub_textDrawCtx.x = 40 + i * 10;
 #endif
             row->y = y;
-            dspsub_textDrawPage = ctx->unk10;
+            dspsub_textDrawPage = ctx->page;
             row->clut = 0x7C15;
             dspsub_textDrawFont = ((void **)ctx->handlers[5])[*d++];
             dspsub_DrawFrameSprites(1);
@@ -1245,7 +1245,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
         dspsub_textDrawCtx.x = p->x;
         dspsub_textDrawCtx.y = p->y;
         dspsub_textDrawCtx.frame = g_MenuItemIconFrame;
-        dspsub_textDrawCtx.page = ctx->unk10 + 2;
+        dspsub_textDrawCtx.page = ctx->page + 2;
 #ifdef VERSION_EU
         index = ctx->pad14 * 10 + p->index;
 #elif defined(VERSION_JP)
@@ -1254,7 +1254,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
         index = ctx->pad14 * 8 + p->index;
 #endif
         if (index < g_InventoryTotal) {
-            selected = index == ctx->unk1E;
+            selected = index == ctx->selectedIndex;
             marked = 0;
             switch (dspsub_menuItemList[index]) {
             case 10:
@@ -1276,7 +1276,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
 #ifdef VERSION_JP
                 if (g_EquippedPants == 2) {
 #else
-                if (g_GameState.unk758 == 255 && g_GameState.unk97B == 2) {
+                if (g_GameState.savedPants == 255 && g_GameState.equippedPants == 2) {
 #endif
                     marked = 1;
                 }
@@ -1285,7 +1285,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
 #ifdef VERSION_JP
                 if (g_EquippedPants == 3) {
 #else
-                if (g_GameState.unk758 == 255 && g_GameState.unk97B == 3) {
+                if (g_GameState.savedPants == 255 && g_GameState.equippedPants == 3) {
 #endif
                     marked = 1;
                 }
@@ -1294,7 +1294,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
 #ifdef VERSION_JP
                 if (g_EquippedPants == 1) {
 #else
-                if (g_GameState.unk758 == 255 && g_GameState.unk97B == 1) {
+                if (g_GameState.savedPants == 255 && g_GameState.equippedPants == 1) {
 #endif
                     marked = 1;
                 }
@@ -1303,7 +1303,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
 #ifdef VERSION_JP
                 if (g_EquippedPants == 0) {
 #else
-                if (g_GameState.unk758 == 255 && g_GameState.unk97B == 0) {
+                if (g_GameState.savedPants == 255 && g_GameState.equippedPants == 0) {
 #endif
                     marked = 1;
                 }
@@ -1334,38 +1334,38 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
                 }
                 break;
             case 27:
-                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
-                    g_GameState.unk97A == 0) {
+                if (g_GameState.playerOutfit != 1 && g_GameState.playerOutfit != 2 &&
+                    g_GameState.equippedWeapon == 0) {
                     marked = 1;
                 }
                 break;
             case 33:
-                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
-                    g_GameState.unk97A == 8) {
+                if (g_GameState.playerOutfit != 1 && g_GameState.playerOutfit != 2 &&
+                    g_GameState.equippedWeapon == 8) {
                     marked = 1;
                 }
                 break;
             case 34:
-                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
-                    g_GameState.unk97A == 9) {
+                if (g_GameState.playerOutfit != 1 && g_GameState.playerOutfit != 2 &&
+                    g_GameState.equippedWeapon == 9) {
                     marked = 1;
                 }
                 break;
             case 21:
-                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
-                    g_GameState.unk97A == 5) {
+                if (g_GameState.playerOutfit != 1 && g_GameState.playerOutfit != 2 &&
+                    g_GameState.equippedWeapon == 5) {
                     marked = 1;
                 }
                 break;
             case 22:
-                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
-                    g_GameState.unk97A == 6) {
+                if (g_GameState.playerOutfit != 1 && g_GameState.playerOutfit != 2 &&
+                    g_GameState.equippedWeapon == 6) {
                     marked = 1;
                 }
                 break;
             case 23:
-                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
-                    g_GameState.unk97A == 7) {
+                if (g_GameState.playerOutfit != 1 && g_GameState.playerOutfit != 2 &&
+                    g_GameState.equippedWeapon == 7) {
                     marked = 1;
                 }
                 break;
@@ -1385,21 +1385,21 @@ void dspsub_DrawItemNames(D3Ctx *ctx) {
         dspsub_textDrawCtx.x = p->x + 24;
 #ifdef VERSION_JP
         dspsub_textDrawCtx.y = p->y + 5;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
         index = ctx->pad14 * 16 + p->index;
 #elif defined(VERSION_EU)
         dspsub_textDrawCtx.y = p->y;
-        dspsub_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub_textDrawCtx.page = ctx->page + 1;
         index = ctx->pad14 * 10 + p->index;
 #else
         dspsub_textDrawCtx.y = p->y;
-        dspsub_textDrawCtx.page = ctx->unk10;
+        dspsub_textDrawCtx.page = ctx->page;
         index = ctx->pad14 * 8 + p->index;
 #endif
         if (index < g_InventoryTotal) {
             dspsub_textDrawCtx.entry = dspsub_itemNameTable[dspsub_itemNameIndices[dspsub_menuItemList[index]]];
             dspsub_textDrawCtx.font = dspsub_defaultFont;
-            if (index == ctx->unk1E) {
+            if (index == ctx->selectedIndex) {
                 dspsub_textDrawCtx.clut = 0x7C15;
             } else {
                 dspsub_textDrawCtx.clut = (((dspsub_itemIconCluts[dspsub_menuItemList[index]] & 0x7F) + 496) << 6) | 0x15;
@@ -1417,7 +1417,7 @@ void dspsub_DrawItemNames(D3Ctx *ctx) {
                 dspsub_textDrawCtx.x += 176;
                 dspsub_textDrawCtx.y += 16;
 #endif
-                dspsub_textDrawCtx.page = ctx->unk10;
+                dspsub_textDrawCtx.page = ctx->page;
                 dspsub_textDrawCtx.frame = ((void **)ctx->handlers[5])[10];
                 dspsub_DrawFrameSprites(1);
 #ifdef VERSION_JP
@@ -1451,7 +1451,7 @@ void dspsub_DrawPageNumbers(D3Ctx *ctx, s32 total) {
     for (pos = dspsub_pageIconPosA; pos->x != -1; pos++) {
         dspsub_textDrawCtx.x = pos->x;
         dspsub_textDrawCtx.y = pos->y;
-        dspsub_textDrawCtx.page = ctx->unk10 + pos->page;
+        dspsub_textDrawCtx.page = ctx->page + pos->page;
         dspsub_textDrawCtx.clut = 0x7C15;
         switch (pos->index) {
         case -1:
@@ -1496,7 +1496,7 @@ void dspsub_DrawSlotPercent(D3Ctx *ctx, s32 slot) {
 
     dspsub_textDrawCtx.x = pos->x;
     dspsub_textDrawCtx.y = pos->y;
-    dspsub_textDrawCtx.page = ctx->unk10 + pos->page;
+    dspsub_textDrawCtx.page = ctx->page + pos->page;
     dspsub_textDrawCtx.clut = 0x7C15;
     dspsub_textDrawCtx.frame = ((void **)ctx->handlers[4])[pos->index];
     dspsub_DrawFrameSprites(1);
@@ -2059,8 +2059,8 @@ void dspsub_MenuInit(D3Ctx *ctx) {
         ctx->handlers[5] = dspsub_menuHandlers5;
         ctx->handlers[6] = dspsub_menuHandlers6;
         ctx->handlers[7] = dspsub_menuHandlers7;
-        ctx->unk10 = 1;
-        ctx->unk1E = -1;
+        ctx->page = 1;
+        ctx->selectedIndex = -1;
     }
 }
 
@@ -2457,36 +2457,36 @@ s32 dspsub_ListNavigate(D3Ctx *c) {
     u16 buttons = sp_PadPressed;
 
     if (buttons & 0x10) {
-        if ((s16)(c->unk1E % 10) > 0) {
-            c->unk1E--;
+        if ((s16)(c->selectedIndex % 10) > 0) {
+            c->selectedIndex--;
             Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x40) {
-        if ((s16)(c->unk1E % 10) < 9 && c->unk1E < g_InventoryTotal - 1) {
-            c->unk1E++;
+        if ((s16)(c->selectedIndex % 10) < 9 && c->selectedIndex < g_InventoryTotal - 1) {
+            c->selectedIndex++;
             Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x80) {
-        if (c->unk1E >= 10) {
+        if (c->selectedIndex >= 10) {
             Sound_PlayGetChannel(8);
-            c->unk1E -= 10;
+            c->selectedIndex -= 10;
         }
-        if ((s16)(c->unk1E / 10) != c->pad14) {
-            c->pad14 = c->unk1E / 10;
+        if ((s16)(c->selectedIndex / 10) != c->pad14) {
+            c->pad14 = c->selectedIndex / 10;
         }
         return 1;
     } else if (buttons & 0x20) {
         /* The scalar store keeps the global count load after the update. */
         *(s16 *)((u8 *)c + 0x1E) += 10;
-        if (c->unk1E >= g_InventoryTotal) {
-            c->unk1E -= 10;
+        if (c->selectedIndex >= g_InventoryTotal) {
+            c->selectedIndex -= 10;
         } else {
             Sound_PlayGetChannel(8);
         }
-        if ((s16)(c->unk1E / 10) != c->pad14) {
-            c->pad14 = c->unk1E / 10;
+        if ((s16)(c->selectedIndex / 10) != c->pad14) {
+            c->pad14 = c->selectedIndex / 10;
         }
         return 1;
     }
@@ -2502,8 +2502,8 @@ s32 dspsub_ListNavigate(D3Ctx *c) {
 #else
     if (buttons & 0x10) {
 #endif
-        if ((s16)(c->unk1E % 8) > 0) {
-            c->unk1E--;
+        if ((s16)(c->selectedIndex % 8) > 0) {
+            c->selectedIndex--;
             Sound_PlayGetChannel(8);
         }
 #ifdef VERSION_JP
@@ -2511,8 +2511,8 @@ s32 dspsub_ListNavigate(D3Ctx *c) {
 #else
     } else if (buttons & 0x40) {
 #endif
-        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < g_InventoryTotal - 1) {
-            c->unk1E++;
+        if ((s16)(c->selectedIndex % 8) < 7 && c->selectedIndex < g_InventoryTotal - 1) {
+            c->selectedIndex++;
             Sound_PlayGetChannel(8);
         }
     } else {
@@ -2521,9 +2521,9 @@ s32 dspsub_ListNavigate(D3Ctx *c) {
 #else
         if (buttons & 0x80) {
 #endif
-            if (c->unk1E >= 8) {
+            if (c->selectedIndex >= 8) {
                 Sound_PlayGetChannel(8);
-                c->unk1E -= 8;
+                c->selectedIndex -= 8;
             }
 #ifdef VERSION_JP
         } else if (buttons & 0x2000) {
@@ -2532,15 +2532,15 @@ s32 dspsub_ListNavigate(D3Ctx *c) {
 #endif
             /* The scalar store keeps the global count load after the update. */
             *(s16 *)((u8 *)c + 0x1E) += 8;
-            if (c->unk1E >= g_InventoryTotal) {
-                c->unk1E -= 8;
+            if (c->selectedIndex >= g_InventoryTotal) {
+                c->selectedIndex -= 8;
             } else {
                 Sound_PlayGetChannel(8);
             }
         } else {
             return 0;
         }
-        index = c->unk1E;
+        index = c->selectedIndex;
         page = index;
 #ifdef VERSION_JP
         if (index < 0) {
@@ -2567,36 +2567,36 @@ s32 dspsub_ListNavigateLen(D3Ctx *c, s32 count) {
     u16 buttons = sp_PadPressed;
 
     if (buttons & 0x10) {
-        if ((s16)(c->unk1E % 10) > 0) {
-            c->unk1E--;
+        if ((s16)(c->selectedIndex % 10) > 0) {
+            c->selectedIndex--;
             Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x40) {
-        if ((s16)(c->unk1E % 10) < 9 && c->unk1E < count - 1) {
-            c->unk1E++;
+        if ((s16)(c->selectedIndex % 10) < 9 && c->selectedIndex < count - 1) {
+            c->selectedIndex++;
             Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x80) {
-        if (c->unk1E >= 10) {
-            c->unk1E -= 10;
+        if (c->selectedIndex >= 10) {
+            c->selectedIndex -= 10;
             Sound_PlayGetChannel(8);
         }
-        if ((s16)(c->unk1E / 10) != c->pad14) {
-            c->pad14 = c->unk1E / 10;
+        if ((s16)(c->selectedIndex / 10) != c->pad14) {
+            c->pad14 = c->selectedIndex / 10;
         }
         return 1;
     } else if (buttons & 0x20) {
         /* The scalar store keeps the global count load after the update. */
         *(s16 *)((u8 *)c + 0x1E) += 10;
-        if (c->unk1E >= count) {
-            c->unk1E -= 10;
+        if (c->selectedIndex >= count) {
+            c->selectedIndex -= 10;
         } else {
             Sound_PlayGetChannel(8);
         }
-        if ((s16)(c->unk1E / 10) != c->pad14) {
-            c->pad14 = c->unk1E / 10;
+        if ((s16)(c->selectedIndex / 10) != c->pad14) {
+            c->pad14 = c->selectedIndex / 10;
         }
         return 1;
     }
@@ -2612,8 +2612,8 @@ s32 dspsub_ListNavigateLen(D3Ctx *c, s32 count) {
 #else
     if (buttons & 0x10) {
 #endif
-        if ((s16)(c->unk1E % 8) > 0) {
-            c->unk1E--;
+        if ((s16)(c->selectedIndex % 8) > 0) {
+            c->selectedIndex--;
             Sound_PlayGetChannel(8);
         }
 #ifdef VERSION_JP
@@ -2621,8 +2621,8 @@ s32 dspsub_ListNavigateLen(D3Ctx *c, s32 count) {
 #else
     } else if (buttons & 0x40) {
 #endif
-        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < count - 1) {
-            c->unk1E++;
+        if ((s16)(c->selectedIndex % 8) < 7 && c->selectedIndex < count - 1) {
+            c->selectedIndex++;
             Sound_PlayGetChannel(8);
         }
     } else {
@@ -2631,8 +2631,8 @@ s32 dspsub_ListNavigateLen(D3Ctx *c, s32 count) {
 #else
         if (buttons & 0x80) {
 #endif
-            if (c->unk1E >= 8) {
-                c->unk1E -= 8;
+            if (c->selectedIndex >= 8) {
+                c->selectedIndex -= 8;
                 Sound_PlayGetChannel(8);
             }
 #ifdef VERSION_JP
@@ -2642,15 +2642,15 @@ s32 dspsub_ListNavigateLen(D3Ctx *c, s32 count) {
 #endif
             /* The scalar store keeps the global count load after the update. */
             *(s16 *)((u8 *)c + 0x1E) += 8;
-            if (c->unk1E >= count) {
-                c->unk1E -= 8;
+            if (c->selectedIndex >= count) {
+                c->selectedIndex -= 8;
             } else {
                 Sound_PlayGetChannel(8);
             }
         } else {
             return 0;
         }
-        index = c->unk1E;
+        index = c->selectedIndex;
         page = index;
 #ifdef VERSION_JP
         if (index < 0) {
@@ -2680,36 +2680,36 @@ s32 dspsub_ProgressListNavigate(D3Ctx *c) {
     u16 buttons = sp_PadPressed;
 
     if (buttons & 0x10) {
-        if ((s16)(c->unk1E % 10) > 0) {
-            c->unk1E--;
+        if ((s16)(c->selectedIndex % 10) > 0) {
+            c->selectedIndex--;
             Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x40) {
-        if ((s16)(c->unk1E % 10) < 9 && c->unk1E < count - 1) {
-            c->unk1E++;
+        if ((s16)(c->selectedIndex % 10) < 9 && c->selectedIndex < count - 1) {
+            c->selectedIndex++;
             Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x80) {
-        if (c->unk1E >= 10) {
-            c->unk1E -= 10;
+        if (c->selectedIndex >= 10) {
+            c->selectedIndex -= 10;
             Sound_PlayGetChannel(8);
         }
-        if ((s16)(c->unk1E / 10) != c->pad14) {
-            c->pad14 = c->unk1E / 10;
+        if ((s16)(c->selectedIndex / 10) != c->pad14) {
+            c->pad14 = c->selectedIndex / 10;
         }
         return 1;
     } else if (buttons & 0x20) {
         /* The scalar store keeps the global count load after the update. */
         *(s16 *)((u8 *)c + 0x1E) += 10;
-        if (c->unk1E >= count) {
-            c->unk1E -= 10;
+        if (c->selectedIndex >= count) {
+            c->selectedIndex -= 10;
         } else {
             Sound_PlayGetChannel(8);
         }
-        if ((s16)(c->unk1E / 10) != c->pad14) {
-            c->pad14 = c->unk1E / 10;
+        if ((s16)(c->selectedIndex / 10) != c->pad14) {
+            c->pad14 = c->selectedIndex / 10;
         }
         return 1;
     }
@@ -2730,8 +2730,8 @@ s32 dspsub_ProgressListNavigate(D3Ctx *c) {
 #else
     if (buttons & 0x10) {
 #endif
-        if ((s16)(c->unk1E % 8) > 0) {
-            c->unk1E--;
+        if ((s16)(c->selectedIndex % 8) > 0) {
+            c->selectedIndex--;
             Sound_PlayGetChannel(8);
         }
 #ifdef VERSION_JP
@@ -2739,8 +2739,8 @@ s32 dspsub_ProgressListNavigate(D3Ctx *c) {
 #else
     } else if (buttons & 0x40) {
 #endif
-        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < count - 1) {
-            c->unk1E++;
+        if ((s16)(c->selectedIndex % 8) < 7 && c->selectedIndex < count - 1) {
+            c->selectedIndex++;
             Sound_PlayGetChannel(8);
         }
     } else {
@@ -2749,8 +2749,8 @@ s32 dspsub_ProgressListNavigate(D3Ctx *c) {
 #else
         if (buttons & 0x80) {
 #endif
-            if (c->unk1E >= 8) {
-                c->unk1E -= 8;
+            if (c->selectedIndex >= 8) {
+                c->selectedIndex -= 8;
                 Sound_PlayGetChannel(8);
             }
 #ifdef VERSION_JP
@@ -2760,15 +2760,15 @@ s32 dspsub_ProgressListNavigate(D3Ctx *c) {
 #endif
             /* The scalar store keeps the global count load after the update. */
             *(s16 *)((u8 *)c + 0x1E) += 8;
-            if (c->unk1E >= count) {
-                c->unk1E -= 8;
+            if (c->selectedIndex >= count) {
+                c->selectedIndex -= 8;
             } else {
                 Sound_PlayGetChannel(8);
             }
         } else {
             return 0;
         }
-        index = c->unk1E;
+        index = c->selectedIndex;
         page = index;
 #ifdef VERSION_JP
         if (index < 0) {
@@ -2822,13 +2822,13 @@ s32 dspsub_SubmenuUpdate(D3Ctx *ctx) {
             case 4:
                 ctx->cursorCol = 1;
                 ctx->cursorRow = 0;
-                ctx->unk1E = -1;
+                ctx->selectedIndex = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 5:
                 ctx->cursorCol = 2;
                 ctx->cursorRow = 0;
-                ctx->unk1E = -1;
+                ctx->selectedIndex = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 6:
@@ -2913,11 +2913,11 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
             return 0;
         }
 #ifdef VERSION_EU
-        pages = (g_GameState.unk96C + 9) / 10;
+        pages = (g_GameState.inventoryTotal + 9) / 10;
 #elif defined(VERSION_JP)
-        pages = (g_GameState.unk96C + 15) / 16;
+        pages = (g_GameState.inventoryTotal + 15) / 16;
 #else
-        pages = (g_GameState.unk96C + 7) / 8;
+        pages = (g_GameState.inventoryTotal + 7) / 8;
 #endif
 #ifdef VERSION_JP
         if (sp_PadPressed & 0x4) {
@@ -2953,11 +2953,11 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
             case 0:
                 if (g_InventoryTotal) {
 #ifdef VERSION_EU
-                    ctx->unk1E = ctx->pad14 * 10;
+                    ctx->selectedIndex = ctx->pad14 * 10;
 #elif defined(VERSION_JP)
-                    ctx->unk1E = ctx->pad14 * 16;
+                    ctx->selectedIndex = ctx->pad14 * 16;
 #else
-                    ctx->unk1E = ctx->pad14 * 8;
+                    ctx->selectedIndex = ctx->pad14 * 8;
 #endif
                     ctx->pad0[1]++;
                 }
@@ -2965,11 +2965,11 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
             case 1:
                 if (g_InventoryTotal) {
 #ifdef VERSION_EU
-                    ctx->unk1E = ctx->pad14 * 10;
+                    ctx->selectedIndex = ctx->pad14 * 10;
 #elif defined(VERSION_JP)
-                    ctx->unk1E = ctx->pad14 * 16;
+                    ctx->selectedIndex = ctx->pad14 * 16;
 #else
-                    ctx->unk1E = ctx->pad14 * 8;
+                    ctx->selectedIndex = ctx->pad14 * 8;
 #endif
                     ctx->pad0[1] = 4;
                 }
@@ -2986,13 +2986,13 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
             case 4:
                 ctx->cursorCol = 1;
                 ctx->cursorRow = 0;
-                ctx->unk1E = -1;
+                ctx->selectedIndex = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 5:
                 ctx->cursorCol = 2;
                 ctx->cursorRow = 0;
-                ctx->unk1E = -1;
+                ctx->selectedIndex = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 6:
@@ -3021,11 +3021,11 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
             return 0;
         }
 #ifdef VERSION_EU
-        pages = (g_GameState.unk96C + 9) / 10;
+        pages = (g_GameState.inventoryTotal + 9) / 10;
 #elif defined(VERSION_JP)
-        pages = (g_GameState.unk96C + 15) / 16;
+        pages = (g_GameState.inventoryTotal + 15) / 16;
 #else
-        pages = (g_GameState.unk96C + 7) / 8;
+        pages = (g_GameState.inventoryTotal + 7) / 8;
 #endif
 #ifdef VERSION_JP
         if (sp_PadPressed & 0x4) {
@@ -3035,11 +3035,11 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
             if (ctx->pad14 > 0) {
                 ctx->pad14--;
 #ifdef VERSION_EU
-                ctx->unk1E -= 10;
+                ctx->selectedIndex -= 10;
 #elif defined(VERSION_JP)
-                ctx->unk1E -= 16;
+                ctx->selectedIndex -= 16;
 #else
-                ctx->unk1E -= 8;
+                ctx->selectedIndex -= 8;
 #endif
                 Sound_PlayGetChannel(8);
             }
@@ -3051,17 +3051,17 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
             if (ctx->pad14 < pages - 1) {
                 ctx->pad14++;
 #ifdef VERSION_EU
-                selection = ctx->unk1E + 10;
+                selection = ctx->selectedIndex + 10;
 #elif defined(VERSION_JP)
-                selection = ctx->unk1E + 16;
+                selection = ctx->selectedIndex + 16;
 #else
-                selection = ctx->unk1E + 8;
+                selection = ctx->selectedIndex + 8;
 #endif
                 /* The scalar store keeps the count reload after the move. */
                 *(s16 *)((u8 *)ctx + 0x1E) = selection;
-                pageCount = g_GameState.unk96C;
+                pageCount = g_GameState.inventoryTotal;
                 if (selection >= pageCount) {
-                    ctx->unk1E = pageCount - 1;
+                    ctx->selectedIndex = pageCount - 1;
                 }
                 Sound_PlayGetChannel(8);
             }
@@ -3070,7 +3070,7 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
 #else
         } else if (sp_PadPressed & 0x2000) {
 #endif
-            ctx->unk1E = -1;
+            ctx->selectedIndex = -1;
             Sound_Play(27, 28);
             ctx->pad0[1] = 1;
 #ifdef VERSION_JP
@@ -3079,7 +3079,7 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
         } else if (sp_PadPressed & 0x4008) {
 #endif
             if (ctx->cursorRow == 0) {
-                dspsub_selectedItemId = dspsub_menuItemList[ctx->unk1E];
+                dspsub_selectedItemId = dspsub_menuItemList[ctx->selectedIndex];
                 test = start = dspsub_itemTestLists[dspsub_itemTestIndex[dspsub_selectedItemId]];
                 for (;;) {
                     active = dspsub_itemTestFuncs[test->test](test->value, test->arg1, test->arg2);
@@ -3303,16 +3303,16 @@ showMessage:
         }
         break;
     case 4:
-        length = &g_GameState.unk96C;
+        length = &g_GameState.inventoryTotal;
         if (dspsub_ListNavigateLen(ctx, *length)) {
             return 0;
         }
 #ifdef VERSION_EU
-        pages = (g_GameState.unk96C + 9) / 10;
+        pages = (g_GameState.inventoryTotal + 9) / 10;
 #elif defined(VERSION_JP)
-        pages = (g_GameState.unk96C + 15) / 16;
+        pages = (g_GameState.inventoryTotal + 15) / 16;
 #else
-        pages = (g_GameState.unk96C + 7) / 8;
+        pages = (g_GameState.inventoryTotal + 7) / 8;
 #endif
 #ifdef VERSION_JP
         if (sp_PadPressed & 0x4) {
@@ -3322,11 +3322,11 @@ showMessage:
             if (ctx->pad14 > 0) {
                 ctx->pad14--;
 #ifdef VERSION_EU
-                ctx->unk1E -= 10;
+                ctx->selectedIndex -= 10;
 #elif defined(VERSION_JP)
-                ctx->unk1E -= 16;
+                ctx->selectedIndex -= 16;
 #else
-                ctx->unk1E -= 8;
+                ctx->selectedIndex -= 8;
 #endif
                 Sound_PlayGetChannel(8);
             }
@@ -3338,17 +3338,17 @@ showMessage:
             if (ctx->pad14 < pages - 1) {
                 ctx->pad14++;
 #ifdef VERSION_EU
-                selection = ctx->unk1E + 10;
+                selection = ctx->selectedIndex + 10;
 #elif defined(VERSION_JP)
-                selection = ctx->unk1E + 16;
+                selection = ctx->selectedIndex + 16;
 #else
-                selection = ctx->unk1E + 8;
+                selection = ctx->selectedIndex + 8;
 #endif
                 /* The scalar store keeps the count reload after the move. */
                 *(s16 *)((u8 *)ctx + 0x1E) = selection;
-                pageCount = g_GameState.unk96C;
+                pageCount = g_GameState.inventoryTotal;
                 if (selection >= pageCount) {
-                    ctx->unk1E = pageCount - 1;
+                    ctx->selectedIndex = pageCount - 1;
                 }
                 Sound_PlayGetChannel(8);
             }
@@ -3357,7 +3357,7 @@ showMessage:
 #else
         } else if (sp_PadPressed & 0x2000) {
 #endif
-            ctx->unk1E = -1;
+            ctx->selectedIndex = -1;
             Sound_Play(27, 28);
             ctx->pad0[1] = 1;
 #ifdef VERSION_JP
@@ -3365,7 +3365,7 @@ showMessage:
 #else
         } else if (sp_PadPressed & 0x4008) {
 #endif
-            dspsub_ReserveMenuTextList(1, dspsub_menuItemList[ctx->unk1E], 2);
+            dspsub_ReserveMenuTextList(1, dspsub_menuItemList[ctx->selectedIndex], 2);
             dspsub_mapViewState = 0;
             Sound_Play(10, 10);
             ctx->pad0[1]++;
@@ -3507,11 +3507,11 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
                 Sound_PlayGetChannel(8);
                 ctx->pad14--;
 #ifdef VERSION_EU
-                ctx->unk1E -= 10;
+                ctx->selectedIndex -= 10;
 #elif defined(VERSION_JP)
-                ctx->unk1E -= 16;
+                ctx->selectedIndex -= 16;
 #else
-                ctx->unk1E -= 8;
+                ctx->selectedIndex -= 8;
 #endif
             }
 #ifdef VERSION_JP
@@ -3523,19 +3523,19 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
                 Sound_PlayGetChannel(8);
                 ctx->pad14++;
 #ifdef VERSION_EU
-                ctx->unk1E += 10;
-                if (ctx->unk1E >= pages * 10) {
-                    ctx->unk1E = pages * 10;
+                ctx->selectedIndex += 10;
+                if (ctx->selectedIndex >= pages * 10) {
+                    ctx->selectedIndex = pages * 10;
                 }
 #elif defined(VERSION_JP)
-                ctx->unk1E += 16;
-                if (ctx->unk1E >= pages * 16) {
-                    ctx->unk1E = pages * 16;
+                ctx->selectedIndex += 16;
+                if (ctx->selectedIndex >= pages * 16) {
+                    ctx->selectedIndex = pages * 16;
                 }
 #else
-                ctx->unk1E += 8;
-                if (ctx->unk1E >= pages * 8) {
-                    ctx->unk1E = pages * 8;
+                ctx->selectedIndex += 8;
+                if (ctx->selectedIndex >= pages * 8) {
+                    ctx->selectedIndex = pages * 8;
                 }
 #endif
             }
@@ -3554,11 +3554,11 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
             switch (ctx->cursorRow) {
             case 0:
 #ifdef VERSION_EU
-                ctx->unk1E = ctx->pad14 * 10;
+                ctx->selectedIndex = ctx->pad14 * 10;
 #elif defined(VERSION_JP)
-                ctx->unk1E = ctx->pad14 * 16;
+                ctx->selectedIndex = ctx->pad14 * 16;
 #else
-                ctx->unk1E = ctx->pad14 * 8;
+                ctx->selectedIndex = ctx->pad14 * 8;
 #endif
                 ctx->pad0[1]++;
                 break;
@@ -3569,13 +3569,13 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
             case 4:
                 ctx->cursorCol = 1;
                 ctx->cursorRow = 0;
-                ctx->unk1E = -1;
+                ctx->selectedIndex = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 5:
                 ctx->cursorCol = 2;
                 ctx->cursorRow = 0;
-                ctx->unk1E = -1;
+                ctx->selectedIndex = -1;
                 ctx->pad0[1] = 0;
                 break;
             case 6:
@@ -3619,11 +3619,11 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
                 Sound_PlayGetChannel(8);
                 ctx->pad14--;
 #ifdef VERSION_EU
-                ctx->unk1E -= 10;
+                ctx->selectedIndex -= 10;
 #elif defined(VERSION_JP)
-                ctx->unk1E -= 16;
+                ctx->selectedIndex -= 16;
 #else
-                ctx->unk1E -= 8;
+                ctx->selectedIndex -= 8;
 #endif
             }
 #ifdef VERSION_JP
@@ -3635,19 +3635,19 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
                 Sound_PlayGetChannel(8);
                 ctx->pad14++;
 #ifdef VERSION_EU
-                ctx->unk1E += 10;
-                if (ctx->unk1E >= pages * 10) {
-                    ctx->unk1E = pages * 10;
+                ctx->selectedIndex += 10;
+                if (ctx->selectedIndex >= pages * 10) {
+                    ctx->selectedIndex = pages * 10;
                 }
 #elif defined(VERSION_JP)
-                ctx->unk1E += 16;
-                if (ctx->unk1E >= pages * 16) {
-                    ctx->unk1E = pages * 16;
+                ctx->selectedIndex += 16;
+                if (ctx->selectedIndex >= pages * 16) {
+                    ctx->selectedIndex = pages * 16;
                 }
 #else
-                ctx->unk1E += 8;
-                if (ctx->unk1E >= pages * 8) {
-                    ctx->unk1E = pages * 8;
+                ctx->selectedIndex += 8;
+                if (ctx->selectedIndex >= pages * 8) {
+                    ctx->selectedIndex = pages * 8;
                 }
 #endif
             }
@@ -3656,7 +3656,7 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
 #else
         } else if (sp_PadPressed & 0x2000) {
 #endif
-            ctx->unk1E = -1;
+            ctx->selectedIndex = -1;
             Sound_Play(27, 28);
             ctx->pad0[1] = 1;
 #ifdef VERSION_JP
@@ -3664,7 +3664,7 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
 #else
         } else if (sp_PadPressed & 0x4008) {
 #endif
-            index = dspsub_itemGridSlots[ctx->unk1E];
+            index = dspsub_itemGridSlots[ctx->selectedIndex];
             if (g_PauseMenuMode[index]) {
                 dspsub_ReserveMenuTextList(0, index - 1, 3);
                 dspsub_mapViewState = 0;
@@ -3782,10 +3782,10 @@ Obj *dspsub_MapMarkerInit(void) {
     *(DspPosition *)&marker->originX = *(DspPosition *)&marker->x;
     dspsub_textWindowState.mode = *index;
     marker->animSelect = 0;
-    marker->unkB6 = link->unk2;
+    marker->workA = link->unk2;
     /* Keep the link field store before the final flag update. */
-    ((volatile Obj *)marker)->unkB8 = link->unk3;
-    ((volatile Obj *)marker)->unkBA = enabled;
+    ((volatile Obj *)marker)->workB = link->unk3;
+    ((volatile Obj *)marker)->workC = enabled;
     return marker;
 }
 
@@ -4004,7 +4004,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         dspsub_mapCursorObj.dirFlags = 1;
         /* 0xA0: data pointer, the block at sp_MenuAnimData plus its own offset at +4. */
         *(s32 *)((u8 *)&dspsub_mapCursorObj + 0xA0) = sp_MenuAnimData[0] + ((s32 *)sp_MenuAnimData[0])[1];
-        dspsub_mapCursorObj.unkA4 = 1;
+        dspsub_mapCursorObj.interactFlag = 1;
         dspsub_mapCursorObj.x.w = 0;
         dspsub_mapCursorObj.y.w = 0;
         dspsub_mapCursorObj.z.w = 0;
@@ -4060,7 +4060,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             marker->originY = ((dspsub_mapNodeCoords[link->from].y << 16) - marker->y.w) / 4;
             marker->originZ = ((dspsub_mapNodeCoords[link->from].z << 16) - marker->z.w) / 4;
             marker->animSelect = link->from;
-            marker->unkBA = 1;
+            marker->workC = 1;
             ((s16 *)ctx)[2] = 4;
             Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
@@ -4069,7 +4069,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             marker->originY = ((dspsub_mapNodeCoords[link->to].y << 16) - marker->y.w) / 4;
             marker->originZ = ((dspsub_mapNodeCoords[link->to].z << 16) - marker->z.w) / 4;
             marker->animSelect = link->to;
-            marker->unkBA = 1;
+            marker->workC = 1;
             ((s16 *)ctx)[2] = 4;
             Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
@@ -4080,7 +4080,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         marker->y.w += marker->originY;
         marker->z.w += marker->originZ;
         if (--((s16 *)ctx)[2] == 0) {
-            marker->unkBA = 0;
+            marker->workC = 0;
             ctx->pad0[1]++;
         }
         break;
@@ -4102,9 +4102,9 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
                 marker->originX = ((((dspsub_mapNodeCoords[link->from].x + dspsub_mapNodeCoords[link->to].x) / 2) << 16) - marker->x.w) / 4;
                 marker->originY = ((((dspsub_mapNodeCoords[link->from].y + dspsub_mapNodeCoords[link->to].y) / 2) << 16) - marker->y.w) / 4;
                 marker->originZ = ((((dspsub_mapNodeCoords[link->from].z + dspsub_mapNodeCoords[link->to].z) / 2) << 16) - marker->z.w) / 4;
-                marker->unkB6 = link->unk2;
-                marker->unkB8 = link->unk3;
-                marker->unkBA = 1;
+                marker->workA = link->unk2;
+                marker->workB = link->unk3;
+                marker->workC = 1;
                 ((s16 *)ctx)[2] = 4;
                 Sound_PlayGetChannel(8);
                 ctx->pad0[1]++;
@@ -4132,7 +4132,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         /* Read the stage through the struct so the load stays after the ctx store. */
         dspsub_mapCursorX = dspsub_areaViews[g_GameState.stage].x;
         dspsub_mapCursorY = dspsub_areaViews[g_GameState.stage].y;
-        ctx->unk1E = 0;
+        ctx->selectedIndex = 0;
         ctx->pad0[1]++;
         break;
     case 1:
@@ -4154,7 +4154,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             case 4:
                 ctx->cursorCol = 1;
                 ctx->cursorRow = 0;
-                ctx->unk1E = -1;
+                ctx->selectedIndex = -1;
                 ctx->pad0[1] = 0;
                 sp_ViewCam = dspsub_savedViewCam;
                 Sound_KeyOnNote(10, 10);
@@ -4162,7 +4162,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             case 5:
                 ctx->cursorCol = 2;
                 ctx->cursorRow = 0;
-                ctx->unk1E = -1;
+                ctx->selectedIndex = -1;
                 ctx->pad0[1] = 0;
                 sp_ViewCam = dspsub_savedViewCam;
                 Sound_KeyOnNote(10, 10);
@@ -4176,11 +4176,11 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             case 7:
                 ctx->cursorCol = 3;
                 ctx->cursorRow = 0;
-                if (ctx->unk1E == 0) {
-                    marker->unkBA = 1;
+                if (ctx->selectedIndex == 0) {
+                    marker->workC = 1;
                     ctx->pad0[1] = 2;
                 } else {
-                    marker->unkBA = 0;
+                    marker->workC = 0;
                     ctx->pad0[1] = 4;
                 }
                 break;
@@ -4196,7 +4196,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         }
         break;
     case 2:
-        ctx->unk1E = 0;
+        ctx->selectedIndex = 0;
         if (sp_PadPressed & 0x2000) {
             goto cancel;
         }
@@ -4210,7 +4210,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             marker->originY = (((dspsub_mapNodeCoords[link->from].y + 2) << 16) - marker->y.w) / 4;
             marker->originZ = ((dspsub_mapNodeCoords[link->from].z << 16) - marker->z.w) / 4;
             marker->animSelect = link->from;
-            marker->unkBA = 1;
+            marker->workC = 1;
             ((s16 *)ctx)[2] = 4;
             Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
@@ -4219,7 +4219,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             marker->originY = (((dspsub_mapNodeCoords[link->to].y + 2) << 16) - marker->y.w) / 4;
             marker->originZ = ((dspsub_mapNodeCoords[link->to].z << 16) - marker->z.w) / 4;
             marker->animSelect = link->to;
-            marker->unkBA = 1;
+            marker->workC = 1;
             ((s16 *)ctx)[2] = 4;
             Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
@@ -4230,12 +4230,12 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         marker->y.w += marker->originY;
         marker->z.w += marker->originZ;
         if (--((s16 *)ctx)[2] == 0) {
-            marker->unkBA = 0;
+            marker->workC = 0;
             ctx->pad0[1]++;
         }
         break;
     case 4:
-        ctx->unk1E = 1;
+        ctx->selectedIndex = 1;
         if (sp_PadPressed & 0x2000) {
         cancel:
             Sound_Play(27, 28);
@@ -4255,9 +4255,9 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
                 marker->originX = ((((dspsub_mapNodeCoords[link->from].x + 8 + dspsub_mapNodeCoords[link->to].x + 8) / 2) << 16) - marker->x.w) / 4;
                 marker->originY = ((((dspsub_mapNodeCoords[link->from].y + 2 + dspsub_mapNodeCoords[link->to].y + 2) / 2) << 16) - marker->y.w) / 4;
                 marker->originZ = ((((dspsub_mapNodeCoords[link->from].z + dspsub_mapNodeCoords[link->to].z) / 2) << 16) - marker->z.w) / 4;
-                marker->unkB6 = link->unk2;
-                marker->unkB8 = link->unk3;
-                marker->unkBA = 1;
+                marker->workA = link->unk2;
+                marker->workB = link->unk3;
+                marker->workC = 1;
                 ((s16 *)ctx)[2] = 4;
                 Sound_PlayGetChannel(8);
                 ctx->pad0[1]++;
@@ -4294,7 +4294,7 @@ s32 dspsub_BrowseItemDescriptions(D3Ctx *ctx) {
     case 0:
         ctx->cursorRow = 0;
         ctx->pad14 = 0;
-        ctx->unk1E = 0;
+        ctx->selectedIndex = 0;
         {
             s32 i;
             u16 *count = &g_InventoryTotal;
@@ -4305,26 +4305,26 @@ s32 dspsub_BrowseItemDescriptions(D3Ctx *ctx) {
         ctx->pad0[1]++;
         /* fall through */
     case 1:
-        length = &g_GameState.unk96C;
+        length = &g_GameState.inventoryTotal;
         if (dspsub_ListNavigateLen(ctx, *length)) {
             return 0;
         }
-        pages = (g_GameState.unk96C + 15) / 16;
+        pages = (g_GameState.inventoryTotal + 15) / 16;
         if (sp_PadPressed & 0x4) {
             if (ctx->pad14 > 0) {
                 ctx->pad14--;
-                ctx->unk1E -= 16;
+                ctx->selectedIndex -= 16;
                 Sound_PlayGetChannel(8);
             }
         } else if (sp_PadPressed & 0x8) {
             if (ctx->pad14 < pages - 1) {
                 ctx->pad14++;
-                selection = ctx->unk1E + 16;
+                selection = ctx->selectedIndex + 16;
                 /* The scalar store keeps the count reload after the move. */
                 *(s16 *)((u8 *)ctx + 0x1E) = selection;
-                pageCount = g_GameState.unk96C;
+                pageCount = g_GameState.inventoryTotal;
                 if (selection >= pageCount) {
-                    ctx->unk1E = pageCount - 1;
+                    ctx->selectedIndex = pageCount - 1;
                 }
                 Sound_PlayGetChannel(8);
             }
@@ -4332,7 +4332,7 @@ s32 dspsub_BrowseItemDescriptions(D3Ctx *ctx) {
             Sound_Play(27, 28);
             return 1;
         } else if (sp_PadPressed & 0x820) {
-            dspsub_ReserveMenuTextList(1, dspsub_menuItemList[ctx->unk1E], 2);
+            dspsub_ReserveMenuTextList(1, dspsub_menuItemList[ctx->selectedIndex], 2);
             dspsub_mapViewState = 0;
             Sound_Play(10, 10);
             ctx->pad0[1]++;
@@ -4578,8 +4578,8 @@ s32 dspsub_MenuUpdate(void) {
             ctx->handlers[5] = dspsub_menuHandlers5;
             ctx->handlers[6] = dspsub_menuHandlers6;
             ctx->handlers[7] = dspsub_menuHandlers7;
-            ctx->unk10 = 1;
-            ctx->unk1E = -1;
+            ctx->page = 1;
+            ctx->selectedIndex = -1;
         }
         dspsub_eventRowIdx = -1;
         dspsub_padRepeatDir = 0;
@@ -4695,7 +4695,7 @@ void dspsub_DrawScreen(void) {
                 hp = dspsub_jpHpPosA;
                 break;
             }
-            neg1 = *(u16 *)&ctx->unk10;
+            neg1 = *(u16 *)&ctx->page;
             neg1 += *(u16 *)&hp->page;
             dspsub_textDrawCtx.page = neg1;
             for (; neg1 = -1, hp->x != neg1; hp++) {
@@ -4730,31 +4730,31 @@ void dspsub_DrawScreen(void) {
         for (label = dspsub_labelTextPos; label->x != -1; label++) {
             dspsub_textDrawCtx.x = label->x;
             dspsub_textDrawY = *(u16 *)&label->y;
-            dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&label->page;
+            dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&label->page;
             dspsub_textDrawClut = 0x7C15;
             dspsub_textDrawFont = ((void **)ctx->handlers[4])[(s16)*(u16 *)&label->index];
             dspsub_DrawFrameSprites(1);
         }
         dspsub_textDrawCtx.x = 80;
         {
-            s32 idx = g_GameState.unk979;
+            s32 idx = g_GameState.mushroomEffect;
             dspsub_textDrawCtx.y = 184;
             icon = &dspsub_labelIconPos[idx];
-            dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
+            dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&icon->page;
             dspsub_textDrawClut = 0x7892;
             dspsub_textDrawFont = ((void **)ctx->handlers[3])[dspsub_labelFontIdx[idx]];
         }
         dspsub_DrawFrameSprites(1);
         dspsub_textWindowState.x = icon->x;
         dspsub_textDrawY = *(u16 *)&icon->y;
-        dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
+        dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&icon->page;
         dspsub_textDrawClut = 0x7C15;
         dspsub_textDrawFont = ((void **)ctx->handlers[4])[(s16)*(u16 *)&icon->index];
         dspsub_DrawFrameSprites(1);
         Hud_DrawDigitBackdrop(g_HudState, 152, 16);
         Hud_DrawCounterDigits(g_HudState, 24, 40);
         dspsub_textDrawClut = 0x7912;
-        dspsub_textDrawPage = ctx->unk10;
+        dspsub_textDrawPage = ctx->page;
         {
             void *frame;
             if (ctx->cursorCol >= 6) {
@@ -4775,7 +4775,7 @@ void dspsub_DrawScreen(void) {
         dspsub_DrawFrameSprites(1);
         dspsub_textDrawCtx.x = 48;
         dspsub_textDrawY = 28;
-        dspsub_textDrawPage = ctx->unk10 + 1;
+        dspsub_textDrawPage = ctx->page + 1;
         dspsub_textDrawClut = 0x7C15;
         if (g_Stage == 9) {
             dspsub_textDrawStream = dspsub_areaMsgStreams[g_Area];
@@ -4787,14 +4787,14 @@ void dspsub_DrawScreen(void) {
         dspsub_textWindowState.x = 48;
         dspsub_textWindowState.y = 44;
         dspsub_textWindowState.unk6 = 0x7C15;
-        dspsub_textWindowState.unk4 = ctx->unk10 + 1;
+        dspsub_textWindowState.unk4 = ctx->page + 1;
         dspsub_textDrawStream = dspsub_stageAreaMsgStreams[g_Stage][g_Area];
         dspsub_textWindowState.font = dspsub_defaultFont;
         dspsub_DrawGlyphStream(5);
         for (p = dspsub_msgTriggerPos; p->x != -1; p++) {
             dspsub_textDrawCtx.x = p->x;
             dspsub_textDrawY = *(u16 *)&p->y;
-            dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+            dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
             dspsub_textDrawClut = 0x7A92;
             dspsub_textDrawFont = ((void **)ctx->handlers[0])[(s16)*(u16 *)&p->index];
             dspsub_DrawFrameSprites(1);
@@ -4804,7 +4804,7 @@ void dspsub_DrawScreen(void) {
             for (p2 = dspsub_subAreaIconPos; p2->x != -1; p2++) {
                 dspsub_textDrawCtx.x = p2->x;
                 dspsub_textDrawY = *(u16 *)&p2->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p2->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p2->page;
                 dspsub_textDrawClut = 0x7A92;
                 dspsub_textDrawFont = ((void **)ctx->handlers[0])[(s16)*(u16 *)&p2->index];
                 dspsub_DrawFrameSprites(1);
@@ -4828,7 +4828,7 @@ void dspsub_DrawScreen(void) {
                 hp = dspsub_jpHpPosA;
                 break;
             }
-            neg1 = *(u16 *)&ctx->unk10;
+            neg1 = *(u16 *)&ctx->page;
             neg1 += *(u16 *)&hp->page;
             dspsub_textDrawCtx.page = neg1;
             for (; neg1 = -1, hp->x != neg1; hp++) {
@@ -4867,7 +4867,7 @@ void dspsub_DrawScreen(void) {
                 }
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawClut = 0x7C15;
                 dspsub_textDrawFont = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(1);
@@ -4875,7 +4875,7 @@ void dspsub_DrawScreen(void) {
             }
         }
         dspsub_textDrawClut = 0x7912;
-        dspsub_textDrawPage = ctx->unk10;
+        dspsub_textDrawPage = ctx->page;
         {
             void *frame;
             if (ctx->cursorCol >= 6) {
@@ -4900,7 +4900,7 @@ void dspsub_DrawScreen(void) {
             for (p = dspsub_mapMarkerPosB; p->x != -1; p++) {
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawFont = ((void **)ctx->handlers[6])[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(3);
             }
@@ -4923,7 +4923,7 @@ void dspsub_DrawScreen(void) {
                 hp = dspsub_jpHpPosA;
                 break;
             }
-            neg1 = *(u16 *)&ctx->unk10;
+            neg1 = *(u16 *)&ctx->page;
             neg1 += *(u16 *)&hp->page;
             dspsub_textDrawCtx.page = neg1;
             for (; neg1 = -1, hp->x != neg1; hp++) {
@@ -4966,7 +4966,7 @@ void dspsub_DrawScreen(void) {
                 }
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawClut = 0x7C15;
                 dspsub_textDrawFont = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(1);
@@ -4974,7 +4974,7 @@ void dspsub_DrawScreen(void) {
             }
         }
         dspsub_textDrawClut = 0x7912;
-        dspsub_textDrawPage = ctx->unk10;
+        dspsub_textDrawPage = ctx->page;
         {
             void *frame;
             if (ctx->cursorCol >= 6) {
@@ -4999,7 +4999,7 @@ void dspsub_DrawScreen(void) {
             for (p = dspsub_mapMarkerPosC; p->x != -1; p++) {
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawFont = ((void **)ctx->handlers[6])[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(3);
             }
@@ -5008,7 +5008,7 @@ void dspsub_DrawScreen(void) {
     case 3:
         dspsub_DrawMenuFrames(ctx);
         dspsub_textDrawClut = 0x7912;
-        dspsub_textDrawPage = ctx->unk10;
+        dspsub_textDrawPage = ctx->page;
         {
             void *frame;
             if (ctx->cursorCol >= 6) {
@@ -5084,7 +5084,7 @@ void dspsub_DrawScreen(void) {
                 }
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawClut = 0x7C15;
                 dspsub_textDrawFont = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(1);
@@ -5092,7 +5092,7 @@ void dspsub_DrawScreen(void) {
             }
         }
         dspsub_textDrawClut = 0x7912;
-        dspsub_textDrawPage = ctx->unk10;
+        dspsub_textDrawPage = ctx->page;
         {
             void *frame;
             if (ctx->cursorCol >= 6) {
@@ -5117,7 +5117,7 @@ void dspsub_DrawScreen(void) {
             for (p = dspsub_mapMarkerPosB; p->x != -1; p++) {
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawFont = ((void **)ctx->handlers[6])[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(3);
             }
@@ -5166,7 +5166,7 @@ void dspsub_DrawScreen(void) {
         for (label = dspsub_labelTextPos; label->x != -1; label++) {
             dspsub_textDrawCtx.x = label->x;
             dspsub_textDrawY = *(u16 *)&label->y;
-            dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&label->page;
+            dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&label->page;
             dspsub_textWindowState.unk6 = 0x7C15;
             dspsub_textDrawStream = dspsub_msgTriggerPos[(s16)*(u16 *)&label->index];
             dspsub_textWindowState.font = dspsub_defaultFont;
@@ -5184,13 +5184,13 @@ void dspsub_DrawScreen(void) {
         dspsub_textDrawY = 86;
 #endif
         icon = &dspsub_labelIconPos[g_MushroomEffect];
-        dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
+        dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&icon->page;
         dspsub_textDrawClut = 0x7892;
         dspsub_textDrawFont = ((void **)ctx->handlers[3])[dspsub_labelFontIdx[g_MushroomEffect]];
         dspsub_DrawFrameSprites(1);
         dspsub_textWindowState.x = icon->x;
         dspsub_textDrawY = *(u16 *)&icon->y;
-        dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
+        dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&icon->page;
         palette = 0x7C15;
         dspsub_textDrawClut = palette;
         dspsub_textDrawFont = ((void **)ctx->handlers[4])[(s16)*(u16 *)&icon->index];
@@ -5200,7 +5200,7 @@ void dspsub_DrawScreen(void) {
         Hud_DrawCounterDigits(g_HudState, 288, 106);
         *x = 16;
         dspsub_textDrawY = 200;
-        dspsub_textWindowState.unk4 = ctx->unk10 + 1;
+        dspsub_textWindowState.unk4 = ctx->page + 1;
         dspsub_textWindowState.unk6 = palette;
         if (g_Stage == 9) {
             dspsub_textDrawStream = dspsub_stageMsgByArea[g_Area];
@@ -5211,7 +5211,7 @@ void dspsub_DrawScreen(void) {
         dspsub_DrawGlyphStream(5, 0);
         dspsub_textWindowState.x = 16;
         dspsub_textWindowState.y = 216;
-        dspsub_textWindowState.unk4 = ctx->unk10 + 1;
+        dspsub_textWindowState.unk4 = ctx->page + 1;
         dspsub_textWindowState.unk6 = 0x7C15;
         dspsub_textDrawStream = dspsub_stageAreaMsgStreams[g_Stage][g_Area];
         dspsub_textWindowState.font = dspsub_defaultFont;
@@ -5224,7 +5224,7 @@ void dspsub_DrawScreen(void) {
         left = 16;
         *x = left;
         dspsub_textDrawY = 184;
-        dspsub_textWindowState.unk4 = ctx->unk10;
+        dspsub_textWindowState.unk4 = ctx->page;
         dspsub_textWindowState.unk6 = palette;
         dspsub_textDrawStream = dspsub_areaMsgStreams[g_Stage][g_Area];
         dspsub_textWindowState.font = dspsub_defaultFont;
@@ -5235,7 +5235,7 @@ void dspsub_DrawScreen(void) {
 #endif
         *x = left;
         dspsub_textWindowState.y = 200;
-        dspsub_textWindowState.unk4 = ctx->unk10;
+        dspsub_textWindowState.unk4 = ctx->page;
         dspsub_textWindowState.unk6 = palette;
         dspsub_textDrawStream = dspsub_stageAreaMsgStreams[g_Stage][g_Area];
         dspsub_textWindowState.font = dspsub_defaultFont;
@@ -5248,7 +5248,7 @@ void dspsub_DrawScreen(void) {
         for (p = dspsub_subAreaIconPos; p->x != -1; p++) {
             dspsub_textDrawCtx.x = p->x;
             dspsub_textDrawY = *(u16 *)&p->y;
-            dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+            dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
             dspsub_textDrawClut = 0x79D2;
             dspsub_textDrawFont = ((void **)ctx->handlers[0])[(s16)*(u16 *)&p->index];
             dspsub_DrawFrameSprites(1);
@@ -5259,7 +5259,7 @@ void dspsub_DrawScreen(void) {
             for (; p->x != -1; p++) {
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawFont = dspsub_handlerTableView[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(3);
             }
@@ -5290,7 +5290,7 @@ void dspsub_DrawScreen(void) {
                     }
                     dspsub_textDrawCtx.x = p->x;
                     dspsub_textDrawY = *(u16 *)&p->y;
-                    dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                    dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                     dspsub_textDrawClut = 0x7C15;
                     dspsub_textDrawFont = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                     dspsub_DrawFrameSprites(1);
@@ -5304,7 +5304,7 @@ void dspsub_DrawScreen(void) {
             for (; p->x != -1; p++) {
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawFont = dspsub_handlerTableView[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(3);
             }
@@ -5340,7 +5340,7 @@ void dspsub_DrawScreen(void) {
                     }
                     dspsub_textDrawCtx.x = p->x;
                     dspsub_textDrawY = *(u16 *)&p->y;
-                    dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                    dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                     dspsub_textDrawClut = 0x7C15;
                     dspsub_textDrawFont = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
                     dspsub_DrawFrameSprites(1);
@@ -5354,7 +5354,7 @@ void dspsub_DrawScreen(void) {
             for (; p->x != -1; p++) {
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawFont = dspsub_handlerTableView[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(3);
             }
@@ -5368,7 +5368,7 @@ void dspsub_DrawScreen(void) {
             for (; p->x != -1; p++) {
                 dspsub_textDrawCtx.x = p->x;
                 dspsub_textDrawY = *(u16 *)&p->y;
-                dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
+                dspsub_textDrawPage = *(u16 *)&ctx->page + *(u16 *)&p->page;
                 dspsub_textDrawFont = dspsub_handlerTableView[(s16)*(u16 *)&p->index];
                 dspsub_DrawFrameSprites(3);
             }
@@ -5626,7 +5626,7 @@ void dspsub_OpenStageMessage(D3Ctx *ctx, s32 index, s32 unused) {
         dspsub_textWindowState.msg = message;
         break;
     }
-    y = ctx->unk10;
+    y = ctx->page;
 #ifdef VERSION_JP
     dspsub_textWindowState.unk6 = 0x7C15;
     dspsub_textWindowState.font = dspsub_defaultFont;
@@ -5671,7 +5671,7 @@ void dspsub_OpenIndexedMessage(D3Ctx *ctx, s32 category, s32 index) {
         mode = (u32)dspsub_mapModePtr;
         dspsub_textWindowState.msg = ((void **)mode)[2];
     }
-    y = ctx->unk10;
+    y = ctx->page;
     dspsub_textWindowState.unk6 = 0x7C15;
     dspsub_textWindowState.font = dspsub_defaultFont;
     dspsub_textWindowState.unk4 = y + 1;
@@ -5698,7 +5698,7 @@ void dspsub_OpenIndexedMessage(D3Ctx *ctx, s32 category, s32 index) {
         mode = (u32)dspsub_mapModePtr;
         dspsub_textWindowState.msg = ((void **)mode)[2];
     }
-    y = ctx->unk10;
+    y = ctx->page;
     dspsub_textWindowState.unk6 = 0x7B92;
     dspsub_textWindowState.font = dspsub_defaultFont;
 #ifdef VERSION_EU

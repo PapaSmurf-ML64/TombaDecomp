@@ -176,7 +176,7 @@
         u8 *flag = &g_PsychicFishActive;
         if (!*flag) {
             if (g_SacredFishSaved[7] == 255) {
-                g_GameState.unk758 = g_EquippedPants;
+                g_GameState.savedPants = g_EquippedPants;
             }
             MENU_RESTORE_SETTINGS();
             g_Player.clut = g_PlayerClutTable[4][0];
@@ -195,13 +195,13 @@
         u8 *flag = &g_SacredFishActive;
         if (!*flag) {
             if (g_SacredFishSaved[7] == 255) {
-                g_GameState.unk758 = g_EquippedPants;
+                g_GameState.savedPants = g_EquippedPants;
             }
-            g_SacredFishSaved[0] = g_GameState.unk464[0];
-            g_SacredFishSaved[1] = g_GameState.unk460[0];
-            g_SacredFishSaved[2] = g_GameState.unk464[1];
+            g_SacredFishSaved[0] = g_GameState.gemExp[0];
+            g_SacredFishSaved[1] = g_GameState.gemLevels[0];
+            g_SacredFishSaved[2] = g_GameState.gemExp[1];
             g_SacredFishSaved[3] = g_BlueGemLevel;
-            g_SacredFishSaved[4] = g_GameState.unk464[2];
+            g_SacredFishSaved[4] = g_GameState.gemExp[2];
             g_SacredFishSaved[5] = g_GreenGemLevel;
             g_SacredFishSaved[6] = g_AbilityFlags;
             MENU_APPLY_PRESET();
@@ -492,7 +492,7 @@
             obj->dispatchList = 4;
             obj->type = OBJ_ITEM_STAGE_DISPATCH_C;
             obj->subtype = 1;
-            obj->unkA4 = 0;
+            obj->interactFlag = 0;
             obj->brightness = 0;
             obj->active = 2;
             obj->variant = 0;

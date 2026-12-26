@@ -42,7 +42,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             obj->animSelect = 1;
         }
         obj->active = 2;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         obj->tpage = 2;
         obj->renderFlags = 0;
         obj->model = sp_StageSpriteModels[0];
@@ -58,7 +58,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         break;
     case 1:
         cmd = x04_motionCommands[obj->animSelect];
-        cmd += obj->unkB6;
+        cmd += obj->workA;
         switch (cmd->command) {
         case 0:
             break;
@@ -74,7 +74,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             if (!obj->timer) {
                 obj->timer = cmd->argument;
             } else if (!--obj->timer) {
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 2:
@@ -103,7 +103,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
 #endif
                     g_PlayerXRef[1] = 104;
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -134,7 +134,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
 #endif
                     g_PlayerXRef[1] = 144;
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -163,7 +163,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     (sp_PadPressed & sp_BtnConfirm)) {
 #endif
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -177,7 +177,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             }
             Anim_ReloadCountdown(obj);
             obj->parent = Text_CreateAtPos(2, cmd->argument, 220, 156);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 6:
             obj->anim = x04_actorAnimC;
@@ -188,23 +188,23 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             }
             Anim_ReloadCountdown(obj);
             obj->parent = Text_CreateAtPos(2, cmd->argument, 220, 156);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 7:
             if (obj->parent->state >= 2) {
                 obj->anim = x04_actorAnimC;
                 Anim_ReloadCountdown(obj);
                 obj->parent->state++;
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 8:
             Audio_StartUncachedEntry(cmd->argument, 0, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 9:
             Audio_InvalidateAndRestart(cmd->argument, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 10:
             switch (obj->substate) {
@@ -214,33 +214,33 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     obj->timer = 300;
                     obj->substate++;
                 } else {
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             case 1:
                 if (!--obj->timer) {
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
             break;
         case 11:
-            g_GameState.unk3D = 3;
-            obj->unkB6++;
+            g_GameState.areaTransitionState = 3;
+            obj->workA++;
             break;
         case 12:
-            if (g_GameState.unk3D == 1) {
-                obj->unkB6++;
+            if (g_GameState.areaTransitionState == 1) {
+                obj->workA++;
             }
             break;
         case 13:
-            g_GameState.unk3D = 4;
-            obj->unkB6++;
+            g_GameState.areaTransitionState = 4;
+            obj->workA++;
             break;
         case 14:
-            if (!g_GameState.unk3D) {
-                obj->unkB6++;
+            if (!g_GameState.areaTransitionState) {
+                obj->workA++;
             }
             break;
         case 15:
@@ -249,32 +249,32 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 16:
             Seq_StartStageDefault();
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 17:
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            g_GameState.unk7 = 1;
-            obj->unkB6++;
+            g_GameState.inputLocked = 1;
+            obj->workA++;
             break;
         case 18:
             g_Player.moveSpeed = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            g_GameState.unk7 = 0;
-            obj->unkB6++;
+            g_GameState.inputLocked = 0;
+            obj->workA++;
             break;
         case 19:
             if (g_PlayerXRef[1] > 104) {
                 g_PlayerXRef[1] = 104;
             }
-            obj->unkB6++;
+            obj->workA++;
             break;
         /* Scalar stores in commands 20 and 21 keep the facing change before
            the animation load and the animation change before the flag. */
@@ -294,7 +294,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     g_X04MovementFlag = 1;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
-                    obj->unkB8 = 0;
+                    obj->workB = 0;
                     obj->substate++;
                 }
                 break;
@@ -306,7 +306,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     Stage_DispatchItemOverlayB(obj, pos, 1);
                     obj->substate = 0;
                     obj->dirFlags = 1;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -318,7 +318,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 obj->anim = x04_actorAnimD;
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = g_MoveTableBounceA;
-                obj->unkB8 = 1;
+                obj->workB = 1;
                 obj->substate++;
                 /* fall through */
             case 1:
@@ -327,7 +327,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     obj->anim = x04_actorAnimF;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
-                    obj->unkB8 = 2;
+                    obj->workB = 2;
                     obj->substate++;
                 }
                 break;
@@ -335,20 +335,20 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 if (!--obj->timer2) {
                     obj->substate = 0;
                     obj->dirFlags = 1;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
             break;
         case 22:
             Inventory_Add(0x24, 1, 1);
-            obj->unkB6++;
+            obj->workA++;
             break;
 #ifndef VERSION_JP
         case 23:
             g_HudHealth = g_PlayerPrevHealth = g_PlayerHealth = g_MaxHealth;
             Sound_PlayGetChannel(10);
-            obj->unkB6++;
+            obj->workA++;
             break;
 #endif
 #ifdef VERSION_JP
@@ -356,16 +356,16 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
 #else
         case 25:
 #endif
-            obj->unkB6++;
+            obj->workA++;
             obj->substate = 0;
-            obj->unkBA = obj->unkB6;
+            obj->workC = obj->workA;
             break;
 #ifdef VERSION_JP
         case 25:
 #else
         case 26:
 #endif
-            obj->unkB6 = obj->unkBA;
+            obj->workA = obj->workC;
             break;
         }
         if (Obj_DispatchIfVisible(obj)) {

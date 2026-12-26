@@ -465,14 +465,14 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                     child = Actor_AllocEnemy();
                     if (child) {
                         child->active = 1;
-                        child->unk1D = obj->unk1D;
+                        child->texSlot = obj->texSlot;
                         child->type = OBJ_ENEMY_STAGE_CONTACT;
                         if (obj->subtype == 3) child->subtype = 7;
                         else child->subtype = 2;
                         child->dirFlags = 1;
                         child->variant = 0;
-                        child->x.w = x00_swingChildX[obj->subtype].unk0 * 65536;
-                        child->y.w = x00_swingChildY[obj->subtype].unk0 * 65536;
+                        child->x.w = x00_swingChildX[obj->subtype].dx * 65536;
+                        child->y.w = x00_swingChildY[obj->subtype].dx * 65536;
                         child->z.w = obj->xRef2->w;
                         child->child = part;
                     }
@@ -622,11 +622,11 @@ void x00_ChainSwing(Obj *obj) {
                 part->onFlaggedCell = 0;
                 part->hitFlag = 0;
                 part->animSelect = 0;
-                part->unkB6 = 0;
-                part->unkB8 = 0;
-                part->unkBA = 0;
+                part->workA = 0;
+                part->workB = 0;
+                part->workC = 0;
                 *(u16 *)part->padBC = 128;
-                *(u16 *)&part->unkBE = 128;
+                *(u16 *)&part->groundAttr = 128;
                 SWAY(part)->pitchDiv = x00_swayInitPitchDivs + x00_swayDivOffsets[obj->subtype];
                 SWAY(part)->rollDiv = x00_swayInitPitchDivs + x00_swayDivOffsets[obj->subtype];
                 SWAY(part)->pitchAmp = 0;
@@ -637,7 +637,7 @@ void x00_ChainSwing(Obj *obj) {
                 part->rotY = 4096;
                 part->rot = 4096;
 #ifndef VERSION_JP
-                part->unkA4 = 0;
+                part->interactFlag = 0;
 #endif
                 if (!part->child) {
                     part->boxHalfW = 16;
@@ -645,7 +645,7 @@ void x00_ChainSwing(Obj *obj) {
                     part->boxHalfH = 16;
                     part->boxH = 30;
 #ifdef VERSION_JP
-                    part->unkA4 = 0;
+                    part->interactFlag = 0;
 #endif
                 } else {
                     part->active = 2;
@@ -672,7 +672,7 @@ void x00_ChainSwing(Obj *obj) {
                     update = 0;
                     switch (part->hitFlag) {
                     case 1:
-                        if (!obj->unkB6) {
+                        if (!obj->workA) {
                             update = 1;
                             switch (obj->dirFlags) {
                             case 0: obj->animSelect = 1; break;
@@ -680,21 +680,21 @@ void x00_ChainSwing(Obj *obj) {
                             case 2: obj->animSelect = 2; break;
                             case 3: obj->animSelect = 6; break;
                             }
-                            obj->unkB6 = 4;
+                            obj->workA = 4;
                         }
                         part->hitFlag = 0;
                         break;
                     case 4:
-                        if (!obj->unkB6) {
+                        if (!obj->workA) {
                             update = 1;
                             if (obj->dirFlags == 4) obj->animSelect = 3;
                             else obj->animSelect = 4;
-                            obj->unkB6 = 4;
+                            obj->workA = 4;
                         }
                         part->hitFlag = 0;
                         break;
                     default:
-                        if (obj->unkB6) obj->unkB6--;
+                        if (obj->workA) obj->workA--;
                         break;
                     }
                     switch (part->onFlaggedCell) {
@@ -739,10 +739,10 @@ void x00_ChainSwing(Obj *obj) {
                 case 1:
                     sway->pitchDiv = x00_swayPitchDivs + x00_swayDivOffsets[obj->subtype];
                     sway->rollDiv = x00_swayRollDivs + x00_swayDivOffsets[obj->subtype];
-                    obj->unkB8 = 9;
-                    obj->unkBA = 9;
+                    obj->workB = 9;
+                    obj->workC = 9;
                     *(u16 *)obj->padBC = 128;
-                    *(u16 *)&obj->unkBE = 128;
+                    *(u16 *)&obj->groundAttr = 128;
                     break;
                 case 6:
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
@@ -750,10 +750,10 @@ void x00_ChainSwing(Obj *obj) {
                 case 2:
                     sway->pitchDiv = x00_swayPitchDivs + x00_swayDivOffsets[obj->subtype];
                     sway->rollDiv = x00_swayRollDivs + x00_swayDivOffsets[obj->subtype];
-                    obj->unkB8 = 17;
-                    obj->unkBA = 9;
+                    obj->workB = 17;
+                    obj->workC = 9;
                     *(u16 *)obj->padBC = 128;
-                    *(u16 *)&obj->unkBE = 64;
+                    *(u16 *)&obj->groundAttr = 64;
                     SWAY(obj)->pitch = (128 - SWAY(obj)->pitch) & 255;
                     break;
                 case 3:
@@ -762,10 +762,10 @@ void x00_ChainSwing(Obj *obj) {
                 case 4:
                     sway->pitchDiv = x00_swayPitchDivs + x00_swayDivOffsets[obj->subtype];
                     sway->rollDiv = x00_swayRollDivs + x00_swayDivOffsets[obj->subtype];
-                    obj->unkB8 = 9;
-                    obj->unkBA = 9;
+                    obj->workB = 9;
+                    obj->workC = 9;
                     *(u16 *)obj->padBC = 32;
-                    *(u16 *)&obj->unkBE = 32;
+                    *(u16 *)&obj->groundAttr = 32;
                     break;
                 }
             }
@@ -797,10 +797,10 @@ void x00_ChainSwing(Obj *obj) {
                 part->y.w = y;
                 part->z.w = z;
             }
-            SWAY(obj)->pitchAmp += obj->unkB8;
-            SWAY(obj)->rollAmp += obj->unkBA;
-            if (SWAY(obj)->pitchAmp > *(u16 *)obj->padBC) obj->unkB8 = 0;
-            if (SWAY(obj)->rollAmp > *(u16 *)&obj->unkBE) obj->unkBA = 0;
+            SWAY(obj)->pitchAmp += obj->workB;
+            SWAY(obj)->rollAmp += obj->workC;
+            if (SWAY(obj)->pitchAmp > *(u16 *)obj->padBC) obj->workB = 0;
+            if (SWAY(obj)->rollAmp > *(u16 *)&obj->groundAttr) obj->workC = 0;
             /* Retain the unsigned test followed by the signed test on each axis. */
             if (SWAY(obj)->pitchAmp > 0) SWAY(obj)->pitchAmp--;
             else if ((s16)SWAY(obj)->pitchAmp < 0) SWAY(obj)->pitchAmp++;
@@ -835,7 +835,7 @@ typedef struct {
     s16 *tilt;
 } X00Angles;
 
-#define ANGLES(part) ((X00Angles *)&(part)->unkB8)
+#define ANGLES(part) ((X00Angles *)&(part)->workB)
 
 extern s16 x00_tiltTableA[], x00_tiltTableB[], x00_tiltTableC[], x00_pitchAngleTable[];
 extern s16 x00_pitchDivTables[][4], x00_yawDivTables[][4], x00_rollDivTables[][4];
@@ -856,7 +856,7 @@ void x00_StartRotSeqContactTip(Obj *obj) {
     case 0:
         obj->brightness = 0;
 #ifndef VERSION_JP
-        obj->unkA4 = 0;
+        obj->interactFlag = 0;
 #endif
         if (!obj->parent) {
             part = obj;
@@ -866,7 +866,7 @@ void x00_StartRotSeqContactTip(Obj *obj) {
             z = obj->z.w;
             for (;;) {
                 part->animSelect = 0;
-                part->unkB6 = 0;
+                part->workA = 0;
                 ANGLES(part)->pitch = x00_pitchAngleTable;
                 ANGLES(part)->yaw = x00_pitchAngleTable;
                 ANGLES(part)->roll = x00_pitchAngleTable;
@@ -883,7 +883,7 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                         child = Actor_AllocEnemy();
                         if (child) {
                             child->active = 1;
-                            child->unk1D = obj->unk1D;
+                            child->texSlot = obj->texSlot;
                             child->type = OBJ_ENEMY_STAGE_CONTACT;
                             child->dirFlags = 1;
                             child->subtype = 4;
@@ -926,14 +926,14 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                 case 1:
                 case 3:
                 case 4:
-                    if (!obj->unkB6) {
+                    if (!obj->workA) {
                         update = 1;
                         obj->animSelect = part->hitFlag;
-                        obj->unkB6 = 4;
+                        obj->workA = 4;
                     }
                     break;
                 default:
-                    if (obj->unkB6) obj->unkB6--;
+                    if (obj->workA) obj->workA--;
                     break;
                 }
                 switch (part->onFlaggedCell) {
@@ -942,10 +942,10 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                     update = 1;
                     break;
                 case 2:
-                    if (!obj->unkB6) {
+                    if (!obj->workA) {
                         update = 1;
                         obj->animSelect = 4;
-                        obj->unkB6 = 4;
+                        obj->workA = 4;
                     }
                     break;
                 }
@@ -1058,8 +1058,8 @@ void x00_InitCfgObjDispatchUpdate(Obj *obj) {
         obj->boxHalfH = *config++;
         obj->velX2 = *config;
         obj->boxH = *config++;
-        obj->unkA5 = *config++;
-        obj->unkA6 = *config++;
+        obj->actionFlag = *config++;
+        obj->ceilingHitSide = *config++;
         obj->animTimer = *config;
         /* Keep the state read ahead of the last configuration halfword. */
         next = *(volatile u8 *)&obj->state;
@@ -1569,7 +1569,7 @@ void x00_PosChildDispatchSubtypeUpdate(Obj *obj) {
     s8 distance;
 
     obj->rot = (128 - obj->dirFlags) << 4;
-    distance = obj->unkA5;
+    distance = obj->actionFlag;
     y = (distance * g_SinTable256[obj->dirFlags]) << 4;
     x = (distance * g_CosTable256[obj->dirFlags]) << 4;
     child = obj->child;
@@ -1601,7 +1601,7 @@ void x00_PosChildUpdateBounds(Obj *obj) {
     s8 distance;
 
     obj->rot = (128 - obj->dirFlags) << 4;
-    distance = obj->unkA5;
+    distance = obj->actionFlag;
     y = (distance * g_SinTable256[obj->dirFlags]) << 4;
     x = (distance * g_CosTable256[obj->dirFlags]) << 4;
     child = obj->child;
@@ -1621,7 +1621,7 @@ void x00_ApplyHorizOffsetVertOsc(Obj *obj) {
     s8 distance;
 
     obj->rot = (128 - obj->dirFlags) << 4;
-    distance = obj->unkA5;
+    distance = obj->actionFlag;
     y = (distance * g_SinTable256[obj->dirFlags + 12]) << 4;
     x = distance << 16;
     child = obj->child;
@@ -1640,7 +1640,7 @@ void x00_ProjectSignedDistTwoSteps(Obj *obj) {
     s8 distance;
 
     obj->rot = (128 - obj->dirFlags) << 4;
-    distance = obj->unkA5;
+    distance = obj->actionFlag;
     y = (distance * g_SinTable256[obj->dirFlags + 2]) << 4;
     x = (distance * g_CosTable256[obj->dirFlags + 2]) << 4;
     obj->originY = (obj->y.w + y) >> 16;
@@ -1656,7 +1656,7 @@ void x00_ProjectSignedDistRotUpdate(Obj *obj) {
     s8 distance;
 
     obj->rot = (128 - obj->dirFlags) << 4;
-    distance = obj->unkA5;
+    distance = obj->actionFlag;
     y = (distance * g_SinTable256[obj->dirFlags]) << 4;
     x = (distance * g_CosTable256[obj->dirFlags]) << 4;
     obj->originY = (obj->y.w + y) >> 16;
@@ -1713,7 +1713,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
         obj->rotY = 0;
         obj->rot = 0;
 #ifndef VERSION_JP
-        obj->unkA4 = 0;
+        obj->interactFlag = 0;
 #endif
         break;
     case 1:
@@ -1934,8 +1934,8 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
             prev = part;
             for (;;) {
                 part->animSelect = 0;
-                part->unkB6 = 0;
-                part->unkB8 = x00_linkDivisors[divisor++];
+                part->workA = 0;
+                part->workB = x00_linkDivisors[divisor++];
                 LINK_DATA(part)->bend = 4096;
                 LINK_DATA(part)->target = 4096;
                 LINK_DATA(part)->initialX = part->x.h.i;
@@ -1990,8 +1990,8 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
                 }
             }
             step = obj->y.h.i - LINK_DATA(obj)->initialY;
-            if (obj->animSelect != obj->unkB6) {
-                obj->unkB6 = obj->animSelect;
+            if (obj->animSelect != obj->workA) {
+                obj->workA = obj->animSelect;
                 LINK_DATA(obj)->target = x00_linkTargetAngles[obj->animSelect];
             }
             if (LINK_DATA(obj)->bend != LINK_DATA(obj)->target) {
@@ -2021,7 +2021,7 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
                 if (angle < 0) {
                     rounded = angle + 3;
                 }
-                rotation[2] = (rounded >> 2) + ((s16)LINK_DATA(obj)->bend - 4096) / part->unkB8;
+                rotation[2] = (rounded >> 2) + ((s16)LINK_DATA(obj)->bend - 4096) / part->workB;
                 RotMatrix(rotation, transform);
                 part->rotX = rotation[0];
                 part->rotY = rotation[1];
@@ -2069,7 +2069,7 @@ typedef struct {
     s32 dx, dy, dz;
 } X00Chain;
 
-#define CHAIN(part) ((X00Chain *)&(part)->unkB8)
+#define CHAIN(part) ((X00Chain *)&(part)->workB)
 
 extern u16 x00_chainRollAngles[];
 extern u16 *x00_chainPitchTables[], *x00_chainAngleTables[];
@@ -2098,7 +2098,7 @@ void x00_ChainRotate(Obj *obj) {
             z = obj->z.w;
             for (;;) {
                 part->animSelect = 0;
-                part->unkB6 = 0;
+                part->workA = 0;
                 CHAIN(part)->pitch = x00_chainAngleTables[part->variant];
                 CHAIN(part)->roll = x00_chainAngleTables[part->variant];
                 switch (part->variant) {
@@ -2152,19 +2152,19 @@ void x00_ChainRotate(Obj *obj) {
                         obj->animSelect = 2;
                         if (!(*(volatile u32 *)&g_AbilityFlags & 1)) update = 1;
                     }
-                    if (part->hitFlag == 1 && !obj->unkB6) {
+                    if (part->hitFlag == 1 && !obj->workA) {
                         do {
                             obj->animSelect = 1;
-                            obj->unkB6 = 4;
+                            obj->workA = 4;
                         } while (0);
                         if (!(g_AbilityFlags & 1)) update = 1;
                         delay = 40;
                         CHAIN(part)->timer = delay;
                     }
-                    if (part->onFlaggedCell == 1 && !obj->unkB6) {
+                    if (part->onFlaggedCell == 1 && !obj->workA) {
                         do {
                             obj->animSelect = 1;
-                            obj->unkB6 = 4;
+                            obj->workA = 4;
                         } while (0);
                         if (!(g_AbilityFlags & 1)) update = 1;
                         delay = 40;
@@ -2173,7 +2173,7 @@ void x00_ChainRotate(Obj *obj) {
                     part->hitFlag = 0;
                     part->onFlaggedCell = 0;
                     obj->dirFlags = part->dirFlags;
-                    if (!g_GameState.unk0 && CHAIN(part)->timer &&
+                    if (!g_GameState.paused && CHAIN(part)->timer &&
                         --CHAIN(part)->timer == 0 && !((flags = *(volatile u32 *)&g_AbilityFlags) & 1)) {
                         *(volatile u32 *)&g_AbilityFlags = flags | 1;
 #ifdef VERSION_JP

@@ -206,9 +206,9 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
         g_BubbleAngle = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
+        (*(S16Pair **)(o + 0x40))->dy = g_Player.xRef->h.i;
         *(s16 *)(o + 0x16) = g_Player.y.h.i - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = g_Player.xRef2->h.i;
+        (*(S16Pair **)(o + 0x44))->dy = g_Player.xRef2->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -237,9 +237,9 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
         g_BubbleAngle = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
+        (*(S16Pair **)(o + 0x40))->dy = g_Player.xRef->h.i;
         *(s16 *)(o + 0x16) = g_Player.y.h.i - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = g_Player.xRef2->h.i;
+        (*(S16Pair **)(o + 0x44))->dy = g_Player.xRef2->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -270,7 +270,7 @@ typedef struct {
 } ThrowWork;
 
 #define THROW_SPEED(o) (*(s16 *)(o)->padA8)
-#define THROW_ANGLE(o) (*(s16 *)&(o)->unkAA)
+#define THROW_ANGLE(o) (*(s16 *)&(o)->throwAngle)
 #define THROW_GOAL(o) (*(u16 *)&(o)->actionId)
 #define THROW_TIME (*(u16 *)(g_PlayerWork + 0x22))
 
@@ -424,7 +424,7 @@ void Thrown_Swing(u8 *raw) {
         } while (0);
         *(volatile s16 *)&obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         obj->xRef2->h.i = g_PlayerZRef[1];
-        obj->unkA5 = 1;
+        obj->actionFlag = 1;
         obj->boxHalfW = 6;
         obj->boxHalfH = 6;
         obj->boxW = 12;
@@ -458,9 +458,9 @@ void Thrown_Swing(u8 *raw) {
         Anim_Tick(&g_Player);
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->unkAA, 16);
+            obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->throwAngle, 16);
         } while (0);
-        obj->y.h.i = obj->velY2 + Math_SinScale(obj->unkAA, 16);
+        obj->y.h.i = obj->velY2 + Math_SinScale(obj->throwAngle, 16);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) += g_ThrowAngleTable[index];
         if (obj->dirFlags & 1) {
@@ -582,7 +582,7 @@ void Thrown_Swing(u8 *raw) {
                 index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(g_CurrentEffect) = (g_ThrowAngleTable[index + 1] - 64) & 255;
                 obj->substate2++;
-                obj->unkA5 = 0;
+                obj->actionFlag = 0;
                 obj->active = 2;
             }
         } else {
@@ -596,7 +596,7 @@ void Thrown_Swing(u8 *raw) {
                 index = (obj->dirFlags << 1) + obj->dirFlags;
                 TRAIL_ANGLE(g_CurrentEffect) = (g_ThrowAngleTable[index + 1] + 64) & 255;
                 obj->substate2++;
-                obj->unkA5 = 0;
+                obj->actionFlag = 0;
                 obj->active = 2;
             }
         }
@@ -642,13 +642,13 @@ void Thrown_Swing(u8 *raw) {
         THROW_ANGLE(obj) = g_ThrowStartAngles[index] + 128;
         if (obj->dirFlags & 1) {
             s16 base;
-            u16 facing = *(volatile u16 *)&obj->unkAA;
+            u16 facing = *(volatile u16 *)&obj->throwAngle;
             base = g_PlayerXRef[1];
             THROW_ANGLE(obj) = (facing + 64) & 255;
             obj->velX2 = base + 16;
         } else {
             s16 base;
-            u16 facing = *(volatile u16 *)&obj->unkAA;
+            u16 facing = *(volatile u16 *)&obj->throwAngle;
             base = g_PlayerXRef[1];
             THROW_ANGLE(obj) = (facing - 64) & 255;
             obj->velX2 = base - 16;
@@ -661,7 +661,7 @@ void Thrown_Swing(u8 *raw) {
         TRAIL_ANGLE(trail) = 0;
         trail[12] = 0;
         g_PlayerWallFlags = 0;
-        obj->unkA5 = 0;
+        obj->actionFlag = 0;
         obj->substate2++;
         break;
     case 6: {
@@ -914,9 +914,9 @@ void Thrown_UpdateSwingObj(u8 *o) {
             g_BubbleAngle = 0x5A;
             *(s8 *)(o + 0xF) = -9;
             o[0xA] = 0;
-            (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
+            (*(S16Pair **)(o + 0x40))->dy = g_Player.xRef->h.i;
             *(s16 *)(o + 0x16) = g_Player.y.h.i - 0x10;
-            (*(S16Pair **)(o + 0x44))->unk2 = g_Player.xRef2->h.i;
+            (*(S16Pair **)(o + 0x44))->dy = g_Player.xRef2->h.i;
             *(s16 *)(o + 0x80) = 0;
             *(s16 *)(o + 0x82) = 0;
             *(s16 *)(o + 0x2E) = 0;
@@ -1076,7 +1076,7 @@ s16 Obj_PickNearestInAngle(u8 *arg) {
         work.target.x = work.list[i]->xRef->h.i;
         work.target.y = work.list[i]->y.h.i;
         y = Math_AngleBetween(work.origin, work.target);
-        if (((u16)(v + (y - *(u16 *)&obj->unkAA)) & 0xFF) < (v << 1)) {
+        if (((u16)(v + (y - *(u16 *)&obj->throwAngle)) & 0xFF) < (v << 1)) {
             *(s16 *)&obj->actionId = y;
             if (obj->y.h.i < work.target.y) {
                 return 2;
@@ -1119,8 +1119,8 @@ s32 Thrown_Flight(Obj *obj) {
     obj->rotX = 0x200;
     obj->rotY = (obj->rotY + 0x100) & 0xFFF;
     *(s16 *)obj->padA8 -= 0x200;
-    obj->velX = Math_CosScale(obj->unkAA, *(s16 *)obj->padA8);
-    obj->velY = Math_SinScale(obj->unkAA, *(s16 *)obj->padA8);
+    obj->velX = Math_CosScale(obj->throwAngle, *(s16 *)obj->padA8);
+    obj->velY = Math_SinScale(obj->throwAngle, *(s16 *)obj->padA8);
     Obj_ApplyVelocity(obj);
     if (obj->active == 1 && Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
         Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -1143,7 +1143,7 @@ s32 Thrown_Flight(Obj *obj) {
         index = (flags << 1) + flags;
         angle = g_ThrowStartAngles[index];
         state = g_PlayerWork;
-        *(u16 *)&obj->unkAA = angle;
+        *(u16 *)&obj->throwAngle = angle;
         g_PlayerWallFlags = 0;
         state[0] = 0;
         common_SelectMoveAnim((u8 *)obj);
@@ -1183,24 +1183,24 @@ void Thrown_SelectPhaseByTargetY(Obj *obj) {
     switch (obj->dirFlags & 7) {
     case 0:
     case 2:
-        *(s16 *)&obj->unkAA = 0;
+        *(s16 *)&obj->throwAngle = 0;
         break;
     case 1:
     case 3:
-        *(s16 *)&obj->unkAA = 0x7F;
+        *(s16 *)&obj->throwAngle = 0x7F;
         break;
     case 4:
-        *(s16 *)&obj->unkAA = 0x20;
+        *(s16 *)&obj->throwAngle = 0x20;
         break;
     case 5:
-        *(s16 *)&obj->unkAA = 0x60;
+        *(s16 *)&obj->throwAngle = 0x60;
         break;
     case 6:
     case 7:
-        *(s16 *)&obj->unkAA = 0x40;
+        *(s16 *)&obj->throwAngle = 0x40;
         break;
     }
-    obj->unk7A = 2;
+    obj->limitY = 2;
     g_PlayerRotZ = 0;
     {
         s32 r = 0;
@@ -1425,7 +1425,7 @@ void Thrown_Update(u8 *raw) {
         /* Store Y before fetching the player's other coordinate. */
         *(volatile s16 *)&obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         obj->xRef2->h.i = g_PlayerZRef[1];
-        obj->unkA5 = 1;
+        obj->actionFlag = 1;
         obj->boxHalfW = 6;
         obj->boxHalfH = 6;
         obj->boxW = 12;
@@ -1447,8 +1447,8 @@ void Thrown_Update(u8 *raw) {
             obj->health = 2;
             break;
         }
-        obj->velX = Math_CosScale(obj->unkAA, THROW_SPEED(obj));
-        obj->velY = Math_SinScale(obj->unkAA, THROW_SPEED(obj));
+        obj->velX = Math_CosScale(obj->throwAngle, THROW_SPEED(obj));
+        obj->velY = Math_SinScale(obj->throwAngle, THROW_SPEED(obj));
         {
             u8 *flight = g_PlayerWork;
             *(u16 *)(flight + 0x28) = 0xFFFF;
@@ -1476,8 +1476,8 @@ void Thrown_Update(u8 *raw) {
         obj->rot = 0;
         Anim_Tick(&g_Player);
         SET_THROW_ORIGIN(obj, work, 32);
-        obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->unkAA, 16);
-        obj->y.h.i = obj->velY2 + Math_SinScale(obj->unkAA, 16);
+        obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->throwAngle, 16);
+        obj->y.h.i = obj->velY2 + Math_SinScale(obj->throwAngle, 16);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) += g_ThrowAngleTable[index];
         if (obj->dirFlags & 1) {
@@ -1492,7 +1492,7 @@ void Thrown_Update(u8 *raw) {
 #endif
         break;
     case 2:
-        if (obj->unk7A > 0 && --obj->unk7A <= 0) {
+        if (obj->limitY > 0 && --obj->limitY <= 0) {
             obj->active = 1;
         }
         if (obj->dirFlags & 1) {
@@ -1549,7 +1549,7 @@ void Thrown_Update(u8 *raw) {
 #endif
         break;
     case 3:
-        if (obj->unk7A > 0 && --obj->unk7A <= 0) {
+        if (obj->limitY > 0 && --obj->limitY <= 0) {
             obj->active = 1;
         }
         if (obj->dirFlags & 1) {
@@ -1673,8 +1673,8 @@ void Thrown_Update(u8 *raw) {
             obj->rotY = (obj->rotY - 0x300) & 0xFFF;
         }
         obj->rotX = (obj->rotX - 0x80) & 0xFFF;
-        obj->velX = Math_CosScale(obj->unkAA, THROW_SPEED(obj));
-        obj->velY = Math_SinScale(obj->unkAA, THROW_SPEED(obj));
+        obj->velX = Math_CosScale(obj->throwAngle, THROW_SPEED(obj));
+        obj->velY = Math_SinScale(obj->throwAngle, THROW_SPEED(obj));
         Obj_ApplyVelocity(obj);
         {
             s16 hit;
@@ -1694,7 +1694,7 @@ void Thrown_Update(u8 *raw) {
                 break;
             }
         }
-        obj->unkA5 = 0;
+        obj->actionFlag = 0;
         g_PlayerWallFlags = 0;
         THROW_ANGLE(obj) = (THROW_ANGLE(obj) - 64) & 0xFF;
         obj->substate2++;
@@ -1973,9 +1973,9 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
         g_BubbleAngle = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
+        (*(S16Pair **)(o + 0x40))->dy = g_Player.xRef->h.i;
         *(s16 *)(o + 0x16) = g_Player.y.h.i - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = g_Player.xRef2->h.i;
+        (*(S16Pair **)(o + 0x44))->dy = g_Player.xRef2->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -2004,9 +2004,9 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
         g_BubbleAngle = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
-        (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
+        (*(S16Pair **)(o + 0x40))->dy = g_Player.xRef->h.i;
         *(s16 *)(o + 0x16) = g_Player.y.h.i - 0x10;
-        (*(S16Pair **)(o + 0x44))->unk2 = g_Player.xRef2->h.i;
+        (*(S16Pair **)(o + 0x44))->dy = g_Player.xRef2->h.i;
         *(s16 *)(o + 0x80) = 0;
         *(s16 *)(o + 0x82) = 0;
         *(s16 *)(o + 0x2E) = 0;
@@ -2062,7 +2062,7 @@ s32 Thrown_LandOrCatch(Obj *obj) {
 
     if (obj->active == 1 && Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
         obj->active = 2;
-        obj->unkA5 = 0;
+        obj->actionFlag = 0;
         obj->hitFlag = 0;
         if (!g_PlayerContactState) {
             ground = sp_GroundAttr;
@@ -2165,7 +2165,7 @@ void Thrown_SwingCharge(u8 *raw) {
         } while (0);
         *(volatile s16 *)&obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         obj->xRef2->h.i = g_PlayerZRef[1];
-        obj->unkA5 = 1;
+        obj->actionFlag = 1;
         obj->boxHalfW = 6;
         obj->boxHalfH = 6;
         obj->boxW = 12;
@@ -2212,9 +2212,9 @@ void Thrown_SwingCharge(u8 *raw) {
         Anim_Tick(&g_Player);
         SET_SWING_ORIGIN(obj, work);
         do {
-            obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->unkAA, 16);
+            obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->throwAngle, 16);
         } while (0);
-        obj->y.h.i = obj->velY2 + Math_SinScale(obj->unkAA, 16);
+        obj->y.h.i = obj->velY2 + Math_SinScale(obj->throwAngle, 16);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         THROW_ANGLE(obj) += g_ThrowAngleTable[index];
         if (obj->dirFlags & 1) {
@@ -2394,13 +2394,13 @@ void Thrown_SwingCharge(u8 *raw) {
         THROW_ANGLE(obj) = g_ThrowStartAngles[index] + 128;
         if (obj->dirFlags & 1) {
             s16 base;
-            u16 facing = *(volatile u16 *)&obj->unkAA;
+            u16 facing = *(volatile u16 *)&obj->throwAngle;
             base = g_PlayerXRef[1];
             THROW_ANGLE(obj) = (facing + 64) & 255;
             obj->velX2 = base + 16;
         } else {
             s16 base;
-            u16 facing = *(volatile u16 *)&obj->unkAA;
+            u16 facing = *(volatile u16 *)&obj->throwAngle;
             base = g_PlayerXRef[1];
             THROW_ANGLE(obj) = (facing - 64) & 255;
             obj->velX2 = base - 16;
@@ -2413,7 +2413,7 @@ void Thrown_SwingCharge(u8 *raw) {
         TRAIL_ANGLE(trail) = 0;
         trail[12] = 0;
         g_PlayerWallFlags = 0;
-        obj->unkA5 = 0;
+        obj->actionFlag = 0;
         if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked ||
             g_PlayerActionId >= 2 || g_InputLocked) {
 #ifdef VERSION_JP
@@ -2474,7 +2474,7 @@ void Thrown_SwingCharge(u8 *raw) {
         if (obj->dirFlags & 1) {
             obj->rot = (THROW_ANGLE(obj) + 128) & 0xFF;
         } else {
-            obj->rot = obj->unkAA;
+            obj->rot = obj->throwAngle;
         }
 #endif
         SET_THROW_ORIGIN(obj, work, 0);
@@ -2540,7 +2540,7 @@ void Thrown_SwingCharge(u8 *raw) {
         if (obj->dirFlags & 1) {
             obj->rot = (THROW_ANGLE(obj) + 128) & 0xFF;
         } else {
-            obj->rot = obj->unkAA;
+            obj->rot = obj->throwAngle;
         }
 #endif
         SET_THROW_ORIGIN(obj, work, 0);
@@ -2613,7 +2613,7 @@ void Obj_RidePlatform(u8 *o) {
         *(s16 *)(g_CurrentEffect + 0x32) = 0;
         o[6]++;
         if (l != NULL) {
-            *(u16 *)(o + 0x7C) = (*(S16Pair **)(l + 0x40))->unk2;
+            *(u16 *)(o + 0x7C) = (*(S16Pair **)(l + 0x40))->dy;
             if ((l[0x1C] & 0x7F) == 2) {
                 *(u16 *)(o + 0x7E) = *(u16 *)(l + 0x16) + 8;
             } else {
@@ -2624,19 +2624,19 @@ void Obj_RidePlatform(u8 *o) {
     case 1:
         if (l != NULL) {
             s32 *p;
-            dx = (*(S16Pair **)(l + 0x40))->unk2 - *(u16 *)(o + 0x7C);
+            dx = (*(S16Pair **)(l + 0x40))->dy - *(u16 *)(o + 0x7C);
             if ((l[0x1C] & 0x7F) == 2) {
                 dy = *(u16 *)(o + 0x7E) - 8;
                 dy = *(u16 *)(l + 0x16) - dy;
             } else {
                 dy = *(u16 *)(l + 0x16) - *(u16 *)(o + 0x7E);
             }
-            (*(S16Pair **)(o + 0x40))->unk2 += dx;
+            (*(S16Pair **)(o + 0x40))->dy += dx;
             *(u16 *)(o + 0x16) += dy;
             p = &g_PlayerOriginX;
             *p += (s16)dx;
             g_PlayerOriginY += (s16)dy;
-            *(u16 *)(o + 0x7C) = (*(S16Pair **)(l + 0x40))->unk2;
+            *(u16 *)(o + 0x7C) = (*(S16Pair **)(l + 0x40))->dy;
             if ((l[0x1C] & 0x7F) == 2) {
                 *(u16 *)(o + 0x7E) = *(u16 *)(l + 0x16) + 8;
             } else {
@@ -2809,9 +2809,9 @@ void Thrown_UpdateSwingChargeObj(u8 *o) {
             g_BubbleAngle = 0x5A;
             *(s8 *)(o + 0xF) = -9;
             o[0xA] = 0;
-            (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
+            (*(S16Pair **)(o + 0x40))->dy = g_Player.xRef->h.i;
             *(s16 *)(o + 0x16) = g_Player.y.h.i - 0x10;
-            (*(S16Pair **)(o + 0x44))->unk2 = g_Player.xRef2->h.i;
+            (*(S16Pair **)(o + 0x44))->dy = g_Player.xRef2->h.i;
             *(s16 *)(o + 0x80) = 0;
             *(s16 *)(o + 0x82) = 0;
             *(s16 *)(o + 0x2E) = 0;

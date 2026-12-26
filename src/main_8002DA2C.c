@@ -111,7 +111,7 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
         s32 u, v, right, bottom;
 
         sprite->obj.drawMode = 20;
-        sprite->obj.unkA4 = 1;
+        sprite->obj.interactFlag = 1;
         sprite->res.secondSlot = SpriteCache_Acquire(sprite->res.secondId);
 #ifdef VERSION_EU
         if (sprite->obj.active == 1) {
@@ -149,18 +149,18 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
     case 2:
 #ifdef VERSION_JP
         g_StageLayoutActive = 0;
-        if (--g_SpriteUVTable[*(u16 *)((u8 *)sprite + 0xBE)].unk2 == 0) {
-            g_SpriteUVTable[sprite->res.imageSlot].unk0 = -1;
+        if (--g_SpriteUVTable[*(u16 *)((u8 *)sprite + 0xBE)].refCount == 0) {
+            g_SpriteUVTable[sprite->res.imageSlot].itemId = -1;
         }
 #elif defined(VERSION_EU)
         if (sprite->obj.active == 1) {
-            if (--g_SpriteUVTable[sprite->res.imageSlot].unk2 == 0) {
-                g_SpriteUVTable[sprite->res.imageSlot].unk0 = -1;
+            if (--g_SpriteUVTable[sprite->res.imageSlot].refCount == 0) {
+                g_SpriteUVTable[sprite->res.imageSlot].itemId = -1;
             }
         }
 #else
-        if (--g_SpriteUVTable[sprite->res.imageSlot].unk2 == 0) {
-            g_SpriteUVTable[sprite->res.imageSlot].unk0 = -1;
+        if (--g_SpriteUVTable[sprite->res.imageSlot].refCount == 0) {
+            g_SpriteUVTable[sprite->res.imageSlot].itemId = -1;
         }
 #endif
 #ifdef VERSION_JP
@@ -283,9 +283,9 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
             if (obj->subtype == 0) obj->timer = 180;
             else obj->timer = 90;
             obj->animSelect = 0;
-            obj->unkB6 = (Rand() & 3) + 3;
-            obj->unkB8 = 0;
-            obj->unkBA = (Rand() & 7) + 3;
+            obj->workA = (Rand() & 3) + 3;
+            obj->workB = 0;
+            obj->workC = (Rand() & 7) + 3;
             obj->substate++;
         }
         break;
@@ -293,11 +293,11 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
         if (obj->subtype == 0) {
             obj->originY = (*(u16 *)&((SpriteResources *)obj)->baseY + Math_SinScale(obj->animSelect, 4)) << 16;
         }
-        obj->rot = Math_SinScale(obj->unkB8, 128);
-        obj->animSelect += obj->unkB6;
-        obj->unkB8 += obj->unkBA;
+        obj->rot = Math_SinScale(obj->workB, 128);
+        obj->animSelect += obj->workA;
+        obj->workB += obj->workC;
         obj->animSelect &= 0xFF;
-        obj->unkB8 &= 0xFF;
+        obj->workB &= 0xFF;
         if (--obj->timer == 0) {
             obj->rot = 0;
             if (obj->subtype == 0) {
@@ -360,17 +360,17 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
         /* fall through */
     case 8:
         if (--obj->timer == 0) {
-            obj->unkB6 = (Rand() & 127) - 64;
-            obj->unkBA = (Rand() & 127) - 64;
-            obj->unkB8 = (Rand() & 127) - 64;
+            obj->workA = (Rand() & 127) - 64;
+            obj->workC = (Rand() & 127) - 64;
+            obj->workB = (Rand() & 127) - 64;
             obj->velY2 = Rand() & 19;
             obj->substate++;
         }
         break;
     case 9:
-        obj->rotX = (obj->rotX + obj->unkB6) & 0xFFF;
-        obj->rotY = (obj->rotY + obj->unkBA) & 0xFFF;
-        obj->rot = (obj->rot + (u16)obj->unkB8) & 0xFFF;
+        obj->rotX = (obj->rotX + obj->workA) & 0xFFF;
+        obj->rotY = (obj->rotY + obj->workC) & 0xFFF;
+        obj->rot = (obj->rot + (u16)obj->workB) & 0xFFF;
         obj->velY2 += 2;
         obj->originY += obj->velY2 << 12;
         if (obj->originY > 272 << 16) obj->state++;

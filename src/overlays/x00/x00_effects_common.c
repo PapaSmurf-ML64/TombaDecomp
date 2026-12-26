@@ -198,8 +198,8 @@ void common_SpinFallingEffect(Obj *o) {
             Obj_CullOffscreen(o);
         switch (o->substate) {
         case 0:
-            o->animSelect = common_effectAnimSelect[o->unkB8][0];
-            o->unkB6 = common_effectAnimParam[o->unkB8][0];
+            o->animSelect = common_effectAnimSelect[o->workB][0];
+            o->workA = common_effectAnimParam[o->workB][0];
             o->substate++;
             /* fall through */
         case 1:
@@ -212,8 +212,8 @@ void common_SpinFallingEffect(Obj *o) {
             break;
         case 2:
             o->xRef->w += (s16)o->animSelect * 256;
-            o->y.w += (s16)o->unkB6 * 256;
-            o->unkB6 += 32;
+            o->y.w += (s16)o->workA * 256;
+            o->workA += 32;
             /* Keep the rotation store ahead of the collision coordinate loads. */
             ((volatile Obj *)o)->rot = ((o->dirFlags & 1) ? o->rot - 4 : o->rot + 8) & 0xFFF;
             if (Coll_ProbeSideB((u8 *)o, ((volatile Obj *)o)->xRef->h.i, o->y.h.i)) {
@@ -248,7 +248,7 @@ void common_SpawnSixOffsetEffects(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
             p->x.w = (x + *offset++) * 65536;
             p->y.w = (y + *offset++) * 65536;
             p->z.w = (z + *offset) * 65536;
-            p->unkB8 = offset[1];
+            p->workB = offset[1];
             p->depth = -2;
             p->renderFlags = 0;
             p->drawMode = 2;
@@ -256,7 +256,7 @@ void common_SpawnSixOffsetEffects(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
             p->rot = 4096;
             p->model = o->model;
             p->tpage = o->tpage;
-            p->unk1D = o->unk1D;
+            p->texSlot = o->texSlot;
         }
     }
 }
@@ -1071,7 +1071,7 @@ void common_OrbitParentWithTrails(Obj *o) {
             o->depth = g_PlayerDepth - 1;
             current = (u16)o->animIndex;
             /* Test the low half before comparing the unsigned angle difference. */
-            delta = value = *(u16 *)&parent->unkAA - current;
+            delta = value = *(u16 *)&parent->throwAngle - current;
             if ((value = (u32)value << 16)) {
                 value = (u16)delta < 128;
                 value = value ? current + 16 : current - 16;
@@ -1323,7 +1323,7 @@ void common_SpawnEightColorParticles(s32 color) {
             p->variant = i;
             p->timer = 90;
             p->brightness = 0;
-            p->unkA5 = 12;
+            p->actionFlag = 12;
             p->dirFlags = i << 5;
             p->rotX = 176;
             switch (sp_FadeTarget & 1) {
@@ -1357,10 +1357,10 @@ void common_OrbitCameraFadeEffect(Obj *o) {
         right[0] = 4;
         right[1] = 0;
         right[2] = 0;
-        *(s16 *)&o->unkC4 = -4;
-        *(s16 *)&o->unkC6 = 0;
+        *(s16 *)&o->clut2 = -4;
+        *(s16 *)&o->auxParamA = 0;
         *(s16 *)o->padC8 = 0;
-        *(s16 *)&o->unkCC = 4;
+        *(s16 *)&o->auxParamB = 4;
         *(s16 *)(o->padCD + 1) = 0;
         *(s16 *)(o->padCD + 3) = 0;
         break;
@@ -1379,12 +1379,12 @@ void common_OrbitCameraFadeEffect(Obj *o) {
             o->y.h.i = sp_CameraY + offset;
             break;
         }
-        o->xRef->h.i = sp_CameraX + ((g_CosTable256[(u8)o->dirFlags] * (s8)o->unkA5) >> 12);
-        o->xRef2->h.i = sp_CameraZ + ((g_SinTable[(u8)o->dirFlags] * (s8)o->unkA5) >> 12);
+        o->xRef->h.i = sp_CameraX + ((g_CosTable256[(u8)o->dirFlags] * (s8)o->actionFlag) >> 12);
+        o->xRef2->h.i = sp_CameraZ + ((g_SinTable[(u8)o->dirFlags] * (s8)o->actionFlag) >> 12);
         o->depth = g_PlayerDepth - 1;
         if (o->timer >= 50) {
             if (!(s16)(o->timer % 7))
-                o->unkA5++;
+                o->actionFlag++;
             left[1] -= 2;
             right[1] -= 2;
         } else {
@@ -1510,7 +1510,7 @@ void common_InitBoundsAndContact(Obj *o) {
     switch (o->state) {
     case 0:
 #ifndef VERSION_JP
-        o->unkA4 = 0;
+        o->interactFlag = 0;
 #endif
         o->boxHalfW = 21;
         o->boxW = 42;
@@ -1524,32 +1524,32 @@ void common_InitBoundsAndContact(Obj *o) {
         o->tpage = o->brightness;
         switch ((s16)sp_FadeTarget) {
         case 0:
-            o->unkA7 = 16;
+            o->eventFlag = 16;
             o->rotX = 0;
             o->rotY = 0;
             o->rot = 0;
             break;
         case 1:
-            o->unkA7 = 17;
+            o->eventFlag = 17;
             o->rotX = 0;
             o->rotY = -1024;
             o->rot = 0;
             break;
         case 2:
-            o->unkA7 = 17;
+            o->eventFlag = 17;
             o->rotX = 0;
             o->rotY = 2048;
             o->rot = 0;
             break;
         case 3:
-            o->unkA7 = 17;
+            o->eventFlag = 17;
             o->rotX = 0;
             o->rotY = 1024;
             o->rot = 0;
             break;
         }
         o->depth = 0;
-        o->drawMode = o->unkA7;
+        o->drawMode = o->eventFlag;
         if (o->subtype < 32) {
             if (g_ChestOpenedBitsLo & (1u << o->subtype)) {
                 o->depthLayer = 1;
@@ -1728,7 +1728,7 @@ void common_SpringModelCompress(Obj *o) {
         o->substate = 0;
         o->substate2 = 0;
         o->onFlaggedCell = 0;
-        o->drawMode = o->unkA7;
+        o->drawMode = o->eventFlag;
         break;
     }
 }
@@ -1848,7 +1848,7 @@ void common_PulseTwoModelWeights(Obj *o) {
     case 2:
         o->substate = 0;
         o->substate2 = 0;
-        o->drawMode = o->unkA7;
+        o->drawMode = o->eventFlag;
         break;
     }
 }

@@ -128,7 +128,7 @@ void common_FollowChildRotAfterHit(Obj *obj) {
                 }
                 /* Complete the direction store before reloading the substate. */
                 do {
-                    o->unk7A = flags;
+                    o->limitY = flags;
                 } while (0);
             }
             o->substate2++;

@@ -252,12 +252,12 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                     register s32 t asm("a0") = p[3] & 15;
                     *(u16 *)o->padBC = entry & 0xFFF;
                     *(u16 *)((u8 *)o + 0xC0) = g_ActorInitParamTable[t];
-                    o->unkC4 = p[1] * 12;
-                    *(u16 *)&o->unkC6 = p[2] * 12;
+                    o->clut2 = p[1] * 12;
+                    *(u16 *)&o->auxParamA = p[2] * 12;
                     *(u16 *)o->padC8 = g_ActorInitPosX[t][0];
                     *(u16 *)(o->padC8 + 2) = g_ActorInitPosY[t][0];
                 }
-                *(u16 *)&o->unkCC = (u8)p[3];
+                *(u16 *)&o->auxParamB = (u8)p[3];
                 if (arg && !first) {
                     /* Keep local 1 in v1 so loop-invariant one stays in t1. */
                     register s32 oneFlag asm("v1") = 1;
@@ -422,8 +422,8 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                 register s32 t asm("a0") = p[3] & 15;
                 *(u16 *)o->padBC = entry & 0xFFF;
                 *(u16 *)((u8 *)o + 0xC0) = g_ActorInitParamTable[t];
-                o->unkC4 = p[1] * 10;
-                *(u16 *)&o->unkC6 = p[2] * 14;
+                o->clut2 = p[1] * 10;
+                *(u16 *)&o->auxParamA = p[2] * 14;
                 *(u16 *)o->padC8 = g_ActorInitPosX[t][0];
                 *(u16 *)(o->padC8 + 2) = g_ActorInitPosY[t][0];
             }
@@ -470,12 +470,12 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
             type = p[3] & 15;
             *(u16 *)o->padBC = entry & 0xFFF;
             *(u16 *)((u8 *)o + 0xC0) = g_ActorInitParamTable[type];
-            o->unkC4 = p[1] * 10;
-            *(u16 *)&o->unkC6 = p[2] * 14;
+            o->clut2 = p[1] * 10;
+            *(u16 *)&o->auxParamA = p[2] * 14;
             *(u16 *)o->padC8 = g_ActorInitPosX[type][0];
             *(u16 *)(o->padC8 + 2) = g_ActorInitPosY[type][0];
 #endif
-            *(u16 *)&o->unkCC = (u8)p[3];
+            *(u16 *)&o->auxParamB = (u8)p[3];
             *(u16 *)(o->padCD + 1) = 0;
             if (g_PlayerControlMode != 3 && !first) {
                 if (arg) {
@@ -579,11 +579,11 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                 o->variant = count++;
                 type = num & 15;
                 *(u16 *)((u8 *)o + 0xC0) = g_ActorInitParamTable[type];
-                o->unkC4 = 0;
-                *(u16 *)&o->unkC6 = 0;
+                o->clut2 = 0;
+                *(u16 *)&o->auxParamA = 0;
                 *(u16 *)o->padC8 = g_ActorInitPosX[type][0];
                 *(u16 *)(o->padC8 + 2) = g_ActorInitPosY[type][0];
-                *(u16 *)&o->unkCC = num | 0x80;
+                *(u16 *)&o->auxParamB = num | 0x80;
                 *(u16 *)(o->padCD + 1) = 0;
                 if (g_PlayerControlMode != 3 && !first) {
                     if (arg) {
@@ -633,18 +633,18 @@ s16 SpriteCache_Acquire(s32 item) {
     TileRect rect;
 
     for (i = 0; i < 48; i++) {
-        if (g_SpriteUVTable[i].unk0 == item) {
-            g_SpriteUVTable[i].unk2++;
+        if (g_SpriteUVTable[i].itemId == item) {
+            g_SpriteUVTable[i].refCount++;
             return (s16)i;
         }
-        if (g_SpriteUVTable[i].unk0 == -1) {
+        if (g_SpriteUVTable[i].itemId == -1) {
             slot = i;
         }
     }
     if (slot == -1) {
         return -1;
     }
-    g_SpriteUVTable[slot].unk2 = 1;
+    g_SpriteUVTable[slot].refCount = 1;
     src = (u16 *)sp_TextResTable[1];
     dest = (u16 *)((item * 2) + (u32)src);
     src = (u16 *)((u8 *)src + dest[0x48]);
@@ -652,11 +652,11 @@ s16 SpriteCache_Acquire(s32 item) {
     height = *src++;
     advance = *src++;
     attr = *src++;
-    g_SpriteUVTable[slot].unk0 = item;
-    g_SpriteUVTable[slot].unk8 = 0;
+    g_SpriteUVTable[slot].itemId = item;
+    g_SpriteUVTable[slot].flags = 0;
     g_SpriteUVTable[slot].w = advance;
     g_SpriteUVTable[slot].h = height;
-    g_SpriteUVTable[slot].unk9 = attr;
+    g_SpriteUVTable[slot].attr = attr;
 
 #ifdef VERSION_JP
     for (strip = 0; strip < 5; strip++) {
@@ -766,7 +766,7 @@ void Hud_DrawDigits(s32 i, s32 mode) {
             obj->z.w = 0;
             obj->dispatchList |= 0x80;
             obj->animSelect = g_ModeAnimSelects[mode].x;
-            obj->unkB6 = g_ModeAnimSelects[mode].y;
+            obj->workA = g_ModeAnimSelects[mode].y;
         }
     }
 }

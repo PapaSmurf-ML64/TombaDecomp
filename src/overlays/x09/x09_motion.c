@@ -761,7 +761,7 @@ void x09_LungeForwardRecoilOnContact(Obj *obj) {
         Anim_ReloadCountdown(obj);
         obj->drawMode = 0;
         obj->rot = 0;
-        obj->unk9A = 0;
+        obj->displayHealth = 0;
         Sound_PlayGetChannel(156);
         break;
     case 1:
@@ -883,7 +883,7 @@ void x09_RollGroundSpinningTurnWalls(Obj *obj) {
     case 0:
         obj->brightness = 1;
         obj->active = 4;
-        obj->unk9A = 1;
+        obj->displayHealth = 1;
         obj->substate2++;
         if (obj->dirFlags) {
             obj->velX = -0x300;
@@ -934,7 +934,7 @@ void x09_RollGroundSpinningTurnWalls(Obj *obj) {
         if (obj->velX != 0) {
             obj->velX += obj->velX2;
         } else {
-            obj->unk9A = 0;
+            obj->displayHealth = 0;
         }
         if (obj->dirFlags & 1) {
             obj->rot = (obj->rot + 10) & 0xFF;
@@ -979,7 +979,7 @@ void x09_RollGroundSpinningTurnWalls(Obj *obj) {
             obj->velX = 0x100;
         }
         obj->brightness = 0;
-        obj->unk9A = 0;
+        obj->displayHealth = 0;
     case 4:
         obj->xRef->w += obj->velX << 8;
         flags = obj->wallFlags;
@@ -1015,7 +1015,7 @@ void x09_RollGroundSpinningTurnWalls(Obj *obj) {
             obj->substate2++;
             obj->anim = x09_effectAnim;
             Anim_ReloadCountdown(obj);
-            obj->unk9A = 0;
+            obj->displayHealth = 0;
         }
         break;
     case 6:
@@ -1069,7 +1069,7 @@ void x09_DriftInReleasedReturnIdle(Obj *obj) {
         *(s16 *)&obj->actionId = 0;
         obj->anim = x09_motionAnimE;
         Anim_ReloadCountdown(obj);
-        obj->unk9A = 0;
+        obj->displayHealth = 0;
         break;
     case 1:
         {
@@ -1094,7 +1094,7 @@ void x09_DriftInReleasedReturnIdle(Obj *obj) {
             Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 0x30);
             Anim_Tick(obj);
         }
-        if (obj->unkA7 == 0) {
+        if (obj->eventFlag == 0) {
             obj->timer = 300;
             obj->substate2++;
         }
@@ -1125,7 +1125,7 @@ void x09_DriftInReleasedReturnIdle(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate2++;
         }
-        if (obj->unkA7) {
+        if (obj->eventFlag) {
             obj->substate2 = 1;
         }
         break;
@@ -1152,7 +1152,7 @@ s32 x09_WaitTimedEventMirrorLinked(Obj *obj) {
             } else {
                 g_InputLocked = 1;
                 g_EventLocked = 1;
-                g_GameState.unk6 = 1;
+                g_GameState.hudHidden = 1;
                 obj->timer = 300;
                 obj->substate3++;
                 Audio_InvalidateAndRestart(37, 0);
@@ -1164,7 +1164,7 @@ s32 x09_WaitTimedEventMirrorLinked(Obj *obj) {
         case 2:
             g_InputLocked = 0;
             g_EventLocked = 0;
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
             obj->substate3++;
             return 0;
         case 3:
@@ -1203,7 +1203,7 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
         if (obj->brightness) {
             (*(Obj **)obj->padA8)->dirFlags = 1 - obj->dirFlags;
             obj->brightness = 0;
-            obj->unk9A = 0;
+            obj->displayHealth = 0;
             Sound_PlayGetChannel(0x9D);
         }
         if (obj->dirFlags) {
@@ -1552,7 +1552,7 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
     obj->renderFlags = 1;
     obj->tpage = 4;
     obj->state++;
-    obj->unk7A = obj->brightness;
+    obj->limitY = obj->brightness;
     obj->model = sp_TexSlots[10];
     obj->anim = x09_effectAnim;
     *(s16 *)&obj->actionId = 0;
@@ -1561,9 +1561,9 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
     obj->boxW = 32;
     obj->boxHalfH = 16;
     obj->boxH = 32;
-    obj->unkA7 = 0;
+    obj->eventFlag = 0;
     obj->hitFlag = 0;
-    obj->unk9A = 0;
+    obj->displayHealth = 0;
     obj->health = 3;
     obj->brightness = 0;
     obj->scriptControl = 0;
@@ -1659,7 +1659,7 @@ void x09_MainStateMachineSpawnRun(Obj *obj) {
                 obj->substate = 2;
                 obj->substate2 = 0;
             }
-            if (obj->unkA7 == 1) {
+            if (obj->eventFlag == 1) {
                 obj->state = 2;
                 obj->substate = 4;
                 obj->substate2 = 0;
@@ -1680,7 +1680,7 @@ void x09_MainStateMachineSpawnRun(Obj *obj) {
         if (g_DepthLayerCur == 0x20) {
             break;
         }
-        if (obj->unkA7 == 1 && (u8)(obj->substate - 4) >= 2) {
+        if (obj->eventFlag == 1 && (u8)(obj->substate - 4) >= 2) {
             obj->substate = 4;
             obj->substate2 = 0;
         }
@@ -2280,7 +2280,7 @@ void x09_StartAreaEventMovePlayer(Obj *obj) {
 
 /* Check player mode and position before starting the area event. */
 s32 x09_CheckPlayerModePosStarting(void) {
-    if (g_GameplayActive == 0 || g_GameState.unk0 != 0) {
+    if (g_GameplayActive == 0 || g_GameState.paused != 0) {
         goto fail;
     }
     if (g_PlayerHitFlag == 0 && g_PlayerAltClutFlag == 0) {
@@ -2313,7 +2313,7 @@ void x09_StartAreaEventPlayerMeets(Obj *obj) {
         obj->substate2 = 0;
         break;
     case 1:
-        if (g_GameplayActive == 0 || g_GameState.unk0 != 0) {
+        if (g_GameplayActive == 0 || g_GameState.paused != 0) {
             goto fail;
         }
         if (g_PlayerHitFlag == 0 && g_PlayerAltClutFlag == 0) {
@@ -2403,17 +2403,17 @@ void x09_SpawnAreaListSetRegistered(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->animation;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unkE;
+                obj->workB = entry->unk10;
+                obj->workC = entry->unkE;
                 obj->animIndex = entry->unk6;
                 obj->animStartFrame = entry->unk8;
-                obj->unk78 = entry->unkA;
-                obj->unk7A = entry->unkC;
+                obj->limitX = entry->unkA;
+                obj->limitY = entry->unkC;
                 obj->parent = parent;
                 g_ScriptObjSlots[i] = obj;
-                if (!obj->unkBA && g_EvWorldsGreatestPout == end) obj->state = 2;
+                if (!obj->workC && g_EvWorldsGreatestPout == end) obj->state = 2;
                 one = 1;
-                if (obj->unkBA == one) {
+                if (obj->workC == one) {
                     if (flags[0] == end) obj->state = active;
                     if (flags[-2] != end) obj->state = active;
                 }

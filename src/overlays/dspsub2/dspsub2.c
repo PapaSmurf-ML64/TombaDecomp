@@ -181,7 +181,7 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
 #else
             summary = &dspsub2_cardSlotSummaries[channel][i];
 #endif
-            summary->unk2 = -1;
+            summary->stage = -1;
             for (j = 0; j < 15; j++) {
                 if (!scan.used[j]) {
                     card->slots[i] = j;

@@ -237,7 +237,7 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             other->inView = 0;
             other->substate = 4;
             other->substate2 = 1;
-            obj->unkA5 = 64;
+            obj->actionFlag = 64;
             /* Group animation changes so GCC can share the final playback call. */
             do {
                 obj->anim = x14_eventAnimB;
@@ -246,12 +246,12 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         }
         break;
     case 2:
-        enlarged = obj->unkA5 + 2;
+        enlarged = obj->actionFlag + 2;
         /* Signed byte stores keep the high-bit scale limits sign-extended. */
         if (enlarged >= 128) {
-            *(s8 *)&obj->unkA5 = -128;
+            *(s8 *)&obj->actionFlag = -128;
         } else {
-            obj->unkA5 = enlarged;
+            obj->actionFlag = enlarged;
         }
         {
             s32 angle = obj->rot;
@@ -274,7 +274,7 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         }
         if (Anim_Tick(obj)) {
             obj->velX = 1280;
-            *(s8 *)&obj->unkA5 = -128;
+            *(s8 *)&obj->actionFlag = -128;
             obj->substate2++;
             obj->slopeAngle = (obj->slopeAngle + 128) & 255;
             do {
@@ -296,11 +296,11 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
         }
-        enlarged = obj->unkA5 + 2;
+        enlarged = obj->actionFlag + 2;
         if (enlarged > 255) {
-            *(s8 *)&obj->unkA5 = -1;
+            *(s8 *)&obj->actionFlag = -1;
         } else {
-            obj->unkA5 = enlarged;
+            obj->actionFlag = enlarged;
         }
         Anim_Tick(obj);
         obj->velY2 = obj->velX * g_SinTable256[obj->slopeAngle] >> 12;
@@ -310,7 +310,7 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         if ((obj->velX += 64) > 5376) {
             obj->velX = 5376;
             obj->timer = 90;
-            *(s8 *)&obj->unkA5 = -1;
+            *(s8 *)&obj->actionFlag = -1;
             obj->substate2++;
         }
         obj->slopeAngle = x14_Reflect16WayDirScreen(obj, (u16)obj->slopeAngle >> 4) << 4;
@@ -327,11 +327,11 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         }
         break;
     case 5:
-        scale = obj->unkA5 - 1;
+        scale = obj->actionFlag - 1;
         if (scale <= 0) {
-            obj->unkA5 = 0;
+            obj->actionFlag = 0;
         } else {
-            obj->unkA5 = scale;
+            obj->actionFlag = scale;
         }
         Anim_Tick(obj);
         obj->velY2 = obj->velX * g_SinTable256[obj->slopeAngle] >> 12;
@@ -360,11 +360,11 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         }
         break;
     case 6:
-        scale = obj->unkA5 - 2;
+        scale = obj->actionFlag - 2;
         if (scale <= 0) {
-            obj->unkA5 = 0;
+            obj->actionFlag = 0;
         } else {
-            obj->unkA5 = scale;
+            obj->actionFlag = scale;
         }
         {
             s32 angle = obj->rot;
@@ -390,9 +390,9 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         obj->y.w += obj->velY << 8;
         if (--obj->timer == 0) {
             obj->timer = 60;
-            obj->unkA5 = 0;
-            obj->unkA6 = 0;
-            obj->unkA7 = 1;
+            obj->actionFlag = 0;
+            obj->ceilingHitSide = 0;
+            obj->eventFlag = 1;
             obj->substate2++;
 #ifndef VERSION_JP
             x14_SpawnTwelveTrisOffsetParent(obj, 0, 0, 0);
@@ -402,13 +402,13 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         sp_CamTargetY = obj->y.w;
         break;
     case 7:
-        enlarged = obj->unkA5 + 2;
+        enlarged = obj->actionFlag + 2;
         if (enlarged > 255) {
-            *(s8 *)&obj->unkA5 = -1;
+            *(s8 *)&obj->actionFlag = -1;
         } else {
-            obj->unkA5 = enlarged;
+            obj->actionFlag = enlarged;
         }
-        obj->unkA6 = obj->unkA5;
+        obj->ceilingHitSide = obj->actionFlag;
         {
             s32 angle = obj->rot;
             u32 delta = (*(u8 *)&obj->slopeAngle - angle) & 255;
@@ -440,21 +440,21 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         }
         break;
     case 8:
-        enlarged = obj->unkA5 + 2;
+        enlarged = obj->actionFlag + 2;
         if (enlarged > 255) {
             obj->anim = NULL;
-            *(s8 *)&obj->unkA5 = -1;
+            *(s8 *)&obj->actionFlag = -1;
         } else {
-            obj->unkA5 = enlarged;
+            obj->actionFlag = enlarged;
         }
-        obj->unkA6 = obj->unkA5;
+        obj->ceilingHitSide = obj->actionFlag;
         if (--obj->timer == -1) {
             obj->anim = NULL;
             obj->substate2++;
             Seq_PrepareStage(1);
             bit = x14_areaEventBits[g_Area];
             g_CutsceneStage = 4;
-            g_GameState.unk98B |= 1 << bit;
+            g_GameState.evilPigsDefeated |= 1 << bit;
             Inventory_Remove(x14_areaItemIds[g_Area], 1);
         }
         break;
@@ -523,9 +523,9 @@ void x14_SetUpAreaObjUpdate(Obj *obj) {
         obj->rot = angle;
         obj->drawMode = 9;
         obj->tpage = 8;
-        obj->unkA6 = 0;
-        obj->unkA5 = 0;
-        obj->unkA7 = 0;
+        obj->ceilingHitSide = 0;
+        obj->actionFlag = 0;
+        obj->eventFlag = 0;
         obj->scriptControl = 0;
         obj->renderFlags = 1;
         obj->originZ = angle;
@@ -538,7 +538,7 @@ void x14_SetUpAreaObjUpdate(Obj *obj) {
     case 1:
         Obj_DispatchIfVisible(obj);
 #ifndef VERSION_JP
-        if (g_GameState.unk0) break;
+        if (g_GameState.paused) break;
 #endif
         switch (g_Area) {
         case 0:
@@ -926,15 +926,15 @@ void x14_FlipFacingLaunchPlayerApply(Obj *obj) {
             g_LinkedObj->scriptControl = 0;
         }
         obj->contactState = 0;
-        obj->unkAA = 0;
-        obj->unkA7 = 0;
+        obj->throwAngle = 0;
+        obj->eventFlag = 0;
         obj->padC3 = 0;
         obj->slopeAngle = 0;
         g_PlayerWork[8] = 0;
         common_HandControlAndClear(obj);
         obj->depth = -8;
         common_SyncHealthOrGameOver(obj);
-        obj->unkA4 = 0;
+        obj->interactFlag = 0;
         obj->hitFlag = 0;
         obj->velY = 0;
         obj->moveTable = g_MoveTableBounceG;
@@ -1162,10 +1162,10 @@ void x14_DrawSpriteParts(Obj *obj) {
         quad = (X14Quad *)sp_NextPrim;
         /* The signed tests and separate unsigned bytes keep the part pointer
            in its original stack slot and delay widening until the scale update. */
-        if (*(s8 *)&obj->unkA5) {
-            u8 amount = obj->unkA5;
+        if (*(s8 *)&obj->actionFlag) {
+            u8 amount = obj->actionFlag;
 
-            if (obj->unkA7) {
+            if (obj->eventFlag) {
                 scale = 256 - amount;
                 if (!scale) continue;
             } else {
@@ -1177,10 +1177,10 @@ void x14_DrawSpriteParts(Obj *obj) {
             x = (s8)*(u8 *)&part->x;
             width = part->width;
         }
-        if (*(s8 *)&obj->unkA6) {
-            u8 amount = obj->unkA6;
+        if (*(s8 *)&obj->ceilingHitSide) {
+            u8 amount = obj->ceilingHitSide;
 
-            if (obj->unkA7) {
+            if (obj->eventFlag) {
                 scale = 256 - amount;
                 if (!scale) continue;
             } else {
@@ -1263,10 +1263,10 @@ void x14_DoubleScaleAdjustmentsTintTex(Obj *obj) {
         quad = (X14Quad *)sp_NextPrim;
         /* The signed tests and separate unsigned bytes keep the part pointer
            in its original stack slot and delay widening until the scale update. */
-        if (*(s8 *)&obj->unkA5) {
-            u8 amount = obj->unkA5;
+        if (*(s8 *)&obj->actionFlag) {
+            u8 amount = obj->actionFlag;
 
-            if (obj->unkA7) {
+            if (obj->eventFlag) {
                 scale = 256 - amount * 2;
                 if (!scale) continue;
             } else {
@@ -1278,10 +1278,10 @@ void x14_DoubleScaleAdjustmentsTintTex(Obj *obj) {
             x = (s8)*(u8 *)&part->x;
             width = part->width;
         }
-        if (*(s8 *)&obj->unkA6) {
-            u8 amount = obj->unkA6;
+        if (*(s8 *)&obj->ceilingHitSide) {
+            u8 amount = obj->ceilingHitSide;
 
-            if (obj->unkA7) {
+            if (obj->eventFlag) {
                 scale = 256 - amount * 2;
                 if (!scale) continue;
             } else {
@@ -1713,7 +1713,7 @@ void x14_LinkSecondObjSelectContact(Obj *obj, Obj *other) {
             other->substate = 0;
             other->substate2 = 0;
             other->hitFlag = 0;
-            other->unk7A = otherX < x;
+            other->limitY = otherX < x;
         }
         break;
     }
@@ -1742,10 +1742,10 @@ void x14_SelectContactRespObjsRel(Obj *obj, Obj *other) {
 
     if (hit && hit == 1) {
         if (obj->xRef->h.i > other->xRef->h.i) {
-            obj->unkBE = 8;
+            obj->groundAttr = 8;
             obj->slopeAngle = 2;
         } else {
-            obj->unkBE = 9;
+            obj->groundAttr = 9;
             obj->slopeAngle = -2;
         }
     }
@@ -1780,8 +1780,8 @@ void x14_CheckSweptHorizRangeRecord(Obj *obj, Obj *other) {
     }
     obj->contactState = 3;
     obj->velY2 = 0;
-    obj->unkB8 = 0;
-    obj->unkBA = 0;
+    obj->workB = 0;
+    obj->workC = 0;
     other->hitFlag = 2;
     sp_ScanCount = 0;
     sp_ContactObj = other;
@@ -1815,7 +1815,7 @@ void x14_OnOverlapSwitchFirstObj(Obj *obj, Obj *other) {
 s32 x14_ClampCoordOuterBoundsProbe(Obj *obj) {
     s32 offset;
 
-    if (obj->unk7A & 1) {
+    if (obj->limitY & 1) {
         offset = -16;
         if (obj->xRef->h.i < g_CamBoundMinX - 144) {
             obj->xRef->h.i = g_CamBoundMinX - 144;
@@ -1828,7 +1828,7 @@ s32 x14_ClampCoordOuterBoundsProbe(Obj *obj) {
             return 1;
         }
     }
-    return Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A) != 0;
+    return Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->limitY) != 0;
 }
 
 /* Clamp at the outer bounds, probe ahead, then check 18 units below the object. */
@@ -1906,7 +1906,7 @@ extern s32 x14_stepIndexTable[];
 
 /* Pick the animation and bounds from bits 1 to 3 of unkB8. */
 void x14_PickAnimBoundsBits1(Obj *obj) {
-    s16 index = x14_stepIndexTable[(obj->unkB8 >> 1) & 7];
+    s16 index = x14_stepIndexTable[(obj->workB >> 1) & 7];
     u8 *bounds = (u8 *)obj->parent + index * 4;
 
     obj->boxHalfW = *bounds++;
@@ -2004,7 +2004,7 @@ void x14_CountDownAnimSwitchAction(Obj *obj) {
             selected = 0;
             goto checkAction;
         }
-        *(s16 *)&obj->unkC6 = 0;
+        *(s16 *)&obj->auxParamA = 0;
         if ((u16)(obj->xRef->h.i - sp_CameraX + 64) > 128) {
             selected = 0;
             goto checkAction;
@@ -2014,9 +2014,9 @@ void x14_CountDownAnimSwitchAction(Obj *obj) {
             goto checkAction;
         }
         if (!x14_randChanceTableD[Rand() & 15]) {
-            *(s16 *)&obj->unkC6 = 2;
+            *(s16 *)&obj->auxParamA = 2;
         } else {
-            *(s16 *)&obj->unkC6 = 1;
+            *(s16 *)&obj->auxParamA = 1;
         }
         selected = 1;
 checkAction:
@@ -2078,7 +2078,7 @@ void x14_ChooseVisDestPlayDeparture(Obj *obj) {
         } else {
             *(s16 *)obj->padAE = 0;
         }
-        obj->unkA7 = count;
+        obj->eventFlag = count;
         obj->substate2++;
 #ifndef VERSION_JP
         x14_SpawnTwoGroupsTwelveEffects(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -2245,7 +2245,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
     case 0:
         obj->rot = 0;
         Obj_SetFacingByX(obj);
-        if (!*(u16 *)&obj->unkC6) {
+        if (!*(u16 *)&obj->auxParamA) {
             if (obj->animSelect < 1800) {
                 table = x14_randChanceTableC;
             } else if (obj->animSelect < 3600) {
@@ -2262,9 +2262,9 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
         /* Preserve the area and angle load order as in x14_ChooseActionFaceCamRun. */
         *(s32 *)((u8 *)obj + 0x38) =
             Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i), (s16)(sp_CameraY - obj->y.h.i)) & 255;
-        obj->unkB6 = g_Area;
+        obj->workA = g_Area;
         direction = ((((volatile Obj *)obj)->originZ + 8) & 255) >> 4;
-        obj->unkB8 = direction;
+        obj->workB = direction;
 #ifndef VERSION_JP
         obj->dirFlags = ~((direction - 4) >> 3) & 1;
 #endif
@@ -2296,7 +2296,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
             selected = 0;
             goto checkAction;
         }
-        *(s16 *)&obj->unkC6 = 0;
+        *(s16 *)&obj->auxParamA = 0;
         if ((u16)(obj->xRef->h.i - sp_CameraX + 64) > 128) {
             selected = 0;
             goto checkAction;
@@ -2306,9 +2306,9 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
             goto checkAction;
         }
         if (!x14_randChanceTableD[Rand() & 15]) {
-            *(s16 *)&obj->unkC6 = 2;
+            *(s16 *)&obj->auxParamA = 2;
         } else {
-            *(s16 *)&obj->unkC6 = 1;
+            *(s16 *)&obj->auxParamA = 1;
         }
         selected = 1;
 checkAction:
@@ -2336,7 +2336,7 @@ void x14_ChooseActionFaceCamRun(Obj *obj) {
     s32 direction;
 
 #ifndef VERSION_JP
-    if (g_GameState.unk0 || g_PlayerControlMode == 3) {
+    if (g_GameState.paused || g_PlayerControlMode == 3) {
         obj->substate++;
         obj->substate2 = 0;
         return;
@@ -2364,9 +2364,9 @@ void x14_ChooseActionFaceCamRun(Obj *obj) {
         /* The scalar store and volatile reload preserve the area and angle load order. */
         *(s32 *)((u8 *)obj + 0x38) =
             Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i), (s16)(sp_CameraY - obj->y.h.i)) & 255;
-        obj->unkB6 = g_Area;
+        obj->workA = g_Area;
         direction = ((((volatile Obj *)obj)->originZ + 8) & 255) >> 4;
-        obj->unkB8 = direction;
+        obj->workB = direction;
 #ifndef VERSION_JP
         obj->dirFlags = ~((direction - 4) >> 3) & 1;
 #endif
@@ -2419,7 +2419,7 @@ void x14_BounceTwiceSpinningOnSecond(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         x14_ClampCoordOuterBoundsProbe(obj);
         obj->velY += 48;
         obj->y.w += obj->velY << 8;
@@ -2435,7 +2435,7 @@ void x14_BounceTwiceSpinningOnSecond(Obj *obj) {
             obj->velY = 1024;
         }
         obj->y.w += obj->velY << 8;
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         x14_ClampCoordOuterBoundsProbe(obj);
         if (x14_ClearContactFlagOnLanding(obj)) {
             obj->groundState = 1;
@@ -2457,7 +2457,7 @@ void x14_BounceTwiceSpinningOnSecond(Obj *obj) {
         }
         break;
     case 3:
-        if (obj->unk7A & 1) {
+        if (obj->limitY & 1) {
             obj->xRef->w -= obj->velX << 8;
             obj->rot = (obj->rot + 20) & 255;
         } else {
@@ -2672,8 +2672,8 @@ void x14_TrackFallingObjPlayImpact(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        g_GameState.unk7 = 1;
-        g_GameState.unk6 = 1;
+        g_GameState.inputLocked = 1;
+        g_GameState.hudHidden = 1;
         g_GameState.eventLock = 1;
         /* Struct accesses keep the position loads after these stores. */
         ((struct { u8 mode; } *)&g_FadeMode)->mode = 3;
@@ -2722,8 +2722,8 @@ void x14_TrackFallingObjPlayImpact(Obj *obj) {
         }
         goto track;
     case 2:
-        if (obj->dirFlags & 2) obj->unk7A = obj->dirFlags & 1;
-        else obj->unk7A = ~obj->dirFlags & 1;
+        if (obj->dirFlags & 2) obj->limitY = obj->dirFlags & 1;
+        else obj->limitY = ~obj->dirFlags & 1;
         Sound_PlayGetChannel(7);
         obj->velY = -1024;
         obj->groundState = 1;
@@ -2732,12 +2732,12 @@ void x14_TrackFallingObjPlayImpact(Obj *obj) {
         obj->substate2++;
         /* Fall through. */
     case 3:
-        if (obj->unk7A) {
+        if (obj->limitY) {
             obj->rot = (obj->rot + 20) & 255;
         } else {
             obj->rot = (obj->rot - 20) & 255;
         }
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         x14_ClampCoordOuterBoundsProbe(obj);
         if ((obj->velY += 64) > 1024) obj->velY = 1024;
         obj->y.w += obj->velY << 8;

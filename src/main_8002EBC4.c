@@ -188,7 +188,7 @@ void Effect_SpawnTwoVariantChild(Obj *src, s32 x, s32 y, s32 z) {
         {
             s32 m = sp_EffectTexSlot;
             o->dispatchList |= 0x80;
-            o->unk1D = 0x4D;
+            o->texSlot = 0x4D;
             *(Obj **)((u8 *)o + 0x90) = src;
             o->model = m;
         }
@@ -216,7 +216,7 @@ void Player_SpawnShadowEffect(void) {
             {
                 s32 t = sp_EffectTexSlot;
                 o->dispatchList |= 0x80;
-                o->unk1D = 0x4D;
+                o->texSlot = 0x4D;
                 o->model = t;
             }
         }
@@ -429,7 +429,7 @@ void Effect_SpawnSubtypeDispatchChild(Obj *src, s16 mode, s32 param) {
                 o->depth = -7;
                 o->subtype = mode;
                 o->variant = param;
-                o->unk1D = 0x4D;
+                o->texSlot = 0x4D;
                 o->parent = src;
                 o->model = m;
                 o->dispatchList |= 0x80;
@@ -446,7 +446,7 @@ void Effect_SpawnSubtypeDispatchChild(Obj *src, s16 mode, s32 param) {
             o->model = m;
             t = g_Player.depth;
             o->dispatchList |= 0x80;
-            o->unk1D = 0x4D;
+            o->texSlot = 0x4D;
             o->parent = src;
             o->depth = t - 1;
         }
@@ -1054,10 +1054,10 @@ s32 ImageSlot_Acquire(u16 list, s32 item, s32 bank) {
     advance = *src++;
     attr = *src++;
     g_ImageSlots[slot].id = key;
-    g_ImageSlots[slot].unk8 = 0;
+    g_ImageSlots[slot].flags = 0;
     g_ImageSlots[slot].advance = advance;
     g_ImageSlots[slot].height = height;
-    g_ImageSlots[slot].unk9 = attr;
+    g_ImageSlots[slot].attr = attr;
 
     if (width * height < 27) {
         UPLOAD_TEXT_ROWS(height, 0);

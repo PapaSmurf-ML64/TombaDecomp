@@ -26,11 +26,11 @@ void x10_JpTransSeqHandlerStageJp(Obj *obj, s32 arg) {
             g_PlayerState = 5;
             g_PlayerSubstate = 98;
             g_InputLocked = 1;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             obj->substate2++;
             break;
         case 1:
-            if (g_GameState.unk3D == 1) {
+            if (g_GameState.areaTransitionState == 1) {
                 *(u8 *)0x1F8001CC = 1;
                 *(u8 *)0x1F8001CD = arg;
                 *(s16 *)0x1F8001C6 = 2;
@@ -45,12 +45,12 @@ void x10_JpTransSeqHandlerStageJp(Obj *obj, s32 arg) {
     case 2:
         switch (obj->substate2) {
         case 0:
-            g_GameState.unk3D = 4;
+            g_GameState.areaTransitionState = 4;
             Seq_StartStageDefault();
             obj->substate2++;
             /* fall through */
         case 1:
-            if (!g_GameState.unk3D) {
+            if (!g_GameState.areaTransitionState) {
                 g_PlayerMoveSpeed = 0;
                 g_PlayerState = 1;
                 g_PlayerSubstate = 0;
@@ -95,7 +95,7 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
         obj->substate2++;
         break;
     case 1:
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         obj->substate2 = 10;
         break;
     case 10:
@@ -191,23 +191,23 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
         }
         break;
     case 100:
-        g_GameState.unk3D = 4;
+        g_GameState.areaTransitionState = 4;
         obj->substate2 = X10_NEXT_STATE(obj);
         break;
     case 101:
-        g_GameState.unk3D = 3;
+        g_GameState.areaTransitionState = 3;
         obj->substate2 = X10_NEXT_STATE(obj);
         break;
     case 103:
-        g_GameState.unk3D = 3;
+        g_GameState.areaTransitionState = 3;
         obj->substate2 = 104;
         break;
     case 102:
-        g_GameState.unk3D = 4;
+        g_GameState.areaTransitionState = 4;
         obj->substate2 = 104;
         break;
     case 104:
-        if (g_GameState.unk3D != 3 && g_GameState.unk3D != 4) {
+        if (g_GameState.areaTransitionState != 3 && g_GameState.areaTransitionState != 4) {
             obj->substate2 = X10_NEXT_STATE(obj);
         }
         break;
@@ -223,7 +223,7 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
     case 122:
         g_InputLocked = 0;
         g_EventLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_PlayerMoveSpeed = 0;
         g_PlayerState = 1;
         g_PlayerSubstate = 0;

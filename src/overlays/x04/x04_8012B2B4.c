@@ -433,7 +433,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         if (g_ItemUseActive && g_ActiveItemId != 0x90) {
             break;
         }
-        if ((sp_CameraY < -0x40B && (g_Player.unkAA || g_PlayerContactState)) ||
+        if ((sp_CameraY < -0x40B && (g_Player.throwAngle || g_PlayerContactState)) ||
             sp_CameraY == -0x450) {
             obj->substate2++;
             g_X04EventPhaseB = 1;
@@ -916,17 +916,17 @@ void x04_SpawnListCloseChildrenOn(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->parent = parent;
             }
             /* The original checks the new slot even if allocation failed. */
-            if (obj->unkBA == one) {
-                if (flags[0] != obj->unkBA) {
+            if (obj->workC == one) {
+                if (flags[0] != obj->workC) {
                     obj->state = 2;
                 }
                 if (*(u8 *)((u32)flags + 0x19C)) {
@@ -1015,12 +1015,12 @@ void x04_SpawnListProgByteEquals(Obj *obj) {
                 child->y.h.i = entry->y;
                 child->z.h.i = entry->z;
                 child->animSelect = entry->variant;
-                child->unkB8 = entry->unk10;
-                child->unkBA = entry->unk0E;
+                child->workB = entry->workB;
+                child->workC = entry->workC;
                 child->animIndex = entry->animIndex;
                 child->animStartFrame = entry->animStartFrame;
-                child->unk78 = entry->unk0A;
-                child->unk7A = entry->unk0C;
+                child->limitX = entry->limitX;
+                child->limitY = entry->limitY;
                 child->parent = obj;
             }
         }
@@ -1102,12 +1102,12 @@ void x04_SpawnTextAndOverlayActors(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->onFlaggedCell = 0;
                 obj->parent = parent;
             }
@@ -1162,7 +1162,7 @@ void x04_RunEventFirstTrigger(Obj *obj) {
         g_PlayerSubstate2 = 0;
         g_InputLocked = 1;
         g_EventLocked = 1;
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         Audio_StartUncachedEntry(0x37, 0, 0);
         obj->clut = 200;
         obj->substate2++;
@@ -1181,7 +1181,7 @@ void x04_RunEventFirstTrigger(Obj *obj) {
         obj->substate2++;
         break;
     case 3:
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         if (g_EvLargeKeyHole == 0xFF) {
             g_PlayerState = 1;
             g_PlayerSubstate = 32;
@@ -1212,7 +1212,7 @@ void x04_RunEventFirstTrigger(Obj *obj) {
         g_X04EventFlagA = 1;
         g_InputLocked = 0;
         g_EventLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         *timer = remaining - 1;
         ((volatile Obj *)obj)->substate = 0;
         obj->substate2 = 0;
@@ -1223,7 +1223,7 @@ void x04_RunEventFirstTrigger(Obj *obj) {
         g_PlayerSubstate2 = 0;
         g_InputLocked = 0;
         g_EventLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         ((volatile Obj *)obj)->substate = 0;
         obj->substate2 = 0;
         break;
@@ -1242,7 +1242,7 @@ void x04_RunEventSecondTrigger(Obj *obj) {
         g_PlayerSubstate2 = 0;
         g_InputLocked = 1;
         g_EventLocked = 1;
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         Audio_StartUncachedEntry(0x33, 0, 0);
         obj->clut = 200;
         obj->substate2++;
@@ -1261,7 +1261,7 @@ void x04_RunEventSecondTrigger(Obj *obj) {
         obj->substate2++;
         break;
     case 3:
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         if (g_EvSmallKeyHole == 0xFF) {
             g_PlayerState = 1;
             g_PlayerSubstate = 32;
@@ -1292,7 +1292,7 @@ void x04_RunEventSecondTrigger(Obj *obj) {
         g_X04EventFlagA = 1;
         g_InputLocked = 0;
         g_EventLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         *timer = remaining - 1;
         ((volatile Obj *)obj)->substate = 0;
         obj->substate2 = 0;
@@ -1303,7 +1303,7 @@ void x04_RunEventSecondTrigger(Obj *obj) {
         g_PlayerSubstate2 = 0;
         g_InputLocked = 0;
         g_EventLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         ((volatile Obj *)obj)->substate = 0;
         obj->substate2 = 0;
         break;
@@ -1664,7 +1664,7 @@ void x04_SpawnObjPlayerWaitStop(Obj *obj) {
                 g_Player.state = 5;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
-                g_GameState.unk7 = 1;
+                g_GameState.inputLocked = 1;
                 g_GameState.eventLock = 1;
                 obj->substate2++;
                 g_X04EventFlagA = 1;
@@ -1677,7 +1677,7 @@ void x04_SpawnObjPlayerWaitStop(Obj *obj) {
         }
         break;
     case 2:
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         obj->clut = 60;
         obj->substate2++;
         break;
@@ -1691,8 +1691,8 @@ void x04_SpawnObjPlayerWaitStop(Obj *obj) {
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         g_Player.moveSpeed = 0;
-        g_GameState.unk6 = 0;
-        g_GameState.unk7 = 0;
+        g_GameState.hudHidden = 0;
+        g_GameState.inputLocked = 0;
         g_GameState.eventLock = 0;
         obj->substate2 = 0;
         obj->substate++;
@@ -1732,7 +1732,7 @@ void x04_RunEvent38RestorePlayer(Obj *obj) {
         obj->substate2++;
         break;
     case 1:
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         obj->clut = 200;
         obj->substate2++;
         Audio_InvalidateAndRestart(0x38, 0);
@@ -1744,7 +1744,7 @@ void x04_RunEvent38RestorePlayer(Obj *obj) {
             g_PlayerSubstate2 = 0;
             g_InputLocked = 0;
             g_EventLocked = 0;
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
             obj->substate2++;
         }
         break;
@@ -1885,7 +1885,7 @@ void x04_SkipCompletedEventRunEvent(Obj *obj) {
         }
         break;
     case 2:
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         Audio_StartUncachedEntry(0xAE, 0, 0);
         obj->clut = 200;
         obj->substate2++;
@@ -1899,7 +1899,7 @@ void x04_SkipCompletedEventRunEvent(Obj *obj) {
         g_Player.active = 1;
         g_InputLocked = 0;
         g_EventLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_PlayerState = 1;
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;

@@ -909,7 +909,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                 (u32)((u16)player->x.h.i - 2100) < 281 && --obj->clut == -1) {
                 point = &x03_randSpawnPointsA[Rand() & 3];
                 {
-                    u16 x = point->unk0, y = point->unk2;
+                    u16 x = point->dx, y = point->dy;
                     Obj *child;
 
                     child = Actor_AllocEnemy();
@@ -940,7 +940,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                 (u32)((u16)player->x.h.i - 2337) < 189 && --obj->clut == -1) {
                 point = &x03_randSpawnPointsB[Rand() & 3];
                 {
-                    u16 x = point->unk0, y = point->unk2;
+                    u16 x = point->dx, y = point->dy;
                     Obj *child;
 
                     child = Actor_AllocEnemy();
@@ -1001,12 +1001,12 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->parent = parent;
                 g_ScriptObjSlots[i] = obj;
                 obj->onFlaggedCell = 0;
@@ -1048,17 +1048,17 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                     obj->y.h.i = entry->y;
                     obj->z.h.i = entry->z;
                     obj->animSelect = entry->variant;
-                    obj->unkB8 = entry->unk10;
-                    obj->unkBA = entry->unk0E;
+                    obj->workB = entry->workB;
+                    obj->workC = entry->workC;
                     obj->animIndex = entry->animIndex;
                     obj->animStartFrame = entry->animStartFrame;
-                    obj->unk78 = entry->unk0A;
-                    obj->unk7A = entry->unk0C;
+                    obj->limitX = entry->limitX;
+                    obj->limitY = entry->limitY;
                     obj->parent = parent;
                     g_ScriptObjSlots[i] = obj;
                 }
                 /* The original assumes allocation succeeded for this entry. */
-                if ((s16)entry->unk0E == 3 && g_EvStormyPigBag) {
+                if ((s16)entry->workC == 3 && g_EvStormyPigBag) {
                     /* Keep the state load separate from the loop's type constant. */
                     register s32 state __asm__("v0") = 3;
 
@@ -1100,12 +1100,12 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                     obj->y.h.i = entry->y;
                     obj->z.h.i = entry->z;
                     obj->animSelect = entry->variant;
-                    obj->unkB8 = entry->unk10;
-                    obj->unkBA = entry->unk0E;
+                    obj->workB = entry->workB;
+                    obj->workC = entry->workC;
                     obj->animIndex = entry->animIndex;
                     obj->animStartFrame = entry->animStartFrame;
-                    obj->unk78 = entry->unk0A;
-                    obj->unk7A = entry->unk0C;
+                    obj->limitX = entry->limitX;
+                    obj->limitY = entry->limitY;
                     obj->parent = parent;
                     g_ScriptObjSlots[63] = obj;
                 }
@@ -1769,12 +1769,12 @@ void x03_SpawnTextAndOverlayActors(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->onFlaggedCell = 0;
                 obj->parent = parent;
             }
@@ -2109,12 +2109,12 @@ void x03_SpawnOverlayActorsA(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->parent = parent;
             }
         }
@@ -2196,12 +2196,12 @@ void x03_SpawnOverlayActorsB(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->parent = parent;
             }
         }
@@ -2293,12 +2293,12 @@ void x03_SpawnOverlayActorsC(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->parent = parent;
             }
         }

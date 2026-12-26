@@ -814,7 +814,7 @@ void Game_ResetWorkState(void) {
     memset(g_PlayerTempFlags, 0, 0x2C);
     sp_FadeLevel = 0;
 #ifndef VERSION_JP
-    g_GameState.unk3D = 1;
+    g_GameState.areaTransitionState = 1;
     sp_AreaExitRequest = 0;
     g_PlayerInteractHit = 0;
 #endif
@@ -823,7 +823,7 @@ void Game_ResetWorkState(void) {
     Seq_RestoreVolume();
 #endif
 
-    value = g_GameState.unk34;
+    value = g_GameState.adventurePoints;
     digits = g_HudDigitSlots;
     *digits++ = value / 10000000 % 10;
     *digits++ = value / 1000000 % 10;
@@ -915,7 +915,7 @@ void Pool8C_Init(void)
     sp_ObjList3SavedCount = 0;
     sp_ObjList3Count = 0;
     for (i = 7; i >= 0; i--)
-        g_ScorePopupPool[i].unk0 = -1;
+        g_ScorePopupPool[i].active = -1;
     ImageSlots_Init();
 }
 
@@ -1148,11 +1148,11 @@ void *ObjPool10_Alloc(void)
 /* Free object back to pool 0x1F800204. */
 void PoolEC_Free(PoolObj *p)
 {
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->unkC = 0;
-    p->unk1C &= 0x7F;
+    p->hdr0 = 0;
+    p->hdr1 = 0;
+    p->hdr2 = 0;
+    p->hdr3 = 0;
+    p->dispatchList &= 0x7F;
     sp_PoolECAvail++;
     *--sp_PoolECFree = p;
 }
@@ -1164,15 +1164,15 @@ void Actor_FreeEnemy(Obj *obj) {
     s16 count;
     void **stack;
 
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->unkC = 0;
-    p->unk1C = 0;
-    p->unk9C = 0;
-    p->unk9D = 0;
-    p->unk9E = 0;
-    p->unk9F = 0;
+    p->hdr0 = 0;
+    p->hdr1 = 0;
+    p->hdr2 = 0;
+    p->hdr3 = 0;
+    p->dispatchList = 0;
+    p->groundState = 0;
+    p->wallFlags = 0;
+    p->contactState = 0;
+    p->statePad9F = 0;
     count = sp_ActorPoolAvail;
     stack = sp_Pool6CFree;
     sp_ActorPoolAvail = count + 1;
@@ -1187,15 +1187,15 @@ void Actor_FreeEffect(void *obj) {
     s16 count;
     void **stack;
 
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->unkC = 0;
-    p->unk1C = 0;
-    p->unk9C = 0;
-    p->unk9D = 0;
-    p->unk9E = 0;
-    p->unk9F = 0;
+    p->hdr0 = 0;
+    p->hdr1 = 0;
+    p->hdr2 = 0;
+    p->hdr3 = 0;
+    p->dispatchList = 0;
+    p->groundState = 0;
+    p->wallFlags = 0;
+    p->contactState = 0;
+    p->statePad9F = 0;
     count = sp_ActorPoolAvail;
     stack = sp_Pool6CFree;
     sp_ActorPoolAvail = count + 1;
@@ -1210,15 +1210,15 @@ void Actor_FreeProp(Obj *obj) {
     s16 count;
     void **stack;
 
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->unkC = 0;
-    p->unk1C = 0;
-    p->unk9C = 0;
-    p->unk9D = 0;
-    p->unk9E = 0;
-    p->unk9F = 0;
+    p->hdr0 = 0;
+    p->hdr1 = 0;
+    p->hdr2 = 0;
+    p->hdr3 = 0;
+    p->dispatchList = 0;
+    p->groundState = 0;
+    p->wallFlags = 0;
+    p->contactState = 0;
+    p->statePad9F = 0;
     count = sp_ActorPoolAvail;
     stack = sp_Pool6CFree;
     sp_ActorPoolAvail = count + 1;
@@ -1229,13 +1229,13 @@ void Actor_FreeProp(Obj *obj) {
 /* Free object back to pool 0x1F80020C. */
 void PoolD4b_Free(PoolObj *p)
 {
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->unkC = 0;
-    p->unk9C = 0;
-    p->unk9D = 0;
-    p->unk1C &= 0x7F;
+    p->hdr0 = 0;
+    p->hdr1 = 0;
+    p->hdr2 = 0;
+    p->hdr3 = 0;
+    p->groundState = 0;
+    p->wallFlags = 0;
+    p->dispatchList &= 0x7F;
     sp_PoolD4bAvail++;
     *--sp_PoolD4bFree = p;
 }
@@ -1247,15 +1247,15 @@ void Actor_FreeItem(void *obj) {
     s16 count;
     void **stack;
 
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->unkC = 0;
-    p->unk1C = 0;
-    p->unk9C = 0;
-    p->unk9D = 0;
-    p->unk9E = 0;
-    p->unk9F = 0;
+    p->hdr0 = 0;
+    p->hdr1 = 0;
+    p->hdr2 = 0;
+    p->hdr3 = 0;
+    p->dispatchList = 0;
+    p->groundState = 0;
+    p->wallFlags = 0;
+    p->contactState = 0;
+    p->statePad9F = 0;
     count = sp_ActorPoolAvail;
     stack = sp_Pool6CFree;
     sp_ActorPoolAvail = count + 1;
@@ -1267,11 +1267,11 @@ void Actor_FreeItem(void *obj) {
 void Pool214_Free(void *obj)
 {
     PoolObj *p = obj;
-    p->unk0 = 0;
-    p->unk4 = 0;
-    p->unk8 = 0;
-    p->unkC = 0;
-    p->unk1C &= 0x7F;
+    p->hdr0 = 0;
+    p->hdr1 = 0;
+    p->hdr2 = 0;
+    p->hdr3 = 0;
+    p->dispatchList &= 0x7F;
     sp_Pool214Avail++;
     *--sp_Pool214Free = p;
 }
@@ -1287,13 +1287,13 @@ void ObjPool10_Free(s32 *p)
 
 /* Return an object to the free stack selected by its pool type. */
 void Obj_FreeByPoolType(PoolObj *obj) {
-    switch (obj->unk1C & 0x7F) {
+    switch (obj->dispatchList & 0x7F) {
     case 1:
-        obj->unk0 = 0;
-        obj->unk4 = 0;
-        obj->unk8 = 0;
-        obj->unkC = 0;
-        obj->unk1C &= 0x7F;
+        obj->hdr0 = 0;
+        obj->hdr1 = 0;
+        obj->hdr2 = 0;
+        obj->hdr3 = 0;
+        obj->dispatchList &= 0x7F;
         sp_PoolECAvail++;
         *--sp_PoolECFree = obj;
         break;
@@ -1304,15 +1304,15 @@ void Obj_FreeByPoolType(PoolObj *obj) {
             s16 count;
             void **stack;
 
-            p->unk0 = 0;
-            p->unk4 = 0;
-            p->unk8 = 0;
-            p->unkC = 0;
-            p->unk1C = 0;
-            p->unk9C = 0;
-            p->unk9D = 0;
-            p->unk9E = 0;
-            p->unk9F = 0;
+            p->hdr0 = 0;
+            p->hdr1 = 0;
+            p->hdr2 = 0;
+            p->hdr3 = 0;
+            p->dispatchList = 0;
+            p->groundState = 0;
+            p->wallFlags = 0;
+            p->contactState = 0;
+            p->statePad9F = 0;
             count = sp_ActorPoolAvail;
             stack = sp_Pool6CFree;
             sp_ActorPoolAvail = count + 1;
@@ -1327,15 +1327,15 @@ void Obj_FreeByPoolType(PoolObj *obj) {
             s16 count;
             void **stack;
 
-            p->unk0 = 0;
-            p->unk4 = 0;
-            p->unk8 = 0;
-            p->unkC = 0;
-            p->unk1C = 0;
-            p->unk9C = 0;
-            p->unk9D = 0;
-            p->unk9E = 0;
-            p->unk9F = 0;
+            p->hdr0 = 0;
+            p->hdr1 = 0;
+            p->hdr2 = 0;
+            p->hdr3 = 0;
+            p->dispatchList = 0;
+            p->groundState = 0;
+            p->wallFlags = 0;
+            p->contactState = 0;
+            p->statePad9F = 0;
             count = sp_ActorPoolAvail;
             stack = sp_Pool6CFree;
             sp_ActorPoolAvail = count + 1;
@@ -1350,15 +1350,15 @@ void Obj_FreeByPoolType(PoolObj *obj) {
             s16 count;
             void **stack;
 
-            p->unk0 = 0;
-            p->unk4 = 0;
-            p->unk8 = 0;
-            p->unkC = 0;
-            p->unk1C = 0;
-            p->unk9C = 0;
-            p->unk9D = 0;
-            p->unk9E = 0;
-            p->unk9F = 0;
+            p->hdr0 = 0;
+            p->hdr1 = 0;
+            p->hdr2 = 0;
+            p->hdr3 = 0;
+            p->dispatchList = 0;
+            p->groundState = 0;
+            p->wallFlags = 0;
+            p->contactState = 0;
+            p->statePad9F = 0;
             count = sp_ActorPoolAvail;
             stack = sp_Pool6CFree;
             sp_ActorPoolAvail = count + 1;
@@ -1373,15 +1373,15 @@ void Obj_FreeByPoolType(PoolObj *obj) {
             s16 count;
             void **stack;
 
-            p->unk0 = 0;
-            p->unk4 = 0;
-            p->unk8 = 0;
-            p->unkC = 0;
-            p->unk1C = 0;
-            p->unk9C = 0;
-            p->unk9D = 0;
-            p->unk9E = 0;
-            p->unk9F = 0;
+            p->hdr0 = 0;
+            p->hdr1 = 0;
+            p->hdr2 = 0;
+            p->hdr3 = 0;
+            p->dispatchList = 0;
+            p->groundState = 0;
+            p->wallFlags = 0;
+            p->contactState = 0;
+            p->statePad9F = 0;
             count = sp_ActorPoolAvail;
             stack = sp_Pool6CFree;
             sp_ActorPoolAvail = count + 1;
@@ -1390,22 +1390,22 @@ void Obj_FreeByPoolType(PoolObj *obj) {
         }
         break;
     case 7:
-        obj->unk0 = 0;
-        obj->unk4 = 0;
-        obj->unk8 = 0;
-        obj->unkC = 0;
-        obj->unk1C &= 0x7F;
+        obj->hdr0 = 0;
+        obj->hdr1 = 0;
+        obj->hdr2 = 0;
+        obj->hdr3 = 0;
+        obj->dispatchList &= 0x7F;
         sp_Pool214Avail++;
         *--sp_Pool214Free = obj;
         break;
     case 8:
-        obj->unk0 = 0;
-        obj->unk4 = 0;
-        obj->unk8 = 0;
-        obj->unkC = 0;
-        obj->unk9C = 0;
-        obj->unk9D = 0;
-        obj->unk1C &= 0x7F;
+        obj->hdr0 = 0;
+        obj->hdr1 = 0;
+        obj->hdr2 = 0;
+        obj->hdr3 = 0;
+        obj->groundState = 0;
+        obj->wallFlags = 0;
+        obj->dispatchList &= 0x7F;
         sp_PoolD4bAvail++;
         *--sp_PoolD4bFree = obj;
         break;
@@ -1477,8 +1477,8 @@ void ImageSlots_Init(void) {
         g_ImageSlots[i].y = y;
         g_ImageSlots[i].advance = 4;
         g_ImageSlots[i].height = 16;
-        g_ImageSlots[i].unk8 = 0;
-        g_ImageSlots[i].unk9 = 0;
+        g_ImageSlots[i].flags = 0;
+        g_ImageSlots[i].attr = 0;
         if (x > 60) {
             x = 0;
             y += 16;
@@ -1507,8 +1507,8 @@ void Gfx_BuildSpriteUVTable(void)
 #else
         u += 4;
 #endif
-        g_SpriteUVTable[i].unk0 = -1;
-        g_SpriteUVTable[i].unk2 = 0;
+        g_SpriteUVTable[i].itemId = -1;
+        g_SpriteUVTable[i].refCount = 0;
         g_SpriteUVTable[i].v = v;
 #ifdef VERSION_JP
         g_SpriteUVTable[i].w = 5;
@@ -1517,8 +1517,8 @@ void Gfx_BuildSpriteUVTable(void)
         g_SpriteUVTable[i].w = 4;
         g_SpriteUVTable[i].h = 0x18;
 #endif
-        g_SpriteUVTable[i].unk8 = 0;
-        g_SpriteUVTable[i].unk9 = 0;
+        g_SpriteUVTable[i].flags = 0;
+        g_SpriteUVTable[i].attr = 0;
         if (u >= 0x3C) {
             u = 0;
 #ifdef VERSION_JP

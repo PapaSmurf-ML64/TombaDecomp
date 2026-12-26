@@ -219,18 +219,18 @@ void dspsub2_DrawSaveScreen(void) {
             if (dspsub2_cardFileCount != 0) {
                 top = dspsub2_scrollTopY - 0x60;
                 dspsub2_cardDrawCtx.kind = 1;
-                dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->unk16][0], dspsub2_scrollCurY - top);
+                dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->selection][0], dspsub2_scrollCurY - top);
             }
             for (i = 0; i < dspsub2_cardFileCount; i++) {
                 entry = &dspsub2_cardSlotSummaries[dspsub2_cardBlockIndices[i]];
-                if (entry->unk2 == -1) {
+                if (entry->stage == -1) {
                     if (menu->saving) {
                         dspsub2_cardDrawCtx.x = dspsub2_slotEntryCoords[i][0];
                         row = dspsub2_scrollTopY - 0x60;
                         dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
                         dspsub2_cardDrawCtx.kind = 1;
                         dspsub2_cardDrawCtx.unk8 = dspsub2_cardDrawStyle;
-                        dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->unk16);
+                        dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->selection);
                     }
                 } else {
                     dspsub2_cardDrawCtx.x = dspsub2_slotEntryCoords[i][0];
@@ -238,13 +238,13 @@ void dspsub2_DrawSaveScreen(void) {
                     dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
                     dspsub2_cardDrawCtx.kind = 1;
                     dspsub2_cardDrawCtx.unk8 = dspsub2_cardDrawStyle;
-                    sel = i == menu->unk16;
+                    sel = i == menu->selection;
                     dspsub2_DrawMenuList(0, 3, entry->slot, sel);
-                    dspsub2_DrawLabeledDigits(entry->unk8, dspsub2_cardDrawCtx.x + 0x54, dspsub2_cardDrawCtx.y + 4, sel);
-                    dspsub2_DrawPlayTime(entry->unkC, dspsub2_cardDrawCtx.x + 0x54, dspsub2_cardDrawCtx.y + 0xC, sel);
-                    dspsub2_DrawTwoDigits(entry->unk6, dspsub2_cardDrawCtx.x + 0x20, dspsub2_cardDrawCtx.y + 2);
-                    dspsub2_DrawTwoDigits(entry->unk12, dspsub2_cardDrawCtx.x + 0x84, dspsub2_cardDrawCtx.y + 0x16);
-                    dspsub2_DrawMessage(entry->unk2, entry->unk4, dspsub2_cardDrawCtx.x + 4, dspsub2_cardDrawCtx.y + 0x18);
+                    dspsub2_DrawLabeledDigits(entry->adventurePoints, dspsub2_cardDrawCtx.x + 0x54, dspsub2_cardDrawCtx.y + 4, sel);
+                    dspsub2_DrawPlayTime(entry->playFrames, dspsub2_cardDrawCtx.x + 0x54, dspsub2_cardDrawCtx.y + 0xC, sel);
+                    dspsub2_DrawTwoDigits(entry->lives, dspsub2_cardDrawCtx.x + 0x20, dspsub2_cardDrawCtx.y + 2);
+                    dspsub2_DrawTwoDigits(entry->eventProgress, dspsub2_cardDrawCtx.x + 0x84, dspsub2_cardDrawCtx.y + 0x16);
+                    dspsub2_DrawMessage(entry->stage, entry->area, dspsub2_cardDrawCtx.x + 4, dspsub2_cardDrawCtx.y + 0x18);
                 }
             }
             if (dspsub2_scrollTopY > 0) {
@@ -344,16 +344,16 @@ void dspsub2_DrawSaveScreen(void) {
             if (dspsub2_cardFileCount[menu->slot] != 0) {
 #ifdef VERSION_EU
                 dspsub2_cardDrawCtx.kind = 1;
-                dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->unk16][0], (s16)(dspsub2_scrollCurY - (s16)(dspsub2_scrollTopY - 0x58)));
+                dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->selection][0], (s16)(dspsub2_scrollCurY - (s16)(dspsub2_scrollTopY - 0x58)));
 #else
                 top = dspsub2_scrollTopY - 0x48;
                 dspsub2_cardDrawCtx.kind = 1;
-                dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->unk16][0], dspsub2_scrollCurY - top);
+                dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->selection][0], dspsub2_scrollCurY - top);
 #endif
             }
             for (i = 0; i < dspsub2_cardFileCount[menu->slot]; i++) {
                 entry = &dspsub2_cardSlotSummaries[menu->slot][dspsub2_cardBlockIndices[menu->slot][i]];
-                if (entry->unk2 == -1) {
+                if (entry->stage == -1) {
                     if (menu->saving) {
                         dspsub2_cardDrawCtx.x = dspsub2_slotEntryCoords[i][0];
 #ifdef VERSION_EU
@@ -364,7 +364,7 @@ void dspsub2_DrawSaveScreen(void) {
                         dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
                         dspsub2_cardDrawCtx.kind = 1;
                         dspsub2_cardDrawCtx.unk8 = dspsub2_cardDrawStyle;
-                        dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->unk16);
+                        dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->selection);
                     }
                 } else {
                     dspsub2_cardDrawCtx.x = dspsub2_slotEntryCoords[i][0];
@@ -376,22 +376,22 @@ void dspsub2_DrawSaveScreen(void) {
                     dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
                     dspsub2_cardDrawCtx.kind = 1;
                     dspsub2_cardDrawCtx.unk8 = dspsub2_cardDrawStyle;
-                    sel = i == menu->unk16;
+                    sel = i == menu->selection;
                     dspsub2_DrawMenuList(0, 3, entry->slot, sel);
 #ifdef VERSION_EU
-                    dspsub2_DrawLabeledDigits(entry->unk8, (s16)(dspsub2_cardDrawCtx.x + 0xC0), (s16)(dspsub2_cardDrawCtx.y + 3), sel);
-                    dspsub2_DrawPlayTime(entry->unkC, (s16)(dspsub2_cardDrawCtx.x + 0x7C), (s16)(dspsub2_cardDrawCtx.y + 3), sel);
-                    dspsub2_DrawTwoDigits(entry->unk6, (s16)(dspsub2_cardDrawCtx.x + 0x38), (s16)(dspsub2_cardDrawCtx.y + 2), 0);
+                    dspsub2_DrawLabeledDigits(entry->adventurePoints, (s16)(dspsub2_cardDrawCtx.x + 0xC0), (s16)(dspsub2_cardDrawCtx.y + 3), sel);
+                    dspsub2_DrawPlayTime(entry->playFrames, (s16)(dspsub2_cardDrawCtx.x + 0x7C), (s16)(dspsub2_cardDrawCtx.y + 3), sel);
+                    dspsub2_DrawTwoDigits(entry->lives, (s16)(dspsub2_cardDrawCtx.x + 0x38), (s16)(dspsub2_cardDrawCtx.y + 2), 0);
                     dspsub2_DrawTwoDigits(entry->slot + 1, (s16)(dspsub2_cardDrawCtx.x + 10), (s16)(dspsub2_cardDrawCtx.y + 6), 1);
-                    dspsub2_DrawTwoDigits(entry->unk12, (s16)(dspsub2_cardDrawCtx.x + 0x68), (s16)(dspsub2_cardDrawCtx.y + 2), 0);
-                    dspsub2_DrawMessage(entry->unk2, entry->unk4, (s16)(dspsub2_cardDrawCtx.x + 0x20), (s16)(dspsub2_cardDrawCtx.y + 0x14));
+                    dspsub2_DrawTwoDigits(entry->eventProgress, (s16)(dspsub2_cardDrawCtx.x + 0x68), (s16)(dspsub2_cardDrawCtx.y + 2), 0);
+                    dspsub2_DrawMessage(entry->stage, entry->area, (s16)(dspsub2_cardDrawCtx.x + 0x20), (s16)(dspsub2_cardDrawCtx.y + 0x14));
 #else
-                    dspsub2_DrawLabeledDigits(entry->unk8, dspsub2_cardDrawCtx.x + 0xC0, dspsub2_cardDrawCtx.y + 3, sel);
-                    dspsub2_DrawPlayTime(entry->unkC, dspsub2_cardDrawCtx.x + 0x7C, dspsub2_cardDrawCtx.y + 3, sel);
-                    dspsub2_DrawTwoDigits(entry->unk6, dspsub2_cardDrawCtx.x + 0x38, dspsub2_cardDrawCtx.y + 2, 0);
+                    dspsub2_DrawLabeledDigits(entry->adventurePoints, dspsub2_cardDrawCtx.x + 0xC0, dspsub2_cardDrawCtx.y + 3, sel);
+                    dspsub2_DrawPlayTime(entry->playFrames, dspsub2_cardDrawCtx.x + 0x7C, dspsub2_cardDrawCtx.y + 3, sel);
+                    dspsub2_DrawTwoDigits(entry->lives, dspsub2_cardDrawCtx.x + 0x38, dspsub2_cardDrawCtx.y + 2, 0);
                     dspsub2_DrawTwoDigits(entry->slot + 1, dspsub2_cardDrawCtx.x + 10, dspsub2_cardDrawCtx.y + 6, 1);
-                    dspsub2_DrawTwoDigits(entry->unk12, dspsub2_cardDrawCtx.x + 0x68, dspsub2_cardDrawCtx.y + 2, 0);
-                    dspsub2_DrawMessage(entry->unk2, entry->unk4, dspsub2_cardDrawCtx.x + 0x20, dspsub2_cardDrawCtx.y + 0x14);
+                    dspsub2_DrawTwoDigits(entry->eventProgress, dspsub2_cardDrawCtx.x + 0x68, dspsub2_cardDrawCtx.y + 2, 0);
+                    dspsub2_DrawMessage(entry->stage, entry->area, dspsub2_cardDrawCtx.x + 0x20, dspsub2_cardDrawCtx.y + 0x14);
 #endif
                 }
             }

@@ -137,7 +137,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
             *(u8 **)((u8 *)obj + 0xA0) = NULL;
             obj->active = 2;
         } else if (obj->variant == 1) {
-            obj->unkA4 = 0;
+            obj->interactFlag = 0;
             obj->boxHalfW = 8;
             obj->boxW = 16;
             obj->boxHalfH = 4;
@@ -154,7 +154,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
             obj->rotX = 0;
             obj->rotY = -1024;
             obj->rot = 0;
-            obj->unkA4 = 0;
+            obj->interactFlag = 0;
             obj->boxHalfW = 8;
             obj->boxW = 16;
             obj->boxHalfH = 4;
@@ -432,7 +432,7 @@ void x11_LoadModelEnabledUpdateObj(Obj *obj) {
         }
         base = &sp_ModelFile;
         *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)*base)[8] + *base;
-        obj->unkA4 = 0;
+        obj->interactFlag = 0;
         obj->boxHalfW = 8;
         obj->boxW = 16;
         obj->boxHalfH = 8;

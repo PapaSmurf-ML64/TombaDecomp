@@ -766,7 +766,7 @@ void x10_SpawnUpEightObjsRel(Obj *obj) {
         }
         break;
     case 1:
-        if (g_GameState.unk0 == 1) {
+        if (g_GameState.paused == 1) {
             obj->state = state + 1;
             obj->clut = 60;
         }
@@ -797,7 +797,7 @@ void x10_SpawnUpEightObjsRel(Obj *obj) {
         break;
     case 3:
         if (--obj->clut == -1) {
-            g_GameState.unk0 = 2;
+            g_GameState.paused = 2;
             ObjPool10_Free((s32 *)obj);
         }
         break;
@@ -899,12 +899,12 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
                 child->y.h.i = entry->y;
                 child->z.h.i = entry->z;
                 child->animSelect = entry->variant;
-                child->unkB8 = entry->unk10;
-                child->unkBA = entry->unk0E;
+                child->workB = entry->workB;
+                child->workC = entry->workC;
                 child->animIndex = entry->animIndex;
                 child->animStartFrame = entry->animStartFrame;
-                child->unk78 = entry->unk0A;
-                child->unk7A = entry->unk0C;
+                child->limitX = entry->limitX;
+                child->limitY = entry->limitY;
                 child->onFlaggedCell = 0;
                 child->parent = obj;
             }

@@ -1466,7 +1466,7 @@ void info2_DialogueTwoSpeakersB(Obj *obj) {
 void info2_WaitFlagStartAudio(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (g_EvMousePigBag == 0 && g_GameState.unk2 != 0) {
+        if (g_EvMousePigBag == 0 && g_GameState.gameplayActive != 0) {
             Audio_StartUncachedEntry(0x35, 0, 0);
             obj->substate2++;
         }
@@ -1577,7 +1577,7 @@ void info2_SceneDispatchC292(Obj *obj) {
     case 9:
         switch (obj->substate2) {
         case 0:
-            if (g_EvMousePigBag == 0 && g_GameState.unk2 != 0) {
+            if (g_EvMousePigBag == 0 && g_GameState.gameplayActive != 0) {
                 Audio_StartUncachedEntry(0x35, 0, 0);
                 obj->substate2++;
             }
@@ -1682,13 +1682,13 @@ void info2_PopulateAreaActorsB(Obj *owner) {
         obj->y.h.i = p->y;
         obj->z.h.i = 0;
         obj->animSelect = p->animation;
-        obj->unkB6 = p->character;
-        obj->unkB8 = p->field12;
-        obj->unkBA = p->field10;
+        obj->workA = p->character;
+        obj->workB = p->field12;
+        obj->workC = p->field10;
         obj->animIndex = p->param[0];
         obj->animStartFrame = p->param[1];
-        obj->unk78 = p->param[2];
-        obj->unk7A = p->param[3];
+        obj->limitX = p->param[2];
+        obj->limitY = p->param[3];
         saved = obj;
         slots[i] = saved;
         saved->parent = parent;

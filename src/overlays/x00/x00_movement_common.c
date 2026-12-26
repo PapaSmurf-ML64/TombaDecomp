@@ -48,7 +48,7 @@ void common_UpdateHorizSpeed(Obj *o) {
             }
             switch (mag) {
             case 1:
-                if (actor->moveSpeed < 0 && (actor->unkA6 & 2)) {
+                if (actor->moveSpeed < 0 && (actor->ceilingHitSide & 2)) {
                     actor->moveSpeed = 0;
                     break;
                 }
@@ -59,7 +59,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                 }
                 break;
             case 2:
-                if (actor->moveSpeed < 0 && (actor->unkA6 & 2)) {
+                if (actor->moveSpeed < 0 && (actor->ceilingHitSide & 2)) {
                     actor->moveSpeed = 0;
                     break;
                 }
@@ -70,7 +70,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                 }
                 break;
             case 3:
-                if (actor->moveSpeed < 0 && (actor->unkA6 & 2)) {
+                if (actor->moveSpeed < 0 && (actor->ceilingHitSide & 2)) {
                     actor->moveSpeed = 0;
                     break;
                 }
@@ -91,7 +91,7 @@ void common_UpdateHorizSpeed(Obj *o) {
             }
             switch (mag) {
             case 1:
-                if (actor->moveSpeed > 0 && (actor->unkA6 & 2)) {
+                if (actor->moveSpeed > 0 && (actor->ceilingHitSide & 2)) {
                     actor->moveSpeed = 0;
                     break;
                 }
@@ -102,7 +102,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                 }
                 break;
             case 2:
-                if (actor->moveSpeed > 0 && (actor->unkA6 & 2)) {
+                if (actor->moveSpeed > 0 && (actor->ceilingHitSide & 2)) {
                     actor->moveSpeed = 0;
                     break;
                 }
@@ -113,7 +113,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                 }
                 break;
             case 3:
-                if (actor->moveSpeed > 0 && (actor->unkA6 & 2)) {
+                if (actor->moveSpeed > 0 && (actor->ceilingHitSide & 2)) {
                     actor->moveSpeed = 0;
                     break;
                 }
@@ -141,7 +141,7 @@ void common_UpdateHorizSpeed(Obj *o) {
         case 0:
         case 4:
         case 8:
-            if (actor->moveSpeed < 0 && (actor->unkA6 & 2))
+            if (actor->moveSpeed < 0 && (actor->ceilingHitSide & 2))
                 actor->moveSpeed = 0;
             if (actor->moveSpeed < -common_moveSpeedMax[idx][0])
                 actor->moveSpeed += common_moveHorizAccel0[idx][0];
@@ -161,7 +161,7 @@ void common_UpdateHorizSpeed(Obj *o) {
         case 1:
         case 5:
         case 9:
-            if (actor->moveSpeed > 0 && (actor->unkA6 & 2))
+            if (actor->moveSpeed > 0 && (actor->ceilingHitSide & 2))
                 actor->moveSpeed = 0;
             if (actor->moveSpeed > common_moveSpeedMax[idx][0])
                 actor->moveSpeed -= common_moveHorizAccel0[idx][0];
@@ -184,7 +184,7 @@ void common_UpdateHorizSpeed(Obj *o) {
         case 7:
         case 10:
         case 11:
-            if (actor->unkA6 & 2) {
+            if (actor->ceilingHitSide & 2) {
                 if (actor->moveSpeed >= -80 && actor->moveSpeed <= 80) {
                     actor->moveSpeed = 0;
                 } else if (actor->moveSpeed > common_moveSpeedCap[idx][0]) {
@@ -378,7 +378,7 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
         index = 8;
     if (g_PsychicFishActive)
         index = 8;
-    switch (actor->unkBE & 1) {
+    switch (actor->groundAttr & 1) {
     case 0:
         if (actor->dirFlags & 1) {
             register s32 bound asm("a2");
@@ -524,7 +524,7 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
         index = 8;
     saved = index;
     mode = 0;
-    flags = actor->unkBE;
+    flags = actor->groundAttr;
     if (flags) {
         value = actor->dirFlags;
         index = flags & 1;
@@ -734,7 +734,7 @@ clamp:
    with stronger steps when reversing and clamped to +-0x500. */
 void common_AccelerateTowardFacing(Obj *o) {
 
-    switch (o->unkBE & 1) {
+    switch (o->groundAttr & 1) {
     case 0:
         if (o->moveSpeed < -0x144) {
             o->moveSpeed += 0x20;
@@ -986,10 +986,10 @@ void common_InitBoundsModelVariant(Obj *o) {
     } while (0);
     o->dispatchList = flags | 0x80;
     if (variant == 2) {
-        o->unkA5 = 0;
+        o->actionFlag = 0;
         o->active = 2;
     } else {
-        o->unkA5 = 1;
+        o->actionFlag = 1;
         o->health = 2;
     }
     o->state++;
@@ -1002,7 +1002,7 @@ void common_FadeOffsetPlayerEffect(Obj *o) {
         o->anim = common_stagePropAnims[o->subtype][0][o->variant];
         Anim_ReloadCountdown(o);
         o->timer = 180;
-        o->unkA5 = 1;
+        o->actionFlag = 1;
         o->substate2++;
         /* fall through */
     case 1:
@@ -1037,7 +1037,7 @@ void common_FadePlayerEffect(Obj *o) {
     case 0:
         o->anim = common_stagePropAnims[o->subtype][0][o->variant];
         Anim_ReloadCountdown(o);
-        o->unkA5 = 1;
+        o->actionFlag = 1;
         o->rotY = 0;
         o->timer = 180;
         o->substate2++;
@@ -1219,11 +1219,11 @@ void common_SlopeMoveOrFall(Obj *o) {
 
     if (o->hitFlag) {
         o->hitFlag = 0;
-        o->unk78 = ((o->originZ + 2048) & 4095) >> 4;
-        if (o->unk78 > 128)
-            o->unk78 = 128;
+        o->limitX = ((o->originZ + 2048) & 4095) >> 4;
+        if (o->limitX > 128)
+            o->limitX = 128;
         o->velY2 = 256;
-        value = common_slopeVelTable[((u32)(o->unk78 - 64) >> 3) & 15];
+        value = common_slopeVelTable[((u32)(o->limitX - 64) >> 3) & 15];
         delta = value;
         if (!value)
             delta = o->velX2 < 0 ? 4 : -4;
@@ -1233,8 +1233,8 @@ void common_SlopeMoveOrFall(Obj *o) {
         } while (0);
         speed = -delta;
         speed = (s16)speed;
-        o->velY = (speed * g_SinTable256[o->unk78]) >> 12;
-        o->velX = (speed * g_CosTable256[o->unk78]) >> 12;
+        o->velY = (speed * g_SinTable256[o->limitX]) >> 12;
+        o->velX = (speed * g_CosTable256[o->limitX]) >> 12;
         o->xRef->w += o->velX << 8;
         o->y.w += o->velY << 8;
     } else {
@@ -1244,7 +1244,7 @@ void common_SlopeMoveOrFall(Obj *o) {
         o->y.w += o->velY2 << 8;
     }
     speed = o->rot;
-    delta = (u16)o->unk78;
+    delta = (u16)o->limitX;
     value = speed - 128;
     turn = (value - delta) & 255;
     if (turn) {
@@ -1266,9 +1266,9 @@ void common_FollowParentUntilRelease(Obj *o) {
     register s32 value asm("v0");
 
     o->xRef->h.i += parent->xRef->h.i - o->animSelect;
-    o->y.h.i += parent->y.h.i - o->unkB6;
+    o->y.h.i += parent->y.h.i - o->workA;
     o->animSelect = parent->xRef->h.i;
-    o->unkB6 = parent->y.h.i;
+    o->workA = parent->y.h.i;
     if (Obj_DispatchIfVisible(o)) {
         switch (o->substate) {
         case 0:
@@ -1293,11 +1293,11 @@ void common_FollowParentUntilRelease(Obj *o) {
             o->hitFlag = 0;
             o->velX2 = 128;
             o->substate++;
-            o->unk78 = ((o->originZ + 2048) & 4095) >> 4;
-            if (o->unk78 > 128)
-                o->unk78 = 128;
+            o->limitX = ((o->originZ + 2048) & 4095) >> 4;
+            if (o->limitX > 128)
+                o->limitX = 128;
             angle = o->rot;
-            delta = (u16)o->unk78;
+            delta = (u16)o->limitX;
             value = angle - 128;
             turn = (value - delta) & 255;
             if (turn) {
@@ -1307,8 +1307,8 @@ void common_FollowParentUntilRelease(Obj *o) {
                 o->rot = (u8)o->rot;
             }
             speed = -o->velX2;
-            o->velY = (speed * g_SinTable256[o->unk78]) >> 12;
-            o->velX = (speed * g_CosTable256[o->unk78]) >> 12;
+            o->velY = (speed * g_SinTable256[o->limitX]) >> 12;
+            o->velX = (speed * g_CosTable256[o->limitX]) >> 12;
             /* fall through */
         case 3:
             common_SlopeMoveOrFall(o);
@@ -1338,11 +1338,11 @@ void common_CarryPlayerThenFall(Obj *o) {
     s16 pos[6];
 
     dx = parent->xRef->h.i - o->animSelect;
-    dy = parent->y.h.i - o->unkB6;
+    dy = parent->y.h.i - o->workA;
     o->xRef->h.i += dx;
     o->y.h.i += dy;
     o->animSelect = parent->xRef->h.i;
-    o->unkB6 = parent->y.h.i;
+    o->workA = parent->y.h.i;
     Obj_DispatchIfVisible(o);
     switch (o->substate) {
     case 0:
@@ -1369,10 +1369,10 @@ void common_CarryPlayerThenFall(Obj *o) {
         o->hitFlag = 0;
         o->velX2 = 128;
         o->velY2 = 256;
-        o->unk78 = ((o->originZ + 2048) & 4095) >> 4;
-        if (o->unk78 > 128)
-            o->unk78 = 128;
-        o->rot = o->unk78 + 128;
+        o->limitX = ((o->originZ + 2048) & 4095) >> 4;
+        if (o->limitX > 128)
+            o->limitX = 128;
+        o->rot = o->limitX + 128;
         break;
     case 2:
         o->active = 1;
@@ -1520,7 +1520,7 @@ void common_InitChildFromParentPos(Obj *o) {
     o->velX2 = 0;
     o->velY2 = 0x200;
     o->animSelect = p->xRef->h.i;
-    o->unkB6 = p->y.h.i;
+    o->workA = p->y.h.i;
 }
 
 /* Clear the actor state byte. */
@@ -1601,7 +1601,7 @@ void x09_ApplyParentMatrix(void);
 
 /* Probably: call x09_ApplyParentMatrix unless in area 0x21 with BCA2 == 1. */
 void common_CallAreaHook16814(void) {
-    if (g_GameState.unk2C != 0x21 || g_GameState.unk2 != 1) {
+    if (g_GameState.depthLayerCur != 0x21 || g_GameState.gameplayActive != 1) {
         x09_ApplyParentMatrix();
     }
 }
@@ -1908,12 +1908,12 @@ void common_SelectStageGfxDispatch(Obj *o) {
     u16 *stage;
     switch (o->state) {
     case 0:
-        o->unk9A = 0;
+        o->displayHealth = 0;
         if (o->dirFlags) {
-            o->unk9A = o->dirFlags;
+            o->displayHealth = o->dirFlags;
             o->dirFlags = 0;
             enabled = 0;
-            if (o->unk9A == 1)
+            if (o->displayHealth == 1)
                 enabled = g_Info2SceneFlagA == 2;
             if (!enabled) {
                 o->state = 3;
@@ -2085,9 +2085,9 @@ void common_WaitChildState2Restart(Obj *o) {
             g_Player.moveSpeed = 0;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            if (g_Player.unk5C == 1) {
-                g_GameState.unk7 = 0;
-                g_Player.unk5C = 0;
+            if (g_Player.auxWork32 == 1) {
+                g_GameState.inputLocked = 0;
+                g_Player.auxWork32 = 0;
             }
             o->onFlaggedCell = 0;
             o->scriptControl = 0;
@@ -2137,23 +2137,23 @@ void common_MovementNop(void) {
 void common_ArcToDepthMultiple90(Obj *o) {
     switch (o->substate2) {
     case 0:
-        if (o->unk78 > 0)
-            o->unk7A = (o->xRef2->h.i + 90) / 90 * 90;
+        if (o->limitX > 0)
+            o->limitY = (o->xRef2->h.i + 90) / 90 * 90;
         else
-            o->unk7A = (o->xRef2->h.i - 90) / 90 * 90;
+            o->limitY = (o->xRef2->h.i - 90) / 90 * 90;
         o->hitFlag = 0;
         o->substate2++;
         /* fall through */
     case 1:
         Anim_Tick(o);
         o->xRef->w += o->velX2 * 256;
-        o->xRef2->w += o->unk78 * 256;
-        if (o->unk78 > 0) {
-            if (o->xRef2->h.i > o->unk7A)
-                o->xRef2->h.i = o->unk7A;
+        o->xRef2->w += o->limitX * 256;
+        if (o->limitX > 0) {
+            if (o->xRef2->h.i > o->limitY)
+                o->xRef2->h.i = o->limitY;
         } else {
-            if (o->xRef2->h.i < o->unk7A)
-                o->xRef2->h.i = o->unk7A;
+            if (o->xRef2->h.i < o->limitY)
+                o->xRef2->h.i = o->limitY;
         }
         o->y.w += o->velY2 * 256;
         o->velY2 += 32;
@@ -2163,13 +2163,13 @@ void common_ArcToDepthMultiple90(Obj *o) {
     case 2:
         Anim_Tick(o);
         o->xRef->w += o->velX2 * 256;
-        o->xRef2->w += o->unk78 * 256;
-        if (o->unk78 > 0) {
-            if (o->xRef2->h.i > o->unk7A)
-                o->xRef2->h.i = o->unk7A;
+        o->xRef2->w += o->limitX * 256;
+        if (o->limitX > 0) {
+            if (o->xRef2->h.i > o->limitY)
+                o->xRef2->h.i = o->limitY;
         } else {
-            if (o->xRef2->h.i < o->unk7A)
-                o->xRef2->h.i = o->unk7A;
+            if (o->xRef2->h.i < o->limitY)
+                o->xRef2->h.i = o->limitY;
         }
         o->y.w += o->velY2 * 256;
         o->velY2 += 32;
@@ -2270,9 +2270,9 @@ void common_KeepPlayerOutDispatch(Obj *o) {
                 g_Player.moveSpeed = 0;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
-                if (g_Player.unk5C == 1) {
-                    g_GameState.unk7 = 0;
-                    g_Player.unk5C = 0;
+                if (g_Player.auxWork32 == 1) {
+                    g_GameState.inputLocked = 0;
+                    g_Player.auxWork32 = 0;
                 }
                 o->onFlaggedCell = 0;
                 o->scriptControl = 0;

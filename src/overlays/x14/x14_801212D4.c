@@ -172,7 +172,7 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[1];
             }
             obj->active = 2;
-            obj->unkA4 = 1;
+            obj->interactFlag = 1;
             obj->boxHalfW = 80;
             obj->boxW = 160;
             obj->boxHalfH = 80;
@@ -205,7 +205,7 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[0];
             }
             obj->active = 2;
-            obj->unkA4 = 1;
+            obj->interactFlag = 1;
             obj->boxHalfW = 56;
             obj->boxW = 112;
             obj->boxHalfH = 56;

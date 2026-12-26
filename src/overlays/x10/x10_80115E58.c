@@ -103,7 +103,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
             }
         }
 #endif
-        if (!g_GameState.unk2C) {
+        if (!g_GameState.depthLayerCur) {
             for (i = start; i <= end; i++) {
                 list->part[list->count] = (u8 *)file + offsets[i];
                 list->count++;
@@ -334,7 +334,7 @@ void x10_SelectSubtypesFinishTexAnim(Obj *obj) {
     case 1:
         obj->inView = 1;
         ObjList7_Push(obj);
-        if (g_GameState.unk0) {
+        if (g_GameState.paused) {
             obj->state = 2;
             obj->substate = 0;
             break;
@@ -614,7 +614,7 @@ void x10_ScorePopupUpdate(ScoreDisplay *o) {
             o->obj.state++;
         }
         for (i = 0; i < 6; i++) {
-            s32 offset = o->display.slot * sizeof(Unk3348);
+            s32 offset = o->display.slot * sizeof(ScorePopupSlot);
             ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
@@ -680,7 +680,7 @@ void x10_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        g_ScorePopupPool[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].active = -1;
         o->obj.state++;
         break;
     case 3:
@@ -698,7 +698,7 @@ void x10_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (g_ScorePopupPool[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].active == -1) {
             break;
         }
     }
@@ -750,7 +750,7 @@ void x10_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     pos = 0;
     top = 0;
     for (i = 0; i < 6; i++) {
-        s32 offset = o->display.slot * sizeof(Unk3348);
+        s32 offset = o->display.slot * sizeof(ScorePopupSlot);
         ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;

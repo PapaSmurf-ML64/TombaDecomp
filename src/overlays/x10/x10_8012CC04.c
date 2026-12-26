@@ -241,12 +241,12 @@ void x10_SpawnOverlayActorsA(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->parent = parent;
             }
         }
@@ -276,7 +276,7 @@ void x10_StartEventB7ResetPlayer(Obj *obj) {
             g_PlayerSubstate2 = 0;
             g_InputLocked = 1;
             g_EventLocked = 1;
-            g_GameState.unk6 = 1;
+            g_GameState.hudHidden = 1;
             Audio_StartUncachedEntry(0xB7, 0, 0);
             obj->clut = 200;
             obj->substate2++;
@@ -294,7 +294,7 @@ void x10_StartEventB7ResetPlayer(Obj *obj) {
             g_PlayerSubstate2 = 0;
             g_InputLocked = 0;
             g_EventLocked = 0;
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
             obj->substate = 0;
             obj->substate2 = 0;
             break;
@@ -366,12 +366,12 @@ void x10_SpawnOverlayActorsB(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unk0E;
+                obj->workB = entry->workB;
+                obj->workC = entry->workC;
                 obj->animIndex = entry->animIndex;
                 obj->animStartFrame = entry->animStartFrame;
-                obj->unk78 = entry->unk0A;
-                obj->unk7A = entry->unk0C;
+                obj->limitX = entry->limitX;
+                obj->limitY = entry->limitY;
                 obj->parent = parent;
             }
         }
@@ -403,7 +403,7 @@ void x10_SpawnActorGroupHoldPlayer(Obj *obj) {
                 g_PlayerSubstate2 = 0;
                 g_InputLocked = 1;
                 g_EventLocked = 1;
-                g_GameState.unk6 = 1;
+                g_GameState.hudHidden = 1;
                 Audio_InvalidateAndRestart(0xB7, 0);
                 obj->clut = 200;
                 obj->substate2 = 1;
@@ -414,7 +414,7 @@ void x10_SpawnActorGroupHoldPlayer(Obj *obj) {
                 g_PlayerSubstate2 = 0;
                 g_InputLocked = 0;
                 g_EventLocked = 0;
-                g_GameState.unk6 = 0;
+                g_GameState.hudHidden = 0;
                 obj->substate = 0;
                 obj->substate2 = 0;
                 break;
@@ -486,7 +486,7 @@ void x10_ClampPlayerHeightObjUpdate(Obj *obj) {
                 height = obj->y.w;
                 player->substate = 0x3D;
                 player->substate2 = 0;
-                player->unk78 = height;
+                player->limitX = height;
             }
         }
         break;
@@ -538,7 +538,7 @@ void x10_EntranceClamp(Obj *obj) {
                         height = obj->y.w;
                         player->substate = 0x3D;
                         player->substate2 = 0;
-                        player->unk78 = height;
+                        player->limitX = height;
                     }
                 }
                 break;
@@ -602,7 +602,7 @@ void x10_WaitAreaActivationHoldPlayer(Obj *obj) {
     case 15:
         g_InputLocked = 0;
         g_EventLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_Player.active = 1;
         g_PlayerState = 1;
         g_PlayerSubstate = 0;

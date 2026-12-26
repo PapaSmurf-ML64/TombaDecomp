@@ -71,9 +71,9 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         if (width - dx < height - dy) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
         } else if (y <= 0) {
             obj->y.h.i = other->y.h.i + y;
@@ -124,9 +124,9 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         if ((u16)(width - dx) < 4) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
             break;
         }
@@ -168,9 +168,9 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         if ((u16)(width - dx) < 4) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
             break;
         }
@@ -211,9 +211,9 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         if ((u16)(width - dx) < 4) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
         } else if (other->y.h.i < obj->y.h.i + 16) {
             dx = other->xRef->h.i + (other->boxW - other->boxHalfW) - obj->xRef->h.i;
@@ -313,9 +313,9 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         if ((u16)(width - dx) < 4) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
-                obj->unkA6 = 2;
+                obj->ceilingHitSide = 2;
             } else {
-                obj->unkA6 = 3;
+                obj->ceilingHitSide = 3;
             }
         } else if (other->y.h.i < obj->y.h.i + 16) {
             origin = other->xRef->h.i - other->boxHalfW;
@@ -396,7 +396,7 @@ void x10_SelectHitReactSubtypeContact(Obj *obj, Obj *other) {
     }
     if (other->subtype == 2) {
         if (Contact_ApplyReactionWithSfx((u8 *)obj, (u8 *)other)) {
-            other->unk7A = obj->dirFlags & 1;
+            other->limitY = obj->dirFlags & 1;
             other->active = 3;
             other->state = 2;
             other->substate = 0;
@@ -416,7 +416,7 @@ void x10_SelectHitReactSubtypeContact(Obj *obj, Obj *other) {
                 other->onFlaggedCell = 0;
                 Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             } else {
-                other->unk7A = obj->dirFlags & 1;
+                other->limitY = obj->dirFlags & 1;
                 other->active = 3;
                 other->state = 2;
                 other->substate = 0;
@@ -424,7 +424,7 @@ void x10_SelectHitReactSubtypeContact(Obj *obj, Obj *other) {
             }
         }
     } else {
-        other->unk7A = obj->dirFlags & 1;
+        other->limitY = obj->dirFlags & 1;
         Contact_UpdateTimerCheckClear((u8 *)obj, (u8 *)other);
         type = obj->type;
         if (type < 8) {
@@ -512,7 +512,7 @@ void x10_LinkOnCloseHitPut(Obj *obj, Obj *other) {
     case 2:
         if (other->active != 3) {
             other->active = 3;
-            other->unk7A = obj->xRef->h.i > other->xRef->h.i;
+            other->limitY = obj->xRef->h.i > other->xRef->h.i;
             other->state = 2;
             other->substate = 0;
             other->substate2 = 0;
@@ -620,12 +620,12 @@ void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
             obj->y.h.i = other->y.h.i - (other->boxHalfH + obj->boxHalfH);
             obj->y.h.frac = 0;
             obj->hitFlag = 1;
-            if (!obj->unkA6) {
+            if (!obj->ceilingHitSide) {
                 if (originalX >= 0) {
-                    obj->unkBE = 8;
+                    obj->groundAttr = 8;
                     obj->slopeAngle = 2;
                 } else {
-                    obj->unkBE = 9;
+                    obj->groundAttr = 9;
                     obj->slopeAngle = -2;
                 }
             }
@@ -682,7 +682,7 @@ void x10_ProjectObjCircularBoundCarry(Obj *obj, Obj *other) {
         other->hitFlag = 1;
         other->velX2 = dx;
         other->velY2 = dy;
-        if (g_GameState.unk98B & 0x40) {
+        if (g_GameState.evilPigsDefeated & 0x40) {
             if (!(obj->groundState & 1)) {
                 if ((u32)((angle & 0xFFF) - 0x901) < 0x5FF) {
                     obj->xRef->w += other->velX << 7;
@@ -741,11 +741,11 @@ void x10_ProjectObjCircularBoundCarry(Obj *obj, Obj *other) {
         other->hitFlag = 1;
         other->velX2 = dx;
         other->velY2 = dy;
-        if (g_GameState.unk98B & 0x40) {
+        if (g_GameState.evilPigsDefeated & 0x40) {
             if (!(obj->groundState & 1)) {
                 if ((u32)((angle & 0xFFF) - 0x901) < 0x5FF) {
                     if (other->velX > 0) {
-                        if (obj->unkA6 == 2) {
+                        if (obj->ceilingHitSide == 2) {
                             other->hitFlag = 0;
                             other->velX2 = 0;
                             other->velY2 = 0;
@@ -756,7 +756,7 @@ void x10_ProjectObjCircularBoundCarry(Obj *obj, Obj *other) {
                             obj->velY2 = 0;
                             return;
                         }
-                    } else if (obj->unkA6 == 3) {
+                    } else if (obj->ceilingHitSide == 3) {
                         other->hitFlag = 0;
                         other->velX2 = 0;
                         other->velY2 = 0;
@@ -779,7 +779,7 @@ void x10_ProjectObjCircularBoundCarry(Obj *obj, Obj *other) {
         } else if (!(obj->groundState & 1) && obj->y.h.i < -955) {
             if ((u32)((angle & 0xFFF) - 0x901) < 0x5FF) {
                 if (other->velX > 0) {
-                    if (obj->unkA6 == 2) {
+                    if (obj->ceilingHitSide == 2) {
                         other->hitFlag = 0;
                         other->velX2 = 0;
                         other->velY2 = 0;
@@ -790,7 +790,7 @@ void x10_ProjectObjCircularBoundCarry(Obj *obj, Obj *other) {
                         obj->velY2 = 0;
                         return;
                     }
-                } else if (obj->unkA6 == 3) {
+                } else if (obj->ceilingHitSide == 3) {
                     other->hitFlag = 0;
                     other->velX2 = 0;
                     other->velY2 = 0;
@@ -884,9 +884,9 @@ void x10_ObjsHeightDependentOffsetSelect(Obj *obj, Obj *other) {
     if ((u16)height - rise > 8) {
         obj->xRef->h.i = side + (other->xRef->h.i + distance);
         if (side < 0) {
-            obj->unkA6 = 2;
+            obj->ceilingHitSide = 2;
         } else {
-            obj->unkA6 = 3;
+            obj->ceilingHitSide = 3;
         }
     } else if (obj->groundState & 1) {
         obj->xRef->h.i = side + (other->xRef->h.i + distance);
@@ -896,10 +896,10 @@ void x10_ObjsHeightDependentOffsetSelect(Obj *obj, Obj *other) {
         obj->hitFlag = 1;
         other->hitFlag = 1;
         if (side >= 0) {
-            obj->unkBE = 8;
+            obj->groundAttr = 8;
             obj->slopeAngle = 2;
         } else {
-            obj->unkBE = 9;
+            obj->groundAttr = 9;
             obj->slopeAngle = -2;
         }
     }
@@ -962,8 +962,8 @@ void x10_TestPtOutlineAttachOn(Obj *p, Obj *other) {
     }
     obj->xRef->h.i = side + (other->xRef->h.i + distance);
     obj->contactState = 7;
-    obj->unkB8 = side;
-    obj->unkBA = obj->y.h.i - other->y.h.i;
+    obj->workB = side;
+    obj->workC = obj->y.h.i - other->y.h.i;
     obj->velY2 = 0;
     sp_ScanCount = 0;
     sp_ContactObj = other;
@@ -1214,20 +1214,20 @@ void x10_SetUpThreeLinkedParts(Obj *obj) {
         obj->state++;
         switch (obj->subtype) {
         case 0:
-            obj->unk7A = 2;
+            obj->limitY = 2;
             break;
         case 1:
-            obj->unk7A = -2;
+            obj->limitY = -2;
             break;
         case 2:
-            obj->unk7A = -1;
+            obj->limitY = -1;
             obj->active = 2;
             break;
         }
         break;
     }
     case 1:
-        obj->depth = g_PlayerDepth + obj->unk7A;
+        obj->depth = g_PlayerDepth + obj->limitY;
         Obj_DispatchIfVisible(obj);
         if (!obj->substate) {
             s16 dy;

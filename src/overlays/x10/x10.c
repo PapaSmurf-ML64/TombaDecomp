@@ -44,7 +44,7 @@ void x10_AreaExits(Obj *obj) {
         switch (g_Area) {
         case 0:
         case 4:
-            if (player->unkA2 == 2) {
+            if (player->slopeState == 2) {
                 s16 *z = &sp_CameraZ;
                 if (*z >= 90 && (u32)((u16)sp_CameraX - 1390) < 96) {
                     Player_ApproachAxisBy3(1438);

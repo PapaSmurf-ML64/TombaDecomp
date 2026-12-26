@@ -69,7 +69,7 @@ void x03_MoveUpwardPlayerHeld16(Obj *obj) {
         obj->velY2 = -16;
         obj->dirFlags = 0;
         obj->originY = obj->y.w;
-        g_GameState.unk1 = 1;
+        g_GameState.cameraLocked = 1;
         obj->anim = x03_objBoxesC[obj->subtype].anims[5];
         Anim_ReloadCountdown(obj);
         obj->substate2++;
@@ -152,7 +152,7 @@ void x03_ShowMsg15OnInteract(Obj *obj) {
             Anim_Step(obj, 0);
             g_InputLocked = 0;
             g_EventLocked = 0;
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
             g_PlayerMoveSpeed = 0;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
@@ -186,7 +186,7 @@ void x03_AnimReboundVariantFasterHoriz(Obj *obj);
 
 /* Dispatch the actor variant and restrict player movement for variant 4. */
 void x03_DispatchActorVariantRestrictPlayer(Obj *obj) {
-    switch (obj->unkBA) {
+    switch (obj->workC) {
     case 0:
         switch (obj->substate) {
         case 0:
@@ -283,7 +283,7 @@ void x03_UpdateActorWaitVariant3(Obj *obj) {
         x03_DispatchActorVariantRestrictPlayer(obj);
         break;
     case 2:
-        if (obj->unkBA == 3) {
+        if (obj->workC == 3) {
             Obj_DispatchIfVisible(obj);
             Anim_Tick(obj);
             if (obj->inView == 0) {

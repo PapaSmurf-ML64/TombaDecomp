@@ -259,7 +259,7 @@ void x00_CreateCompSpriteRunEvent(Obj *obj) {
                 child->drawMode = 0;
                 child->dirFlags = 1;
                 child->model = sp_StageSpriteModels[0];
-                child->unk1D = obj->unk1D;
+                child->texSlot = obj->texSlot;
                 child->anim = x00_childActorAnim;
                 Anim_ReloadCountdown(child);
                 obj->parent = child;

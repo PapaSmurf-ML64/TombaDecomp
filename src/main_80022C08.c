@@ -838,7 +838,7 @@ void Player_SetEntryPosition(void) {
     }
     /* Keep the area flag store ahead of the entry mode load. */
     do {
-        base = &g_GameState.unk2C;
+        base = &g_GameState.depthLayerCur;
         *base = player->xRef2->h.i / 90;
         area = g_StageAreaTables[g_Stage] + g_Area * 2;
         marked = (u16 *)(base + 0x960);
@@ -869,7 +869,7 @@ void Stage_CopyAreaBoundsToObj(u16 *a)
 }
 
 /* Copy the 4th u16 param for the current stage/area into obj+0x32. */
-void Stage_CopyAreaBound3ToObj(u16 *a) { Frame8 *p = g_StageAreaBounds[g_Stage] + g_Area; a[0x19] = p->unk6; }
+void Stage_CopyAreaBound3ToObj(u16 *a) { Frame8 *p = g_StageAreaBounds[g_Stage] + g_Area; a[0x19] = p->duration; }
 
 extern s32 sp_CamOffsetX, sp_CamDistZ32, sp_CamPosX32, sp_CamPosZ32, sp_ViewBiasZ32;
 
@@ -4176,7 +4176,7 @@ s32 Event_TryStart(u8 *o, u8 b, s32 c)
     u8 *flag = &g_TransitionActive;
     *flag = 0;
 #ifdef VERSION_EU
-    if (g_GameState.unk0) {
+    if (g_GameState.paused) {
         return 0;
     }
 #endif

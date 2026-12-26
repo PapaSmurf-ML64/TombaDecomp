@@ -243,13 +243,13 @@ void x00_MoveGroundTransferPosAngle(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        obj->unkB6 = 384;
+        obj->workA = 384;
         obj->animSelect = 0;
         obj->velX = 0;
         break;
     case 1:
-        obj->velX2 = (s16)obj->unkB6 >> 1;
-        obj->xRef->w += (s16)obj->unkB6 << 8;
+        obj->velX2 = (s16)obj->workA >> 1;
+        obj->xRef->w += (s16)obj->workA << 8;
         obj->y.h.i += 2;
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
         obj->rotX = (-sp_GroundSlope << 6) & 0xFFF;
@@ -289,7 +289,7 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
         if (obj->variant == 0) {
             *(s32 *)((u8 *)obj + 0xA0) = 0;
         } else if (obj->variant == 1) {
-            obj->unkA4 = 0;
+            obj->interactFlag = 0;
         }
 #endif
         if (!g_Area) break;
@@ -318,7 +318,7 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
             Obj *parent = obj->parent;
 
             obj->drawMode = 21;
-            obj->unkA4 = 0;
+            obj->interactFlag = 0;
             rotation = &sp_WorkMatrix;
             Gte_CopyBaseCameraMatrix(rotation);
             angles.x = obj->originX >> 16;
@@ -548,7 +548,7 @@ void x00_CycleVertexColors(Obj *obj) {
         u8 *p2;
 
         obj->substate2++;
-        obj->unkA4 = 0;
+        obj->interactFlag = 0;
         obj->timer = 0;
         prim = data;
         p2 = data;
@@ -605,7 +605,7 @@ void x00_CycleVertexColors(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        obj->unkA4 = 0;
+        obj->interactFlag = 0;
         obj->timer = 0;
         do {
             group = (32 - count) >> 3;
@@ -725,7 +725,7 @@ void x00_CtrlPartSeqRotChild(Obj *obj) {
         obj->timer2 = 0;
         obj->animIndex = 0xA00;
         obj->animStartFrame = 0xA00;
-        obj->unk78 = 0xA00;
+        obj->limitX = 0xA00;
         obj->hitFlag = 0;
         if (obj->variant == 0) {
             obj->boxHalfW = 12;

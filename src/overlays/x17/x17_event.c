@@ -208,12 +208,12 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
             Anim_Step(obj, 0);
             obj->parent = Text_CreateDefault(2, 0x2C, &pos);
             obj->substate2++;
-        } else if (g_GameState.unk8) {
-            if (g_GameState.unk9 == 60 && g_EvBreakTheRustyDoor == 1) {
+        } else if (g_GameState.itemUseActive) {
+            if (g_GameState.activeItemId == 60 && g_EvBreakTheRustyDoor == 1) {
                 obj->substate = 3;
                 obj->substate2 = 0;
             }
-            g_GameState.unk8 = 0;
+            g_GameState.itemUseActive = 0;
         }
         break;
     case 1:
@@ -266,7 +266,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             g_GameState.eventLock = 1;
-            g_GameState.unk7 = 1;
+            g_GameState.inputLocked = 1;
             g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
@@ -290,7 +290,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             sp_FadeLevel = 0;
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             g_GameState.eventLock = 0;
             g_Player.moveSpeed = 0;
             obj->timer = 4;
@@ -311,7 +311,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
             obj->parent->state = 3;
             sp_FadeLevel = 0;
             g_GameState.eventLock = 0;
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             g_Player.moveSpeed = 0;
             obj->timer = 4;
             obj->anim = x17_animsA[obj->subtype].anims[0];
@@ -325,7 +325,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
         break;
     case 9:
         g_GameState.eventLock = 0;
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         sp_FadeLevel = 0;
@@ -346,7 +346,7 @@ void x17_WalkLeft(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         g_GameState.eventLock = 1;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_PlayerControlMode = 2;
         g_Player.state = 5;
         g_Player.substate = 0;
@@ -440,15 +440,15 @@ void x17_StartScriptedInteractOnContact(Obj *obj) {
 void x17_DispatchActorInteractHandleTimed(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (g_GameState.unk8) {
-            if (g_GameState.unk9 == 60 && g_EvBreakTheRustyDoor == 1) {
+        if (g_GameState.itemUseActive) {
+            if (g_GameState.activeItemId == 60 && g_EvBreakTheRustyDoor == 1) {
                 obj->substate = 3;
                 obj->substate2 = 0;
             }
-            g_GameState.unk8 = 0;
+            g_GameState.itemUseActive = 0;
             break;
         }
-        if (obj->onFlaggedCell && obj->unkBA == 1) {
+        if (obj->onFlaggedCell && obj->workC == 1) {
             obj->substate = 5;
             obj->substate2 = 0;
         }
@@ -473,9 +473,9 @@ void x17_DispatchActorInteractHandleTimed(Obj *obj) {
     case 4:
         switch (obj->substate2) {
         case 0:
-            if (g_GameState.unk2) {
+            if (g_GameState.gameplayActive) {
                 g_GameState.eventLock = 1;
-                g_GameState.unk7 = 1;
+                g_GameState.inputLocked = 1;
                 g_PlayerControlMode = 2;
                 g_Player.state = 5;
                 g_Player.substate = 0;
@@ -527,7 +527,7 @@ void x17_InitBoundsAnimRequestRelease(Obj *obj) {
     obj->drawMode = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
-    if (obj->unkBA == 0 && g_EvWeNeedPower == 0xFF) {
+    if (obj->workC == 0 && g_EvWeNeedPower == 0xFF) {
         obj->state = 3;
     }
 }
@@ -702,7 +702,7 @@ void x17_CameraShake(Obj *obj) {
                     *(s16 *)((u8 *)obj + 8) = 30;
                     *(s32 *)((u8 *)obj + 0x10) = sp_CamPosX;
                     obj->y.w = sp_CamPosY;
-                    g_GameState.unk1 = 1;
+                    g_GameState.cameraLocked = 1;
                     Sound_Play2(0x28, 0x7F);
                     obj->substate2 = 3;
                     g_X17AreaEventDoneA = 1;
@@ -737,7 +737,7 @@ void x17_CameraShake(Obj *obj) {
         if (--*(s16 *)((u8 *)obj + 8) <= 0) {
             *cameraX = *(s32 *)((u8 *)obj + 0x10);
             sp_CamPosY = obj->y.w;
-            g_GameState.unk1 = 0;
+            g_GameState.cameraLocked = 0;
             obj->substate2 = 1;
         }
         break;
@@ -757,7 +757,7 @@ void x17_CameraShake(Obj *obj) {
                     *(s16 *)((u8 *)obj + 8) = 30;
                     *(s32 *)((u8 *)obj + 0x10) = sp_CamPosX;
                     obj->y.w = sp_CamPosY;
-                    g_GameState.unk1 = 1;
+                    g_GameState.cameraLocked = 1;
                     Sound_Play2(0x28, 0x7F);
                     obj->substate2 = 3;
                     g_X17AreaEventDoneA = 1;
@@ -786,7 +786,7 @@ void x17_CameraShake(Obj *obj) {
             *cameraX = *(s32 *)((u8 *)obj + 0x10);
             sp_CamPosY = obj->y.w;
             g_GameplayActive = 1;
-            g_GameState.unk1 = 0;
+            g_GameState.cameraLocked = 0;
             obj->substate2 = 4;
             *(s16 *)((u8 *)obj + 8) = 60;
         }

@@ -96,8 +96,8 @@ void x14_ExtendFourVtxThreeTimes(Obj *obj) {
         if (--obj->timer == -1) {
             obj->animIndex = 0;
             obj->animStartFrame = 64;
-            obj->unk78 = 64;
-            obj->unk7A = 240;
+            obj->limitX = 64;
+            obj->limitY = 240;
             a->x = 0;
             a->y = 0;
             a->z = 0;
@@ -144,23 +144,23 @@ void x14_ExtendFourVtxThreeTimes(Obj *obj) {
             c->y -= 5;
             d->y -= 3;
             obj->animStartFrame -= 24;
-            obj->unk78 -= 24;
-            obj->unk7A -= 64;
+            obj->limitX -= 24;
+            obj->limitY -= 64;
             if (obj->animStartFrame < 0) {
                 obj->animStartFrame = 0;
             }
-            if (obj->unk78 < 0) {
-                obj->unk78 = 0;
+            if (obj->limitX < 0) {
+                obj->limitX = 0;
             }
-            if (obj->unk7A < 0) {
-                obj->unk7A = 0;
+            if (obj->limitY < 0) {
+                obj->limitY = 0;
             }
             break;
         case 3:
         case 7:
             obj->animStartFrame = 64;
-            obj->unk78 = 64;
-            obj->unk7A = 240;
+            obj->limitX = 64;
+            obj->limitY = 240;
             obj->substate2++;
             obj->dirFlags = (obj->dirFlags + 12) & 0xFF;
             obj->rot = obj->dirFlags << 4;
@@ -194,8 +194,8 @@ void x14_RetractFourVtxTwiceRot(Obj *obj) {
         if (--obj->timer == -1) {
             obj->animIndex = 0;
             obj->animStartFrame = 0;
-            obj->unk78 = 0;
-            obj->unk7A = 0;
+            obj->limitX = 0;
+            obj->limitY = 0;
             a->x = 0;
             a->y = -90;
             a->z = 0;
@@ -229,16 +229,16 @@ void x14_RetractFourVtxTwiceRot(Obj *obj) {
             c->y += 5;
             d->y += 3;
             obj->animStartFrame += 24;
-            obj->unk78 += 24;
-            obj->unk7A += 64;
+            obj->limitX += 24;
+            obj->limitY += 64;
             if (obj->animStartFrame > 64) {
                 obj->animStartFrame = 64;
             }
-            if (obj->unk78 > 64) {
-                obj->unk78 = 64;
+            if (obj->limitX > 64) {
+                obj->limitX = 64;
             }
-            if (obj->unk7A > 240) {
-                obj->unk7A = 240;
+            if (obj->limitY > 240) {
+                obj->limitY = 240;
             }
             break;
         case 2:
@@ -254,8 +254,8 @@ void x14_RetractFourVtxTwiceRot(Obj *obj) {
         case 3:
         case 7:
             obj->animStartFrame = 0;
-            obj->unk78 = 0;
-            obj->unk7A = 0;
+            obj->limitX = 0;
+            obj->limitY = 0;
             obj->substate2++;
             obj->dirFlags = (obj->dirFlags + 12) & 0xFF;
             obj->rot = obj->dirFlags << 4;
@@ -314,7 +314,7 @@ void x14_InitRotTriMoveVtx(Obj *obj) {
         vertices[2].z = 0;
         obj->animIndex = 0;
         obj->animStartFrame = 0;
-        obj->unk78 = 240;
+        obj->limitX = 240;
         obj->rot = (u8)obj->dirFlags << 4;
         *(s16 *)&obj->actionId = Rand() & 3;
         if (*(s16 *)&obj->actionId == 3) {
@@ -386,7 +386,7 @@ void x14_OffsetFallingModelSpinLeaves(Obj *obj) {
         model = *base;
         offset = *(u32 *)(file + 8);
         model += offset;
-        obj->unkA4 = 1;
+        obj->interactFlag = 1;
         obj->velY = 0x600;
         depth = obj->variant & 3;
         /* Preserve the Z loads and the rotation resets before storing the model. */

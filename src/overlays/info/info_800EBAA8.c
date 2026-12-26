@@ -219,13 +219,13 @@ void info_SubstateSpawnTextTimer(Obj *obj) {
     case 0:
         pos = *(SPos *)&obj->x;
         pos.y -= 0x40;
-        obj->parent = Text_CreateWithArg(obj->health, obj->unk9A, &pos, obj->timer);
+        obj->parent = Text_CreateWithArg(obj->health, obj->displayHealth, &pos, obj->timer);
         obj->substate2++;
         break;
     case 1:
         Anim_Tick(obj);
         if (--obj->timer == 0) {
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             obj->scriptControl = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -251,7 +251,7 @@ void info_WaitParentClose(Obj *obj) {
         if (p->state == 2) {
             p->state = 3;
             g_GameState.eventLock = 0;
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             g_Player.actionId = 0;
             if (!(obj->animIndex & 0x80)) {
                 g_Player.substate = 0;
@@ -426,13 +426,13 @@ void info_ObjModeUpdate(Obj *obj) {
         case 0:
             pos = *(SPos *)&obj->x;
             pos.y -= 0x40;
-            obj->parent = Text_CreateWithArg(obj->health, obj->unk9A, &pos, obj->timer);
+            obj->parent = Text_CreateWithArg(obj->health, obj->displayHealth, &pos, obj->timer);
             obj->substate2++;
             break;
         case 1:
             Anim_Tick(obj);
             if (--obj->timer == 0) {
-                g_GameState.unk7 = 0;
+                g_GameState.inputLocked = 0;
                 obj->scriptControl = 0;
                 goto reset;
             }
@@ -455,7 +455,7 @@ void info_ObjModeUpdate(Obj *obj) {
             if (obj->parent->state == 2) {
                 obj->parent->state = 3;
                 g_GameState.eventLock = 0;
-                g_GameState.unk7 = 0;
+                g_GameState.inputLocked = 0;
                 g_Player.actionId = 0;
                 if (!(obj->animIndex & 0x80)) {
                     g_Player.substate = 0;

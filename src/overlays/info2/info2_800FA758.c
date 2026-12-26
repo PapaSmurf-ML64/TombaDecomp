@@ -476,13 +476,13 @@ void info2_PopulateAreaActorsE(Obj *parent) {
                     obj->y.h.i = p->y;
                     obj->z.h.i = 0;
                     obj->animSelect = p->animation;
-                    obj->unkB6 = p->character;
-                    obj->unkB8 = p->field12;
-                    obj->unkBA = p->field10;
+                    obj->workA = p->character;
+                    obj->workB = p->field12;
+                    obj->workC = p->field10;
                     obj->animIndex = p->param[0];
                     obj->animStartFrame = p->param[1];
-                    obj->unk78 = p->param[2];
-                    obj->unk7A = p->param[3];
+                    obj->limitX = p->param[2];
+                    obj->limitY = p->param[3];
                     g_ScriptObjSlots[(s16)i] = obj;
                     obj->parent = owner;
                 }
@@ -511,8 +511,8 @@ void info2_PopulateAreaActorsE(Obj *parent) {
             if (i == 15) {
                 obj->animSelect += g_Info2CharAnimOffset;
             }
-            obj->unkB6 = p->character;
-            obj->unkB8 = i++;
+            obj->workA = p->character;
+            obj->workB = i++;
         }
     }
     g_Info2CharStopCur[0] = 0;
@@ -958,7 +958,7 @@ void info2_ScriptedWalkA(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
         g_Player.x.h.i = 0x74;
         g_Player.y.h.i = 0x15A;
@@ -978,7 +978,7 @@ void info2_ScriptedWalkA(Obj *obj) {
                 g_Player.inView = 0;
             }
         } else {
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             g_GameState.eventLock = 0;
             g_Player.inView = 1;
             g_Player.state = 1;
@@ -998,7 +998,7 @@ void info2_ScriptedWalkB(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
         g_Player.x.h.i = 0x12E;
         g_Player.y.h.i = 0x197;
@@ -1028,7 +1028,7 @@ void info2_ScriptedWalkB(Obj *obj) {
                 g_Player.inView = 0;
             }
         } else {
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             g_GameState.eventLock = 0;
             g_Player.inView = 1;
             g_Player.state = 1;
@@ -1174,8 +1174,8 @@ void info2_PickNextSubstate(Obj *obj) {
     } else {
         info2_CheckSevenTriggerPoints(obj);
     }
-    if (g_GameState.unk8 == 1) {
-        if (g_PlayerBrightness == 5 && g_GameState.unk9 == 0x3D) {
+    if (g_GameState.itemUseActive == 1) {
+        if (g_PlayerBrightness == 5 && g_GameState.activeItemId == 0x3D) {
             obj->substate = 4;
         }
     } else {
@@ -1359,13 +1359,13 @@ void info2_PopulateIndexedSlots(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             g_ScriptObjSlots[(s16)i] = obj;
             obj->parent = parent;
         }
@@ -1463,13 +1463,13 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             slots[i] = obj;
             obj->parent = parent;
         } else if (p->character & 0x80) {
@@ -1483,13 +1483,13 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character & 127;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character & 127;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             slots[i] = obj;
             obj->parent = parent;
         } else if (p->character & 0x40) {
@@ -1503,13 +1503,13 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character & 63;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character & 63;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             slots[i] = obj;
             obj->parent = parent;
         } else {
@@ -1523,13 +1523,13 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
             obj->animSelect = p->animation;
-            obj->unkB6 = p->character;
-            obj->unkB8 = p->field12;
-            obj->unkBA = p->field10;
+            obj->workA = p->character;
+            obj->workB = p->field12;
+            obj->workC = p->field10;
             obj->animIndex = p->param[0];
             obj->animStartFrame = p->param[1];
-            obj->unk78 = p->param[2];
-            obj->unk7A = p->param[3];
+            obj->limitX = p->param[2];
+            obj->limitY = p->param[3];
             slots[i] = obj;
             obj->parent = parent;
             if (i >= 10) {
@@ -1558,8 +1558,8 @@ props:
             obj->y.h.i = prop->y;
             obj->z.h.i = 0;
             obj->animSelect = prop->animation;
-            obj->unkB6 = prop->character;
-            obj->unkB8 = prop->base;
+            obj->workA = prop->character;
+            obj->workB = prop->base;
         }
     }
 }

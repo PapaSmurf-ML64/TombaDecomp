@@ -12,13 +12,13 @@ void x04_StartContactEventWaitHelper(Obj *obj) {
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         obj->dirFlags = obj->onFlaggedCell & 1;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         g_GameState.eventLock = 1;
         obj->substate2++;
         break;
     case 1:
 #ifdef VERSION_JP
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
 #endif
         pos = *(SPos *)&obj->x;
         /* Store the helper before reading the subtype for the animation. */
@@ -48,9 +48,9 @@ void x04_StartContactEventWaitHelper(Obj *obj) {
         break;
     case 15:
         g_Player.state = 1;
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_GameState.eventLock = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_Player.moveSpeed = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -212,7 +212,7 @@ void x04_MovePastTriggerGuidePlayer(Obj *obj) {
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         obj->dirFlags = obj->onFlaggedCell & 1;
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         obj->substate2++;
         break;
     case 1:
@@ -236,7 +236,7 @@ void x04_MovePastTriggerGuidePlayer(Obj *obj) {
         break;
     case 3:
         if (!obj->inView) {
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
             g_Player.state = 5;
             g_Player.substate = 100;
             g_Player.substate2 = 0;
@@ -277,8 +277,8 @@ void x04_MovePastTriggerGuidePlayer(Obj *obj) {
         g_X04FlaggedCellCleared = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        g_GameState.unk7 = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.inputLocked = 0;
+        g_GameState.hudHidden = 0;
         obj->state = 2;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -405,13 +405,13 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
         }
         dx = Math_CosScale(angle, offset->distance);
         dy = Math_SinScale(angle, offset->distance);
-        g_Player.unk7A = dy;
+        g_Player.limitY = dy;
         obj->xRef->h.i = g_Player.xRef->h.i + dx;
         obj->y.h.i = g_Player.y.h.i + dy;
         obj->xRef2->h.i = g_Player.xRef2->h.i;
         obj->rot = g_Player.rot;
         obj->depth = g_Player.depth + offset->layer;
-        if (g_GameState.unk0) {
+        if (g_GameState.paused) {
             break;
         }
         if (g_Player.xRef2->h.i == 360) {
@@ -428,7 +428,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
                         obj->substate2 = 1;
                     }
                 }
-            } else if (g_Player.unkA2 && g_Player.xRef->h.i < 1500 &&
+            } else if (g_Player.slopeState && g_Player.xRef->h.i < 1500 &&
                        (u16)(g_Player.xRef->h.i - 688) > 64) {
                 Obj *player = &g_Player;
 
@@ -470,7 +470,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
                 }
             }
         } else if (g_Player.xRef2->h.i == 540) {
-            if (g_Player.unkA2 == 1 && g_Player.substate != 22) {
+            if (g_Player.slopeState == 1 && g_Player.substate != 22) {
                 Obj *player = &g_Player;
 
                 if (player->state == 1) {
@@ -515,7 +515,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
             if (g_Player.xRef->h.i > 1096) {
                 g_Player.xRef->h.i = 1096;
             }
-            if (g_Player.unkA2 == 1 && g_Player.substate != 22) {
+            if (g_Player.slopeState == 1 && g_Player.substate != 22) {
                 Obj *player = &g_Player;
 
                 if (player->state == 1) {
@@ -527,7 +527,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
                 }
             }
         } else if (g_Player.xRef2->h.i == 1350) {
-            if (g_Player.unkA2 == 1 && (u16)(g_Player.xRef->h.i - 560) < 200) {
+            if (g_Player.slopeState == 1 && (u16)(g_Player.xRef->h.i - 560) < 200) {
                 Obj *player = &g_Player;
 
                 if (player->state == 1) {
@@ -623,8 +623,8 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
                 g_Player.active = 1;
             }
             g_GameState.eventLock = 0;
-            g_GameState.unk6 = 0;
-            g_GameState.unk7 = 0;
+            g_GameState.hudHidden = 0;
+            g_GameState.inputLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;

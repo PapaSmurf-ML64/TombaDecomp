@@ -264,7 +264,7 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
             g_ItemUseActive = 0;
             g_InputLocked = 0;
             g_EventLocked = 0;
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
         }
         obj->substate++;
         break;

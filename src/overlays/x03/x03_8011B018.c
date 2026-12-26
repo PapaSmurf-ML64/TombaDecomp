@@ -552,8 +552,8 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
         obj->boxHalfH = 16;
         obj->boxH = 32;
         obj->slopeAngle = 0;
-        obj->unkA6 = 0;
-        obj->unkA7 = 0;
+        obj->ceilingHitSide = 0;
+        obj->eventFlag = 0;
         obj->tpage = 14;
         obj->model = sp_ExtraSpriteModels[1];
         obj->depth = -12;
@@ -759,7 +759,7 @@ void x03_RunTimedTransActivateTwo(Obj *obj) {
             child->scriptControl = 1;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         if (--obj->timer == -1) {
@@ -810,8 +810,8 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
         break;
     case 2:
         if (obj->timer == 0) {
-            g_GameState.unk3D = 3;
-            g_GameState.unk4 = 1;
+            g_GameState.areaTransitionState = 3;
+            g_GameState.cameraTransitionFlag = 1;
 #ifndef VERSION_JP
             sp_ScreenFlashFlag = 1;
 #endif
@@ -825,7 +825,7 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
             obj->substate2++;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         obj->animIndex += 128;
@@ -833,8 +833,8 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
             obj->animIndex = 0x4000;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
-        if (g_GameState.unk3D == 1) {
+        obj->limitX = obj->animIndex;
+        if (g_GameState.areaTransitionState == 1) {
             /* Set the task state before writing the six transition flags. */
             volatile STask *task = sp_CurThread;
 
@@ -907,7 +907,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
         }
         obj->animIndex = scale;
         obj->animStartFrame = scale;
-        obj->unk78 = scale;
+        obj->limitX = scale;
         break;
     case 1:
         if (obj->variant) {
@@ -918,7 +918,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
             /* Reload the stored scale for both position offsets. */
             *(volatile s16 *)&obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
-            obj->unk78 = parent->unk78;
+            obj->limitX = parent->limitX;
             x = ((Fix32 *)&obj->originX)->h.i * obj->animIndex;
             y = ((Fix32 *)&obj->originY)->h.i * obj->animIndex;
             obj->xRef->w = parent->xRef->w + (x * 16);

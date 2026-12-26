@@ -555,7 +555,7 @@ void Game_Mode1Init(void) {
         counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Game_Mode1Frame();
-        if (g_GameState.unk0 == 2) {
+        if (g_GameState.paused == 2) {
             sp_CurThread->step++;
             Seq_PrepareStage(1);
         }
@@ -818,9 +818,9 @@ void Menu_SaveBackground(void) {
         rect.h = 1;
         StoreImage(&rect, (void *)0x801FBBA0);
         GetDrawEnv(&env);
-        g_BgClearR = env.unk16[3];
-        g_BgClearG = env.unk16[4];
-        g_BgClearB = env.unk16[5];
+        g_BgClearR = env.body[3];
+        g_BgClearG = env.body[4];
+        g_BgClearB = env.body[5];
         sp_CurThread->step++;
 #else
         /* Pair the menu colors with the later task and blue values in the same registers. */
@@ -849,8 +849,8 @@ void Menu_SaveBackground(void) {
         GetDrawEnv(&env);
         /* Keep the first two reads ahead of the menu color writes. */
         do {
-            red = env.unk16[3];
-            green = env.unk16[4];
+            red = env.body[3];
+            green = env.body[4];
         } while (0);
         r = 248;
         g_BgColorR0 = r;
@@ -859,7 +859,7 @@ void Menu_SaveBackground(void) {
         g = 200;
         g_BgColorG0 = g;
         g_BgColorG1 = g;
-        blue = env.unk16[5];
+        blue = env.body[5];
         b = 192;
         g_BgColorB0 = b;
         g_BgColorB1 = b;

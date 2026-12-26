@@ -58,7 +58,7 @@ void info2_AreaTrigger0(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (g_GameState.unk2 != 0) {
+        if (g_GameState.gameplayActive != 0) {
             obj->substate = state + 1;
         }
         Camera_ClampTrackedPos(obj);
@@ -98,7 +98,7 @@ void info2_AreaTrigger1(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (g_GameState.unk2 != 0) {
+        if (g_GameState.gameplayActive != 0) {
             obj->substate = state + 1;
         }
         Camera_ClampTrackedPos(obj);
@@ -125,7 +125,7 @@ void info2_AreaTrigger2(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (g_GameState.unk2 != 0) {
+        if (g_GameState.gameplayActive != 0) {
             obj->substate = state + 1;
         }
         Camera_ClampTrackedPos(obj);
@@ -156,7 +156,7 @@ void info2_AreaTrigger3(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (g_GameState.unk2 != 0) {
+        if (g_GameState.gameplayActive != 0) {
             obj->substate = state + 1;
         }
         Camera_ClampTrackedPos(obj);
@@ -193,7 +193,7 @@ void info2_AreaTrigger4(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (g_GameState.unk2 != 0) {
+        if (g_GameState.gameplayActive != 0) {
             obj->substate = state + 1;
         }
         Camera_ClampTrackedPos(obj);
@@ -223,7 +223,7 @@ void info2_AreaNpcSelect(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (g_GameState.unk2 != 0) {
+        if (g_GameState.gameplayActive != 0) {
             obj->substate = state + 1;
         }
         Camera_ClampTrackedPos(obj);
@@ -518,9 +518,9 @@ void info2_PlayerInitFromMode(Obj *obj) {
 #endif
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)((u8 *)obj + 0x1E) = 0;
-        ((ObjViewC2 *)&g_Player)->unkC2 = g_EquippedPants;
+        ((ObjViewC2 *)&g_Player)->pantsType = g_EquippedPants;
         g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
-        ((ObjViewC2 *)&g_Player)->unkC4 = g_PantsClutTable[g_EquippedPants][0];
+        ((ObjViewC2 *)&g_Player)->clut2 = g_PantsClutTable[g_EquippedPants][0];
         p = g_PlayerWork;
         *(u16 *)(p + 0x28) = 0xFFFF;
         *(u16 *)(p + 0x2A) = 0xFFFF;
@@ -528,7 +528,7 @@ void info2_PlayerInitFromMode(Obj *obj) {
         p[0] = 0;
         obj->inView = 1;
         obj->drawMode = 1;
-        obj->unkA5 = 0;
+        obj->actionFlag = 0;
         *(s16 *)((u8 *)obj + 0xB0) = 0;
         *(s16 *)((u8 *)obj + 0x80) = 0;
         *(s16 *)((u8 *)obj + 0x82) = 0;
@@ -543,11 +543,11 @@ void info2_PlayerInitFromMode(Obj *obj) {
             obj->subtype = 2;
         }
 #endif
-        if (((GameStateView4A *)&g_GameState)->unk4A != 0) {
+        if (((GameStateView4A *)&g_GameState)->areaEntry != 0) {
             obj->dirFlags = 4;
         }
-        obj->unk9A = g_HudHealth;
-        obj->health = g_GameState.unk38;
+        obj->displayHealth = g_HudHealth;
+        obj->health = g_GameState.hudHealth;
         obj->depth = -8;
         obj->model = sp_AreaSpriteModels[0];
         obj->anim = g_MapAnimIdleDown;
@@ -556,7 +556,7 @@ void info2_PlayerInitFromMode(Obj *obj) {
         g_PlayerBrightness = 0;
         switch (g_Stage) {
         case 5:
-            switch (((GameStateView4A *)&g_GameState)->unk4A) {
+            switch (((GameStateView4A *)&g_GameState)->areaEntry) {
             case 0:
                 obj->dirFlags = 6;
             case 1:
@@ -567,7 +567,7 @@ void info2_PlayerInitFromMode(Obj *obj) {
             }
             break;
         case 8:
-            switch (((GameStateView4A *)&g_GameState)->unk4A) {
+            switch (((GameStateView4A *)&g_GameState)->areaEntry) {
             case 0:
                 obj->dirFlags = 2;
             case 1:
@@ -576,7 +576,7 @@ void info2_PlayerInitFromMode(Obj *obj) {
             }
             break;
         case 0x13:
-            switch (((GameStateView4A *)&g_GameState)->unk4A) {
+            switch (((GameStateView4A *)&g_GameState)->areaEntry) {
             case 0:
                 obj->dirFlags = 6;
             case 1:
@@ -999,9 +999,9 @@ void info2_PadMove(Obj *obj) {
             direction = obj->dirFlags;
             if (direction & 8) {
                 obj->moveSpeed = 0;
-                obj->unkB6 = 0;
+                obj->workA = 0;
             } else {
-                obj->unkB6 = (direction & 7) << 5;
+                obj->workA = (direction & 7) << 5;
                 speed = g_PadHeld[0] & sp_BtnConfirm;
                 if (speed == 0) {
                     speed = 0x180;
@@ -1010,7 +1010,7 @@ void info2_PadMove(Obj *obj) {
                 }
                 obj->moveSpeed = speed;
             }
-            Obj_SetVelocityFromAngle(obj, (s16)obj->unkB6, obj->moveSpeed);
+            Obj_SetVelocityFromAngle(obj, (s16)obj->workA, obj->moveSpeed);
             Obj_ApplyVelocity(obj);
             info2_MapResolveSlope(obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
             if (obj->dirFlags & 8) {
@@ -1051,9 +1051,9 @@ extern u8 g_Info2AreaFlagA, g_Info2AreaTriggerB, g_Info2AreaTriggerC;
 void info2_PlayerCheckStageFlags(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unkA4 = 0;
-        obj->unkA5 = 0;
-        obj->unkA7 = 0;
+        obj->interactFlag = 0;
+        obj->actionFlag = 0;
+        obj->eventFlag = 0;
         obj->groundState = 0;
         obj->moveSpeed = 0;
         obj->velX2 = 0;
@@ -1061,7 +1061,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
         g_PlayerWork[8] = 0;
         *(s16 *)(g_PlayerWork + 0x20) = 0;
         obj->rot = 0;
-        OBJ_UNK_E0(obj) = 0;
+        OBJ_INVULN_TIMER(obj) = 0;
         obj->timer2 = 0;
         obj->dirFlags |= 8;
         info2_UpdateDirAnim(obj);
@@ -1155,11 +1155,11 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
             break;
         case 14:
             obj->active = 4;
-            obj->unkA4 = 0;
-            obj->unkA5 = 0;
+            obj->interactFlag = 0;
+            obj->actionFlag = 0;
             obj->groundState = 1;
             obj->inView = 1;
-            obj->unkA7 = 0;
+            obj->eventFlag = 0;
             obj->active = 4;
             obj->moveSpeed = 0;
             obj->velX2 = 0;
@@ -1284,11 +1284,11 @@ void info2_PlayerDescendLanding(Obj *obj) {
         *(u16 *)(state + 0x2E) = 0xFFFF;
         *(u16 *)(state + 0x28) = 0xFFFF;
         *(u16 *)(state + 0x2A) = 0xFFFF;
-        obj->unkA4 = 0;
-        obj->unkA5 = 0;
+        obj->interactFlag = 0;
+        obj->actionFlag = 0;
         obj->groundState = 2;
         obj->actionId = 0;
-        obj->unkA7 = 0;
+        obj->eventFlag = 0;
         obj->moveSpeed = 0;
         obj->velX2 = 0;
         obj->velY2 = 0x1000;
@@ -1326,7 +1326,7 @@ void info2_PlayerDescendLanding(Obj *obj) {
         g_PlayerWork[8] = 1;
         obj->contactState = 0;
         obj->slopeAngle = 0;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         obj->velY2 -= 0x3000;
         if (obj->velY2 < 0x200) {
             obj->velY2 = 0x200;
@@ -1622,7 +1622,7 @@ void info2_PlayerDispatchMode(Obj *obj) {
             {
                 u16 dir = obj->dirFlags;
 
-                obj->unkB6 = (dir & 7) << 5;
+                obj->workA = (dir & 7) << 5;
                 Obj_SetVelocityFromAngle2(obj, (dir & 7) << 5, obj->moveSpeed);
             }
             Obj_ApplyVelocity(obj);
@@ -1840,7 +1840,7 @@ void info2_DrawRotatedPortraitParts(Obj *obj) {
         if (*count & 2) {
             poly->clut = obj->clut;
         } else {
-            poly->clut = obj->unkC4;
+            poly->clut = obj->clut2;
         }
         if ((obj->dirFlags & 7) >= 3 && (obj->dirFlags & 7) <= 5) {
             *px = -(*px + part->w);

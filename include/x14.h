@@ -4,18 +4,18 @@
 #include "common.h"
 
 typedef struct {
-    s16 unk0, unk2;
+    s16 pad0, pad2;
     s16 delay;
-    s16 unk6;
+    s16 pad6;
 } X14Timing;
 
 /* Object work area starting at offset 0xB4. */
 typedef struct {
-    u16 unk0, unk2, unk4;
+    u16 pad0, pad2, pad4;
     u16 angle;
     u16 repeats;
     u16 variant;
-    u16 unkC, unkE;
+    u16 padC, active;
 } X14EventWork;
 
 extern u8 g_BossIntroFlag;

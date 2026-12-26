@@ -55,13 +55,13 @@ void x10_WaitEvent5CSetPlayer(Obj *obj) {
                 g_NextStage = 4;
                 g_NextEntry = 11;
                 g_NextArea = 0;
-                g_GameState.unk4 = 0;
-                g_GameState.unk3D = 3;
+                g_GameState.cameraTransitionFlag = 0;
+                g_GameState.areaTransitionState = 3;
             }
             Obj_DispatchIfVisible(obj);
             break;
         case 4:
-            if (g_GameState.unk3D == 1) {
+            if (g_GameState.areaTransitionState == 1) {
                 sp_CurThread->exitRequest = 7;
                 sp_CurThread->step = 0;
             }
@@ -197,8 +197,8 @@ void x10_RotObjBaseAngleSubtype(Obj *obj) {
             }
         } else {
             obj->originZ += obj->velX;
-            if (obj->originZ < *(s32 *)&obj->unkB8) {
-                obj->originZ = *(s32 *)&obj->unkB8;
+            if (obj->originZ < *(s32 *)&obj->workB) {
+                obj->originZ = *(s32 *)&obj->workB;
                 obj->velX = 0;
             } else if (!obj->variant && obj->originZ < obj->originY) {
                 obj->originZ = obj->originY;
@@ -220,8 +220,8 @@ void x10_RotObjBaseAngleSubtype(Obj *obj) {
             }
         } else {
             obj->originZ += obj->velX;
-            if (obj->originZ < *(s32 *)&obj->unkB8) {
-                obj->originZ = *(s32 *)&obj->unkB8;
+            if (obj->originZ < *(s32 *)&obj->workB) {
+                obj->originZ = *(s32 *)&obj->workB;
                 obj->velX = 0;
             } else if (!obj->variant && obj->originZ < obj->originY) {
                 obj->originZ = obj->originY;
@@ -243,8 +243,8 @@ void x10_RotObjBaseAngleSubtype(Obj *obj) {
             }
         } else {
             obj->originZ += obj->velX;
-            if (obj->originZ < *(s32 *)&obj->unkB8) {
-                obj->originZ = *(s32 *)&obj->unkB8;
+            if (obj->originZ < *(s32 *)&obj->workB) {
+                obj->originZ = *(s32 *)&obj->workB;
                 obj->velX = 0;
             } else if (!obj->variant && obj->originZ < obj->originY) {
                 obj->originZ = obj->originY;
@@ -266,8 +266,8 @@ void x10_RotObjBaseAngleSubtype(Obj *obj) {
             }
         } else {
             obj->originZ += obj->velX;
-            if (obj->originZ < *(s32 *)&obj->unkB8) {
-                obj->originZ = *(s32 *)&obj->unkB8;
+            if (obj->originZ < *(s32 *)&obj->workB) {
+                obj->originZ = *(s32 *)&obj->workB;
                 obj->velX = 0;
             } else if (!obj->variant && obj->originZ < obj->originY) {
                 obj->originZ = obj->originY;

@@ -29,7 +29,7 @@ void x06_RaceCountdown(Obj *obj) {
         }
         Anim_ReloadCountdown(obj);
         g_HudHidden = 1;
-        g_GameState.unk20 = 1;
+        g_GameState.bossIntroFlag = 1;
         obj->originX = Sound_PlayGetChannel(253);
         break;
     case 1:
@@ -37,7 +37,7 @@ void x06_RaceCountdown(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (g_GameplayActive && sp_CameraX >= 375) {
-                g_GameState.unk20 = 0;
+                g_GameState.bossIntroFlag = 0;
                 Sound_SendCommand1000(obj->originX);
                 Sound_PlayGetChannel(254);
                 obj->timer = 30;
@@ -106,7 +106,7 @@ void x06_RaceCountdown(Obj *obj) {
             }
             break;
         case 12:
-            g_GameState.unk20 = 4;
+            g_GameState.bossIntroFlag = 4;
             obj->timer = 20;
             obj->substate++;
             break;
@@ -139,7 +139,7 @@ void x06_RaceCountdown(Obj *obj) {
             Seq_PrepareStage(1);
             Sound_PlayGetChannel(257);
             Text_AllocObject(37, 2);
-            if (--g_GameState.unk38 == 0) {
+            if (--g_GameState.hudHealth == 0) {
                 obj->substate = 8;
                 obj->timer = 60;
             } else {
@@ -177,11 +177,11 @@ void x06_RaceCountdown(Obj *obj) {
                 g_NextEntry = 1;
                 g_NextStage = 0;
                 g_CameraTransitionFlag = 0;
-                g_GameState.unk3D = 3;
+                g_GameState.areaTransitionState = 3;
             }
             break;
         case 5:
-            if (g_GameState.unk3D == 1) {
+            if (g_GameState.areaTransitionState == 1) {
                 sp_CurThread->exitRequest = 7;
                 sp_CurThread->step = 0;
             }
@@ -189,11 +189,11 @@ void x06_RaceCountdown(Obj *obj) {
         case 6:
             Seq_PrepareStage(1);
             g_CameraTransitionFlag = 0;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             obj->substate++;
             break;
         case 7:
-            if (g_GameState.unk3D == 1) {
+            if (g_GameState.areaTransitionState == 1) {
                 /* Keep these writes ahead of the stage and area loads. */
                 do {
                     sp_CurThread->exitRequest = 0;
@@ -226,7 +226,7 @@ void x06_RaceCountdown(Obj *obj) {
             break;
         case 9:
             if (--obj->timer == -1) {
-                g_GameState.unk0 = 2;
+                g_GameState.paused = 2;
             }
             break;
         }
@@ -464,7 +464,7 @@ void x06_PathAddSpeed(Obj *obj) {
 
 /* Select the motion offset, then apply falling or oscillating motion. */
 void x06_SelectMotionOffsetApplyFalling(Obj *obj) {
-    s32 mode = obj->unk7A & 3;
+    s32 mode = obj->limitY & 3;
     u16 oldY = obj->y.h.i;
     s16 *motion = (s16 *)((u8 *)obj + 0xB4);
     s32 limit;
@@ -523,7 +523,7 @@ void x06_PathSpeedInput(Obj *obj) {
     X06Point *point;
 
     if (g_HudHidden) {
-        switch (g_GameState.unk20) {
+        switch (g_GameState.bossIntroFlag) {
         case 0:
             path->speed = 0;
             break;
@@ -553,7 +553,7 @@ void x06_PathSpeedInput(Obj *obj) {
     }
     point = &(*(X06Point **)obj->padA8)[obj->animTimer];
     mode = point->mode;
-    obj->unk7A = mode;
+    obj->limitY = mode;
     if (obj->groundState) {
         mode = 0;
     }
@@ -767,7 +767,7 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
         }
         obj->y.w += obj->velY * 256;
         {
-            s32 mode = obj->unk7A & 3;
+            s32 mode = obj->limitY & 3;
             u16 oldY = obj->y.h.i;
             X06Path *path = (X06Path *)&obj->animSelect;
             s32 limit;
@@ -933,7 +933,7 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
         }
         obj->y.w += obj->velY * 256;
         {
-            s32 mode = obj->unk7A & 3;
+            s32 mode = obj->limitY & 3;
             u16 oldY = obj->y.h.i;
             X06Path *path = (X06Path *)&obj->animSelect;
             s32 limit;
@@ -1089,7 +1089,7 @@ void x06_CourseFollow(Obj *obj) {
             do { sp_CameraY = obj->y.h.i; } while (0);
             do { sp_CameraZ = obj->z.h.i; } while (0);
         }
-        g_GameState.unk2C = 0;
+        g_GameState.depthLayerCur = 0;
         x06_PathAdvanceSegment(obj);
         path->total += path->length;
         path->active = 128;
@@ -1098,10 +1098,10 @@ void x06_CourseFollow(Obj *obj) {
         path->unk18 = 0;
         path->unk16 = 0;
         g_MotocrossLastTime = 0;
-        g_GameState.unk2 = 1;
+        g_GameState.gameplayActive = 1;
         linked->anim = x06_actorAnimsA[0];
         Anim_ReloadCountdown(linked);
-        obj->unk7A = 0;
+        obj->limitY = 0;
         break;
     case 1:
         x06_PathSpeedInput(obj);
@@ -1327,7 +1327,7 @@ void x06_CourseFollow(Obj *obj) {
         }
         obj->y.w += obj->velY * 256;
         {
-            s32 mode = obj->unk7A & 3;
+            s32 mode = obj->limitY & 3;
             u16 oldY = obj->y.h.i;
             X06Path *path = (X06Path *)&obj->animSelect;
             s32 limit;
@@ -1613,7 +1613,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
         case 1:
             parent = obj->parent;
             obj->drawMode = 21;
-            obj->unkA4 = 0;
+            obj->interactFlag = 0;
             {
                 GteMatrix *matrix = (GteMatrix *)obj->pad48;
                 /* Reload the scratch address in a0 and a1 for each matrix call. */
@@ -1707,18 +1707,18 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 switch (sub) {
                 case 0:
                     obj->substate = sub + 1;
-                    obj->unkB6 = 512;
+                    obj->workA = 512;
                     obj->animSelect = 0;
                     obj->velX = 0;
                     break;
                 case 1:
-                    obj->unkB6 -= 8;
-                    if ((s16)obj->unkB6 < 0) {
-                        obj->unkB6 = 0;
+                    obj->workA -= 8;
+                    if ((s16)obj->workA < 0) {
+                        obj->workA = 0;
                         obj->substate++;
                     }
-                    obj->velX2 = (s16)obj->unkB6 >> 1;
-                    obj->x.w += (s16)obj->unkB6 * 256;
+                    obj->velX2 = (s16)obj->workA >> 1;
+                    obj->x.w += (s16)obj->workA * 256;
                     break;
                 case 2:
                     break;
@@ -1758,7 +1758,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
 #endif
                     break;
                 case 1:
-                    if (!*(s16 *)&root->unkB6) {
+                    if (!*(s16 *)&root->workA) {
                         obj->substate = sub + 1;
                     }
                     break;
@@ -1941,7 +1941,7 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
     switch (obj->substate3) {
     case 0:
         obj->animIndex = 768;
-        obj->unk78 = -72;
+        obj->limitX = -72;
         obj->animStartFrame = 0;
         obj->drawMode = 22;
         obj->substate3++;
@@ -1955,7 +1955,7 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
     case 1:
         child = obj->child;
         obj->animStartFrame += obj->animIndex;
-        obj->animIndex += obj->unk78;
+        obj->animIndex += obj->limitX;
         child->originX -= 0xA000;
         child = child->child;
         child->originX -= 0xA000;
@@ -1972,14 +1972,14 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
     case 2:
         if (--obj->timer == -1) {
             obj->animIndex = 768;
-            obj->unk78 = -72;
+            obj->limitX = -72;
             obj->substate3++;
         }
         break;
     case 3:
         child = obj->child;
         obj->animStartFrame -= obj->animIndex;
-        obj->animIndex += obj->unk78;
+        obj->animIndex += obj->limitX;
         child->originX += 0xA000;
         child = child->child;
         child->originX += 0xA000;
@@ -2039,7 +2039,7 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
         } else if (((X06Model *)obj)->index == 2) {
             obj->substate3 = 5;
         }
-        obj->unk7A = 0;
+        obj->limitY = 0;
         break;
     case 1:
         BEGIN_MODEL_BLEND(obj, sp_StageMesh0, 6, 128);
@@ -2075,8 +2075,8 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
             obj->animStartFrame -= obj->animIndex;
         } while (0);
         if (!g_Area) {
-            obj->unk7A += 16;
-            camera->originY += obj->unk7A >> 8;
+            obj->limitY += 16;
+            camera->originY += obj->limitY >> 8;
             if (camera->originY > 0) {
                 camera->originY = 0;
             }
@@ -2110,8 +2110,8 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
             obj->animStartFrame -= obj->animIndex;
         } while (0);
         if (!g_Area) {
-            obj->unk7A += 16;
-            camera->originY += obj->unk7A >> 8;
+            obj->limitY += 16;
+            camera->originY += obj->limitY >> 8;
             if (camera->originY > 0) {
                 camera->originY = 0;
             }
@@ -2390,8 +2390,8 @@ void x06_DrawEventHud(u8 *context);
 void x06_ResetCountdownPausedDrawEvent(void) {
     u8 *context = g_HudState;
 
-    if (g_GameState.unk2 != 0) {
-        if (g_GameState.unk7 != 0) {
+    if (g_GameState.gameplayActive != 0) {
+        if (g_GameState.inputLocked != 0) {
             g_HudFlashTimer = 120;
         }
 #ifdef VERSION_JP

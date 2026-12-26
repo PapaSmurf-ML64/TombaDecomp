@@ -94,8 +94,8 @@ void x10_MoveDownInSubtypesCam(Obj *obj) {
 #else
             *busy = 1;
 #endif
-            g_GameState.unk0 = 1;
-            g_GameState.unk6 = 1;
+            g_GameState.paused = 1;
+            g_GameState.hudHidden = 1;
         }
         break;
     case 1:

@@ -222,7 +222,7 @@ void ScriptOp_SetMode(void) {
             obj->originX = ctx->arg3;
             obj->originY = ctx->arg4;
             obj->health = ctx->arg5;
-            obj->unk9A = ctx->arg6;
+            obj->displayHealth = ctx->arg6;
             obj->scriptControl = 1;
             obj->substate = mode;
             obj->substate2 = 0;
@@ -243,7 +243,7 @@ void ScriptOp_SetMode(void) {
                 obj->animStartFrame = 0;
                 common_StartAnimFromTypeTable(obj);
                 g_GameState.lockMode = 2;
-                g_GameState.unk7 = 1;
+                g_GameState.inputLocked = 1;
                 g_Player.state = 5;
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
@@ -252,7 +252,7 @@ void ScriptOp_SetMode(void) {
                 obj->onFlaggedCell = 2;
                 g_Player.actionId = 3;
                 g_GameState.lockMode = 2;
-                g_GameState.unk7 = 1;
+                g_GameState.inputLocked = 1;
                 if (ctx->arg4 & 0x80) {
                     obj->animIndex = obj->dirFlags + (ctx->arg4 & 0x7F);
                 } else {
@@ -301,7 +301,7 @@ void ScriptOp_SetMode(void) {
             triple:
                 obj->velX2 = ctx->arg2;
                 obj->velY2 = ctx->arg3;
-                obj->unk78 = ctx->arg4;
+                obj->limitX = ctx->arg4;
                 break;
             }
             obj->scriptControl = 1;
@@ -525,7 +525,7 @@ void ScriptOp_SetPlayerState(void) {
     g_Player.substate = b;
     switch ((u8)a) {
     case 1:
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_Player.active = 1;
         g_Player.contactState = 0;
         break;
@@ -537,7 +537,7 @@ void ScriptOp_SetPlayerState(void) {
             g_Player.dirFlags = ctx->arg2;
             g_Player.timer = ctx->arg3;
         }
-        g_GameState.unk7 = 1;
+        g_GameState.inputLocked = 1;
         break;
     }
 }
@@ -548,7 +548,7 @@ void ScriptOp_SetPlayerStateOrLock(void) {
     ScriptCtx *ctx = g_ScriptCtx;
     s32 a;
     s32 b;
-    if (g_GameState.unk2 == 0) {
+    if (g_GameState.gameplayActive == 0) {
         return;
     }
     {
@@ -561,7 +561,7 @@ void ScriptOp_SetPlayerStateOrLock(void) {
             g_Player.substate = n;
             switch ((u8)m) {
             case 1:
-                g_GameState.unk7 = 0;
+                g_GameState.inputLocked = 0;
                 g_Player.active = 1;
                 g_Player.contactState = 0;
                 break;
@@ -573,7 +573,7 @@ void ScriptOp_SetPlayerStateOrLock(void) {
                     g_Player.dirFlags = ctx->arg2;
                     g_Player.timer = ctx->arg3;
                 }
-                g_GameState.unk7 = 1;
+                g_GameState.inputLocked = 1;
                 break;
             }
         } else {
@@ -581,20 +581,20 @@ void ScriptOp_SetPlayerStateOrLock(void) {
             b = ctx->arg1;
             if (a == 9) {
                 if (b == 8) {
-                    g_GameState.unk6 = 0;
+                    g_GameState.hudHidden = 0;
                 }
                 if (b == a) {
-                    g_GameState.unk6 = 1;
+                    g_GameState.hudHidden = 1;
                 }
             } else {
                 g_Player.state = a;
                 if ((u8)a == 5) {
-                    g_GameState.unk7 = 1;
+                    g_GameState.inputLocked = 1;
                 }
                 if ((u8)a == 1) {
-                    g_GameState.unk7 = 0;
+                    g_GameState.inputLocked = 0;
 #ifndef VERSION_JP
-                    if (g_GameState.stage != 0 || g_Player.unkE0 == 0) {
+                    if (g_GameState.stage != 0 || g_Player.invulnTimer == 0) {
                         g_Player.active = 1;
                     }
 #else
@@ -693,9 +693,9 @@ void ScriptOp_SetGameState3D(void) {
     ScriptCtx *ctx = g_ScriptCtx;
     s32 a = ctx->arg0;
     s32 b = ctx->arg1;
-    g_GameState.unk3D = 0x10;
-    g_GameState.unk4 = a;
-    g_GameState.unk3E = b;
+    g_GameState.areaTransitionState = 0x10;
+    g_GameState.cameraTransitionFlag = a;
+    g_GameState.screenFadeAlpha = b;
     ctx->pc++;
 }
 
@@ -780,8 +780,8 @@ void ScriptOp_AddHealth(void) {
         if (*p > max) {
             *p = max;
         }
-        g_Player.unk9A = *p;
-        g_GameState.unk38 = *p;
+        g_Player.displayHealth = *p;
+        g_GameState.hudHealth = *p;
         ctx->arg0 = 0;
     } else {
         ctx->arg0 = 1;
@@ -792,7 +792,7 @@ void ScriptOp_AddHealth(void) {
 /* Script op: var0 = game state unk34. */
 void ScriptOp_GetGameState34(void) {
     ScriptCtx *ctx = g_ScriptCtx;
-    ctx->arg0 = g_GameState.unk34;
+    ctx->arg0 = g_GameState.adventurePoints;
     ctx->pc++;
 }
 
@@ -1155,9 +1155,9 @@ s32 Script_ExecExtOp(u8 op) {
         ScriptCtx *ctx = g_ScriptCtx;
         s32 a = ctx->arg0;
         s32 b = ctx->arg1;
-        g_GameState.unk3D = 0x10;
-        g_GameState.unk4 = a;
-        g_GameState.unk3E = b;
+        g_GameState.areaTransitionState = 0x10;
+        g_GameState.cameraTransitionFlag = a;
+        g_GameState.screenFadeAlpha = b;
         ctx->pc++;
         result = 1;
         break;
@@ -1250,7 +1250,7 @@ s32 Script_ExecExtOp(u8 op) {
                 g_PlayerHealth = max;
             }
             g_PlayerPrevHealth = g_PlayerHealth;
-            g_GameState.unk38 = g_PlayerHealth;
+            g_GameState.hudHealth = g_PlayerHealth;
             ctx->arg0 = 0;
         } else {
             ctx->arg0 = 1;
@@ -1261,7 +1261,7 @@ s32 Script_ExecExtOp(u8 op) {
     }
     case 0xAA: {
         ScriptCtx *ctx = g_ScriptCtx;
-        ctx->arg0 = g_GameState.unk34;
+        ctx->arg0 = g_GameState.adventurePoints;
         ctx->pc++;
         result = 1;
         break;

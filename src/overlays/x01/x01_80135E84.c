@@ -462,7 +462,7 @@ void x01_AlignPlayerObjHoldCtrl(Obj *obj) {
         if (g_LeafButterflyDelivered == 1 && !g_InvLeafButterfly && !g_EvLeafButterflies) {
             g_InputLocked = 1;
             g_EventLocked = 1;
-            g_GameState.unk6 = 1;
+            g_GameState.hudHidden = 1;
             obj->dirFlags = g_Player.dirFlags & 1;
             common_SetHudAnimAndLatch(&g_Player, 13, 0);
             g_Player.rot = 0;
@@ -477,7 +477,7 @@ void x01_AlignPlayerObjHoldCtrl(Obj *obj) {
         if (--obj->timer <= 0) {
             g_InputLocked = 0;
             g_EventLocked = 0;
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
             obj->substate2 = 1;
         }
         break;

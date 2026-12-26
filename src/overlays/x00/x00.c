@@ -45,7 +45,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
         Camera_UpdateAndClamp((u8 *)pan);
         if (g_Area != 0) break;
         if (player->x.h.i >= pan->high) player->x.h.i = pan->high;
-        if (!g_GameState.unk0 && player->x.h.i >= 1182 && player->y.h.i < -231) {
+        if (!g_GameState.paused && player->x.h.i >= 1182 && player->y.h.i < -231) {
             g_FogClearPhase = 1;
             pan->phase++;
             Audio_StartUncachedEntry(2, 0, 1);
@@ -73,7 +73,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
     case 1:
         Camera_UpdateAndClamp((u8 *)pan);
         if (player->x.h.i >= pan->high) player->x.h.i = pan->high;
-        if (!g_GameState.unk0) {
+        if (!g_GameState.paused) {
             if ((g_AbilityFlags & 1) && g_PlayerTempFlags[0] == 3) {
                 player->dirFlags = 0;
                 pan->high = 1326;
@@ -337,7 +337,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         break;
     case 9:
         x00_panCallbacks[obj->callback](obj);
-        if (g_GameState.unk0) break;
+        if (g_GameState.paused) break;
         if (sp_CameraX < 120) {
             if (Event_TryStart((u8 *)obj, 2, 0)) obj->unk5 = 8;
         } else if ((u16)(sp_CameraX - 240) < 60) {
@@ -588,7 +588,7 @@ void x00_ScorePopupUpdate(ScoreDisplay *o) {
             o->obj.state++;
         }
         for (i = 0; i < 6; i++) {
-            s32 offset = o->display.slot * sizeof(Unk3348);
+            s32 offset = o->display.slot * sizeof(ScorePopupSlot);
             ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
@@ -654,7 +654,7 @@ void x00_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        g_ScorePopupPool[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].active = -1;
         o->obj.state++;
         break;
     case 3:
@@ -672,7 +672,7 @@ void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (g_ScorePopupPool[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].active == -1) {
             break;
         }
     }
@@ -724,7 +724,7 @@ void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     pos = 0;
     top = 0;
     for (i = 0; i < 6; i++) {
-        s32 offset = o->display.slot * sizeof(Unk3348);
+        s32 offset = o->display.slot * sizeof(ScorePopupSlot);
         ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
@@ -778,17 +778,17 @@ void x00_LoadFourSpriteVtxDispatch(Obj *obj) {
         obj->drawMode = 17;
         obj->anim = x00_subtypeAnimsC[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
-        VERTICES(obj)[0].x = x00_quadVertsA[obj->subtype][0].unk0;
-        VERTICES(obj)[0].y = x00_quadVertsA[obj->subtype][0].unk2;
+        VERTICES(obj)[0].x = x00_quadVertsA[obj->subtype][0].dx;
+        VERTICES(obj)[0].y = x00_quadVertsA[obj->subtype][0].dy;
         VERTICES(obj)[0].z = 0;
-        VERTICES(obj)[1].x = x00_quadVertsA[obj->subtype][1].unk0;
-        VERTICES(obj)[1].y = x00_quadVertsA[obj->subtype][1].unk2;
+        VERTICES(obj)[1].x = x00_quadVertsA[obj->subtype][1].dx;
+        VERTICES(obj)[1].y = x00_quadVertsA[obj->subtype][1].dy;
         VERTICES(obj)[1].z = 0;
-        VERTICES(obj)[2].x = x00_quadVertsA[obj->subtype][2].unk0;
-        VERTICES(obj)[2].y = x00_quadVertsA[obj->subtype][2].unk2;
+        VERTICES(obj)[2].x = x00_quadVertsA[obj->subtype][2].dx;
+        VERTICES(obj)[2].y = x00_quadVertsA[obj->subtype][2].dy;
         VERTICES(obj)[2].z = 0;
-        VERTICES(obj)[3].x = x00_quadVertsA[obj->subtype][3].unk0;
-        VERTICES(obj)[3].y = x00_quadVertsA[obj->subtype][3].unk2;
+        VERTICES(obj)[3].x = x00_quadVertsA[obj->subtype][3].dx;
+        VERTICES(obj)[3].y = x00_quadVertsA[obj->subtype][3].dy;
         VERTICES(obj)[3].z = 0;
         break;
     case 1:
@@ -977,8 +977,8 @@ void x00_SetSubtypeMotionAnimFall(Obj *obj) {
         obj->velY = -1024;
         obj->moveTable = (obj->subtype & 1) ? (void *)g_MoveTableBounceA : (void *)g_MoveTableBounceB;
         config = &x00_subtypeConfigs[obj->subtype];
-        obj->dirFlags = config->unk0;
-        obj->variant = config->unk2;
+        obj->dirFlags = config->dx;
+        obj->variant = config->dy;
         obj->anim = x00_variantAnimsB[obj->variant];
         Anim_ReloadCountdown(obj);
         break;
@@ -1078,9 +1078,9 @@ void x00_InitCounterSpriteAdjust(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->animSelect = 1;
-        obj->unkB6 = 128;
-        obj->unkB8 = 0;
-        obj->unkBA = 0;
+        obj->workA = 128;
+        obj->workB = 0;
+        obj->workC = 0;
 #ifdef VERSION_EU
         obj->tpage = 42;
 #elif defined(VERSION_JP)
@@ -1110,13 +1110,13 @@ void x00_InitCounterSpriteAdjust(Obj *obj) {
         if (obj->subtype == 1) {
             if (--obj->timer == 0) {
                 obj->timer++;
-                if (obj->unkB6) obj->unkB6--;
+                if (obj->workA) obj->workA--;
                 obj->timer2 += 2;
                 step = obj->timer2 / 10;
                 if (step > 0) {
                     obj->timer2 %= 10;
-                    obj->unkB8++;
-                    obj->unkBA++;
+                    obj->workB++;
+                    obj->workC++;
                 }
             }
             if (obj->subtype == 1 && obj->variant == 1) x00_InStageZeroSwitchFirst(obj);
@@ -1124,13 +1124,13 @@ void x00_InitCounterSpriteAdjust(Obj *obj) {
 #else
         if (--obj->timer == 0) {
             obj->timer++;
-            if (obj->unkB6) obj->unkB6--;
+            if (obj->workA) obj->workA--;
             obj->timer2 += 2;
             step = obj->timer2 / 10;
             if (step > 0) {
                 obj->timer2 %= 10;
-                obj->unkB8++;
-                obj->unkBA++;
+                obj->workB++;
+                obj->workC++;
             }
         }
         if (obj->subtype == 1 && obj->variant == 1) x00_InStageZeroSwitchFirst(obj);

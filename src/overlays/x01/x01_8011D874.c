@@ -65,7 +65,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
             base++;
         } while (--count);
 #else
-        flags = &obj->unkA5;
+        flags = &obj->actionFlag;
         obj->scriptControl = 0;
         obj->substate = 0;
         /* Only the flag pointer advances. The loop resets the first quad each time. */
@@ -147,7 +147,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
             break;
         }
 #else
-        flags = &obj->unkA5;
+        flags = &obj->actionFlag;
         flags += obj->brightness;
         switch (*flags) {
         case 0:
@@ -410,7 +410,7 @@ void x01_SpreadHeightStripJoinAdj(Obj *input) {
         center = base + index - i;
         center->topRight = center[1].topLeft;
         center->bottomRight = center[1].bottomLeft;
-        flags = &obj->unkA5;
+        flags = &obj->actionFlag;
         flags += index - i;
         *flags = 1;
     }
@@ -427,7 +427,7 @@ void x01_SpreadHeightStripJoinAdj(Obj *input) {
         center = base + index + i;
         center->topRight = center[1].topLeft;
         center->bottomRight = center[1].bottomLeft;
-        flags = &obj->unkA5;
+        flags = &obj->actionFlag;
         flags += index + i;
         *flags = 2;
     }
@@ -1056,7 +1056,7 @@ void x01_CenterCamScaleUpObj(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         g_InputLocked = 1;
-        g_GameState.unk6 = 1;
+        g_GameState.hudHidden = 1;
         g_EventLocked = 1;
         g_FadeMode = 3;
         g_CamTargetOffset = 0;
@@ -1084,7 +1084,7 @@ void x01_CenterCamScaleUpObj(Obj *obj) {
             child->scriptControl = 1;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         if (--obj->timer == -1) {
@@ -1105,7 +1105,7 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
             obj->substate2++;
             g_Player.active = 2;
             g_InputLocked = 1;
-            g_GameState.unk6 = 1;
+            g_GameState.hudHidden = 1;
             g_EventLocked = 1;
             g_FadeMode = 3;
             g_CamTargetOffset = 0;
@@ -1119,7 +1119,7 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
         if (--obj->timer == -1) {
             g_Player.active = 5;
             g_PlayerState = 5;
-            g_GameState.unk6 = 0;
+            g_GameState.hudHidden = 0;
             g_PlayerInView = 0;
             g_PlayerSubstate = 64;
             obj->timer = 20;
@@ -1131,8 +1131,8 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
         break;
     case 2:
         if (!obj->timer) {
-            g_GameState.unk3D = 3;
-            g_GameState.unk4 = 1;
+            g_GameState.areaTransitionState = 3;
+            g_GameState.cameraTransitionFlag = 1;
 #ifndef VERSION_JP
             sp_ScreenFlashFlag = 1;
 #endif
@@ -1146,7 +1146,7 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
             obj->substate2++;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         obj->animIndex += 128;
@@ -1154,8 +1154,8 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
             obj->animIndex = 0x4000;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
-        if (g_GameState.unk3D == 1) {
+        obj->limitX = obj->animIndex;
+        if (g_GameState.areaTransitionState == 1) {
             /* Update the task before writing the color channels. */
             ((volatile STask *)sp_CurThread)->exitRequest = 7;
             ((volatile STask *)sp_CurThread)->step = 0;
@@ -1216,7 +1216,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
         }
         if (!g_EvilPigGateStates) {
             obj->substate = 0;
-            obj->unk78 = obj->animStartFrame = obj->animIndex = 0x800;
+            obj->limitX = obj->animStartFrame = obj->animIndex = 0x800;
         } else {
             if (!obj->variant) {
                 obj->substate = 2;
@@ -1225,7 +1225,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
                 obj->substate = 1;
                 obj->active = 2;
             }
-            obj->unk78 = obj->animStartFrame = obj->animIndex = 0x1000;
+            obj->limitX = obj->animStartFrame = obj->animIndex = 0x1000;
         }
         break;
     case 1:
@@ -1238,7 +1238,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
             }
             obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
-            obj->unk78 = parent->unk78;
+            obj->limitX = parent->limitX;
             {
                 s32 dx = (obj->originX >> 16) * obj->animIndex;
                 s32 dy = (obj->originY >> 16) * obj->animIndex;
@@ -1382,7 +1382,7 @@ void x01_SetUpScrollingObjPause(Obj *obj) {
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         if (obj->subtype == 0) {
-            obj->unk5C = obj->originX = obj->x.w;
+            obj->auxWork32 = obj->originX = obj->x.w;
         } else {
             obj->originX = obj->x.h.i;
         }
@@ -1402,7 +1402,7 @@ void x01_SetUpScrollingObjPause(Obj *obj) {
         case 1:
             if (sp_ViewLeft < 0x42C) {
                 if (!obj->subtype) {
-                    obj->originX = obj->unk5C + (320 << 16);
+                    obj->originX = obj->auxWork32 + (320 << 16);
                 }
                 obj->substate--;
             }

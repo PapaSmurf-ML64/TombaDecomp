@@ -326,7 +326,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                 }
             }
         }
-        if (g_GameState.unk3D == 0) {
+        if (g_GameState.areaTransitionState == 0) {
             g_CameraTransitionFlag = 1;
             x02_SelectSubtypeAnimSetLayer(sprite, 0, 0);
             *(s16 *)&obj->drawMode = 200;
@@ -545,7 +545,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         }
         break;
     case 11:
-        if (--obj->clut <= 0 && g_GameState.unk3D == 0) {
+        if (--obj->clut <= 0 && g_GameState.areaTransitionState == 0) {
             g_CameraTransitionFlag = 1;
             obj->clut = 128;
             obj->substate2++;
@@ -609,7 +609,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         speaker->xRef->h.i++;
         if (--obj->clut <= 0) {
             x02_ChangeStartingFrameRequestedAnim(speaker, 0, 0);
-            g_GameState.unk6 = 1;
+            g_GameState.hudHidden = 1;
             Audio_StartUncachedEntry(0x9D, 0, 0);
             obj->clut = 200;
             obj->substate2++;
@@ -691,7 +691,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
     case 99:
         g_EventLocked = 0;
         g_InputLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_PlayerMoveSpeed = 0;
         {
             /* Read the saved layer before clearing the scratchpad flag. */
@@ -874,7 +874,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
     case 99:
         g_EventLocked = 0;
         g_InputLocked = 0;
-        g_GameState.unk6 = 0;
+        g_GameState.hudHidden = 0;
         g_PlayerMoveSpeed = 0;
         {
             /* Read the saved layer before clearing the scratchpad flag. */

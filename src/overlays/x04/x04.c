@@ -97,7 +97,7 @@ void Obj_AssignAxisPointers(void);
 void x04_WaitUpdatesTurnSwitchAxis(X04Turn *ctx) {
     s32 ready;
 
-    if (g_GameState.unk0) {
+    if (g_GameState.paused) {
         Camera_UpdateAndClamp((u8 *)ctx);
         return;
     }
@@ -135,10 +135,10 @@ void x04_WaitUpdatesTurnSwitchAxis(X04Turn *ctx) {
         ctx->angle = 0;
         ctx->unk3 = 0;
         ctx->state = 0;
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_GameState.eventLock = 0;
         g_GameState.area = ctx->area[6];
-        g_GameState.unk4A = ctx->area[7];
+        g_GameState.areaEntry = ctx->area[7];
         break;
     }
 }
@@ -265,7 +265,7 @@ void x04_AreaExits(Obj *obj) {
                 }
                 break;
             }
-            if (player->unkA2 == 2) {
+            if (player->slopeState == 2) {
                 if (sp_CameraY >= -389) {
                     if ((u32)((u16)sp_CameraX - 586) < 96) {
                         Player_ApproachAxisBy3(634);
@@ -443,7 +443,7 @@ void x04_AreaExits(Obj *obj) {
                     g_X04ToX09Trigger = 1;
                 }
             }
-            if (player->unkA2 == 2) {
+            if (player->slopeState == 2) {
                 if (sp_CameraY >= -299 && (u32)((u16)sp_CameraX - 673) < 96) {
                     Player_ApproachAxisBy3(721);
                     if (sp_CameraZ < 1305) {
@@ -590,7 +590,7 @@ void x04_AreaExits(Obj *obj) {
                 }
                 break;
             }
-            if (player->unkA2 == 2) {
+            if (player->slopeState == 2) {
                 if (sp_CameraY >= -389) {
                     if ((u32)((u16)sp_CameraX - 1125) < 96) {
                         Player_ApproachAxisBy3(1173);
@@ -739,7 +739,7 @@ void x04_AreaExits(Obj *obj) {
             } else if (sp_CameraY < -949) {
                 g_Player.depth = -8;
             }
-            if (player->unkA2 == 2) {
+            if (player->slopeState == 2) {
                 if (sp_CameraY >= -389) {
                     if ((u32)((u16)sp_CameraX - 494) < 96) {
                         Player_ApproachAxisBy3(542);
@@ -1449,7 +1449,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             near = -180;
             break;
         }
-        if (g_GameState.unk46A) {
+        if (g_GameState.transitionActive) {
             far = 540;
         }
         x04_ViewCorners(near, 0);
@@ -1464,7 +1464,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                 if (x04_areaVisibleListA[index][1] & 8) {
                     continue;
                 }
-                if (!g_GameState.unk46A && (x04_areaVisibleListA[index][1] & 1)) {
+                if (!g_GameState.transitionActive && (x04_areaVisibleListA[index][1] & 1)) {
                     continue;
                 }
                 x = x04_areaVisibleListA[index][0] * 90 + 450;
@@ -1476,7 +1476,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                 if (x04_areaVisibleListA[index][1] & 8) {
                     continue;
                 }
-                if (!g_GameState.unk46A && (x04_areaVisibleListA[index][1] & 2)) {
+                if (!g_GameState.transitionActive && (x04_areaVisibleListA[index][1] & 2)) {
                     continue;
                 }
                 x = x04_areaVisibleListA[index][0] * 90 + 450;
@@ -1488,7 +1488,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                 if (x04_areaVisibleListB[index][1] & 8) {
                     continue;
                 }
-                if (!g_GameState.unk46A && (x04_areaVisibleListB[index][1] & 1)) {
+                if (!g_GameState.transitionActive && (x04_areaVisibleListB[index][1] & 1)) {
                     continue;
                 }
                 x = x04_areaVisibleListB[index][0] * 90 + 540;
@@ -1500,7 +1500,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                 if (x04_areaVisibleListB[index][1] & 8) {
                     continue;
                 }
-                if (!g_GameState.unk46A && (x04_areaVisibleListB[index][1] & 2)) {
+                if (!g_GameState.transitionActive && (x04_areaVisibleListB[index][1] & 2)) {
                     continue;
                 }
                 x = x04_areaVisibleListB[index][0] * 90 + 540;
@@ -1546,7 +1546,7 @@ void x04_DrawModels(Obj *obj) {
     case 1:
         switch (obj->subtype) {
         case 0:
-            if (g_GameState.unk0) {
+            if (g_GameState.paused) {
                 obj->state = 2;
                 obj->substate = 0;
                 break;
@@ -1562,7 +1562,7 @@ void x04_DrawModels(Obj *obj) {
             x04_ShiftQuadsTexCoordsUpdates(obj);
             break;
         case 1:
-            if (g_GameState.unk0) {
+            if (g_GameState.paused) {
                 obj->state = 2;
                 obj->substate = 0;
                 break;
@@ -1578,7 +1578,7 @@ void x04_DrawModels(Obj *obj) {
             x04_ScrollQuads(obj);
             break;
         case 2:
-            if (g_GameState.unk0) {
+            if (g_GameState.paused) {
                 obj->state = 2;
                 obj->substate = 0;
                 break;
@@ -2448,7 +2448,7 @@ void x04_ScorePopupUpdate(ScoreDisplay *o) {
             o->obj.state++;
         }
         for (i = 0; i < 6; i++) {
-            s32 offset = o->display.slot * sizeof(Unk3348);
+            s32 offset = o->display.slot * sizeof(ScorePopupSlot);
             ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
@@ -2514,7 +2514,7 @@ void x04_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        g_ScorePopupPool[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].active = -1;
         o->obj.state++;
         break;
     case 3:
@@ -2532,7 +2532,7 @@ void x04_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (g_ScorePopupPool[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].active == -1) {
             break;
         }
     }
@@ -2584,7 +2584,7 @@ void x04_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     pos = 0;
     top = 0;
     for (i = 0; i < 6; i++) {
-        s32 offset = o->display.slot * sizeof(Unk3348);
+        s32 offset = o->display.slot * sizeof(ScorePopupSlot);
         ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;

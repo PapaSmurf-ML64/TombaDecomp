@@ -173,7 +173,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
             sp_FadeLevel = 0;
             g_GameState.eventLock = 0;
             g_Player.moveSpeed = 0;
-            if (!g_GameState.unk7) {
+            if (!g_GameState.inputLocked) {
                 g_Player.state = 1;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -206,7 +206,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
         g_BaccusRoadNpcState = 2;
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
-        if (!g_GameState.unk7) {
+        if (!g_GameState.inputLocked) {
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -227,7 +227,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
     case 6:
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
-        g_GameState.unk7 = 0;
+        g_GameState.inputLocked = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -280,7 +280,7 @@ void x05_SpawnHelperTriggerRestoreFlags(Obj *obj) {
                 sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
-                if (!g_GameState.unk7) {
+                if (!g_GameState.inputLocked) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
                     g_Player.substate2 = 0;
@@ -339,7 +339,7 @@ void x05_SelectContactHelperModeBit(Obj *obj) {
                 sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
-                if (!g_GameState.unk7) {
+                if (!g_GameState.inputLocked) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
                     g_Player.substate2 = 0;
@@ -402,7 +402,7 @@ void x05_SelectContactHelperModeBit2(Obj *obj) {
                 sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
-                if (!g_GameState.unk7) {
+                if (!g_GameState.inputLocked) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
                     g_Player.substate2 = 0;
@@ -465,7 +465,7 @@ void x05_SelectHelperEventFlagSet(Obj *obj) {
                 sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
-                if (!g_GameState.unk7) {
+                if (!g_GameState.inputLocked) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
                     g_Player.substate2 = 0;
@@ -523,7 +523,7 @@ void x05_StartHelper62PlayCue(Obj *obj) {
                 sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
-                if (!g_GameState.unk7) {
+                if (!g_GameState.inputLocked) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
                     g_Player.substate2 = 0;
@@ -541,7 +541,7 @@ void x05_StartHelper62PlayCue(Obj *obj) {
 
 /* Select the interaction handler from the spawn record's mode. */
 void x05_SelectInteractHandlerSpawnRecords(Obj *obj) {
-    switch (obj->unkBA) {
+    switch (obj->workC) {
     case 0:
         x05_ChooseContactHelperHandleAnim(obj);
         break;
@@ -588,7 +588,7 @@ void x05_SelectInteractHandlerSpawnRecords(Obj *obj) {
                         sp_FadeLevel = 0;
                         g_GameState.eventLock = 0;
                         g_Player.moveSpeed = 0;
-                        if (!g_GameState.unk7) {
+                        if (!g_GameState.inputLocked) {
                             g_Player.state = 1;
                             g_Player.substate = 0;
                             g_Player.substate2 = 0;
@@ -669,7 +669,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
         if (entry->flags == 0xFF) {
             break;
         }
-        if (*(s16 *)&entry->unk0E == 3 && !g_InvSmallKey) {
+        if (*(s16 *)&entry->workC == 3 && !g_InvSmallKey) {
             continue;
         }
         if (entry->flags & 0x80) {
@@ -701,13 +701,13 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             child->y.h.i = entry->y;
             child->z.h.i = entry->z;
             child->animSelect = entry->variant;
-            child->unkB8 = entry->unk10;
-            child->unkBA = entry->unk0E;
+            child->workB = entry->workB;
+            child->workC = entry->workC;
             child->animIndex = entry->animIndex;
             child->animStartFrame = entry->animStartFrame;
-            child->unk78 = entry->unk0A;
+            child->limitX = entry->limitX;
             /* Scalar stores keep the mode test after the final parameter and link. */
-            *(s16 *)((u8 *)child + 0x7A) = entry->unk0C;
+            *(s16 *)((u8 *)child + 0x7A) = entry->limitY;
             *(Obj **)((u8 *)child + 0x90) = obj;
             if (g_EvilPigsDefeated & 0x10) {
                 child->subtype += 2;

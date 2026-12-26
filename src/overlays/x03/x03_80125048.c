@@ -516,7 +516,7 @@ void x03_HoldVariantSpecificAnimRand(Obj *obj) {
         Obj_SetFacingByX(obj);
         obj->timer = x03_randTimerLong[Rand() & 7];
         obj->substate3++;
-        ANIM(obj) = x03_stepAnimIds[(s16)obj->unkB6];
+        ANIM(obj) = x03_stepAnimIds[(s16)obj->workA];
         obj->anim = x03_actorAnimsB[ANIM(obj)];
         {
             u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
@@ -530,10 +530,10 @@ void x03_HoldVariantSpecificAnimRand(Obj *obj) {
     case 1:
         Obj_SetFacingByX(obj);
         Anim_Tick(obj);
-        if (--obj->timer == -1 || (s16)obj->unkB6 == 5) {
+        if (--obj->timer == -1 || (s16)obj->workA == 5) {
             obj->substate3++;
-            ANIM(obj) = x03_stepAnimIdsB[(s16)obj->unkB6];
-            obj->unkB6 = 0;
+            ANIM(obj) = x03_stepAnimIdsB[(s16)obj->workA];
+            obj->workA = 0;
             obj->anim = x03_actorAnimsB[ANIM(obj)];
             {
                 u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
@@ -746,7 +746,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             obj->active = 1;
             obj->state = 1;
             obj->substate = 1;
-            obj->unk9A = 0;
+            obj->displayHealth = 0;
             obj->substate2 = 4;
             obj->substate3 = 0;
         } else {
@@ -760,10 +760,10 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         {
-            s32 offset = (obj->unk7A & 1) ? -24 : 24;
-            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A);
+            s32 offset = (obj->limitY & 1) ? -24 : 24;
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->limitY);
         }
         obj->velY += 64;
         obj->y.w += obj->velY * 256;
@@ -782,10 +782,10 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             obj->velY = 1024;
         }
         obj->y.w += obj->velY * 256;
-        Obj_MoveXByTable(obj, obj->unk7A);
+        Obj_MoveXByTable(obj, obj->limitY);
         {
-            s32 offset = (obj->unk7A & 1) ? -24 : 24;
-            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A);
+            s32 offset = (obj->limitY & 1) ? -24 : 24;
+            Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->limitY);
         }
         {
             s32 aligned;
@@ -827,8 +827,8 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
     case 3:
         {
             s16 wall;
-            s32 offset = (obj->unk7A & 1) ? -24 : 24;
-            wall = Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->unk7A);
+            s32 offset = (obj->limitY & 1) ? -24 : 24;
+            wall = Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, obj->limitY);
             if (wall) {
                 obj->velX = 0;
             }
@@ -855,7 +855,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 }
             }
         }
-        if (obj->unk7A & 1) {
+        if (obj->limitY & 1) {
             obj->xRef->w -= obj->velX * 256;
         } else {
             obj->xRef->w += obj->velX * 256;
@@ -889,7 +889,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 if (child) {
                     child->active = 2;
                     child->type = OBJ_EFFECT_X03_SPIN_FALL;
-                    child->dirFlags = 1 - obj->unk7A;
+                    child->dirFlags = 1 - obj->limitY;
                     child->x.h.i = obj->x.h.i;
                     child->y.h.i = obj->y.h.i;
                     child->z.h.i = obj->z.h.i;
@@ -932,7 +932,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 if (child) {
                     child->active = 2;
                     child->type = OBJ_EFFECT_X03_SPIN_FALL;
-                    child->dirFlags = 1 - obj->unk7A;
+                    child->dirFlags = 1 - obj->limitY;
                     child->x.h.i = obj->x.h.i;
                     child->y.h.i = obj->y.h.i;
                     child->z.h.i = obj->z.h.i;
@@ -1018,7 +1018,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                     if (child) {
                         child->active = 2;
                         child->type = OBJ_EFFECT_X03_SPIN_FALL;
-                        child->dirFlags = 1 - obj->unk7A;
+                        child->dirFlags = 1 - obj->limitY;
                         child->x.h.i = obj->x.h.i;
                         child->y.h.i = obj->y.h.i;
                         child->z.h.i = obj->z.h.i;
@@ -1265,7 +1265,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
             obj->rotY = 0;
             obj->hitFlag = 0;
             obj->health = 3;
-            obj->unk9A = 0;
+            obj->displayHealth = 0;
             obj->onFlaggedCell = 0;
             obj->contactState = 0;
             obj->substate = 0;
@@ -1318,22 +1318,22 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
                     obj->xRef->h.i = obj->lastAnimIndex;
                 }
             }
-        } else if (!obj->unk9A) {
+        } else if (!obj->displayHealth) {
             obj->originX = obj->xRef->h.i;
-            obj->unk9A = 20;
+            obj->displayHealth = 20;
         } else {
             s32 jitter = Rand() & 3;
             s32 base = obj->originX - 2;
 
             obj->xRef->h.i = base + jitter;
             if (ANIM(obj) != 30 && !state[1]) {
-                if (obj->unk7A) {
+                if (obj->limitY) {
                     obj->originX--;
                 } else {
                     obj->originX++;
                 }
-                if (x03_Probe24UnitsAheadWall(obj, obj->unk7A)) {
-                    if (obj->unk7A) {
+                if (x03_Probe24UnitsAheadWall(obj, obj->limitY)) {
+                    if (obj->limitY) {
                         obj->originX++;
                     } else {
                         obj->originX--;
@@ -1362,7 +1362,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
                     }
                 }
             }
-            if (--obj->unk9A == 0) {
+            if (--obj->displayHealth == 0) {
                 obj->onFlaggedCell = 0;
                 if (ANIM(obj) == 30 || state[1]) {
                     obj->xRef->h.i = obj->originX;

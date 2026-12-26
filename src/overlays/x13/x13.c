@@ -66,8 +66,8 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
             g_NextStage = 1;
             g_NextArea = 4;
             g_NextEntry = 4;
-            g_GameState.unk4 = 0;
-            g_GameState.unk3D = 3;
+            g_GameState.cameraTransitionFlag = 0;
+            g_GameState.areaTransitionState = 3;
             obj->substate++;
         }
         /* Fall through. */
@@ -81,7 +81,7 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
         }
         y = &sp_CamPosY32;
         *y += *speed * 256;
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
@@ -217,7 +217,7 @@ void x13_MovePlayerObjLandingRun(Obj *obj) {
         }
         break;
     case 7:
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             obj->state = 3;
         }
         break;

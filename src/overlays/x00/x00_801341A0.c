@@ -57,14 +57,14 @@ void x00_InteractionScript(Obj *obj) {
                 break;
             }
 #ifndef VERSION_JP
-        } else if (g_GameState.unk38 < g_GameState.healthMax) {
+        } else if (g_GameState.hudHealth < g_GameState.healthMax) {
             obj->animSelect = 7;
 #endif
         } else {
             obj->animSelect = 6;
         }
         obj->active = 2;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         obj->tpage = 1;
         obj->renderFlags = 1;
         obj->clut = GetClut(192, 480);
@@ -81,7 +81,7 @@ void x00_InteractionScript(Obj *obj) {
         break;
     case 1:
         cmd = x00_bossCommands[obj->animSelect];
-        cmd += obj->unkB6;
+        cmd += obj->workA;
         switch (cmd->command) {
         case 0:
             break;
@@ -89,7 +89,7 @@ void x00_InteractionScript(Obj *obj) {
             if (!obj->timer) {
                 obj->timer = cmd->value;
             } else if (--obj->timer == 0) {
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 2:
@@ -139,7 +139,7 @@ void x00_InteractionScript(Obj *obj) {
                 break;
             case 2:
                 if (--obj->timer2 == 0) {
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -155,7 +155,7 @@ void x00_InteractionScript(Obj *obj) {
                 }
                 g_PlayerControlMode = 0;
                 g_InputLocked = 1;
-                obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+                obj->workA = *(volatile u16 *)&obj->workA + 1;
             }
 #else
             if (g_PlayerControlMode != 3 && (u16)(g_PlayerXRef[1] - obj->xRef->h.i + 32) < 64 &&
@@ -170,7 +170,7 @@ void x00_InteractionScript(Obj *obj) {
                 g_PlayerSubstate2 = 0;
                 g_PlayerControlMode = 0;
                 g_InputLocked = 1;
-                obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+                obj->workA = *(volatile u16 *)&obj->workA + 1;
             }
 #endif
             break;
@@ -202,7 +202,7 @@ void x00_InteractionScript(Obj *obj) {
                     /* Keep the event flag update together after setting player state. */
                     *(volatile u32 *)&g_AbilityFlags |= 16;
                     obj->substate = 0;
-                    obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+                    obj->workA = *(volatile u16 *)&obj->workA + 1;
                 }
                 break;
             }
@@ -229,7 +229,7 @@ void x00_InteractionScript(Obj *obj) {
                 Obj_MoveXByTable(obj, obj->dirFlags);
                 if (obj->xRef->h.i > 120) {
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -240,40 +240,40 @@ void x00_InteractionScript(Obj *obj) {
             /* fall through */
         case 7:
             obj->parent = Text_CreateAtPos(1, cmd->value, 120, 156);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 8:
             if (obj->parent->state >= 2) {
                 obj->anim = x00_bossAnimA;
                 Anim_ReloadCountdown(obj);
                 obj->parent->state++;
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 9:
             Audio_StartUncachedEntry(cmd->value, 0, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 10:
             Audio_InvalidateAndRestart(cmd->value, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 11:
-            g_GameState.unk3D = 3;
-            obj->unkB6++;
+            g_GameState.areaTransitionState = 3;
+            obj->workA++;
             break;
         case 12:
-            if (g_GameState.unk3D == 1) {
-                obj->unkB6++;
+            if (g_GameState.areaTransitionState == 1) {
+                obj->workA++;
             }
             break;
         case 13:
-            g_GameState.unk3D = 4;
-            obj->unkB6++;
+            g_GameState.areaTransitionState = 4;
+            obj->workA++;
             break;
         case 14:
-            if (g_GameState.unk3D == 0) {
-                obj->unkB6++;
+            if (g_GameState.areaTransitionState == 0) {
+                obj->workA++;
             }
             break;
         case 15:
@@ -282,11 +282,11 @@ void x00_InteractionScript(Obj *obj) {
             sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 16:
             Seq_StartStageDefault();
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 17:
             g_PlayerState = 5;
@@ -295,7 +295,7 @@ void x00_InteractionScript(Obj *obj) {
             /* Read the position pointer after resetting the player substates. */
             g_PlayerDirFlags = g_PlayerXRef[1] > (*(Fix32 *volatile *)&obj->xRef)->h.i;
             g_InputLocked = 1;
-            obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+            obj->workA = *(volatile u16 *)&obj->workA + 1;
             break;
         case 18:
             g_PlayerMoveSpeed = 0;
@@ -303,13 +303,13 @@ void x00_InteractionScript(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             g_InputLocked = 0;
-            obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+            obj->workA = *(volatile u16 *)&obj->workA + 1;
             break;
         case 19:
             g_PlayerState = 5;
             g_PlayerSubstate = 3;
             g_PlayerSubstate2 = 0;
-            obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+            obj->workA = *(volatile u16 *)&obj->workA + 1;
             break;
         case 20:
             g_NextArea = 2;
@@ -317,19 +317,19 @@ void x00_InteractionScript(Obj *obj) {
             g_NextStage = 0;
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
-            obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
+            obj->workA = *(volatile u16 *)&obj->workA + 1;
             break;
         case 21:
             child = obj->child;
             child->substate = 1;
             child->substate2 = 0;
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 22:
             child = obj->child;
             child->substate = 6;
             child->substate2 = 0;
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 23:
             switch (obj->substate) {
@@ -360,7 +360,7 @@ void x00_InteractionScript(Obj *obj) {
             case 3:
                 if (--obj->timer2 == 0) {
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -395,34 +395,34 @@ void x00_InteractionScript(Obj *obj) {
                 if (--obj->y.h.i < -56) {
                     obj->substate = 0;
                     obj->dirFlags = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
             break;
         case 25:
             Inventory_Add(6, 1, 1);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 26: {
 #ifdef VERSION_JP
             g_PauseMenuMode[0] = 255;
-            obj->unkB6++;
+            obj->workA++;
 #else
             s32 health = g_GameState.healthMax;
             g_PlayerHealth = health;
             g_PlayerPrevHealth = health;
-            g_GameState.unk38 = health;
+            g_GameState.hudHealth = health;
             Sound_PlayGetChannel(10);
-            obj->unkB6++;
+            obj->workA++;
 #endif
             break;
         }
         case 27:
-            obj->unkB8 = ++obj->unkB6;
+            obj->workB = ++obj->workA;
             break;
         case 28:
-            obj->unkB6 = obj->unkB8;
+            obj->workA = obj->workB;
             break;
         }
         if (Obj_DispatchIfVisible(obj)) {

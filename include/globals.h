@@ -138,7 +138,7 @@ extern s16 g_CamBoundMinX, g_CamBoundMaxX;
 extern s16 g_CamBoundMaxY;
 
 typedef struct { s16 count, state, x, y; } ListHdrA;
-typedef struct { s16 id; u16 mask; u8 x, y, advance, height, unk8, unk9; } SlotA;
+typedef struct { s16 id; u16 mask; u8 x, y, advance, height, flags, attr; } SlotA;
 extern ListHdrA g_TextListHeaders[];
 extern SlotA g_ImageSlots[];
 extern s32 sp_TextResTable[];
@@ -197,8 +197,8 @@ extern u8 g_Info2DialogClearCount, g_EvilPigsDefeated;
 extern s16 g_ScreenOffsetX, g_ScreenOffsetY, g_RumbleEnabled;
 /* Preserve reset-store ordering in the x02 transition handler. */
 extern volatile u8 g_BgColorR0, g_BgColorG0, g_BgColorB0, g_BgColorR1, g_BgColorG1, g_BgColorB1;
-typedef struct { s16 unk0; char pad[0x8A]; } Unk3348;
-extern Unk3348 g_ScorePopupPool[];
+typedef struct { s16 active; char pad[0x8A]; } ScorePopupSlot;
+extern ScorePopupSlot g_ScorePopupPool[];
 extern void *g_Pool214Stack[];
 extern u8 g_ItemUseActive, g_ActiveItemId;
 extern s16 g_WindVelX, g_WindVelY;
@@ -283,7 +283,7 @@ extern u8 g_X02SwitchFlags[];
 extern s32 g_LoadWaitFrames;
 extern u16 g_RawPad1Buttons;
 extern u8 g_StageLayoutActive;
-extern u8 g_SpawnedType1FCount; /* g_GameState.unk21 */
+extern u8 g_SpawnedType1FCount; /* g_GameState.spawnCount */
 extern u8 g_MaxHealthStep; /* maximum health increment */
 extern u8 *g_ScriptBytecode; /* current script bytecode */
 extern void *g_SeqDataAddrs[];
@@ -364,75 +364,75 @@ extern SViewCam sp_ViewCam;
 
 /* Game state block at 0x8009BCA0 (union of every field the code uses). */
 typedef struct SGameState {
-    u8 unk0;        /* 8009BCA0 */
-    u8 unk1;        /* 8009BCA1 */
-    u8 unk2;        /* 8009BCA2 */
+    u8 paused;        /* 8009BCA0 */
+    u8 cameraLocked;        /* 8009BCA1 */
+    u8 gameplayActive;        /* 8009BCA2 */
     u8 pad3;
-    u8 unk4;        /* 8009BCA4 */
+    u8 cameraTransitionFlag;        /* 8009BCA4 */
     u8 pad5;
-    u8 unk6;        /* 8009BCA6 */
-    u8 unk7;        /* 8009BCA7 */
-    u8 unk8;        /* 8009BCA8 */
-    u8 unk9;        /* 8009BCA9 */
+    u8 hudHidden;        /* 8009BCA6 */
+    u8 inputLocked;        /* 8009BCA7 */
+    u8 itemUseActive;        /* 8009BCA8 */
+    u8 activeItemId;        /* 8009BCA9 */
     u8 eventLock;   /* 0x0A / 8009BCAA: probably pause / event lock */
     u8 padB;
     s16 windX;      /* 0x0C / 8009BCAC: probably wind/scroll x */
     s16 windY;      /* 0x0E / 8009BCAE: probably wind/scroll y */
     u8 pad10[0x20 - 0x10];
-    u8 unk20;
+    u8 bossIntroFlag;
     u8 spawnCount;  /* 0x21 / 8009BCC1: spawned-object counter */
     u8 pad22[0x28 - 0x22];
     u16 stage;      /* 0x28 / 8009BCC8: stage number */
     u16 area;       /* 0x2A / 8009BCCA: area within the stage */
-    u8 unk2C;       /* 8009BCCC */
+    u8 depthLayerCur;       /* 8009BCCC */
     u8 pad2D[0x34 - 0x2D];
-    s32 unk34;      /* 8009BCD4 */
-    u8 unk38;       /* 8009BCD8 */
+    s32 adventurePoints;      /* 8009BCD4 */
+    u8 hudHealth;       /* 8009BCD8 */
     u8 healthMax;   /* 0x39 / 8009BCD9: max health */
     u8 pad3A[3];
-    u8 unk3D;       /* 8009BCDD */
-    u8 unk3E;       /* 8009BCDE */
+    u8 areaTransitionState;       /* 8009BCDD */
+    u8 screenFadeAlpha;       /* 8009BCDE */
     u8 pad3F[0x4A - 0x3F];
-    u16 unk4A;      /* 8009BCEA */
+    u16 areaEntry;      /* 8009BCEA */
     u8 pad4C[0x58 - 0x4C];
-    u8 unk58;       /* 8009BCF8 */
+    u8 playerOutfit;       /* 8009BCF8 */
     u8 pad59[0x460 - 0x59];
-    u8 unk460[4], unk464[4];
+    u8 gemLevels[4], gemExp[4];
     u8 pad468[2];
-    u8 unk46A;      /* 8009C10A */
+    u8 transitionActive;      /* 8009C10A */
     u8 pad46B[0x484 - 0x46B];
-    u8 unk484;      /* 8009C124 */
+    u8 evWhatIsThis;      /* 8009C124 */
     u8 pad485[0x576 - 0x485];
-    u8 unk576;      /* 8009C216 */
+    u8 flagDirtyMirrorState;      /* 8009C216 */
     u8 pad577[0x5BF - 0x577];
-    u8 unk5BF, unk5C0;
+    u8 bucketEquipped, parasolEquipped;
     u8 pad5C1[0x6C0 - 0x5C1];
-    u8 unk6C0;
+    u8 tearJarEquipped;
     u8 pad6C1[2];
-    u8 unk6C3;
+    u8 sacredFishActive;
     u8 pad6C4[0x6CE - 0x6C4];
-    u8 unk6CE;
+    u8 psychicFishActive;
     u8 pad6CF[0x758 - 0x6CF];
-    u8 unk758;
+    u8 savedPants;
     u8 pad759;
-    u8 unk75A[2];   /* 8009C3FA */
+    u8 x01SwitchFlags[2];   /* 8009C3FA */
     u8 pad75C[0x796 - 0x75C];
-    u8 unk796;      /* 8009C436 */
+    u8 invNavyEvilPigBag;      /* 8009C436 */
     u8 pad797[0x86C - 0x797];
-    u8 unk86C[0x100];
-    u16 unk96C, unk96E;
+    u8 menuItemList[0x100];
+    u16 inventoryTotal, inventoryDirtyFlags;
     u8 pad970[0x978 - 0x970];
     s8 lockMode;    /* 0x978 / 8009C618: 3 = probably vertical-lock mode */
-    u8 unk979;
-    u8 unk97A;
-    u8 unk97B;
+    u8 mushroomEffect;
+    u8 equippedWeapon;
+    u8 equippedPants;
     u8 pad97C[0x98B - 0x97C];
-    u8 unk98B;      /* 8009C62B */
+    u8 evilPigsDefeated;      /* 8009C62B */
 } SGameState;
 extern SGameState g_GameState;
 extern u32 g_ActiveTargetObj;
 extern s32 g_PopupEffectActive;
-extern u16 g_Stage; /* stage number (g_GameState.unk28); *(s32 *)&g_Stage compares stage and area (g_Area) together */
+extern u16 g_Stage; /* stage number (g_GameState.stage); *(s32 *)&g_Stage compares stage and area (g_Area) together */
 extern u8 g_DepthLayerCur;
 extern u16 g_Area; /* area within stage */
 extern u16 g_VisitedAreaMasks[];

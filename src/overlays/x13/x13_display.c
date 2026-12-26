@@ -31,7 +31,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
     case 0:
         /* Scalar stores keep the script indices ahead of the state change. */
         *(s16 *)&obj->animSelect = 0;
-        *(s16 *)&obj->unkB6 = 0;
+        *(s16 *)&obj->workA = 0;
         obj->active = 2;
         *(u16 *)&obj->timer = 0;
         g_FlagEndingHidden = 0;
@@ -40,7 +40,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
         break;
     case 1:
         cmd = x13_spawnList[obj->animSelect];
-        cmd += obj->unkB6;
+        cmd += obj->workA;
         player = &g_Player;
         switch (cmd->op) {
         case 0:
@@ -53,7 +53,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
         case 1:
 #ifdef VERSION_JP
             ((struct { u8 v; } *)&g_FlagEndingHidden)->v = cmd->arg;
-            obj->unkB6++;
+            obj->workA++;
             break;
 #else
             g_FlagEndingHidden = cmd->arg;
@@ -65,7 +65,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 obj->timer = cmd->arg;
             } else if (!--obj->timer) {
                 obj->substate = 0;
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 3:
@@ -86,7 +86,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                     g_PlayerDirFlags = 1;
                     common_SetHudAnimAndLatch(player, 0, 0);
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -94,29 +94,29 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
         case 4:
             i = (g_FlagEndingHidden & 15) * 2;
             obj->parent = Text_CreateAtPos(2, cmd->arg, x13_endingTextPosX[i], x13_endingTextPosY[i]);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 5:
             if (obj->parent->state >= 2) {
                 obj->parent->state++;
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 6:
             Audio_StartUncachedEntry(cmd->arg, 0, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 7:
             Audio_InvalidateAndRestart(cmd->arg, 0);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 9:
             player = &g_PlayerX;
             pos = *(s16 *)player;
-            g_GameState.unk3D = 3;
+            g_GameState.areaTransitionState = 3;
             *(s16 *)player = pos + 1;
 #ifdef VERSION_JP
-            obj->unkB6++;
+            obj->workA++;
             break;
 #else
             goto advance;
@@ -124,21 +124,21 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
         case 10:
             x = &g_PlayerX;
             (*x)++;
-            if (g_GameState.unk3D == 1) {
+            if (g_GameState.areaTransitionState == 1) {
                 g_Player.state = 5;
                 g_Player.substate = 0x40;
                 g_Player.substate2 = 0;
                 g_Player.inView = 0;
-                obj->unkB6++;
+                obj->workA++;
             }
             break;
         case 11:
-            g_GameState.unk3D = 4;
-            obj->unkB6++;
+            g_GameState.areaTransitionState = 4;
+            obj->workA++;
             break;
         case 12:
-            if (!g_GameState.unk3D) {
-                obj->unkB6++;
+            if (!g_GameState.areaTransitionState) {
+                obj->workA++;
             }
             break;
         case 13:
@@ -147,11 +147,11 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 14:
             Seq_StartStageDefault();
-            obj->unkB6++;
+            obj->workA++;
             break;
         case 15:
             switch (obj->substate) {
@@ -166,7 +166,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                     g_PlayerDirFlags = 1;
                     common_SetHudAnimAndLatch(player, 0, 0);
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -182,7 +182,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 x = &g_PlayerX;
                 if (++*x >= 331) {
                     obj->substate = 0;
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }
@@ -299,7 +299,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 x13_DrawScoreboard(x13_playTimeHours, x13_playTimeMinutes, x13_eventsTotal, x13_eventsCleared);
                 if (sp_PadPressed & 0x6008) {
                     if (g_EvTheFlowerTower == 0xFF && g_EvPlantFlowerGarden == 0xFF && g_EndingBonusFlag && g_EvTheCuteWitch == 0xFF) {
-                        g_GameState.unk3D = 3;
+                        g_GameState.areaTransitionState = 3;
                         obj->substate = 11;
                     } else {
                         obj->timer = 1;
@@ -379,7 +379,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             case 9:
                 if (!--obj->timer || obj->parent->substate3 == 1) {
                     obj->parent->substate3 = 1;
-                    g_GameState.unk3D = 3;
+                    g_GameState.areaTransitionState = 3;
                     obj->substate++;
                 }
                 break;
@@ -387,9 +387,9 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 x13_DrawScoreboard(x13_playTimeHours, x13_playTimeMinutes, x13_eventsTotal, x13_eventsCleared);
                 /* Fall through. */
             case 10:
-                if (g_GameState.unk3D == 1) {
+                if (g_GameState.areaTransitionState == 1) {
                 advance:
-                    obj->unkB6++;
+                    obj->workA++;
                 }
                 break;
             }

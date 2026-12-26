@@ -269,7 +269,7 @@ void x01_AreaUpdate(Obj *obj) {
             g_PlayerSubstate = 65;
             *step = 0;
             g_PlayerDirFlags = 1;
-            if (g_GameState.unk484 == 255) {
+            if (g_GameState.evWhatIsThis == 255) {
                 obj->substate = 6;
                 *(s16 *)&obj->pad48[2] = 0;
             } else {
@@ -321,15 +321,15 @@ void x01_AreaUpdate(Obj *obj) {
             g_NextStage = 13;
             g_NextArea = 0;
             g_NextEntry = 0;
-            g_GameState.unk4 = 0;
-            g_GameState.unk3D = 3;
+            g_GameState.cameraTransitionFlag = 0;
+            g_GameState.areaTransitionState = 3;
             obj->substate++;
         }
         /* fall through */
     case 10: {
         s16 *cameraY;
 
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }

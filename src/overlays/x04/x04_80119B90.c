@@ -985,14 +985,14 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
                     obj->drawMode = 19;
                     obj->animIndex = 4096;
                     obj->animStartFrame = 4096;
-                    obj->unk78 = 4096;
+                    obj->limitX = 4096;
                     obj->timer = 120;
                 }
                 break;
             case 2:
                 obj->animIndex -= 16;
                 obj->animStartFrame -= 16;
-                obj->unk78 -= 16;
+                obj->limitX -= 16;
                 if (--obj->timer == -1) {
                     obj->state = 3;
                 }
@@ -1049,8 +1049,8 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
         } while (0);
         if (sp_CameraX > obj->x.h.i) {
             obj->dirFlags = 1;
-            obj->x.w = x04_spawnCoords[1].unk0 * 65536;
-            obj->y.w = x04_spawnCoords[obj->dirFlags].unk2 * 65536;
+            obj->x.w = x04_spawnCoords[1].dx * 65536;
+            obj->y.w = x04_spawnCoords[obj->dirFlags].dy * 65536;
         } else {
             obj->dirFlags = 0;
         }
@@ -1064,7 +1064,7 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
                 obj->timer = 8;
                 obj->scriptControl = 0;
                 obj->substate++;
-                obj->unkA7 = Sound_PlayGetChannel(0x83);
+                obj->eventFlag = Sound_PlayGetChannel(0x83);
             }
             break;
         case 1:
@@ -1085,16 +1085,16 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
         case 2:
             switch (obj->substate2) {
             case 0:
-                if (obj->x.h.i >= x04_spawnCoords[1].unk0) {
+                if (obj->x.h.i >= x04_spawnCoords[1].dx) {
                     obj->velY = 0;
                     obj->velX = 0;
                     obj->dirFlags = 1;
-                    obj->x.w = x04_spawnCoords[1].unk0 * 65536;
+                    obj->x.w = x04_spawnCoords[1].dx * 65536;
                     /* Byte offsets keep the endpoint base first in both Y lookups. */
                     obj->y.w = *(s16 *)((u32)x04_spawnCoords + obj->dirFlags * 4 + 2) * 65536;
                     obj->substate2++;
                     obj->scriptControl = 1;
-                    Sound_SendCommand1000(obj->unkA7);
+                    Sound_SendCommand1000(obj->eventFlag);
                     Sound_PlayGetChannel(0x84);
                 }
                 Obj_ApplyVelocity(obj);
@@ -1109,15 +1109,15 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
         case 3:
             switch (obj->substate2) {
             case 0:
-                if (obj->x.h.i <= x04_spawnCoords[0].unk0) {
+                if (obj->x.h.i <= x04_spawnCoords[0].dx) {
                     obj->dirFlags = 0;
                     obj->velY = 0;
                     obj->velX = 0;
-                    obj->x.h.i = x04_spawnCoords[0].unk0;
+                    obj->x.h.i = x04_spawnCoords[0].dx;
                     obj->y.h.i = *(s16 *)((u32)x04_spawnCoords + obj->dirFlags * 4 + 2);
                     obj->substate2++;
                     obj->scriptControl = 1;
-                    Sound_SendCommand1000(obj->unkA7);
+                    Sound_SendCommand1000(obj->eventFlag);
                     Sound_PlayGetChannel(0x84);
                 }
                 Obj_ApplyVelocity(obj);
@@ -1352,7 +1352,7 @@ void x04_RunTimedTransActivateTwo(Obj *obj) {
             child->scriptControl = 1;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         if (--obj->timer == -1) {
@@ -1405,8 +1405,8 @@ void x04_OnPlayerContactStartTrans(Obj *obj) {
         break;
     case 2:
         if (!obj->timer) {
-            g_GameState.unk3D = 3;
-            g_GameState.unk4 = 1;
+            g_GameState.areaTransitionState = 3;
+            g_GameState.cameraTransitionFlag = 1;
 #ifndef VERSION_JP
             sp_ScreenFlashFlag = 1;
 #endif
@@ -1420,7 +1420,7 @@ void x04_OnPlayerContactStartTrans(Obj *obj) {
             obj->substate2++;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
+        obj->limitX = obj->animIndex;
         break;
     case 3:
         obj->animIndex += 128;
@@ -1428,8 +1428,8 @@ void x04_OnPlayerContactStartTrans(Obj *obj) {
             obj->animIndex = 0x4000;
         }
         obj->animStartFrame = obj->animIndex;
-        obj->unk78 = obj->animIndex;
-        if (g_GameState.unk3D == 1) {
+        obj->limitX = obj->animIndex;
+        if (g_GameState.areaTransitionState == 1) {
             task = sp_CurThread;
             task->exitRequest = 7;
             task->step = 0;
@@ -1492,7 +1492,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
         } while (0);
         if (!g_EvilPigGateX04) {
             obj->substate = 0;
-            obj->unk78 = obj->animStartFrame = obj->animIndex = 2048;
+            obj->limitX = obj->animStartFrame = obj->animIndex = 2048;
         } else {
             if (!obj->variant) {
                 obj->substate = 2;
@@ -1501,7 +1501,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
                 obj->substate = 1;
                 obj->active = 2;
             }
-            obj->unk78 = obj->animStartFrame = obj->animIndex = 4096;
+            obj->limitX = obj->animStartFrame = obj->animIndex = 4096;
         }
         break;
     case 1:
@@ -1512,7 +1512,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
             }
             obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
-            obj->unk78 = parent->unk78;
+            obj->limitX = parent->limitX;
             dx = (obj->originX >> 16) * obj->animIndex * 16;
             dy = (obj->originY >> 16) * obj->animIndex * 16;
             obj->xRef->w = parent->xRef->w + dx;
@@ -1696,8 +1696,8 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
             x04_ImageSequence(obj);
             switch (obj->substate) {
             case 0:
-                if (!g_GameState.unk3D) {
-                    g_GameState.unk4 = 1;
+                if (!g_GameState.areaTransitionState) {
+                    g_GameState.cameraTransitionFlag = 1;
                     obj->animTimer = 380;
                     obj->dirFlags = 128;
                     obj->substate++;
@@ -1711,7 +1711,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
                     obj->animTimer = 380;
                     obj->substate++;
                 }
-                if (g_GameState.unk3D == 3) {
+                if (g_GameState.areaTransitionState == 3) {
                     obj->substate = 3;
                 }
                 break;
@@ -1720,7 +1720,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
                     obj->dirFlags = 128;
                     obj->substate--;
                 }
-                if (g_GameState.unk3D == 3) {
+                if (g_GameState.areaTransitionState == 3) {
                     obj->substate = 3;
                 }
                 break;
@@ -1809,10 +1809,10 @@ void x04_HoldEventFlagAnim41(Obj *obj) {
     case 0:
         g_InputLocked = 1;
         obj->moveSpeed = 0;
-        obj->unkA2 = 1;
+        obj->slopeState = 1;
         common_SetHudAnimIfChanged(obj, 0x41);
         Sound_Play(0x25, 40);
-        obj->unkAB = 2;
+        obj->statusFlags = 2;
         obj->timer = 120;
         obj->substate2++;
         break;
@@ -1827,11 +1827,11 @@ void x04_HoldEventFlagAnim41(Obj *obj) {
         common_WrapTurnByteAngle(obj);
         Anim_Tick(obj);
         if (--obj->timer <= 0) {
-            g_GameState.unk7 = 0;
+            g_GameState.inputLocked = 0;
             obj->rot = common_slopeRotTable[obj->slopeAngle];
             obj->moveSpeed = 0;
             obj->actionId = 0;
-            obj->unkAB = 0;
+            obj->statusFlags = 0;
             obj->state = 1;
             obj->substate = 0x20;
             obj->substate2 = 0;
@@ -1845,10 +1845,10 @@ void x04_RunAnim42ChangingEvent(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->moveSpeed = 0;
-        obj->unkA2 = 1;
+        obj->slopeState = 1;
         common_SetHudAnimIfChanged(obj, 0x42);
         Sound_PlayGetChannel(0x20);
-        obj->unkAB = 1;
+        obj->statusFlags = 1;
         obj->timer = 120;
         obj->substate2++;
         break;
@@ -1865,7 +1865,7 @@ void x04_RunAnim42ChangingEvent(Obj *obj) {
         if (--obj->timer <= 0) {
             obj->moveSpeed = 0;
             obj->actionId = 0;
-            obj->unkAB = 0;
+            obj->statusFlags = 0;
             obj->rot = common_slopeRotTable[obj->slopeAngle];
             obj->state = 1;
             obj->substate = 0x20;
@@ -1901,7 +1901,7 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
         obj->dirFlags &= 1;
         state = 2;
         obj->active = state;
-        obj->unkA3 = state;
+        obj->wallContact = state;
         obj->velY = 486;
         common_StartAnimAtFrame(obj, 25, 1);
         obj->substate2++;
@@ -1931,7 +1931,7 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
             obj->depth = -8;
             saved = g_PlayerWork[6];
             obj->groundState = 0;
-            obj->unkA5 = 0;
+            obj->actionFlag = 0;
             obj->actionId = 0;
             obj->active = saved;
             obj->moveSpeed = 0;
@@ -2012,7 +2012,7 @@ void x04_InitContainerUpdateFallMark(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x1E) = 10;
         obj->renderFlags = 0;
         *(s32 *)((u8 *)obj + 0x8C) = 0;
-        obj->unkA5 = 1;
+        obj->actionFlag = 1;
         *(s32 *)((u8 *)obj + 0x3C) = value;
         obj->anim = x04_propAnimA;
         Anim_ReloadCountdown(obj);
@@ -2071,7 +2071,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
             obj->anim = x04_propAnimD;
             obj->model = sp_StageSpriteModels[0];
 #ifdef VERSION_EU
-            obj->unkB8 = 0;
+            obj->workB = 0;
 #endif
             break;
         }
@@ -2100,20 +2100,20 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
         {
             X04OffsetFrame *table = x04_offsetFrames;
 
-            frame = &table[(u16)obj->unkB8];
+            frame = &table[(u16)obj->workB];
             obj->xRef->h.i = child->xRef->h.i + frame->x;
             obj->y.h.i = child->y.h.i + frame->y;
             obj->xRef2->h.i = child->xRef2->h.i;
             switch (obj->substate) {
             case 0:
-                frame = &table[(u16)obj->unkB8];
+                frame = &table[(u16)obj->workB];
                 obj->timer2 = frame->duration;
                 obj->substate++;
                 break;
             case 1:
                 if (obj->child->substate == 1) {
                     obj->substate++;
-                    obj->unkB8 = 2;
+                    obj->workB = 2;
                     frame = &table[2];
                     obj->timer2 = frame->duration;
                 }
@@ -2121,16 +2121,16 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
             case 2:
                 if (--obj->timer2 == 0) {
                     if (obj->child->substate == 2) {
-                        obj->unkB8 = 11;
+                        obj->workB = 11;
                         obj->substate++;
                         frame = &table[11];
                         obj->timer2 = frame->duration;
                     } else {
-                        obj->unkB8++;
-                        frame = &table[(u16)obj->unkB8];
+                        obj->workB++;
+                        frame = &table[(u16)obj->workB];
                         obj->timer2 = frame->duration;
                         if (obj->timer2 < 0) {
-                            obj->unkB8 = 2;
+                            obj->workB = 2;
                             frame = &table[2];
                             obj->timer2 = frame->duration;
                         }
@@ -2139,8 +2139,8 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
                 break;
             case 3:
                 if (--obj->timer2 == 0) {
-                    obj->unkB8++;
-                    frame = &table[(u16)obj->unkB8];
+                    obj->workB++;
+                    frame = &table[(u16)obj->workB];
                     obj->timer2 = frame->duration;
                 }
                 break;
@@ -2149,22 +2149,22 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
 #else
             switch (obj->substate) {
             case 0:
-                obj->unkB8 = x04_childRemapTable[(u16)child->unkB8];
-                obj->timer2 = x04_offsetFrames[(u16)obj->unkB8].duration;
+                obj->workB = x04_childRemapTable[(u16)child->workB];
+                obj->timer2 = x04_offsetFrames[(u16)obj->workB].duration;
                 obj->substate++;
                 /* fall through */
             case 1:
-                frame = &x04_offsetFrames[(u16)obj->unkB8];
+                frame = &x04_offsetFrames[(u16)obj->workB];
                 if (frame->duration == -2) {
-                    obj->unkB8--;
-                    frame = &x04_offsetFrames[(u16)obj->unkB8];
+                    obj->workB--;
+                    frame = &x04_offsetFrames[(u16)obj->workB];
                 }
                 if (frame->duration == -1) {
-                    obj->unkB8 = x04_childRemapTable[(u16)child->unkB8];
-                    frame = &x04_offsetFrames[(u16)obj->unkB8];
+                    obj->workB = x04_childRemapTable[(u16)child->workB];
+                    frame = &x04_offsetFrames[(u16)obj->workB];
                 }
                 if (--obj->timer2 == 0) {
-                    obj->unkB8++;
+                    obj->workB++;
                     obj->timer2 = frame->duration;
                 }
                 obj->xRef->h.i = child->xRef->h.i + frame->x;
@@ -2204,7 +2204,7 @@ void x04_SpawnStageItemEffect(Obj *parent, s16 *position, s32 variant) {
         child->y.w = (u32)position[3] << 16;
         child->z.w = (u32)position[5] << 16;
         child->child = parent;
-        child->animSelect = parent->unkB6;
+        child->animSelect = parent->workA;
     }
 }
 

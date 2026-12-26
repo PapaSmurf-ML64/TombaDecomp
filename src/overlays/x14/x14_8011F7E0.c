@@ -53,7 +53,7 @@ void x14_AttackBossAimedShot(Obj *obj) {
             obj->substate = 0;
             obj->substate2 = 0;
             obj->substate3 = 0;
-            work->unkE = 1;
+            work->active = 1;
         }
         break;
     }
@@ -99,9 +99,9 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
         obj->tpage = 1;
         obj->renderFlags = 128;
         obj->scriptControl = 0;
-        obj->unkA5 = 0;
-        obj->unkA6 = 0;
-        obj->unkA7 = 0;
+        obj->actionFlag = 0;
+        obj->ceilingHitSide = 0;
+        obj->eventFlag = 0;
         obj->dirFlags = 0;
         obj->rotX = 0;
         obj->rotY = 0;
@@ -132,13 +132,13 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
             u8 value;
 
             /* Keep the signed byte clamp and the separate write to each channel. */
-            obj->unkA5 += 2;
-            if (obj->unkA5 >= 192) {
-                *(s8 *)&obj->unkA5 = (s8)192;
+            obj->actionFlag += 2;
+            if (obj->actionFlag >= 192) {
+                *(s8 *)&obj->actionFlag = (s8)192;
             }
-            value = obj->unkA5;
-            obj->unkA5 = value;
-            obj->unkA6 = value;
+            value = obj->actionFlag;
+            obj->actionFlag = value;
+            obj->ceilingHitSide = value;
             obj->velY += 8;
             if (obj->velY > 256) {
                 obj->velY = 256;
@@ -554,7 +554,7 @@ void x14_SelectModelBoundsFallingObj(Obj *obj) {
             } else {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[1];
             }
-            obj->unkA4 = 1;
+            obj->interactFlag = 1;
             obj->boxHalfW = 28;
             obj->boxW = 56;
             obj->boxHalfH = 28;
@@ -568,7 +568,7 @@ void x14_SelectModelBoundsFallingObj(Obj *obj) {
             } else {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[0];
             }
-            obj->unkA4 = 1;
+            obj->interactFlag = 1;
             obj->boxHalfW = 6;
             obj->boxW = 12;
             obj->boxHalfH = 6;

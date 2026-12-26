@@ -189,7 +189,7 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
         obj->rotY = 0;
         obj->rot = 0;
         obj->slopeAngle = 0;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         g_PlayerWork[8] = 1;
         *(s16 *)(g_PlayerWork + 0x2C) = 4;
         *(s16 *)(g_PlayerWork + 0x20) = 0;
@@ -260,12 +260,12 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
         if (sp_PadPressed & sp_BtnCancel) {
             switch (g_PlayerOutfit) {
             case 1:
-                if (obj->unkCC == 1) {
+                if (obj->auxParamB == 1) {
                     Actor_SpawnGroups(0);
                 }
                 break;
             case 2:
-                if (obj->unkCC == 1) {
+                if (obj->auxParamB == 1) {
                     Actor_SpawnGroups(1);
                 }
                 break;
@@ -306,7 +306,7 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
         obj->actionId = 0;
         obj->rot = 0;
         obj->slopeAngle = 0;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         *(s16 *)(g_PlayerWork + 0x20) = 0;
         Sound_Play(2, 4);
         obj->substate2++;
@@ -330,7 +330,7 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
             g_HeldObj = *(Obj **)obj->padE4;
 #endif
             g_PlayerWork[8] = 0;
-            obj->unkA5 = 0;
+            obj->actionFlag = 0;
             obj->substate = 14;
             obj->substate2 = 0;
             break;
@@ -353,7 +353,7 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
             obj->substate = 4;
             obj->substate2 = 3;
         } else if (!g_PlayerWork[0]) {
-            if (!obj->unkC6) {
+            if (!obj->auxParamA) {
                 obj->dirFlags = (s8)g_PlayerWork[7];
                 common_SetHudAnimIfChanged(obj, 4);
                 obj->wallFlags = 0;
@@ -366,7 +366,7 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
         } else if (obj->padC8[0]) {
             g_PlayerWork[8] = 0;
             obj->actionId = 0;
-            obj->unkA7 = 0;
+            obj->eventFlag = 0;
             obj->groundState = 0;
             obj->substate = 50;
             obj->substate2 = 0;
@@ -394,7 +394,7 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
         obj->pad9F[1] = 0;
         obj->pad9F[2] = 0;
         obj->slopeAngle = 0;
-        obj->unkB6 = 0;
+        obj->workA = 0;
         g_PlayerWork[0] = 2;
         *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
         *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
@@ -416,7 +416,7 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
             g_HeldObj = *(Obj **)obj->padE4;
 #endif
             g_PlayerWork[8] = 0;
-            obj->unkA5 = 0;
+            obj->actionFlag = 0;
             obj->substate = 14;
             obj->substate2 = 0;
             break;
@@ -436,7 +436,7 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
             obj->substate2 = 3;
         }
         if (!g_PlayerWork[0]) {
-            if (!obj->unkC6) {
+            if (!obj->auxParamA) {
                 obj->actionId = 0;
                 common_SetHudAnimIfChanged(obj, 4);
                 obj->wallFlags = 0;
@@ -450,7 +450,7 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
         } else if (obj->padC8[0]) {
             g_PlayerWork[8] = 0;
             obj->actionId = 0;
-            obj->unkA7 = 0;
+            obj->eventFlag = 0;
             obj->groundState = 0;
             obj->substate = 50;
             obj->substate2 = 0;
@@ -464,12 +464,12 @@ extern Obj *g_LinkedObj;
 /* Position the object at its rotated offset from the reference object. */
 void x10_PlaceAtRotatedOffset(Obj *obj) {
     s32 angle = ((u32)g_LinkedObj->rot + 0x400) & 0xFFF;
-    s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
+    s32 x = (rcos(angle) * (s16)obj->workC) >> 12;
     s32 sine = rsin(angle);
-    s32 y = sine * (s16)obj->unkBA;
+    s32 y = sine * (s16)obj->workC;
     Obj *reference = g_LinkedObj;
 
-    obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
+    obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->workB + reference->originX;
     obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
 }
 
@@ -510,7 +510,7 @@ next:
     /* Finish the position update before testing the button configuration. */
     *(volatile s16 *)&pos->h.i = (obj->dirFlags & 1) ? x + 16 : x - 16;
     if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
-        obj->unkA7 = 1;
+        obj->eventFlag = 1;
     }
     g_PlayerWork[4] = 0;
     obj->substate = 2;

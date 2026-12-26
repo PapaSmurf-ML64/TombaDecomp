@@ -59,15 +59,15 @@ void x17_SpawnActorListApplyRelease(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->animation;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unkE;
+                obj->workB = entry->unk10;
+                obj->workC = entry->unkE;
                 obj->animIndex = entry->unk6;
                 obj->animStartFrame = entry->unk8;
-                obj->unk78 = entry->unkA;
-                obj->unk7A = entry->unkC;
+                obj->limitX = entry->unkA;
+                obj->limitY = entry->unkC;
                 obj->parent = parent;
-                if (obj->unkBA == active) {
-                    if (flags[0] != obj->unkBA) {
+                if (obj->workC == active) {
+                    if (flags[0] != obj->workC) {
                         obj->state = 2;
                     }
                     if (flags[0x1A0]) {
@@ -149,12 +149,12 @@ void x17_SpawnActorList(Obj *parent) {
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->animation;
-                obj->unkB8 = entry->unk10;
-                obj->unkBA = entry->unkE;
+                obj->workB = entry->unk10;
+                obj->workC = entry->unkE;
                 obj->animIndex = entry->unk6;
                 obj->animStartFrame = entry->unk8;
-                obj->unk78 = entry->unkA;
-                obj->unk7A = entry->unkC;
+                obj->limitX = entry->unkA;
+                obj->limitY = entry->unkC;
                 g_ScriptObjSlots[i] = obj;
                 /* Keep the parent store ahead of the position override check. */
                 *(Obj *volatile *)&obj->parent = parent;
@@ -187,7 +187,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (!g_EvLetsRideTheRaft && g_GameplayActive) {
-            g_GameState.unk7 = 1;
+            g_GameState.inputLocked = 1;
             g_GameState.eventLock = 1;
             g_Player.state = 5;
             g_Player.substate = 100;
@@ -260,12 +260,12 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
         Movie_SeekAndStartCd(11);
         g_Player.state = 5;
         g_Player.substate = 98;
-        g_GameState.unk7 = 1;
-        g_GameState.unk3D = 3;
+        g_GameState.inputLocked = 1;
+        g_GameState.areaTransitionState = 3;
         obj->substate2++;
         break;
     case 11:
-        if (g_GameState.unk3D == 1) {
+        if (g_GameState.areaTransitionState == 1) {
             sp_MainState = 1;
             sp_MovieId = 12;
             sp_FadeLevel = 2;
@@ -275,13 +275,13 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
         }
         break;
     case 12:
-        g_GameState.unk3D = 4;
+        g_GameState.areaTransitionState = 4;
         Seq_StartStageDefault();
         g_EvCivilizationMachine = 0xFF;
         obj->substate2++;
         /* fall through */
     case 13:
-        if (!g_GameState.unk3D) {
+        if (!g_GameState.areaTransitionState) {
             obj->clut = 300;
             Audio_InvalidateAndRestart(0x49, 0);
             obj->substate2++;
@@ -393,8 +393,8 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
     case 99:
         if (--obj->clut <= 0) {
             sp_FadeLevel = 0;
-            g_GameState.unk6 = 0;
-            g_GameState.unk7 = 0;
+            g_GameState.hudHidden = 0;
+            g_GameState.inputLocked = 0;
             g_GameState.eventLock = 0;
             first->substate = 1;
             second->substate = 1;

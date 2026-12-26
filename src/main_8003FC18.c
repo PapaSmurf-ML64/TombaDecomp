@@ -175,7 +175,7 @@ void ItemHandler_CollectInventoryItem(Obj *o) {
 /* Apply the health pickup and mirror the capped health to the HUD. */
 void Item_ApplyHealth(Obj *obj) {
 #ifndef VERSION_JP
-    if (g_GameState.unk0 == 0)
+    if (g_GameState.paused == 0)
 #endif
     {
         s16 *hp;
@@ -241,7 +241,7 @@ void ItemHandler_CollectDirtyMirror(Obj *o) {
 /* Item handler: only when g_GameState == 0, probably awards something (0x15). */
 void ItemHandler_RefillHealth(Obj *o) {
 #ifndef VERSION_JP
-    if (g_GameState.unk0 == 0)
+    if (g_GameState.paused == 0)
 #endif
     {
         Health_Refill();
@@ -288,7 +288,7 @@ extern u8 g_HudHeartAnim[];
    point g_HudHeartAnimPtr at g_HudHeartAnim (probably a message/HUD script). */
 void Item_RaiseMaxHealth(Obj *o) {
 #ifndef VERSION_JP
-    if (g_GameState.unk0 == 0)
+    if (g_GameState.paused == 0)
 #endif
     {
         u8 *p = &g_MaxHealth;

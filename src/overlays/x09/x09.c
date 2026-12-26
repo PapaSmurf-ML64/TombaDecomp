@@ -98,8 +98,8 @@ void x09_AreaUpdate(Obj *obj) {
                 case 0:
                     if (sp_CameraX < 0x348) {
                         obj->substate2++;
-                        g_GameState.unk4 = 0;
-                        g_GameState.unk3D = 3;
+                        g_GameState.cameraTransitionFlag = 0;
+                        g_GameState.areaTransitionState = 3;
                     }
                     if (((s16 *)obj->originY)[1] < 0x3BC) {
                         ((s16 *)obj->originY)[1] = 0x3BC;
@@ -110,15 +110,15 @@ void x09_AreaUpdate(Obj *obj) {
                     if (limit[1] < 0x3BC) {
                         limit[1] = 0x3BC;
                     }
-                    if (g_GameState.unk3D == 1) {
+                    if (g_GameState.areaTransitionState == 1) {
                         obj->substate2++;
                     }
                     break;
                 case 2:
                     if (sp_CameraX < 0x276) {
                         obj->substate2++;
-                        g_GameState.unk4 = 0;
-                        g_GameState.unk3D = 4;
+                        g_GameState.cameraTransitionFlag = 0;
+                        g_GameState.areaTransitionState = 4;
                     }
                     goto clamp;
                 case 3:
@@ -501,9 +501,9 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
         obj->scriptControl = 0;
         obj->brightness = 0;
 #ifndef VERSION_JP
-        obj->unkA4 = 0;
+        obj->interactFlag = 0;
 #endif
-        obj->unk5C = obj->x.h.i;
+        obj->auxWork32 = obj->x.h.i;
         *(s32 *)((u8 *)obj + 0x60) = obj->y.h.i;
         obj->scale = obj->z.h.i;
         while (child != NULL) {
@@ -528,7 +528,7 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
         }
         break;
     case 1:
-        if (g_GameState.unk2C == 32 || g_GameplayActive != 1) {
+        if (g_GameState.depthLayerCur == 32 || g_GameplayActive != 1) {
             Obj_DispatchIfVisibleX(obj, 0xA0);
             x09_OscRotRevAccelTwo(obj);
             x09_DispatchMoveUpdateSubstate(obj);
@@ -557,7 +557,7 @@ void x09_OscRotRevAccelTwo(Obj *obj) {
     case 0:
         obj->velX = 128;
         obj->animIndex = -2;
-        obj->unk7A = obj->velX;
+        obj->limitY = obj->velX;
         ((s32 *)&obj->animSelect)[2] = 0;
         obj->substate3++;
         break;
@@ -566,7 +566,7 @@ void x09_OscRotRevAccelTwo(Obj *obj) {
 
         work[2] += obj->velX;
         obj->velX += obj->animIndex;
-        if (obj->velX == obj->unk7A || obj->velX == -obj->unk7A) {
+        if (obj->velX == obj->limitY || obj->velX == -obj->limitY) {
             /* Widen before negation to keep the signed load. */
             s32 acceleration = obj->animIndex;
             obj->animIndex = -acceleration;
@@ -773,7 +773,7 @@ Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index) {
         return 0;
     }
     obj->active = 1;
-    obj->unk1D = 0;
+    obj->texSlot = 0;
     obj->type = OBJ_ENEMY_X09_PARENT_LINKED;
     obj->subtype = x09_entrySubtypes[index * 8];
     obj->variant = x09_entryVariants[index * 8];
@@ -846,7 +846,7 @@ void x09_WaitAnimSixTracksRun(Obj *obj) {
             obj->state++;
         }
         for (i = 0; i < 6; i++) {
-            track = &((X09TrackSet *)g_ScorePopupPool)[*(u16 *)&obj->unkC6].tracks[i];
+            track = &((X09TrackSet *)g_ScorePopupPool)[*(u16 *)&obj->auxParamA].tracks[i];
             switch (track->mode) {
             case 0:
             case 6:
@@ -879,7 +879,7 @@ void x09_WaitAnimSixTracksRun(Obj *obj) {
                 break;
             }
         }
-        track = &((X09TrackSet *)g_ScorePopupPool)[*(u16 *)&obj->unkC6].control;
+        track = &((X09TrackSet *)g_ScorePopupPool)[*(u16 *)&obj->auxParamA].control;
         switch (track->mode) {
         case 0:
             break;
@@ -910,7 +910,7 @@ void x09_WaitAnimSixTracksRun(Obj *obj) {
         }
         break;
     case 2:
-        g_ScorePopupPool[*(u16 *)&obj->unkC6].unk0 = -1;
+        g_ScorePopupPool[*(u16 *)&obj->auxParamA].active = -1;
         obj->state++;
         break;
     case 3:
@@ -928,7 +928,7 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (g_ScorePopupPool[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].active == -1) {
             break;
         }
     }
@@ -980,7 +980,7 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     pos = 0;
     top = 0;
     for (i = 0; i < 6; i++) {
-        s32 offset = o->display.slot * sizeof(Unk3348);
+        s32 offset = o->display.slot * sizeof(ScorePopupSlot);
         ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
@@ -1100,7 +1100,7 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
     child = Actor_AllocEffect();
     if (child != NULL) {
         child->active = 1;
-        child->unk1D = obj->unk1D;
+        child->texSlot = obj->texSlot;
         child->dispatchList = obj->dispatchList;
         child->type = obj->type;
         child->subtype = obj->subtype;
@@ -1117,7 +1117,7 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
         child->rotX = 0;
         child->rotY = 0;
         child->rot = 0;
-        child->unk5C = child->x.h.i;
+        child->auxWork32 = child->x.h.i;
         *(s32 *)child->pad60 = child->y.h.i;
         child->scale = child->z.h.i;
         child->state++;
@@ -1169,7 +1169,7 @@ void x09_SetUpTwoSpritesPals(Obj *obj) {
         void *frame;
 
         child->active = 1;
-        child->unk1D = obj->unk1D;
+        child->texSlot = obj->texSlot;
         child->dispatchList = obj->dispatchList;
         child->type = obj->type;
         child->subtype = obj->subtype;
@@ -1186,7 +1186,7 @@ void x09_SetUpTwoSpritesPals(Obj *obj) {
         child->rotX = 0;
         child->rotY = 0;
         child->rot = 0;
-        child->unk5C = child->x.h.i;
+        child->auxWork32 = child->x.h.i;
         *(s32 *)child->pad60 = child->y.h.i;
         child->scale = child->z.h.i;
         child->state++;

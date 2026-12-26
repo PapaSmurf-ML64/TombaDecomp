@@ -253,16 +253,16 @@ s32 x03_TestVertProbesHorizMove(Obj *obj) {
     }
 bounds:
     if (obj->dirFlags & 1) {
-        if (obj->x.h.i < (s16)obj->unkB6) {
+        if (obj->x.h.i < (s16)obj->workA) {
             return 1;
         }
 #ifndef VERSION_JP
     } else if (obj->y.h.i < -1130) {
-        if (obj->x.h.i > obj->unkB8 - 20) {
+        if (obj->x.h.i > obj->workB - 20) {
             return 1;
         }
 #endif
-    } else if (obj->x.h.i > obj->unkB8) {
+    } else if (obj->x.h.i > obj->workB) {
         return 1;
     }
     return 0;
@@ -380,8 +380,8 @@ void x03_RunTimedAnimSelectNext(Obj *obj) {
         obj->substate2++;
         goto animate;
     case 1:
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         Anim_Tick(obj);
         if (--obj->timer != -1) {
             break;
@@ -428,8 +428,8 @@ void x03_PatrolVertOscSpawnEffect(Obj *obj) {
         } else {
             obj->x.h.i += 2;
         }
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         Anim_Tick(obj);
         {
             s32 outside;
@@ -454,18 +454,18 @@ void x03_PatrolVertOscSpawnEffect(Obj *obj) {
             }
 #endif
             if (obj->dirFlags & 1) {
-                if (obj->x.h.i < (s16)obj->unkB6) {
+                if (obj->x.h.i < (s16)obj->workA) {
                     outside = 1;
                     goto checkDirectionBounds;
                 }
 #ifndef VERSION_JP
             } else if (obj->y.h.i < -1130) {
-                if (obj->x.h.i > obj->unkB8 - 20) {
+                if (obj->x.h.i > obj->workB - 20) {
                     outside = 1;
                     goto checkDirectionBounds;
                 }
 #endif
-            } else if (obj->x.h.i > obj->unkB8) {
+            } else if (obj->x.h.i > obj->workB) {
                 outside = 1;
                 goto checkDirectionBounds;
             }
@@ -520,8 +520,8 @@ void x03_StartTimedAnimOscAdvance(Obj *obj) {
         }
         break;
     case 1:
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        obj->eventFlag += 2;
+        obj->y.w += (s16)((u16)g_SinTable[obj->eventFlag] * 4);
         Anim_Tick(obj);
         if (--obj->timer == -1) {
             u8 phase = obj->substate;

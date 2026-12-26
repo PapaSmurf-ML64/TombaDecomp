@@ -24,7 +24,7 @@ extern void x03_ChooseChainInitUpdateArea(void);
 #ifdef VERSION_JP
 #define PLAYER_E0 (*(s16 *)((u8 *)&g_Player + 0xD0))
 #else
-#define PLAYER_E0 (g_Player.unkE0)
+#define PLAYER_E0 (g_Player.invulnTimer)
 #endif
 
 /* Move six variants around the player and adjust brightness as the timer runs down. */
@@ -80,7 +80,7 @@ void Effect_OrbitSixAroundPlayer(Obj *o) {
             } else {
                 g_Player.active = 1;
             }
-            g_Player.unkCC = 3;
+            g_Player.auxParamB = 3;
             o->brightness = 0;
             o->state = 2;
         } else {
@@ -194,7 +194,7 @@ void Effect_ExpandThreeAroundPlayer(Obj *o) {
             } else {
                 g_Player.active = 1;
             }
-            g_Player.unkCC = 3;
+            g_Player.auxParamB = 3;
             o->timer = 0;
             o->brightness = o->brightness ? o->brightness - 2 : 0;
             if (o->brightness == 0) {
@@ -202,7 +202,7 @@ void Effect_ExpandThreeAroundPlayer(Obj *o) {
             }
 #else
             o->timer = 0;
-            g_Player.unkCC = 3;
+            g_Player.auxParamB = 3;
             o->brightness = 0;
             o->state = 2;
 #endif
@@ -281,7 +281,7 @@ void Effect_UpdateMode0Or1(Obj *o) {
             o->inView = g_Player.inView;
             o->depth = g_Player.depth - 1;
             o->brightness = 0x7F;
-            if (g_GameState.unk58 == 3) {
+            if (g_GameState.playerOutfit == 3) {
                 o->brightness = 0x40;
             }
             o->substate2++;
@@ -394,7 +394,7 @@ void Actor_SpawnGroups(s16 selector) {
         g_Player.active = 7;
     }
 #endif
-    g_Player.unkCC = 2;
+    g_Player.auxParamB = 2;
     switch (selector) {
     case 0:
         common_SpawnLaunchBounceItemAtPlayer(0, 0, 0);
