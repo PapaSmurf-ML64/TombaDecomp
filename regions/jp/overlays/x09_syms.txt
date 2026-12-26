@@ -481,7 +481,6 @@ D_jp_x09_8012DDD0 = 0x8012DDD0;
 D_jp_x09_8012DDEC = 0x8012DDEC;
 g_PlayerIdleAnim = 0x800109F0; // absolute:True
 g_PlayerJumpAnim = 0x80010924; // absolute:True
-D_jp_800111F4 = 0x800111F4; // absolute:True
 g_PlayerPoseSpawnEntries = 0x80011B68; // absolute:True
 g_MoveTableBounceD = 0x800716D0; // absolute:True
 g_MoveTableBounceB = 0x800716DC; // absolute:True

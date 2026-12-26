@@ -10,23 +10,12 @@
 
 extern OptPosition g_StartupOptPos[];
 extern u8 g_PrimBuffers[];
-void func_80018E3C(void);
-void func_80019550(u8, s32);
 void Startup_SubmitSprites(u8, s32);
-void func_80019374(void);
 void Startup_TaskLoop(void);
-void func_800191C0(void);
-void func_800174CC(void);
-void func_80017534(void);
 void Pool_ResetAll(void);
 void Camera_Reset(void);
 void Game_InitStateDefaults(void);
-void func_800178B4(void);
-void func_80017988(void);
-void func_80017A14(void);
 void Game_ResetWorkState(void);
-void func_80017B80(void);
-void func_80017C14(void);
 void Player_Clear(void);
 void PoolEC_Init(void);
 void ActorPool_Init(void);
@@ -34,8 +23,6 @@ void ObjList2_Reset(void);
 void PoolStack470_Init(void);
 void PoolStack4F0_Init(void);
 void ImageSlots_Init(void);
-void func_80018DFC(void);
-void func_80019244(void);
 
 void Startup_IntroMovie(s32 *unused);
 void Startup_AdvanceSequence(void);
@@ -92,9 +79,9 @@ void Startup_RouteTask(void) {
 }
 
 void optsub00_InstallHandlers(void);
-void func_800E7D74(void);
+void optsub00_DrawFixedSprites(void);
 #ifdef VERSION_JP
-void func_8002073C(s32);
+void Loader_QueueEntry(s32);
 #endif
 
 /* Run the introductory movie, show the timed screen and prepare the next movie. */
@@ -106,7 +93,7 @@ void Startup_IntroMovie(s32 *unused) {
             SetDispMask(0);
             sp_LoadReady = 0;
 #ifdef VERSION_JP
-            func_8002073C(1);
+            Loader_QueueEntry(1);
 #else
             Loader_QueueSound(1);
             Loader_QueueEntry(1, 1);
@@ -155,20 +142,20 @@ void Startup_IntroMovie(s32 *unused) {
 #endif
         SetDispMask(1);
         sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
-        func_800E7D74();
+        optsub00_DrawFixedSprites();
         STARTUP_TIMER(sp_CurThread) = 120;
         sp_CurThread->mode++;
         break;
     case 5:
         sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
-        func_800E7D74();
+        optsub00_DrawFixedSprites();
         if (--STARTUP_TIMER(sp_CurThread) <= 0) {
             Seq_PrepareStage(0);
             SetDispMask(0);
             Gfx_InitEnvs(0, 0, 0);
             sp_LoadReady = 0;
 #ifdef VERSION_JP
-            func_8002073C(2);
+            Loader_QueueEntry(2);
 #else
             Loader_QueueSound(2);
             Loader_QueueEntry(2, 1);
@@ -199,7 +186,7 @@ void Startup_AdvanceSequence(void) {
         SetDispMask(0);
         sp_LoadReady = 0;
 #ifdef VERSION_JP
-        func_8002073C(2);
+        Loader_QueueEntry(2);
 #else
         Loader_QueueSound(2);
         Loader_QueueEntry(2, 1);
@@ -504,7 +491,7 @@ void Title_OptionsMenu(void) {
         SetDispMask(0);
         sp_LoadReady = 0;
 #ifdef VERSION_JP
-        func_8002073C(8);
+        Loader_QueueEntry(8);
 #else
         Loader_QueueSound(3);
         Loader_QueueEntry(8, 1);
@@ -546,7 +533,7 @@ void Title_OptionsMenu(void) {
         SetDispMask(0);
         sp_LoadReady = 0;
 #ifdef VERSION_JP
-        func_8002073C(2);
+        Loader_QueueEntry(2);
 #else
         Loader_QueueSound(2);
         Loader_QueueEntry(2, 1);

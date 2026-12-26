@@ -20,7 +20,7 @@ extern u8 *g_CurrentEffect;
 extern s32 sp_EffectTexSlot;
 extern void info_SetModeDirAnim(Obj *, s32, s32);
 extern void info2_SetModeDirAnim(Obj *, s32, s32);
-extern void func_800E8758(Obj *, s32, s32);
+extern void info3_SetModeDirAnim(Obj *, s32, s32);
 void Text_AppendGlyphCommand(u8 *, s16);
 extern s32 g_BurstEmitterAnim[];
 
@@ -243,8 +243,8 @@ extern void *g_BurstEffectAnim;
 
 #ifdef VERSION_JP
 void Effect_InitBurstSpriteJp(Obj *);
-extern u16 D_jp_8009F180;
-extern char D_jp_800A3D68[];
+extern u16 g_JpPad2Pressed;
+extern char g_DebugTextBuf[];
 extern s32 sprintf(char *, const char *, ...);
 extern s16 Coll_ProbeFloor(Obj *, s32, s32);
 
@@ -326,7 +326,7 @@ void Debug_MoveSpriteJp(Obj *obj) {
     }
     case 1:
         Obj_DispatchIfVisible(obj);
-        if (D_jp_8009F180 & 0x80) {
+        if (g_JpPad2Pressed & 0x80) {
             obj->substate = 1 - obj->substate;
         }
         switch (obj->substate) {
@@ -349,23 +349,23 @@ void Debug_MoveSpriteJp(Obj *obj) {
             if (g_PadHeld[0] & 0x20) {
                 s16 hit = Coll_ProbeFloor(obj, obj->xRef->h.i, obj->y.h.i);
                 if (hit != 0) {
-                    sprintf(D_jp_800A3D68, "flag= %01d", hit);
-                    Text_DrawGlyphs8(8, 0x80, 0, D_jp_800A3D68);
-                    sprintf(D_jp_800A3D68, "hit pos x= %04d", obj->xRef->h.i);
-                    Text_DrawGlyphs8(8, 0x88, 0, D_jp_800A3D68);
-                    sprintf(D_jp_800A3D68, "hit pos y= %04d", obj->y.h.i);
-                    Text_DrawGlyphs8(8, 0x90, 0, D_jp_800A3D68);
+                    sprintf(g_DebugTextBuf, "flag= %01d", hit);
+                    Text_DrawGlyphs8(8, 0x80, 0, g_DebugTextBuf);
+                    sprintf(g_DebugTextBuf, "hit pos x= %04d", obj->xRef->h.i);
+                    Text_DrawGlyphs8(8, 0x88, 0, g_DebugTextBuf);
+                    sprintf(g_DebugTextBuf, "hit pos y= %04d", obj->y.h.i);
+                    Text_DrawGlyphs8(8, 0x90, 0, g_DebugTextBuf);
                 } else {
                     Text_DrawGlyphs8(8, 0x88, 0, "no hit          ");
                 }
             }
             if (g_PadHeld[0] & 0x40) {
-                sprintf(D_jp_800A3D68, "pos x= %04d", obj->xRef->h.i);
-                Text_DrawGlyphs8(8, 0xA0, 0, D_jp_800A3D68);
-                sprintf(D_jp_800A3D68, "pos y= %04d", obj->y.h.i);
-                Text_DrawGlyphs8(8, 0xA8, 0, D_jp_800A3D68);
-                sprintf(D_jp_800A3D68, "dir = %01d", obj->dirFlags);
-                Text_DrawGlyphs8(8, 0xB0, 0, D_jp_800A3D68);
+                sprintf(g_DebugTextBuf, "pos x= %04d", obj->xRef->h.i);
+                Text_DrawGlyphs8(8, 0xA0, 0, g_DebugTextBuf);
+                sprintf(g_DebugTextBuf, "pos y= %04d", obj->y.h.i);
+                Text_DrawGlyphs8(8, 0xA8, 0, g_DebugTextBuf);
+                sprintf(g_DebugTextBuf, "dir = %01d", obj->dirFlags);
+                Text_DrawGlyphs8(8, 0xB0, 0, g_DebugTextBuf);
             }
             g_InputLocked = 1;
             g_HudHidden = 1;

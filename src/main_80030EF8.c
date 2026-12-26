@@ -20,7 +20,7 @@ extern u8 *g_CurrentEffect;
 extern s32 sp_EffectTexSlot;
 extern void info_SetModeDirAnim(Obj *, s32, s32);
 extern void info2_SetModeDirAnim(Obj *, s32, s32);
-extern void func_800E8758(Obj *, s32, s32);
+extern void info3_SetModeDirAnim(Obj *, s32, s32);
 void Text_AppendGlyphCommand(u8 *, s16);
 extern s32 g_BurstEmitterAnim[];
 

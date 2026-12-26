@@ -4,7 +4,6 @@
 extern u8 g_BgColorR0, g_BgColorG0, g_BgColorB0;
 extern u8 sp_LoadBusy;
 void ImageSlots_Init(void);
-void func_80019244(void);
 #ifdef VERSION_JP
 void Score_ResetJp(void);
 #endif

@@ -18,7 +18,7 @@ extern void info2_AreaTrigger4(void);
 extern void x17_AreaExits(void);
 extern void x13_ClampPlayerCoords(void);
 extern void x18_AreaExits(void);
-extern void func_801151F8(void);
+extern void AreaOverlay_Entry(void);
 extern void info2_AreaNpcSelect(void);
 extern void info2_AreaTrigger0(void);
 extern void x05_AreaUpdate(void);
@@ -1174,7 +1174,7 @@ typedef struct {
 
 extern AreaTransition **g_StageAreaTransitions[];
 #ifdef VERSION_JP
-extern u8 D_jp_80071694[];
+extern u8 g_JpStageStopBgmOnExit[];
 #endif
 extern s32 Camera_TurnQuarter(Obj *);
 
@@ -1266,7 +1266,7 @@ void Area_ApplyTransition(Obj *obj)
         g_NextArea = AREA_RECORD(obj)->area;
         g_NextEntry = AREA_RECORD(obj)->entry;
 #ifdef VERSION_JP
-        if (D_jp_80071694[*stage] != 0) Seq_PrepareStage(1);
+        if (g_JpStageStopBgmOnExit[*stage] != 0) Seq_PrepareStage(1);
 #else
         if (*stage != g_Stage) Seq_PrepareStage(1);
 #endif
@@ -1413,7 +1413,7 @@ void Area_DispatchSlot0(void) {
     }
 }
 
-/* Dispatch on g_Area (probably current area/mode): 0/2 -> info2_AreaTrigger1, 1/3 -> func_801151F8 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0/2 -> info2_AreaTrigger1, 1/3 -> AreaOverlay_Entry (overlay code). */
 void Area_DispatchSlot1(void) {
     switch (g_Area) {
     case 0:
@@ -1422,7 +1422,7 @@ void Area_DispatchSlot1(void) {
         break;
     case 1:
     case 3:
-        func_801151F8();
+        AreaOverlay_Entry();
         break;
     }
 }
@@ -1463,11 +1463,11 @@ void Area_DispatchSlot5(void) {
     }
 }
 
-/* Dispatch on g_Area (probably current area/mode): 1 -> func_801151F8, 0/2 -> info2_AreaNpcSelect (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 1 -> AreaOverlay_Entry, 0/2 -> info2_AreaNpcSelect (overlay code). */
 void Area_DispatchSlot6(void) {
     switch (g_Area) {
     case 1:
-        func_801151F8();
+        AreaOverlay_Entry();
         break;
     case 0:
     case 2:

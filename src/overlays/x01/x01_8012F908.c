@@ -1120,7 +1120,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
 extern s16 x01_spawnOffsets[];
 
 /* Spawn the seven indexed objects, advancing the offset table on each successful allocation. */
-void func_801319D0(x, y, z)
+void x01_SpawnSevenSpinFallEffects(x, y, z)
     s16 x;
     s16 y;
     s16 z;

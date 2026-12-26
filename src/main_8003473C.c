@@ -18,8 +18,8 @@ extern u8 *g_CurrentEffect;
 extern s16 g_PlayerAnimSeqA0[], g_PlayerAnimSeqA1[], g_PlayerAnimSeqA2[];
 extern s16 g_PlayerAnimSeqA3[], g_PlayerAnimSeqA4[], g_PlayerAnimSeqA5[];
 #ifdef VERSION_JP
-extern s16 D_jp_800114C8[], D_jp_800114F4[];
-extern void func_jp_800EF1C8(s32, s32, s32, s32);
+extern s16 g_JpPlayerAnimSeqA[], g_JpPlayerAnimSeqB[];
+extern void common_SpawnRandomBurstOffset(s32, s32, s32, s32);
 #endif
 
 /* Choose the player's animation sequence by object mode and direction. */
@@ -63,7 +63,7 @@ void Player_SelectAnimTable(Obj *obj) {
         break;
     case 2:
 #ifdef VERSION_JP
-        g_PlayerAnim = D_jp_800114F4;
+        g_PlayerAnim = g_JpPlayerAnimSeqB;
 #endif
         break;
     }
@@ -113,7 +113,7 @@ void Player_SelectAnimSeqA(Obj *obj) {
         break;
     case 2:
 #ifdef VERSION_JP
-        g_PlayerAnim = D_jp_800114F4;
+        g_PlayerAnim = g_JpPlayerAnimSeqB;
 #endif
         break;
     }
@@ -163,7 +163,7 @@ void Player_SelectAnimSeqB(Obj *obj) {
         break;
     case 2:
 #ifdef VERSION_JP
-        g_PlayerAnim = D_jp_800114C8;
+        g_PlayerAnim = g_JpPlayerAnimSeqA;
 #endif
         break;
     }
@@ -1461,7 +1461,7 @@ void Thrown_Update(u8 *raw) {
         THROW_ANGLE(obj) += 128;
         *(u16 *)(state + 0x2E) = 0xFFFF;
 #ifdef VERSION_JP
-        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        common_SpawnRandomBurstOffset(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #else
         common_SpawnChildGroupAtParent(g_EquippedWeapon, obj);
 #endif
@@ -1488,7 +1488,7 @@ void Thrown_Update(u8 *raw) {
             Thrown_SelectPhaseByTargetY(obj);
         }
 #ifdef VERSION_JP
-        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        common_SpawnRandomBurstOffset(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #endif
         break;
     case 2:
@@ -1545,7 +1545,7 @@ void Thrown_Update(u8 *raw) {
             *(u16 *)(g_PlayerWork + 0x2E) = 255;
         }
 #ifdef VERSION_JP
-        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        common_SpawnRandomBurstOffset(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #endif
         break;
     case 3:
@@ -1602,7 +1602,7 @@ void Thrown_Update(u8 *raw) {
             *(u16 *)(g_PlayerWork + 0x2E) = 255;
         }
 #ifdef VERSION_JP
-        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        common_SpawnRandomBurstOffset(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #endif
         break;
     case 4:
@@ -1658,7 +1658,7 @@ void Thrown_Update(u8 *raw) {
             }
         }
 #ifdef VERSION_JP
-        func_jp_800EF1C8(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        common_SpawnRandomBurstOffset(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #endif
         break;
     case 6:
@@ -1689,7 +1689,7 @@ void Thrown_Update(u8 *raw) {
             }
             if (!hit) {
 #ifdef VERSION_JP
-                func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                common_SpawnRandomBurstOffset(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #endif
                 break;
             }
@@ -1722,7 +1722,7 @@ void Thrown_Update(u8 *raw) {
             Thrown_SelectNextPlayerMode(obj);
         }
 #ifdef VERSION_JP
-        func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        common_SpawnRandomBurstOffset(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #endif
         break;
     case 7: {

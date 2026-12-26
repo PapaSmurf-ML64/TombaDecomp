@@ -39,10 +39,10 @@ void x01_ScorePopupUpdate(ScoreDisplay *);
 void x03_ScorePopupUpdate(ScoreDisplay *);
 void x04_ScorePopupUpdate(ScoreDisplay *);
 void x06_ScorePopupUpdate(ScoreDisplay *);
-void func_80115214(ScoreDisplay *);
+void x07_ScorePopupUpdate(ScoreDisplay *);
 void x09_WaitAnimSixTracksRun(Obj *);
 void x10_ScorePopupUpdate(ScoreDisplay *);
-void func_80115274(ScoreDisplay *);
+void x12_ScorePopupUpdate(ScoreDisplay *);
 void x17_ScorePopupUpdate(ScoreDisplay *);
 
 /* Dispatch the display update to the current stage. */
@@ -64,7 +64,7 @@ void common_ScorePopupDispatch(ScoreDisplay *o) {
         x06_ScorePopupUpdate(o);
         break;
     case 7:
-        func_80115214(o);
+        x07_ScorePopupUpdate(o);
         break;
     case 9:
         x09_WaitAnimSixTracksRun(&o->obj);
@@ -73,7 +73,7 @@ void common_ScorePopupDispatch(ScoreDisplay *o) {
         x10_ScorePopupUpdate(o);
         break;
     case 12:
-        func_80115274(o);
+        x12_ScorePopupUpdate(o);
         break;
 #ifndef VERSION_JP
     case 17:
@@ -88,10 +88,10 @@ void x01_ScorePopupInit(s32, s16, s16, s16, s16);
 void x03_ScorePopupInit(s32, s16, s16, s16, s16);
 void x04_ScorePopupInit(s32, s16, s16, s16, s16);
 void x06_ScorePopupInit(s32, s16, s16, s16, s16);
-void func_801155A8(s32, s16, s16, s16, s16);
+void x07_ScorePopupInit(s32, s16, s16, s16, s16);
 void x09_ScorePopupInit(s32, s16, s16, s16, s16);
 void x10_ScorePopupInit(s32, s16, s16, s16, s16);
-void func_80115608(s32, s16, s16, s16, s16);
+void x12_ScorePopupInit(s32, s16, s16, s16, s16);
 void x17_ScorePopupInit(s32, s16, s16, s16, s16);
 
 /* Spawn the current stage's score display at the given position. */
@@ -113,7 +113,7 @@ void common_SpawnStageScoreDisplay(s32 value, s32 x, s32 y, s32 z) {
         x06_ScorePopupInit(value, x, y, z, 1);
         break;
     case 7:
-        func_801155A8(value, x, y, z, 1);
+        x07_ScorePopupInit(value, x, y, z, 1);
         break;
     case 9:
         x09_ScorePopupInit(value, x, y, z, 1);
@@ -122,7 +122,7 @@ void common_SpawnStageScoreDisplay(s32 value, s32 x, s32 y, s32 z) {
         x10_ScorePopupInit(value, x, y, z, 1);
         break;
     case 12:
-        func_80115608(value, x, y, z, 1);
+        x12_ScorePopupInit(value, x, y, z, 1);
         break;
 #ifndef VERSION_JP
     case 17:
@@ -175,7 +175,7 @@ void common_InitEffectSubtype(Obj *o) {
     Anim_ReloadCountdown(o);
 }
 
-extern void *common_x00EffectAnimsA[], *func_80134000[];
+extern void *common_x00EffectAnimsA[], *common_spinFallEffectAnims[];
 extern s16 common_effectAnimSelect[][2], common_effectAnimParam[][2];
 
 /* Spin a falling object and retire it on contact. */
@@ -188,7 +188,7 @@ void common_SpinFallingEffect(Obj *o) {
         if (!g_Stage)
             o->anim = common_x00EffectAnimsA[o->subtype];
         else
-            o->anim = func_80134000[o->subtype];
+            o->anim = common_spinFallEffectAnims[o->subtype];
         velocity[1] = -1024;
         Anim_ReloadCountdown(o);
         o->state++;
@@ -261,7 +261,7 @@ void common_SpawnSixOffsetEffects(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
     }
 }
 
-extern void *func_8013A4EC[], *common_actionEffectAnims[], *func_8012D3D8[];
+extern void *common_x00BurstEffectAnims[], *common_actionEffectAnims[], *common_x09BurstEffectAnims[];
 extern s16 common_burstRandVelX[], common_burstRandVelY[];
 
 /* Spawn type 12 particles and update their drift and rotation until they expire. */
@@ -302,13 +302,13 @@ void common_UpdateParticleBurst(Obj *o) {
             o->depth = -12;
             if (g_Stage == 0) {
                 o->tpage = 9;
-                o->anim = func_8013A4EC[*(s16 *)&o->actionId];
+                o->anim = common_x00BurstEffectAnims[*(s16 *)&o->actionId];
             } else if (g_Stage == 1 || g_Stage == 7) {
                 o->tpage = 8;
                 o->anim = common_actionEffectAnims[*(s16 *)&o->actionId];
             } else if (g_Stage == 9) {
                 o->tpage = 9;
-                o->anim = func_8012D3D8[*(s16 *)&o->actionId];
+                o->anim = common_x09BurstEffectAnims[*(s16 *)&o->actionId];
             }
             o->model = sp_StageSpriteModels[0];
             switch (o->variant) {

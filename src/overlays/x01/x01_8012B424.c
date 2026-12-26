@@ -2043,12 +2043,12 @@ typedef struct MoveChoices {
     u8 state[8];
 } MoveChoices;
 
-const MoveChoices func_801155A8 = {{0, 1, 1, 1, 0, 1, 1, 1}};
+const MoveChoices x01_moveChoices = {{0, 1, 1, 1, 0, 1, 1, 1}};
 extern void *x01_effectAnimA, *x01_effectAnimC;
 
 /* Choose between waiting and walking, turning at the ends of the range. */
 void x01_ChooseWaitingWalkingTurningEnds(Obj *obj) {
-    MoveChoices choices = func_801155A8;
+    MoveChoices choices = x01_moveChoices;
     s32 speed;
 
     switch (obj->substate2) {

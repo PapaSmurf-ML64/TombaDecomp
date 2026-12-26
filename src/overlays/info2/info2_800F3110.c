@@ -436,7 +436,7 @@ void info2_Nop5(void) {
 void info2_Nop6(void) {
 }
 
-/* Talk sequence, as info3 func_800ECAF4 without the position copy:
+/* Talk sequence, as info3 info3_TalkSequence without the position copy:
    take player control and start the facing animation, spawn the helper
    (info2_SpawnHelperGroupB), wait for it to close, play the follow-up cue, then
    restore player control and facing. */

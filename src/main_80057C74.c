@@ -257,7 +257,7 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
 /* Overlay entry points selected by area subtype. */
 void info_SetModeDirAnim(Obj *, s32, s32);
 void info2_SetModeDirAnim(Obj *, s32, s32);
-void func_800E8758(Obj *, s32, s32);
+void info3_SetModeDirAnim(Obj *, s32, s32);
 
 /* Raise the sprite and player using the subtype's animation handler. */
 void Transition_RaiseWithAnimHandler(Obj *obj) {
@@ -289,7 +289,7 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
                 info2_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 2:
-                func_800E8758(&g_Player, 0, 6);
+                info3_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             }
         }
@@ -324,7 +324,7 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
             info2_SetModeDirAnim(&g_Player, 1, 0);
             break;
         case 2:
-            func_800E8758(&g_Player, 1, 0);
+            info3_SetModeDirAnim(&g_Player, 1, 0);
             break;
         }
         obj->substate2++;
@@ -344,7 +344,7 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
                 info2_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 2:
-                func_800E8758(&g_Player, 0, 6);
+                info3_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             }
         }
@@ -413,7 +413,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
                 info2_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 2:
-                func_800E8758(&g_Player, 0, 6);
+                info3_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             }
             *(s16 *)&obj->actionId = 1;
@@ -462,7 +462,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
             info2_SetModeDirAnim(&g_Player, 1, 4);
             break;
         case 2:
-            func_800E8758(&g_Player, 1, 4);
+            info3_SetModeDirAnim(&g_Player, 1, 4);
             break;
         }
         obj->substate2++;
@@ -482,7 +482,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
                 info2_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 2:
-                func_800E8758(&g_Player, 0, 6);
+                info3_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             }
         }
@@ -1053,7 +1053,7 @@ extern void **sp_VisList;
 s16 Coll_ProbeFloor(u8 *, s16, s16);
 void x00_RecordContactSetLinkedObjs(Obj *, Obj *);
 void x01_RecordContactSubtypeZeroObj(Obj *, Obj *);
-void func_80125DA8(Obj *, Obj *);
+void x00_RecordContactTargetLiesFacing(Obj *, Obj *);
 void x01_SnapContactingObjFacingEdge(Obj *, Obj *);
 void x01_RecordContactRelOffsetsSubtype(Obj *, Obj *);
 void x09_ProbeAheadObjMoveToward(Obj *, Obj *);
@@ -1151,7 +1151,7 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
                 x01_RecordContactSubtypeZeroObj(obj, other);
                 break;
             case 0x6:
-                func_80125DA8(obj, other);
+                x00_RecordContactTargetLiesFacing(obj, other);
                 break;
             case 0x15:
                 x01_SnapContactingObjFacingEdge(obj, other);

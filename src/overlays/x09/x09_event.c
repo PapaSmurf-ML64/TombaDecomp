@@ -976,12 +976,7 @@ void x09_MoveRotCenterPosSprite(Obj *obj, s32 unused, s32 angle) {
 #define X09_PAD_UPDOWN 0x50
 #endif
 
-#ifdef VERSION_JP
-extern u8 D_jp_800111F4[];
-#define g_PlayerClimbAnim D_jp_800111F4
-#else
 extern u8 g_PlayerClimbAnim[];
-#endif
 void common_ResetMotionPickReleaseAnim(Obj *obj);
 s16 x09_SelectCollStreamPassMode(void *, s32, s32, s32);
 

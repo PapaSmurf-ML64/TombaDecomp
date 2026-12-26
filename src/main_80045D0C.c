@@ -4005,7 +4005,7 @@ void Render_DrawSpritePartsMode(Obj *);
 void info2_MapMarker(Obj *);
 void info_MapMarker(Obj *);
 void x04_DrawTwoSpriteLayersRaising(Obj *);
-void func_80116308(Obj *);
+void x12_DrawTwoSpriteLayersRaising(Obj *);
 
 /* Replay the saved queue or save and drain the current one. */
 void DrawQueue_SaveOrReplay(void) {
@@ -4041,7 +4041,7 @@ void DrawQueue_SaveOrReplay(void) {
                     x04_DrawTwoSpriteLayersRaising(obj);
                 }
                 if (g_GameState.stage == 12) {
-                    func_80116308(obj);
+                    x12_DrawTwoSpriteLayersRaising(obj);
                 }
                 break;
             }
@@ -4074,7 +4074,7 @@ void DrawQueue_SaveOrReplay(void) {
                     x04_DrawTwoSpriteLayersRaising(obj);
                 }
                 if (g_GameState.stage == 12) {
-                    func_80116308(obj);
+                    x12_DrawTwoSpriteLayersRaising(obj);
                 }
                 break;
             }
@@ -4637,8 +4637,8 @@ extern s16 *g_MenuLayoutFrames[];
 extern Pos16 g_HudLayoutOffsets[];
 
 #ifdef VERSION_JP
-extern s16 **D_jp_800783CC[], **D_jp_800783E8[];
-extern s16 D_jp_800783F0[], D_jp_800783F8[], D_jp_80078404[];
+extern s16 **g_JpPauseMenuLayoutA[], **g_JpPauseMenuLayoutB[];
+extern s16 g_JpPauseMenuCursorY[], g_JpPauseMenuRowY[], g_JpPauseMenuRowX[];
 
 /* Draw the JP shaded background, selection highlight and textured pause menu panels. */
 void Pause_DrawMenuPanels(void) {
@@ -4672,7 +4672,7 @@ void Pause_DrawMenuPanels(void) {
         tile->w = 48;
         tile->h = 12;
         tile->x = 136;
-        tile->y = D_jp_800783F0[g_PauseMenuMode[0]];
+        tile->y = g_JpPauseMenuCursorY[g_PauseMenuMode[0]];
         tile->len = 3;
         tile->code = 0x60;
         SetSemiTrans(tile, 1);
@@ -4688,7 +4688,7 @@ void Pause_DrawMenuPanels(void) {
     }
     i = (g_PauseMenuMode[0] < 4) ? 5 : 1;
     for (; i >= 0; i--) {
-        s16 **ptr = (g_PauseMenuMode[0] < 4) ? D_jp_800783CC[i] : D_jp_800783E8[i];
+        s16 **ptr = (g_PauseMenuMode[0] < 4) ? g_JpPauseMenuLayoutA[i] : g_JpPauseMenuLayoutB[i];
         frame = &((SprFrameRef *)sp_CommonEffectModel)[**ptr];
         count = frame->unk0;
         part = (u8 *)sp_CommonEffectModel + frame->off;
@@ -4722,9 +4722,9 @@ void Pause_DrawMenuPanels(void) {
             quad->tpage = 20;
             {
                 s16 x = (s8)part[14] + 160;
-                quad->x0 = D_jp_80078404[i] + x;
+                quad->x0 = g_JpPauseMenuRowX[i] + x;
             }
-            quad->y0 = D_jp_800783F8[i] + (s8)part[15];
+            quad->y0 = g_JpPauseMenuRowY[i] + (s8)part[15];
             width = part[10];
             quad->x2 = quad->x0;
             quad->x1 = quad->x0 + width;

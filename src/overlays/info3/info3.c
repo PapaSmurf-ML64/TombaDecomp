@@ -808,7 +808,7 @@ void info3_UpdateDirAnim(Obj *obj) {
 s32 info3_MapResolveSlope();
 extern u8 g_EvDigLikeAMole;
 
-/* Controller-driven movement (like info func_800E8384) plus two
+/* Controller-driven movement (like info info_PadMove) plus two
    position triggers for cue 0x91 once g_EvMillionYearOldWish is set. */
 void info3_PadMove(Obj *obj) {
     if (g_GameplayActive != 0) {

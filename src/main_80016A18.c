@@ -1622,7 +1622,11 @@ void Card_Init(void) {
 extern u8 g_PrimBuffers[];
 extern u8 g_StartupTextStr0[], g_StartupTextStr1[], sp_DebugFlags[];
 void Loader_QueueSound(s32);
+#ifdef VERSION_JP
+void Loader_QueueEntry(s32);
+#else
 void Loader_QueueEntry(s32, s32);
+#endif
 void Startup_SubmitSprites(u8 color, s32 flag);
 
 /* Startup uses task halfword 0x48 and three title-menu bytes at 0x69-0x6B. */
@@ -1635,10 +1639,6 @@ void Startup_SubmitSprites(u8 color, s32 flag);
 
 #ifdef VERSION_EU
 extern void Pad_EnableAnalogModeEu(void);
-#endif
-
-#ifdef VERSION_JP
-void func_8002073C(s32);
 #endif
 
 /* Fade the startup sprites in and out, then hand off to the movie and menu task. */
@@ -1670,7 +1670,7 @@ void Startup_TaskLoop(void) {
         case 0:
             sp_LoadReady = 0;
 #ifdef VERSION_JP
-            func_8002073C(0);
+            Loader_QueueEntry(0);
 #else
             Loader_QueueSound(0);
             Loader_QueueSound(1);

@@ -18,7 +18,7 @@ extern void info2_AreaTrigger4(void);
 extern void x17_AreaExits(void);
 extern void x13_ClampPlayerCoords(void);
 extern void x18_AreaExits(void);
-extern void func_801151F8(void);
+extern void AreaOverlay_Entry(void);
 extern void info2_AreaNpcSelect(void);
 extern void info2_AreaTrigger0(void);
 extern void x05_AreaUpdate(void);

@@ -1,4 +1,4 @@
-/* Shared item switch for func_800E7D58 and func_800E7CB0. */
+/* Shared item switch for dspsub_ApplyItemEffect and dspsub3_ApplyItemEffect. */
     Obj *obj;
     u8 *model;
     s32 offset;

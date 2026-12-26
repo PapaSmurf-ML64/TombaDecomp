@@ -2003,7 +2003,7 @@ void x01_ContactOverlapBApplyResponse(u8 *a, u8 *b) {
 }
 
 extern u8 g_X01BarrierCleared;
-void func_801319D0(s32 x, s32 y, s32 z);
+void x01_SpawnSevenSpinFallEffects(s32 x, s32 y, s32 z);
 
 /* Respond to a hit by reducing the counter or starting the removal effects. */
 void x01_RespondHitReducingCounterStarting(Obj *obj, Obj *other) {
@@ -2028,7 +2028,7 @@ void x01_RespondHitReducingCounterStarting(Obj *obj, Obj *other) {
         other->active = 2;
         other->state = 2;
         other->substate = 0;
-        func_801319D0(other->xRef->h.i, other->y.h.i, other->xRef2->h.i);
+        x01_SpawnSevenSpinFallEffects(other->xRef->h.i, other->y.h.i, other->xRef2->h.i);
         Effect_SpawnBurstEmitter(0, other->xRef->h.i, other->y.h.i, other->xRef2->h.i);
     } else {
         if (hit == 2) {

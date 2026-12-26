@@ -65,7 +65,7 @@ void common_PlayerState57Jp(Obj *);
 #endif
 
 #ifdef VERSION_JP
-void func_jp_8011D7E0(Obj *o);
+void x04_UseDepthRange90540(Obj *o);
 #endif
 
 /* Probably: generic object lifecycle: 0 activate (state 0x10), 1 run (stages 4/12 use ObjList4_Push), 2 advance, 3 free. */
@@ -79,7 +79,7 @@ void common_ObjLifecycle10(Obj *o) {
     case 1:
         if (g_GameState.stage == 4 || g_GameState.stage == 12) {
 #ifdef VERSION_JP
-            func_jp_8011D7E0(o);
+            x04_UseDepthRange90540(o);
 #else
             o->inView = 1;
             ObjList4_Push(o);

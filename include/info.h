@@ -24,7 +24,7 @@ extern SMapView g_MapView;
    was compiled with. Fold these into include/obj.h and include/globals.h
    when those headers gain the fields. */
 
-/* Obj fields past 0xC1 (D_800A545A and g_PlayerClut2 on the player). */
+/* Obj fields past 0xC1 (g_Player.unkC2 and g_PlayerClut2 on the player). */
 typedef struct ObjViewC2 {
     u8 pad0[0xC2];
     u8 unkC2;

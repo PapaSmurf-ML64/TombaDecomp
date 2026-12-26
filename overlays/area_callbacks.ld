@@ -1,10 +1,10 @@
 /* Hand-maintained symbols for calls in the common stage dispatchers.
  * In areas where a callback is unreachable its address can fall inside
  * another function or jump table. Prefer the real symbol when present. */
-PROVIDE(func_80115214 = 0x80115214);
-PROVIDE(func_80115274 = 0x80115274);
-PROVIDE(func_801155A8 = 0x801155A8);
-PROVIDE(func_80115608 = 0x80115608);
+PROVIDE(x07_ScorePopupUpdate = 0x80115214);
+PROVIDE(x12_ScorePopupUpdate = 0x80115274);
+PROVIDE(x07_ScorePopupInit = 0x801155A8);
+PROVIDE(x12_ScorePopupInit = 0x80115608);
 PROVIDE(x17_ScorePopupUpdate = 0x801158DC);
 PROVIDE(x17_ScorePopupInit = 0x80115C70);
 PROVIDE(x06_ScorePopupUpdate = 0x80115D0C);
@@ -138,3 +138,6 @@ PROVIDE(common_x00EffectAnimsA = 0x8013A434);
 PROVIDE(common_x00EffectAnimsB = 0x8013A458);
 PROVIDE(common_slopeVelTable = 0x8013BCBC);
 PROVIDE(common_actionEffectAnims = 0x8013D8FC);
+PROVIDE(common_x09BurstEffectAnims = 0x8012D3D8);
+PROVIDE(common_spinFallEffectAnims = 0x80134000);
+PROVIDE(common_x00BurstEffectAnims = 0x8013A4EC);

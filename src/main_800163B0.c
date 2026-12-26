@@ -32,7 +32,7 @@ void Thread_TickSleepers(void);
 
 #ifdef VERSION_JP
 void PadInit(s32);
-void func_8001FE14(void);
+void Loader_NopStub(void);
 s32 SetRCnt(u32, u16, s32);
 s32 StartRCnt(u32);
 #endif
@@ -62,7 +62,7 @@ void Game_Main(void) {
     while (!CdControl(14, &mode, NULL)) {
         /* Retry until the drive accepts the mode command. */
     }
-    func_8001FE14();
+    Loader_NopStub();
     DecDCTReset(0);
     Gfx_Init();
     GsSetOrign(1, 1);

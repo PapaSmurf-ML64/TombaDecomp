@@ -10,7 +10,7 @@ void x03_StartProgEventPrepareTrans(Obj *);
 void x04_InitActorUpdateSubstatesAdvance(Obj *);
 void x04_InitUpdateReleaseActorLifecycle(Obj *);
 void x04_InitUpdateReleaseActorLifecycle2(Obj *);
-void func_8012F5D0(Obj *);
+void x04_StartSubstateProgFlagsPermit(Obj *);
 void x04_RunTriggerObjsInitializationUpdate(Obj *);
 void x04_InitObjUpdateAnimSubtype(Obj *);
 void x05_ObjLifecycle(Obj *);
@@ -87,7 +87,7 @@ void Obj_DispatchOverlay(Obj *obj) {
             x04_InitUpdateReleaseActorLifecycle2(obj);
             break;
         case 12:
-            func_8012F5D0(obj);
+            x04_StartSubstateProgFlagsPermit(obj);
             break;
         case 17:
             x04_RunTriggerObjsInitializationUpdate(obj);

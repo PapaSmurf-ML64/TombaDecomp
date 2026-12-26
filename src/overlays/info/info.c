@@ -179,7 +179,7 @@ extern u8 g_InfoCarriedItemState, g_HudHealth;
 void info_SpawnChild19(Obj *obj, u8 type);
 void info_SpawnChild19Sub3(Obj *obj);
 
-/* Probably: player setup, as func_800E8358 in info3. Point g_PlayerWork at
+/* Probably: player setup, as info3_PlayerInitFromMode in info3. Point g_PlayerWork at
    the state block after the object, reset it, pick the variant from progress
    flags, set the default animation and enter state 1 with substate 0x63
    (state 4, substate 5 when g_PlayerControlMode is 3; raised by 8 when it is 4). */
@@ -1004,7 +1004,7 @@ extern u8 g_AreaTransitionState;
 
 /* Player control by unk5: 0 = stand and read the pad, 1 = walk
    (info_PadMove), 2 = stand facing, 0x30 = event start, 0x63 = wait for
-   g_AreaTransitionState to clear. As info3 func_800E9990 without the map contact and
+   g_AreaTransitionState to clear. As info3 info3_PlayerRectTriggerCheck without the map contact and
    the rectangle test. */
 void info_PlayerRectTriggerCheck(Obj *obj) {
     s16 i;
@@ -1639,7 +1639,7 @@ extern u16 *sp_MapViewHeader;
 extern u8 *sp_MapViewClut;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 
-/* Map screen setup (same as info2 func_800EBD48): map header, 16 KB of cell
+/* Map screen setup (same as info2 info2_MapLoad): map header, 16 KB of cell
    flags, texture pages and CLUT. */
 void info_MapLoad(void) {
     u16 *hdr = sp_MapViewHeader;

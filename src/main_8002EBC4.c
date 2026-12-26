@@ -20,7 +20,7 @@ extern u8 *g_CurrentEffect;
 extern s32 sp_EffectTexSlot;
 extern void info_SetModeDirAnim(Obj *, s32, s32);
 extern void info2_SetModeDirAnim(Obj *, s32, s32);
-extern void func_800E8758(Obj *, s32, s32);
+extern void info3_SetModeDirAnim(Obj *, s32, s32);
 void Text_AppendGlyphCommand(u8 *, s16);
 extern s32 g_BurstEmitterAnim[];
 
@@ -471,7 +471,7 @@ void Player_RunTypeRoutine(void) {
         info2_SetModeDirAnim(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
         break;
     case 3:
-        func_800E8758(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
+        info3_SetModeDirAnim(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
         break;
     }
 }
@@ -490,7 +490,7 @@ typedef union {
 } TextCmdObj;
 
 #ifdef VERSION_JP
-extern s16 D_jp_80075ACC[];
+extern s16 g_JpTextSfxIds[];
 #define TEXT_RESET_PLAYER() do {} while (0)
 #else
 #define TEXT_RESET_PLAYER() \
@@ -510,7 +510,7 @@ extern s16 D_jp_80075ACC[];
             info2_SetModeDirAnim(&g_Player, 0, (s16)g_PlayerDirFlags); \
             break; \
         case 3: \
-            func_800E8758(&g_Player, 0, (s16)g_PlayerDirFlags); \
+            info3_SetModeDirAnim(&g_Player, 0, (s16)g_PlayerDirFlags); \
             break; \
         } \
     }
@@ -701,7 +701,7 @@ void Text_ProcessCommands(Obj *obj) {
                     if ((s16)t->text.unkC6 != -1) {
                         if (--t->text.unkCC == 0) {
 #ifdef VERSION_JP
-                            Sound_PlayGetChannel(D_jp_80075ACC[t->text.unkC6]);
+                            Sound_PlayGetChannel(g_JpTextSfxIds[t->text.unkC6]);
 #else
                             Sound_Play(11, t->text.unkC6);
 #endif

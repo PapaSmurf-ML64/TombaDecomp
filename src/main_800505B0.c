@@ -1941,14 +1941,14 @@ void Contact_HandleSubtype50OrBox(u8 *a, u8 *b) {
 }
 
 void x00_ContactClassifyTopIfNoChild(Obj *, Obj *);
-void func_8011F158(Obj *, Obj *);
+void x03_ContactClassifyTopIfNoChild(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void Contact_ForwardToStageC(Obj *a, Obj *b) {
     if (g_Stage == 0) {
         x00_ContactClassifyTopIfNoChild(a, b);
     } else {
-        func_8011F158(a, b);
+        x03_ContactClassifyTopIfNoChild(a, b);
     }
 }
 
@@ -2898,7 +2898,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
             if (g_Stage == 0) {
                 x00_ContactClassifyTopIfNoChild(a, b);
             } else {
-                func_8011F158(a, b);
+                x03_ContactClassifyTopIfNoChild(a, b);
             }
             break;
         case 5:
@@ -3101,7 +3101,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
 void x14_StartHitReactOrientFirst(Obj *, Obj *);
 void x14_ApplyHitReactObjSecond(Obj *, Obj *);
 void x14_ApplyAreaSpecificContactReact(Obj *, Obj *);
-void func_8011BF60(Obj *, Obj *);
+void x14_SelectContactTestAreaSubtype(Obj *, Obj *);
 void x14_ChooseScriptedNormalReactContact(Obj *, Obj *);
 void x14_TriggerNonzeroSubtypeObjOn(u8 *, u8 *);
 void x14_StartHitReactResetObjs(Obj *, Obj *);
@@ -3131,17 +3131,11 @@ void x00_LinkAffectedObjAdvanceObjs(Obj *, Obj *);
 void x00_UpdateCollFlagsStartEffect(Obj *, Obj *);
 void x00_OverlapObjsFlagSideHit(Obj *, Obj *);
 void x01_LinkContactedObjTriggerReact(Obj *, Obj *);
-void func_801257A8(Obj *, Obj *);
+void x00_LinkTargetUpdatePlayerObj(Obj *, Obj *);
 void x01_PropagateContactReleaseInDirections(Obj *, Obj *);
 void x00_RecordSideContactTwoColl(Obj *, Obj *);
 void x01_HandleContactSelectSideLinking(Obj *, Obj *);
-#ifdef VERSION_EU
-void func_8012652C(Obj *, Obj *);
-#elif defined(VERSION_JP)
-void func_jp_801253F4(Obj *, Obj *);
-#else
-void func_80125DA8(Obj *, Obj *);
-#endif
+void x01_HandleContactTriggerEventB1(Obj *, Obj *);
 void x01_SetContactReactCopyScript(Obj *, Obj *);
 
 /* Dispatch player contacts in the target queue at sp_ObjList2 when enabled. */
@@ -3239,7 +3233,7 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
             }
             break;
         case 8:
-            func_801257A8(a, b);
+            x00_LinkTargetUpdatePlayerObj(a, b);
             break;
         case 31:
             if (g_Stage == 1) {
@@ -3261,13 +3255,7 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
             Contact_AdvanceTargetOnOverlap((u8 *)a, (u8 *)b);
             break;
         case 15:
-#ifdef VERSION_EU
-            func_8012652C(a, b);
-#elif defined(VERSION_JP)
-            func_jp_801253F4(a, b);
-#else
-            func_80125DA8(a, b);
-#endif
+            x01_HandleContactTriggerEventB1(a, b);
             break;
         case 17:
             x01_SetContactReactCopyScript(a, b);
@@ -3346,7 +3334,7 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
             x14_ApplyAreaSpecificContactReact(a, b);
             break;
         case 72:
-            func_8011BF60(a, b);
+            x14_SelectContactTestAreaSubtype(a, b);
             break;
         case 73:
             x14_ChooseScriptedNormalReactContact(a, b);

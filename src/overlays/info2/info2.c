@@ -494,7 +494,7 @@ extern u8 g_InfoNpcIdleAnim[];
 extern s32 sp_AreaSpriteModels[];
 extern u8 g_HudHealth;
 
-/* Probably: player setup, as info func_800E79A4. The facing set for stages
+/* Probably: player setup, as info info_PlayerInitFromMode. The facing set for stages
    5, 8 and 0x13 by g_AreaEntry is overwritten by facing 6; the player then
    enters state 1, substate 0x63 (state 4, substate 5 when g_PlayerControlMode is
    3). */
@@ -1044,7 +1044,7 @@ extern u8 g_EvSomethingsCookin, g_EvWheredTheLightsGo;
 extern u8 g_BaccusRoadNpcState, g_EvCantStopCrying, g_EvPeachFlowerGas;
 extern u8 g_Info2AreaFlagA, g_Info2AreaTriggerB, g_Info2AreaTriggerC;
 
-/* Event start, as info3 func_800E8EF8: 0 = reset movement and face the
+/* Event start, as info3 info3_PlayerApplyEvent: 0 = reset movement and face the
    current direction, 1 = idle; while g_ItemUseActive is set, run the action for
    event g_ActiveItemId. Events 9, 30, 31 and 35 here also check where the
    player stands (stage 5, or stage 0x13 area 2) and set progress flags. */

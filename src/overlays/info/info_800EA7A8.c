@@ -309,7 +309,7 @@ void info_MapScroll(Obj *obj) {
     }
 }
 
-/* Map screen task (same as info2 func_800ECB64). */
+/* Map screen task (same as info2 info2_MapTask). */
 void info_MapTask(Obj *obj) {
     u8 state = obj->state;
     s16 v;

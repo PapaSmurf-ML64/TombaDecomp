@@ -921,7 +921,7 @@ void info3_NpcDialogueUpdate(Obj *obj) {
 extern s16 info3_subtypeNpcAnimIds[][4];
 extern void *g_InfoNpcAnimTable[];
 
-/* Object task (same as info2 func_800EDAC8, update info3_NpcDialogueUpdate). */
+/* Object task (same as info2 info2_ObjTask, update info3_NpcDialogueUpdate). */
 void info3_ObjTask(Obj *obj) {
     u8 state = obj->state;
     u32 t;

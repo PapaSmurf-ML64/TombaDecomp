@@ -356,3 +356,15 @@ g_X03PromptAnim = 0x8013829C; // absolute:True
 g_X00EffectAnim = 0x8013A44C; // absolute:True
 g_X01PromptAnim = 0x8013DAB0; // absolute:True
 g_CdLoadReadyFlag = 0x801FD8E0; // absolute:True
+
+// Additional cross-overlay functions referenced from main_*.c.
+optsub00_DrawFixedSprites = 0x800E7D74; // absolute:True
+info3_SetModeDirAnim = 0x800E8758; // absolute:True
+AreaOverlay_Entry = 0x801151F8; // absolute:True
+x12_DrawTwoSpriteLayersRaising = 0x80116308; // absolute:True
+x14_SelectContactTestAreaSubtype = 0x8011BF60; // absolute:True
+x03_ContactClassifyTopIfNoChild = 0x8011F158; // absolute:True
+x00_LinkTargetUpdatePlayerObj = 0x801257A8; // absolute:True
+x00_RecordContactTargetLiesFacing = 0x80125DA8; // absolute:True
+x01_HandleContactTriggerEventB1 = 0x80125DA8; // absolute:True
+x04_StartSubstateProgFlagsPermit = 0x8012F5D0; // absolute:True
