@@ -687,7 +687,7 @@ void x00_SetUpSpriteCycleAnim(Obj *obj) {
     }
 }
 
-extern void *x00_npcAnimB, *D_80139F78;
+extern void *x00_npcAnimB, *x00_npcAnimH;
 
 /* Start with a short jump, then repeat longer jumps after each landing. */
 void x00_StartShortJumpRepeatLonger(Obj *obj) {
@@ -717,7 +717,7 @@ void x00_StartShortJumpRepeatLonger(Obj *obj) {
         hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + (obj->boxH - obj->boxHalfH));
         if (obj->hitFlag | hit) {
             obj->active = 4;
-            obj->anim = D_80139F78;
+            obj->anim = x00_npcAnimH;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -754,7 +754,7 @@ void x00_StartShortJumpRepeatLonger(Obj *obj) {
 }
 
 #ifndef VERSION_JP
-extern void *x00_npcAnimA, *D_80139F8C;
+extern void *x00_npcAnimA, *x00_npcAnimK;
 
 /* Jump as the player approaches, then move to the fixed event position. */
 void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
@@ -772,7 +772,7 @@ void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
         }
         break;
     case 1:
-        obj->anim = D_80139F8C;
+        obj->anim = x00_npcAnimK;
         Anim_ReloadCountdown(obj);
         obj->dirFlags = 0;
         obj->velX2 = 192;
@@ -818,7 +818,7 @@ void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
 }
 #endif
 
-extern void *x00_npcAnimD, *D_80139F7C, *D_80139F84;
+extern void *x00_npcAnimD, *x00_npcAnimI, *x00_npcAnimJ;
 
 /* Run the type-0x15 sprite's approach, event animations and repeated jumps. */
 void x00_RunApproachEnemyEvent(Obj *obj) {
@@ -876,7 +876,7 @@ void x00_RunApproachEnemyEvent(Obj *obj) {
         case 0:
             switch (obj->substate2) {
             case 0:
-                obj->anim = D_80139F7C;
+                obj->anim = x00_npcAnimI;
                 Anim_ReloadCountdown(obj);
                 obj->substate2++;
                 /* fall through */
@@ -888,7 +888,7 @@ void x00_RunApproachEnemyEvent(Obj *obj) {
         case 1:
             switch (obj->substate2) {
             case 0:
-                obj->anim = D_80139F84;
+                obj->anim = x00_npcAnimJ;
                 Anim_ReloadCountdown(obj);
                 obj->substate2++;
                 /* fall through */

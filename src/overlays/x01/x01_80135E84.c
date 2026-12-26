@@ -224,7 +224,7 @@ released:
     }
 }
 
-extern void *x01_propAnimA, *D_8013DA78;
+extern void *x01_propAnimA, *x01_propAnimE;
 extern u8 D_8009C215;
 
 /* Set up the two subtypes and choose a sound level from the player height. */
@@ -265,7 +265,7 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
             obj->renderFlags = 0;
             obj->dispatchList |= 0x80;
             obj->model = sp_StageSpriteModels[0];
-            obj->anim = D_8013DA78;
+            obj->anim = x01_propAnimE;
             obj->drawMode = 2;
             Anim_ReloadCountdown(obj);
             obj->state = 1;
@@ -337,7 +337,7 @@ void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z) {
     }
 }
 
-extern void *D_8013DA50;
+extern void *x01_propAnimD;
 extern u8 D_8009C217;
 
 /* Start the sprite and record its parent offset for attached subtypes. */
@@ -355,7 +355,7 @@ void x01_StartSpriteRecordParentOffset(Obj *obj) {
     obj->tpage = 8;
     obj->rotX = 0;
     obj->model = sp_StageSpriteModels[0];
-    obj->anim = D_8013DA50;
+    obj->anim = x01_propAnimD;
     Anim_ReloadCountdown(obj);
     switch (obj->subtype) {
     case 0:

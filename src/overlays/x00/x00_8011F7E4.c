@@ -652,7 +652,7 @@ void x00_CycleVertexColors(Obj *obj) {
 #endif
 }
 
-extern s8 D_80138238[], D_80138239[];
+extern s8 x00_childOffsetX[], x00_childOffsetY[];
 
 /* Advance the rotation and spawn an offset sprite every eight updates. */
 void x00_AdvanceRotSpawnOffsetSprite(Obj *obj) {
@@ -669,8 +669,8 @@ void x00_AdvanceRotSpawnOffsetSprite(Obj *obj) {
             child->subtype = 1;
             child->variant = (sp_LoopIdx + *(u8 *)&sp_FrameCount) & 3;
             index = ((u32)obj->rotY >> 8) & 0x1FE;
-            child->xRef->w = obj->xRef->w + (D_80138238[index] << 16);
-            child->y.w = obj->y.w + (D_80138239[index] << 16);
+            child->xRef->w = obj->xRef->w + (x00_childOffsetX[index] << 16);
+            child->y.w = obj->y.w + (x00_childOffsetY[index] << 16);
             child->xRef2->w = obj->xRef2->w - (16 << 16);
         }
     }

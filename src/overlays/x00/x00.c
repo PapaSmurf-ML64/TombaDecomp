@@ -182,7 +182,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
 }
 
 extern void (*x00_panCallbacks[])(X00Pan *);
-extern u8 D_80137804[];
+extern u8 x00_areaObjFlags[];
 
 /* Update area callbacks, camera limits and exits for the current phase. */
 void x00_AreaUpdate(X00Pan *obj) {
@@ -225,7 +225,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         Player_MovementDispatch((u8 *)obj);
         break;
     case 3:
-        obj->unk5 = D_80137804[g_Area];
+        obj->unk5 = x00_areaObjFlags[g_Area];
         obj->phase = 0;
         break;
     case 4: {
@@ -568,8 +568,8 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
     }
 }
 
-extern s16 D_801377FA[][9];
-extern s16 *D_80137974[];
+extern s16 x00_scoreDigitMotions[][9];
+extern s16 *x00_scoreDisplayMotions[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
 void x00_ScorePopupUpdate(ScoreDisplay *o) {
@@ -612,7 +612,7 @@ void x00_ScorePopupUpdate(ScoreDisplay *o) {
                 digit->speedY += digit->accelY;
                 digit->endSpeedY += digit->endAccelY;
                 if (--digit->delay <= 0) {
-                    motion = D_801377FA[digit->active];
+                    motion = x00_scoreDigitMotions[digit->active];
                     digit->delay = *motion++;
                     digit->speedY = *motion++;
                     digit->accelY = *motion++;
@@ -629,7 +629,7 @@ void x00_ScorePopupUpdate(ScoreDisplay *o) {
             break;
         case 1:
             if (--digit->delay <= 0) {
-                o->display.motion = D_80137974[o->obj.subtype];
+                o->display.motion = x00_scoreDisplayMotions[o->obj.subtype];
                 digit->delay = 18;
                 digit->active++;
             }
@@ -761,7 +761,7 @@ typedef struct {
 #define VERTICES(obj) ((X00Vertex *)&(obj)->animSelect)
 
 extern s16 sp_ViewZ;
-extern void *D_8013A584[];
+extern void *x00_subtypeAnimsC[];
 extern Pair16 x00_quadVertsA[][4];
 
 void x00_AltVtxOffsetsRevHoriz(Obj *obj);
@@ -776,7 +776,7 @@ void x00_LoadFourSpriteVtxDispatch(Obj *obj) {
         obj->renderFlags = 129;
         obj->clut = GetClut(192, 496 + obj->subtype);
         obj->drawMode = 17;
-        obj->anim = D_8013A584[obj->subtype];
+        obj->anim = x00_subtypeAnimsC[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         VERTICES(obj)[0].x = x00_quadVertsA[obj->subtype][0].unk0;
         VERTICES(obj)[0].y = x00_quadVertsA[obj->subtype][0].unk2;
@@ -964,8 +964,8 @@ void x00_SlideSpriteLeftEventReturn(Obj *obj) {
 }
 
 extern u8 g_MoveTableBounceA[];
-extern Pair16 D_801379A8[];
-extern void *D_8013A51C[];
+extern Pair16 x00_subtypeConfigs[];
+extern void *x00_variantAnimsB[];
 
 /* Set the subtype motion and animation, then fall until ground contact. */
 void x00_SetSubtypeMotionAnimFall(Obj *obj) {
@@ -976,10 +976,10 @@ void x00_SetSubtypeMotionAnimFall(Obj *obj) {
         obj->state++;
         obj->velY = -1024;
         obj->moveTable = (obj->subtype & 1) ? (void *)g_MoveTableBounceA : (void *)g_MoveTableBounceB;
-        config = &D_801379A8[obj->subtype];
+        config = &x00_subtypeConfigs[obj->subtype];
         obj->dirFlags = config->unk0;
         obj->variant = config->unk2;
-        obj->anim = D_8013A51C[obj->variant];
+        obj->anim = x00_variantAnimsB[obj->variant];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1069,7 +1069,7 @@ scan:
     if (count) goto scan;
 }
 
-extern void *D_8013A450[];
+extern void *x00_subtypeAnimsA[];
 
 /* Initialize the type-3 sprite, adjust its counters and check variant-one contact. */
 void x00_InitCounterSpriteAdjust(Obj *obj) {
@@ -1095,7 +1095,7 @@ void x00_InitCounterSpriteAdjust(Obj *obj) {
         obj->clut = GetClut(224, 480);
         obj->renderFlags = 128;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013A450[obj->subtype];
+        obj->anim = x00_subtypeAnimsA[obj->subtype];
         Anim_ReloadCountdown(obj);
         obj->timer = 56;
         obj->timer2 = 0;
@@ -1171,7 +1171,7 @@ void x00_SpawnTwoCounterSprites(s16 mode, s16 x, s16 y, s16 z) {
     }
 }
 
-extern void *D_8013A538;
+extern void *x00_stageAnimE;
 
 /* Initialize the sprite and play its sound, then update or release it. */
 void x00_InitSpritePlaySfxUpdate(Obj *obj) {
@@ -1187,7 +1187,7 @@ void x00_InitSpritePlaySfxUpdate(Obj *obj) {
         obj->depth = -8;
         obj->dirFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013A538;
+        obj->anim = x00_stageAnimE;
         Anim_ReloadCountdown(obj);
         Sound_PlayGetChannel(0x30);
         break;
@@ -1204,8 +1204,8 @@ void x00_InitSpritePlaySfxUpdate(Obj *obj) {
     }
 }
 
-extern s16 D_801379C0[];
-extern void *D_8013A53C[];
+extern s16 x00_variantClutY[];
+extern void *x00_subtypeAnimsD[];
 
 /* Set the sprite palette and animation, then update or release it. */
 void x00_SetSpritePalAnimUpdate(Obj *obj) {
@@ -1217,14 +1217,14 @@ void x00_SetSpritePalAnimUpdate(Obj *obj) {
 
         obj->state = state + 1;
         obj->tpage = 9;
-        obj->clut = GetClut(0xC0, D_801379C0[obj->variant]);
+        obj->clut = GetClut(0xC0, x00_variantClutY[obj->variant]);
         obj->renderFlags = 1;
         obj->depth = -20;
         subtype = obj->subtype;
         obj->drawMode = 0;
         obj->dirFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013A53C[subtype];
+        obj->anim = x00_subtypeAnimsD[subtype];
         Anim_ReloadCountdown(obj);
         break;
     }
@@ -1241,7 +1241,7 @@ void x00_SetSpritePalAnimUpdate(Obj *obj) {
     }
 }
 
-extern u8 D_8013AB58[];
+extern u8 x00_stageAnimF[];
 
 /* Initialize the sprite, advance its animation and release it when done. */
 void x00_InitSpriteAdvanceAnimRelease(Obj *obj) {
@@ -1256,7 +1256,7 @@ void x00_InitSpriteAdvanceAnimRelease(Obj *obj) {
         obj->depth = -13;
         obj->dirFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013AB58;
+        obj->anim = x00_stageAnimF;
         Anim_ReloadCountdown(obj);
         break;
     case 1:

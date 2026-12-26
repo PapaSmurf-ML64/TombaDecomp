@@ -5,9 +5,9 @@ typedef struct {
     s16 value;
 } X00Command;
 
-extern X00Command *D_801389E4[];
-extern void *x00_bossAnimA, *x00_bossAnimB, *D_8013A61C, *x00_bossAnimC;
-extern void *D_8013A624, *x00_bossAnimD, *D_8013A634;
+extern X00Command *x00_bossCommands[];
+extern void *x00_bossAnimA, *x00_bossAnimB, *x00_bossAnimE, *x00_bossAnimC;
+extern void *x00_bossAnimF, *x00_bossAnimD, *x00_bossAnimG;
 extern u8 g_MoveTableBounceA[], g_EvInsideKokkaEggs, g_PlayerHitFlag;
 #ifdef VERSION_JP
 extern u16 sp_BtnCancel;
@@ -80,7 +80,7 @@ void x00_InteractionScript(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        cmd = D_801389E4[obj->animSelect];
+        cmd = x00_bossCommands[obj->animSelect];
         cmd += obj->unkB6;
         switch (cmd->command) {
         case 0:
@@ -95,7 +95,7 @@ void x00_InteractionScript(Obj *obj) {
         case 2:
             switch (obj->substate) {
             case 0:
-                obj->anim = D_8013A624;
+                obj->anim = x00_bossAnimF;
                 Anim_ReloadCountdown(obj);
                 obj->xRef->w = 136 << 16;
                 obj->y.w = -0x3C0000;
@@ -213,7 +213,7 @@ void x00_InteractionScript(Obj *obj) {
                 if (!obj->dirFlags) {
                     obj->substate = 2;
                 } else {
-                    obj->anim = D_8013A634;
+                    obj->anim = x00_bossAnimG;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 21;
                     obj->substate++;
@@ -235,7 +235,7 @@ void x00_InteractionScript(Obj *obj) {
             }
             break;
         case 6:
-            obj->anim = D_8013A61C;
+            obj->anim = x00_bossAnimE;
             Anim_ReloadCountdown(obj);
             /* fall through */
         case 7:

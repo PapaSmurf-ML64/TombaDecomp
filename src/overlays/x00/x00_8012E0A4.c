@@ -7,7 +7,7 @@ typedef struct {
 #define VERTICES(o) ((X00Vertex *)&(o)->animSelect)
 
 extern void *x00_subtypeAnims[];
-extern s16 D_8013854C[][4];
+extern s16 x00_subtypeBoxes[][4];
 
 void x00_SpawnAnimPickupItem(Fix32 *);
 void x00_UpdateSubtypeZeroObjPropagate(Obj *);
@@ -45,7 +45,7 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
         obj->drawMode = 2;
         obj->anim = x00_subtypeAnims[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
-        box = D_8013854C[obj->subtype];
+        box = x00_subtypeBoxes[obj->subtype];
         obj->boxHalfW = *box++;
         obj->boxW = *box++;
         obj->boxHalfH = *box++;
@@ -818,7 +818,7 @@ void x00_UploadTexture(s16 index, s32 slot) {
     Gfx_LoadTim(g_StreamRingBuf, (s16)(449 + slot * 32), 160, 224, 496);
 }
 
-extern void *D_8013A078;
+extern void *x00_effectAnimG;
 extern u16 x00_randActionTable[];
 
 /* Choose the next action when the animation timer expires. */
@@ -828,7 +828,7 @@ void x00_ChooseNextActionAnimTimer(Obj *obj) {
         *(volatile s16 *)&obj->timer = 112;
         *(volatile u16 *)&obj->animSelect = 0;
         *(u16 *)&obj->actionId = 0;
-        obj->anim = D_8013A078;
+        obj->anim = x00_effectAnimG;
         Anim_ReloadCountdown(obj);
         obj->substate3++;
         /* Fall through. */
@@ -854,7 +854,7 @@ void x00_ChooseNextActionAnimTimer(Obj *obj) {
     Anim_Tick(obj);
 }
 
-extern void *D_8013A090, *D_8013A094;
+extern void *x00_effectAnimJ, *x00_effectAnimK;
 
 /* Repeat animation six three times before choosing an action. */
 void x00_RepeatAnimSixThreeTimes(Obj *obj) {
@@ -868,7 +868,7 @@ void x00_RepeatAnimSixThreeTimes(Obj *obj) {
     case 1:
         if (--obj->timer2 == 0) {
             *(u16 *)&obj->actionId = 6;
-            obj->anim = D_8013A090;
+            obj->anim = x00_effectAnimJ;
             Anim_ReloadCountdown(obj);
             obj->timer2 = 46;
         }
@@ -905,7 +905,7 @@ void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
     case 1:
         if (--obj->timer2 == 0) {
             *(u16 *)&obj->actionId = 7;
-            obj->anim = D_8013A094;
+            obj->anim = x00_effectAnimK;
             Anim_ReloadCountdown(obj);
             if (*(u16 *)((u8 *)obj + 0xCA)) Sound_PlayGetChannel(19);
             obj->timer2 = 46;
@@ -932,7 +932,7 @@ void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
 }
 
 extern void *x00_effectAnimA, *x00_effectAnimD, *x00_effectAnimE;
-extern s16 *x00_subtypeBoundsPtrs[], D_801385A4[];
+extern s16 *x00_subtypeBoundsPtrs[], x00_randActionChoices[];
 extern u8 g_MoveTableBounceA[];
 
 typedef struct { Fix32 x, y, z; } X00Position;
@@ -1052,7 +1052,7 @@ void x00_PatrolEnemy(Obj *obj) {
                 obj->substate3 = obj->substate2 = 0;
             } else {
                 *(X00Position *)&obj->originX = *(X00Position *)&obj->x;
-                switch (D_801385A4[Rand() & 15]) {
+                switch (x00_randActionChoices[Rand() & 15]) {
                 case 0: obj->dirFlags = 1; break;
                 case 1: obj->dirFlags = 0; break;
                 case 2:
@@ -1231,7 +1231,7 @@ animate:
 #undef FLAP_DIR
 #undef AUDIBLE
 
-extern void *D_8013A0AC;
+extern void *x00_effectAnimL;
 
 /* Repeat animation thirteen and choose the next action based on player distance. */
 void x00_RepeatAnimThirteenChooseNext(Obj *obj) {
@@ -1245,7 +1245,7 @@ void x00_RepeatAnimThirteenChooseNext(Obj *obj) {
     case 1:
         if (--obj->timer2 == 0) {
             *(u16 *)&obj->actionId = 13;
-            obj->anim = D_8013A0AC;
+            obj->anim = x00_effectAnimL;
             Anim_ReloadCountdown(obj);
             obj->timer2 = 84;
         }
@@ -1282,8 +1282,8 @@ void x00_RepeatAnimThirteenChooseNext(Obj *obj) {
     Anim_Tick(obj);
 }
 
-extern void *D_8013A0B8, *D_8013A0C0, *x00_effectAnimF;
-extern u16 D_801385C4[];
+extern void *x00_effectAnimM, *x00_effectAnimN, *x00_effectAnimF;
+extern u16 x00_randTimerTable[];
 
 /* Dive toward the player, carry them after contact, then release and rise. */
 void x00_DiveTowardPlayerCarryContact(Obj *obj) {
@@ -1299,7 +1299,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
         *(u16 *)&obj->padC8[0] = obj->dirFlags;
         *(volatile s16 *)&obj->timer2 = 56;
         *(u16 *)&obj->actionId = 16;
-        obj->anim = D_8013A0B8;
+        obj->anim = x00_effectAnimM;
         Anim_ReloadCountdown(obj);
         if (*(u16 *)&obj->padC8[2]) Sound_PlayGetChannel(19);
         obj->substate3++;
@@ -1347,10 +1347,10 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
         if (obj->unkB6 < 1024) obj->unkB6 += 32;
         if (obj->scriptControl == 2) {
             *(u16 *)&obj->actionId = 18;
-            obj->anim = D_8013A0C0;
+            obj->anim = x00_effectAnimN;
             Anim_ReloadCountdown(obj);
             obj->y.h.i -= 8;
-            obj->timer2 = D_801385C4[Rand() & 15];
+            obj->timer2 = x00_randTimerTable[Rand() & 15];
             Sound_PlayGetChannel(20);
             obj->substate3++;
         } else if (--obj->timer2 == 0) {
@@ -1465,7 +1465,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
     Anim_Tick(obj);
 }
 
-extern void *D_8013A088, *x00_effectAnimC;
+extern void *x00_effectAnimI, *x00_effectAnimC;
 
 /* Initialize the bounds or reset the animation for the current action. */
 void x00_InitBoundsResetAnimAction(Obj *obj) {
@@ -1483,7 +1483,7 @@ void x00_InitBoundsResetAnimAction(Obj *obj) {
         break;
     case 3:
         *(u16 *)&obj->actionId = 4;
-        obj->anim = D_8013A088;
+        obj->anim = x00_effectAnimI;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
@@ -1496,7 +1496,7 @@ void x00_InitBoundsResetAnimAction(Obj *obj) {
     }
 }
 
-extern void *D_8013A084;
+extern void *x00_effectAnimH;
 
 /* Dispatch flight and hit reactions, alternating texture buffers on each new frame. */
 void x00_DispatchFlightHitReactsAlt(Obj *obj) {
@@ -1586,7 +1586,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
                 *(volatile s16 *)&obj->timer = 120;
                 *(volatile s16 *)&obj->timer2 = 1;
                 *(u16 *)&obj->actionId = 3;
-                obj->anim = D_8013A084;
+                obj->anim = x00_effectAnimH;
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = g_MoveTableBounceN;
                 obj->substate2++;
@@ -1696,8 +1696,8 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
     }
 }
 
-extern void *D_8013A594[];
-extern void (*D_80138624[])(Obj *);
+extern void *x00_actorVariantAnims[];
+extern void (*x00_subtypeHandlersB[])(Obj *);
 extern X00Vertex x00_quadVertsB[][4];
 
 /* Initialize a four-vertex sprite and restore its shape after contact. */
@@ -1713,7 +1713,7 @@ void x00_InitFourVtxSpriteRestore(Obj *obj) {
         obj->tpage = 15;
         obj->renderFlags = 1;
         obj->clut = GetClut(144, 486);
-        obj->anim = D_8013A594[obj->variant];
+        obj->anim = x00_actorVariantAnims[obj->variant];
         obj->model = sp_StageSpriteModels[0];
         obj->hitFlag = 0;
         obj->brightness = 0;
@@ -1727,7 +1727,7 @@ void x00_InitFourVtxSpriteRestore(Obj *obj) {
         break;
     case 1:
         if (Obj_DispatchIfVisible(obj)) {
-            D_80138624[obj->subtype](obj);
+            x00_subtypeHandlersB[obj->subtype](obj);
         } else if (obj->substate) {
             VERTICES(obj)[0] = x00_quadVertsB[obj->variant][0];
             VERTICES(obj)[1] = x00_quadVertsB[obj->variant][1];
@@ -1868,7 +1868,7 @@ void x00_ShiftVtxLikeLinkedPart(Obj *obj) {
     }
 }
 
-extern void *x00_actorAnimsC[], *D_8013A4C8, *x00_effectAnimB;
+extern void *x00_actorAnimsC[], *x00_effectAnimO, *x00_effectAnimB;
 
 /* Face the player, wait or hop, and release past the area-zero boundary. */
 void x00_FacePlayerWaitHopRelease(Obj *obj) {
@@ -1891,7 +1891,7 @@ void x00_FacePlayerWaitHopRelease(Obj *obj) {
             obj->velY2 = -512;
             obj->substate2 = 2;
         } else {
-            obj->anim = D_8013A4C8;
+            obj->anim = x00_effectAnimO;
             Anim_ReloadCountdown(obj);
             obj->timer = 64 >> (near * 5);
             obj->substate2 = 1;

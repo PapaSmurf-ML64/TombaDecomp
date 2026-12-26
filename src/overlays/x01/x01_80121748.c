@@ -31,11 +31,11 @@ typedef struct {
     s16 value[12];
 } LinkSteps;
 void x01_OnBtnPressResetMove(Obj *);
-extern LinkSteps D_801153C0;
+extern LinkSteps x01_linkSteps;
 
 /* Follow a rotating link, move up or down and switch sides on input. */
 void x01_FollowRotLinkMoveUp(Obj *obj) {
-    LinkSteps steps = D_801153C0;
+    LinkSteps steps = x01_linkSteps;
     Obj *other, *source;
     Obj *child, *first;
     /* Keep the link in a2 and the divisor multiplier in a1 in case 4. */
@@ -1619,7 +1619,7 @@ void x01_RunObjPairHandlerClearing(Obj *obj, Obj *other) {
     x01_ResolveContactSlopeLimitHoriz(obj, other);
 }
 
-extern u8 D_8013BAE8[];
+extern u8 x01_dirAngleTable[];
 
 /* Test contact against a rotated segment and set the direction and strength of its response. */
 s32 x01_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
@@ -1753,7 +1753,7 @@ s32 x01_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
             }
         }
     }
-    if ((u8)(D_8013BAE8[a->dirFlags & 7] - direction) < 128) {
+    if ((u8)(x01_dirAngleTable[a->dirFlags & 7] - direction) < 128) {
         b->velX = 1536;
     } else {
         b->velX = -1536;
@@ -3067,7 +3067,7 @@ void x01_ClearScratchCounterOnSuccessful2(Obj *obj, Obj *other) {
     }
 }
 
-extern u8 D_8013BB18[], D_8013BB28[];
+extern u8 x01_randSubstatesA[], x01_randSubstatesB[];
 
 /* Turn toward the saved position outside its bounds, or choose a nearby action. */
 void x01_TurnTowardPosBoundsChoose(Obj *obj) {
@@ -3102,9 +3102,9 @@ void x01_TurnTowardPosBoundsChoose(Obj *obj) {
         if ((u16)(sp_CameraX - axis->h.i + 240) <= 480 &&
             (u16)(sp_CameraY - obj->y.h.i + 160) <= 320) {
             if (obj->unkA7) {
-                obj->substate = D_8013BB18[Rand() & 15];
+                obj->substate = x01_randSubstatesA[Rand() & 15];
             } else {
-                obj->substate = D_8013BB28[Rand() & 15];
+                obj->substate = x01_randSubstatesB[Rand() & 15];
             }
             if (!obj->substate) {
                 obj->substate++;
@@ -3115,7 +3115,7 @@ void x01_TurnTowardPosBoundsChoose(Obj *obj) {
 }
 
 extern u8 x01_randActionTableB[], x01_randActionTable[];
-extern void *x01_effectAnimH, *D_8013F030;
+extern void *x01_effectAnimH, *x01_effectAnimN;
 
 /* Track the ground until the timer expires, then turn and choose the next action. */
 void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
@@ -3168,7 +3168,7 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
                 obj->dirFlags = camera < obj->xRef->h.i;
             }
             *(s16 *)&obj->actionId = 18;
-            obj->anim = D_8013F030;
+            obj->anim = x01_effectAnimN;
             Anim_ReloadCountdown(obj);
         }
         break;

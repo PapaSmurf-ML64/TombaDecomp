@@ -7,7 +7,7 @@ extern u8 x01_frameHitboxes[][4];
 extern u8 g_MoveTableBounceH[];
 extern Frame8 *x01_frameAnimA[];
 
-extern Frame8 *D_8013CE68, *D_8013CE6C;
+extern Frame8 *x01_frameAnimH, *x01_frameAnimI;
 /* The label marks slope zero. Signed indices reach eight entries either side. */
 extern s16 x01_speedDeltaTable[];
 
@@ -26,7 +26,7 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         obj->wallFlags = 0;
         *(s16 *)&obj->actionId = 2;
         obj->substate3++;
-        obj->anim = D_8013CE68;
+        obj->anim = x01_frameAnimH;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -246,7 +246,7 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         *(volatile s16 *)&obj->timer = 100;
         *(s16 *)&obj->actionId = 3;
         obj->substate3++;
-        obj->anim = D_8013CE6C;
+        obj->anim = x01_frameAnimI;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -996,8 +996,8 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
 }
 
 extern u8 g_MoveTableBounceA[];
-extern Frame8 *D_8013CE70, *x01_frameAnimC;
-extern Frame8 *D_8013CE88, *D_8013CE8C, *D_8013CE90, *D_8013CE94;
+extern Frame8 *x01_frameAnimJ, *x01_frameAnimC;
+extern Frame8 *x01_frameAnimK, *x01_frameAnimL, *x01_frameAnimM, *x01_frameAnimN;
 
 typedef struct BounceState {
     u8 unk0, remaining;
@@ -1033,7 +1033,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         obj->substate2 = phase;
         /* Isolate the frame assignment to keep it after the phase store. */
         do {
-            obj->anim = D_8013CE88;
+            obj->anim = x01_frameAnimK;
         } while (0);
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
@@ -1152,7 +1152,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 state->remaining = 1;
                 obj->hitFlag = 0;
                 *(s16 *)&obj->actionId = 4;
-                obj->anim = D_8013CE70;
+                obj->anim = x01_frameAnimJ;
                 {
                     u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -1274,7 +1274,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         if (--obj->timer == -1) {
             *(s16 *)&obj->actionId = 11;
             obj->substate2++;
-            obj->anim = D_8013CE8C;
+            obj->anim = x01_frameAnimL;
             {
                 u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -1321,7 +1321,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             *(volatile s16 *)&obj->timer = 120;
             *(s16 *)&obj->actionId = 12;
             obj->substate2++;
-            obj->anim = D_8013CE90;
+            obj->anim = x01_frameAnimM;
             {
                 u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -1366,7 +1366,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             *(volatile s16 *)&obj->timer = 60;
             *(s16 *)&obj->actionId = 13;
             obj->substate2++;
-            obj->anim = D_8013CE94;
+            obj->anim = x01_frameAnimN;
             {
                 u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -1598,7 +1598,7 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
     }
 }
 
-extern void (*D_8013BC34[])(Obj *);
+extern void (*x01_subtypeHandlers[])(Obj *);
 void x01_PauseFollowGroundEmitPair(Obj *);
 
 /* Dispatch object behavior, shake briefly on request and release inactive objects. */
@@ -1653,7 +1653,7 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
             case 0:
             case 1:
             case 2:
-                D_8013BC34[obj->subtype](obj);
+                x01_subtypeHandlers[obj->subtype](obj);
                 if (!obj->variant) {
 #ifdef VERSION_EU
                     if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > g_CamBoundMaxY + 160) {
@@ -1759,11 +1759,11 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
     }
 }
 
-extern u16 D_8013BC60[], D_8013BC62[], D_8013BC64[], D_8013BC66[], D_8013BC68[];
-extern s16 D_8013BC6A[];
-extern s32 D_8013BC6C[];
-extern void **D_8013BC70[];
-extern u8 D_8013BC82[][6];
+extern u16 x01_spawnBoxHalfWB[], x01_spawnBoxWB[], x01_spawnBoxHalfHB[], x01_spawnBoxHB[], x01_spawnTpageB[];
+extern s16 x01_spawnActionIdsB[];
+extern s32 x01_spawnTexSlotB[];
+extern void **x01_spawnAnimTablesB[];
+extern u8 x01_spawnDescsD[][6];
 
 /* Rotate around the root of the chain, then detach and spawn the indexed item. */
 void x01_RotRootChainDetachSpawn(Obj *obj) {
@@ -1781,14 +1781,14 @@ void x01_RotRootChainDetachSpawn(Obj *obj) {
         obj->dirFlags = 0;
 #endif
         obj->renderFlags = 0;
-        obj->boxHalfW = D_8013BC60[obj->subtype * 10];
-        obj->boxW = D_8013BC62[obj->subtype * 10];
-        obj->boxHalfH = D_8013BC64[obj->subtype * 10];
-        obj->boxH = D_8013BC66[obj->subtype * 10];
-        obj->tpage = D_8013BC68[obj->subtype * 10];
-        obj->model = sp_TexSlots[D_8013BC6C[obj->subtype * 5]];
-        *(s16 *)&obj->actionId = D_8013BC6A[obj->subtype * 10];
-        obj->anim = D_8013BC70[obj->subtype * 5][*(s16 *)&obj->actionId];
+        obj->boxHalfW = x01_spawnBoxHalfWB[obj->subtype * 10];
+        obj->boxW = x01_spawnBoxWB[obj->subtype * 10];
+        obj->boxHalfH = x01_spawnBoxHalfHB[obj->subtype * 10];
+        obj->boxH = x01_spawnBoxHB[obj->subtype * 10];
+        obj->tpage = x01_spawnTpageB[obj->subtype * 10];
+        obj->model = sp_TexSlots[x01_spawnTexSlotB[obj->subtype * 5]];
+        *(s16 *)&obj->actionId = x01_spawnActionIdsB[obj->subtype * 10];
+        obj->anim = x01_spawnAnimTablesB[obj->subtype * 5][*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         if (!obj->child) {
             obj->active = 1;
@@ -1855,7 +1855,7 @@ void x01_RotRootChainDetachSpawn(Obj *obj) {
                     position[0].h.i = obj->xRef->h.i;
                     position[1].h.i = obj->y.h.i;
                     position[2].h.i = obj->xRef2->h.i;
-                    Obj_SpawnFromDesc((struct SpawnDesc *)D_8013BC82[obj->brightness],
+                    Obj_SpawnFromDesc((struct SpawnDesc *)x01_spawnDescsD[obj->brightness],
                                   (s32)position, 0, 0, 1);
                 }
             }

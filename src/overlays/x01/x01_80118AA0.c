@@ -30,7 +30,7 @@ s32 x01_TrySpawnOnAltTicks(Obj *parent) {
     return 0;
 }
 
-extern void *D_8013D8C0;
+extern void *x01_stageAnimG;
 
 /* Advance the event through animation, a task change and the final delay. */
 void x01_AdvanceEventAnimTaskChange(Obj *obj) {
@@ -40,7 +40,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
         obj->tpage = 7;
         obj->renderFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013D8C0;
+        obj->anim = x01_stageAnimG;
         obj->depth = -12;
         Anim_ReloadCountdown(obj);
         break;
@@ -137,7 +137,7 @@ s32 x01_TrySpawnOnAltTicks2(Obj *parent) {
     return 0;
 }
 
-extern void *D_8013D8B8;
+extern void *x01_stageAnimF;
 
 /* Move from the camera toward x = 2910 while spinning and spawning objects. */
 void x01_MoveCamTowardX2910(Obj *obj) {
@@ -151,7 +151,7 @@ void x01_MoveCamTowardX2910(Obj *obj) {
         obj->renderFlags = 0;
         /* Scalar writes keep the model and animation reads in order. */
         *(s32 *)((u8 *)obj + 0x3C) = sp_StageSpriteModels[0];
-        *(void **)((u8 *)obj + 0x24) = D_8013D8B8;
+        *(void **)((u8 *)obj + 0x24) = x01_stageAnimF;
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i;
         obj->originZ = obj->xRef2->h.i;
@@ -217,8 +217,8 @@ void x01_MoveCamTowardX2910(Obj *obj) {
 }
 
 extern u8 g_MoveTableBounceA[];
-extern void *D_8013D88C, *D_8013D894, *D_8013D89C;
-extern void *D_8013D8A0[], *D_8013D8A8, *D_8013D8B0;
+extern void *x01_stageAnimA, *x01_stageAnimB, *x01_stageAnimC;
+extern void *x01_subtypeAnimsA[], *x01_stageAnimD, *x01_stageAnimE;
 
 /* Set up six animation variants and bob the fourth one vertically. */
 void x01_SetUpSixAnimVariants(Obj *obj) {
@@ -233,24 +233,24 @@ void x01_SetUpSixAnimVariants(Obj *obj) {
         switch (obj->variant) {
         case 0:
             obj->renderFlags = 0;
-            obj->anim = D_8013D88C;
+            obj->anim = x01_stageAnimA;
             break;
         case 1:
             obj->renderFlags = 0;
-            obj->anim = D_8013D894;
+            obj->anim = x01_stageAnimB;
             break;
         case 2:
             obj->renderFlags = 0;
-            obj->anim = D_8013D89C;
+            obj->anim = x01_stageAnimC;
             break;
         case 3:
             obj->renderFlags = 0;
-            obj->anim = D_8013D8A0[obj->subtype];
+            obj->anim = x01_subtypeAnimsA[obj->subtype];
             Anim_ReloadCountdown(obj);
             break;
         case 4:
             obj->renderFlags = 128;
-            obj->anim = D_8013D8A8;
+            obj->anim = x01_stageAnimD;
             break;
         case 5:
             if (g_EvWhereBarrelRolls) {
@@ -260,7 +260,7 @@ void x01_SetUpSixAnimVariants(Obj *obj) {
             obj->xRef->h.i = 1720;
             obj->y.h.i = -40;
             obj->renderFlags = 128;
-            obj->anim = D_8013D8B0;
+            obj->anim = x01_stageAnimE;
             Anim_ReloadCountdown(obj);
             break;
         }
@@ -315,8 +315,8 @@ void x01_SetUpSixAnimVariants(Obj *obj) {
 
 extern void *x01_actorAnimsE[];
 
-extern void *D_8013D924;
-extern u8 D_8013B7B4[];
+extern void *x01_stageAnimH;
+extern u8 x01_variantAnimStarts[];
 void x01_UpdatePrimaryObjLinkedPart(Obj *obj);
 
 /* Initialize the linked parts and select their motion from contact flags. */
@@ -338,11 +338,11 @@ void x01_InitLinkedPartsSelectMotion(Obj *obj) {
         obj->originX = obj->xRef->w;
         obj->originY = obj->y.w;
         obj->animIndex = 0;
-        obj->animStartFrame = D_8013B7B4[obj->variant];
+        obj->animStartFrame = x01_variantAnimStarts[obj->variant];
         obj->unk9A = 0;
         switch (obj->subtype) {
         case 0:
-            obj->anim = D_8013D924;
+            obj->anim = x01_stageAnimH;
             obj->boxHalfW = 12;
             obj->boxW = 24;
             obj->boxHalfH = 14;
@@ -453,14 +453,14 @@ clearContact:
     }
 }
 
-extern void (*D_8013B784[])(Obj *);
-extern void (*D_8013B798[])(Obj *);
+extern void (*x01_parentStateHandlers[])(Obj *);
+extern void (*x01_childStateHandlers[])(Obj *);
 
 /* Update the primary object and its linked part, then draw the part if needed. */
 void x01_UpdatePrimaryObjLinkedPart(Obj *obj) {
     if (obj->subtype == 0) {
-        D_8013B784[obj->substate](obj);
-        D_8013B798[obj->substate](obj->child);
+        x01_parentStateHandlers[obj->substate](obj);
+        x01_childStateHandlers[obj->substate](obj->child);
         obj->child->substate2 = obj->substate2;
         if (obj->child->inView == 0) {
             obj->child->inView = 1;
@@ -548,7 +548,7 @@ s32 x01_OscXPosHalveSwing(Obj *obj) {
     return 0;
 }
 
-extern u8 D_8013B7AC[];
+extern u8 x01_flaggedSpawnEntryA[];
 void x01_SpawnFallingBlinkEffect(s32 x, s32 y, s32 z);
 Obj *x01_SpawnNumberedStageActor(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z);
 
@@ -641,7 +641,7 @@ void x01_OscSpawnObjOnReturn(Obj *obj) {
             switch (obj->variant) {
             case 1:
                 if (!obj->health) {
-                    part = Stage_SpawnFlaggedEntry(D_8013B7AC);
+                    part = Stage_SpawnFlaggedEntry(x01_flaggedSpawnEntryA);
                     if (!part) {
                         obj->health = 1;
                         break;
@@ -1478,7 +1478,7 @@ void x01_RotSubtypeAreaProgParent(Obj *obj) {
     }
 }
 
-extern u16 D_8013B7BC, D_8013B7BE, D_8013B7C0, D_8013B7C2;
+extern u16 x01_boxHalfW, x01_boxW, x01_boxHalfH, x01_boxH;
 
 
 /* Initialize collision bounds and update the sprite while its progress flags permit. */
@@ -1490,12 +1490,12 @@ void x01_InitCollBoundsUpdateSprite(u8 *obj) {
 
     switch (state) {
     case 0:
-        left = -D_8013B7BC;
+        left = -x01_boxHalfW;
         *(s16 *)(obj + 0x6C) = left;
-        *(s16 *)(obj + 0x6E) = left + D_8013B7BE;
-        top = -D_8013B7C0;
+        *(s16 *)(obj + 0x6E) = left + x01_boxW;
+        top = -x01_boxHalfH;
         *(s16 *)(obj + 0x70) = top;
-        height = D_8013B7C2;
+        height = x01_boxH;
         *(s32 *)(obj + 0x84) = 0;
         *(s32 *)(obj + 0x88) = 0;
         *(s32 *)(obj + 0x8C) = 0;
@@ -1643,7 +1643,7 @@ typedef struct SwingSample {
 } SwingSample;
 
 extern s16 g_SwingAngle[][17];
-extern SwingPoint D_8013B7D0[];
+extern SwingPoint x01_swingInitPoints[];
 /* The split names individual fields in the array of 34-byte swing points. */
 extern s16 g_SwingSegCount[][17], g_SwingRadius[][17], g_SwingBaseZ[][17];
 extern s16 g_SwingPointZ[][17], g_SwingBaseY[][17], g_SwingPointY[][17];
@@ -1651,7 +1651,7 @@ extern s16 g_SwingBaseX[][17], g_SwingActiveFlags[][17], g_SwingLastSegCount;
 extern SwingSample g_SwingSampleBuf;
 /* Keep the active index store ahead of the child lookup. */
 extern struct { s16 index; } g_SwingSampleIdx;
-extern u8 D_8013B7C8[];
+extern u8 x01_flaggedSpawnEntryB[];
 
 void x01_ComputePosArcTwoSwing(SwingSample *sample);
 void x01_AdvancePtAngleRemainsLimit(Obj *obj);
@@ -1669,7 +1669,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
     switch (obj->state) {
     case 0:
         for (i = 0; i < 6; i++) {
-            g_SwingPoints[i] = D_8013B7D0[i];
+            g_SwingPoints[i] = x01_swingInitPoints[i];
         }
         sample = &g_SwingSampleBuf;
         obj->unkA5 = 16;
@@ -1737,7 +1737,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                         }
                         /* The original assumes the last allocation succeeded here. */
                         if (j == 3 && i == g_SwingLastSegCount - 1) {
-                            extra = Stage_SpawnFlaggedEntry(D_8013B7C8);
+                            extra = Stage_SpawnFlaggedEntry(x01_flaggedSpawnEntryB);
                             if (extra) {
                                 extra->active = 1;
                                 extra->x.w = part->x.w;
@@ -2270,7 +2270,7 @@ void x01_TiltContactSlowStopCenter(Obj *obj) {
     obj->rot = (obj->originZ >> 8) & 4095;
 }
 
-extern struct SpawnDesc D_8013B89C;
+extern struct SpawnDesc x01_spawnDescA;
 
 /* Initialize the wide object and advance its rotation during the event. */
 void x01_InitWideObjAdvanceRot(Obj *obj) {
@@ -2320,7 +2320,7 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
             position[0].h.i = obj->xRef->h.i;
             position[1].h.i = obj->y.h.i - 24;
             position[2].h.i = obj->xRef2->h.i;
-            Obj_SpawnFromDesc(&D_8013B89C, (s32)position, 1, 0, 0);
+            Obj_SpawnFromDesc(&x01_spawnDescA, (s32)position, 1, 0, 0);
         }
         break;
     case 1:
@@ -2381,7 +2381,7 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
     }
 }
 
-extern s16 D_8013BA08[][2], D_8013BA34[], x01_jumpVelY[];
+extern s16 x01_subtypeBounds[][2], x01_subtypeOriginZ[], x01_jumpVelY[];
 
 /* Start a swing on contact and attenuate its rotation over 48 ticks. */
 void x01_StartSwingOnContactAttenuate(Obj *obj) {
@@ -2393,11 +2393,11 @@ void x01_StartSwingOnContactAttenuate(Obj *obj) {
     case 0:
         obj->boxHalfW = 12;
         obj->boxW = 24;
-        bounds = D_8013BA08[obj->subtype];
+        bounds = x01_subtypeBounds[obj->subtype];
         obj->boxHalfH = *bounds++;
         obj->boxH = *bounds;
         obj->state++;
-        obj->originZ = D_8013BA34[obj->subtype];
+        obj->originZ = x01_subtypeOriginZ[obj->subtype];
         obj->originY = obj->y.h.i - 24;
         obj->rotX = 0;
         obj->rotY = 0;

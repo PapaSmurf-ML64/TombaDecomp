@@ -307,7 +307,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
     obj->xRef2->w += Math_CosScale2(MOTION(obj)->phase[2], MOTION(obj)->radius[2]) << 16;
 }
 
-extern void *D_8013A4FC, *D_8013A500[];
+extern void *x00_fogChildAnim, *x00_fogParentAnims[];
 void x00_SpawnFourOscSpritesLarger(Obj *parent, s32 subtype);
 
 /* Spawn the main type-9 object, its companion and four orbiting sprites. */
@@ -343,7 +343,7 @@ void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype) {
 #endif
     *(s8 *)&parent->unk1D = -1;
     *(X00Position *)&parent->originX = *(X00Position *)&parent->x;
-    parent->anim = D_8013A500[0];
+    parent->anim = x00_fogParentAnims[0];
     parent->parent = parent;
     motion = MOTION(parent);
 #ifdef VERSION_JP
@@ -371,14 +371,14 @@ void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype) {
         *(X00Position *)&child->x = *(X00Position *)&parent->x;
         *(s8 *)&child->unk1D = -1;
         *(X00Position *)&child->originX = *(X00Position *)&child->x;
-        child->anim = D_8013A4FC;
+        child->anim = x00_fogChildAnim;
         parent->child = child;
         child->parent = parent;
     }
     x00_SpawnFourOscSpritesLarger(parent, 4);
 }
 
-extern void *D_8013A504[];
+extern void *x00_fogPartAnims[];
 
 /* Spawn four oscillating sprites with progressively larger X and Y radii. */
 void x00_SpawnFourOscSpritesLarger(Obj *parent, s32 subtype) {
@@ -395,7 +395,7 @@ void x00_SpawnFourOscSpritesLarger(Obj *parent, s32 subtype) {
             child->subtype = subtype;
             *(X00Position *)&child->x = *(X00Position *)&parent->x;
             *(s8 *)&child->unk1D = -1;
-            child->anim = D_8013A504[i];
+            child->anim = x00_fogPartAnims[i];
             child->parent = parent;
             child->child = NULL;
             motion->step[0] = 5 + i * 2;
@@ -499,7 +499,7 @@ void x00_SetSubtypeAnimRunSubtype(Obj *obj) {
     }
 }
 
-extern void *D_8013A58C[];
+extern void *x00_fogVariantAnims[];
 
 /* After a delay, move the sprite upward and alternate its drift and rotation. */
 void x00_DelayMoveSpriteUpwardAlt(Obj *obj) {
@@ -514,7 +514,7 @@ void x00_DelayMoveSpriteUpwardAlt(Obj *obj) {
             obj->scale = 0xAC8;
             obj->renderFlags = 0;
             obj->depth = -10;
-            obj->anim = D_8013A58C[obj->variant];
+            obj->anim = x00_fogVariantAnims[obj->variant];
             obj->model = sp_StageSpriteModels[0];
             obj->dirFlags = Rand() & 1;
             switch (obj->subtype) {

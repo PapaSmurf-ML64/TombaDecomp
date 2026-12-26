@@ -344,7 +344,7 @@ void x01_AdvanceFallEnterLandingState(Obj *obj) {
     }
 }
 
-extern void *x01_effectAnimA, *x01_effectAnimC, *D_8013DAC8;
+extern void *x01_effectAnimA, *x01_effectAnimC, *x01_effectAnimI;
 
 /* Wait, climb into position and follow the slope to the stopping point. */
 void x01_WaitClimbPosFollowSlope(Obj *obj) {
@@ -365,7 +365,7 @@ void x01_WaitClimbPosFollowSlope(Obj *obj) {
         if (--obj->timer == -1) {
             *(s16 *)&obj->actionId = 4;
             obj->substate2++;
-            obj->anim = D_8013DAC8;
+            obj->anim = x01_effectAnimI;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -526,7 +526,7 @@ void x01_SetUpObjDispatchMove(Obj *obj) {
 }
 
 extern void **x01_subtypeAnimPtrs[];
-extern void *D_8013D9EC, *D_8013D9F8;
+extern void *x01_actorAnimA, *x01_actorAnimB;
 
 /* Spawn the second part on progress step two, then play each part's final animation. */
 void x01_SpawnSecondPartOnProg(Obj *obj) {
@@ -603,7 +603,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
             case 0:
                 switch (obj->substate2) {
                 case 0:
-                    obj->anim = D_8013D9EC;
+                    obj->anim = x01_actorAnimA;
                     Anim_ReloadCountdown(obj);
                     obj->substate2++;
                     /* fall through */
@@ -616,7 +616,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
                 break;
             case 1:
                 if (!obj->substate2) {
-                    obj->anim = D_8013D9F8;
+                    obj->anim = x01_actorAnimB;
                     Anim_ReloadCountdown(obj);
                     obj->active = 2;
                     obj->y.h.i += 8;
@@ -632,7 +632,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
     }
 }
 
-extern void *D_8013DA08;
+extern void *x01_actorAnimC;
 
 /* Set the bounds, model and animation, then update or release the object. */
 void x01_SetBoundsModelAnimUpdate(Obj *obj) {
@@ -644,7 +644,7 @@ void x01_SetBoundsModelAnimUpdate(Obj *obj) {
         obj->boxHalfH = 0;
         obj->boxH = 12;
         obj->tpage = 8;
-        obj->anim = D_8013DA08;
+        obj->anim = x01_actorAnimC;
         obj->model = sp_StageSpriteModels[0];
         obj->state++;
         Anim_ReloadCountdown(obj);
@@ -1145,8 +1145,8 @@ void func_801319D0(x, y, z)
     }
 }
 
-extern s16 D_8013BCF8[][2];
-extern void *D_8013DA5C[];
+extern s16 x01_subtypeParams[][2];
+extern void *x01_subtypeAnimsD[];
 
 /* Spin and fall with the selected velocity, blinking for the last thirty ticks. */
 void x01_SpinFallVelBlinkingLast(Obj *obj) {
@@ -1163,12 +1163,12 @@ void x01_SpinFallVelBlinkingLast(Obj *obj) {
         obj->rot = 0;
         obj->renderFlags = 0;
         obj->dirFlags = 0;
-        params = D_8013BCF8[*(volatile u8 *)&obj->subtype];
+        params = x01_subtypeParams[*(volatile u8 *)&obj->subtype];
         obj->timer2 = *params++;
         obj->velY = *params;
         obj->tpage = 10;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013DA5C[obj->subtype];
+        obj->anim = x01_subtypeAnimsD[obj->subtype];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1952,7 +1952,7 @@ void x01_FollowParentAngleLimitingSeparation(Obj *obj) {
     }
 }
 
-extern void *D_8013E578, *D_8013E57C, *D_8013E580, *D_8013E584;
+extern void *x01_actorAnimF, *x01_actorAnimI, *x01_partAnimA, *x01_partAnimB;
 extern void *x01_actorAnimH;
 
 /* Move the chain until contact, rock the head and return the pieces to normal movement. */
@@ -1981,12 +1981,12 @@ void x01_MoveChainContactRockHead(Obj *obj) {
         obj->substate3 = 0;
         obj->scriptControl = 1;
         obj->substate2++;
-        obj->anim = D_8013E578;
+        obj->anim = x01_actorAnimF;
         obj->animIndex = 16;
         Anim_ReloadCountdown(obj);
         for (part = obj->child; part; part = part->child) {
             part->scriptControl = 1;
-            part->anim = D_8013E580;
+            part->anim = x01_partAnimA;
             Anim_ReloadCountdown(part);
         }
         /* fall through */
@@ -2040,10 +2040,10 @@ void x01_MoveChainContactRockHead(Obj *obj) {
             break;
         }
         if (obj->timer == 48) {
-            obj->anim = D_8013E57C;
+            obj->anim = x01_actorAnimI;
             Anim_ReloadCountdown(obj);
             for (part = obj->child; part; part = part->child) {
-                part->anim = D_8013E584;
+                part->anim = x01_partAnimB;
                 Anim_ReloadCountdown(part);
             }
         }
@@ -2164,7 +2164,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
     }
 }
 
-extern void *D_8013E574;
+extern void *x01_actorAnimE;
 
 /* Remove the linked pieces and spin the remaining piece under gravity. */
 void x01_RemoveLinkedPiecesSpinPiece(Obj *obj) {
@@ -2175,7 +2175,7 @@ void x01_RemoveLinkedPiecesSpinPiece(Obj *obj) {
     switch (state) {
     case 0:
         obj->substate2 = state + 1;
-        animation = D_8013E574;
+        animation = x01_actorAnimE;
         obj->moveTable = g_MoveTableBounceC;
         obj->velY = -1024;
         obj->drawMode = 2;
@@ -2480,7 +2480,7 @@ void x01_BuildMoveChainShakingHead(Obj *obj) {
 }
 
 extern s16 sp_ActorPoolAvail;
-extern void *D_8013E4AC;
+extern void *x01_actorAnimD;
 
 /* Allocate four or six linked pieces and give each a reference to the head. */
 void x01_AllocateFourSixLinkedPieces(Obj *obj) {
@@ -2516,7 +2516,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
     *(s16 *)((u8 *)obj + 0x1E) = 1;
     obj->renderFlags = 0;
     obj->model = sp_AuxSpriteModel2;
-    obj->anim = D_8013E4AC;
+    obj->anim = x01_actorAnimD;
     obj->state = 0;
     obj->substate = 1;
     obj->substate2 = 0;
@@ -2695,7 +2695,7 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
 }
 
 extern void *x01_npcAnimF, *x01_npcAnimA;
-extern void *D_8013D1B0, *D_8013D1AC, *D_8013D154, *D_8013D150;
+extern void *x01_npcAnimN, *x01_npcAnimM, *x01_npcAnimK, *x01_npcAnimJ;
 extern volatile u32 sp_AuxSpriteModel1;
 extern u16 g_X01SolvedBits;
 
@@ -2715,10 +2715,10 @@ void x01_SelectAreaAnimRetireObjs(Obj *obj) {
         obj->model = sp_CommonSpriteModel;
         switch (obj->subtype) {
         case 2:
-            obj->anim = D_8013D1B0;
+            obj->anim = x01_npcAnimN;
             break;
         case 3:
-            obj->anim = D_8013D1AC;
+            obj->anim = x01_npcAnimM;
             break;
         default:
             obj->anim = x01_npcAnimF;
@@ -2728,10 +2728,10 @@ void x01_SelectAreaAnimRetireObjs(Obj *obj) {
         obj->model = sp_AuxSpriteModel1;
         switch (obj->subtype) {
         case 2:
-            obj->anim = D_8013D154;
+            obj->anim = x01_npcAnimK;
             break;
         case 3:
-            obj->anim = D_8013D150;
+            obj->anim = x01_npcAnimJ;
             break;
         default:
             obj->anim = x01_npcAnimA;
@@ -2748,7 +2748,7 @@ void x01_SelectAreaAnimRetireObjs(Obj *obj) {
     }
 }
 
-extern void *D_8013D168, *x01_npcAnimE;
+extern void *x01_npcAnimL, *x01_npcAnimE;
 
 /* Walk for sixty ticks before turning, or face the player when interrupted. */
 void x01_WalkSixtyTicksTurningFace(Obj *obj) {
@@ -2762,7 +2762,7 @@ void x01_WalkSixtyTicksTurningFace(Obj *obj) {
             /* Keep both writes ahead of the animation pointer read. */
             *(s16 *)((u8 *)obj + 0x20) = 60;
             *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceA;
-            obj->anim = D_8013D168;
+            obj->anim = x01_npcAnimL;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
             /* fall through */

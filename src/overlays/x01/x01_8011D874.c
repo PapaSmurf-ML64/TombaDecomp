@@ -442,7 +442,7 @@ void x01_SpreadHeightStripJoinAdj(Obj *input) {
 #endif
 }
 
-extern void *D_8013D960[];
+extern void *x01_indexedAnimsA[];
 
 /* Set the subtype animation and collision bounds, then update or release the sprite. */
 void x01_SetSubtypeAnimCollBounds(u8 *obj) {
@@ -457,7 +457,7 @@ void x01_SetSubtypeAnimCollBounds(u8 *obj) {
         mode = obj[3];
         *(s16 *)(obj + 0x1E) = 8;
         obj[0xD] = 0;
-        *(void **)(obj + 0x24) = D_8013D960[index];
+        *(void **)(obj + 0x24) = x01_indexedAnimsA[index];
         *(u32 *)(obj + 0x3C) = *(u32 *)0x1F8002D4;
         switch (mode) {
         case 0:
@@ -485,7 +485,7 @@ void x01_SetSubtypeAnimCollBounds(u8 *obj) {
 }
 
 extern u8 g_PlayerPoseOffsets[][4];
-extern void *D_8013DA80, *x01_propAnimC;
+extern void *x01_propAnimG, *x01_propAnimC;
 
 /* Attach to the player at the offset of its current animation frame; release on the listed events. */
 void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
@@ -525,7 +525,7 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
         if (D_8009C215 == 1) {
             obj->anim = x01_propAnimC;
         } else {
-            obj->anim = D_8013DA80;
+            obj->anim = x01_propAnimG;
         }
         /* Load an unsigned byte, then sign-extend it in the facing-specific
            register before wrapping the result. */
@@ -602,8 +602,8 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
     }
 }
 
-extern void *D_8013DA7C;
-extern struct SpawnDesc D_8013BA60;
+extern void *x01_propAnimF;
+extern struct SpawnDesc x01_spawnDescB;
 
 /* Move from the player to the target, spin, then spawn the next two objects. */
 void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
@@ -621,7 +621,7 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
         /* Scalar stores interleave the player reads with the object setup. */
         *((u8 *)obj + 1) = g_PlayerInView;
         *(u16 *)((u8 *)obj + 0x2E) = g_PlayerDirFlags & 1;
-        *(void **)((u8 *)obj + 0x24) = D_8013DA7C;
+        *(void **)((u8 *)obj + 0x24) = x01_propAnimF;
         *(s16 *)((u8 *)obj->xRef + 2) = g_PlayerXRef[1];
         *(s16 *)((u8 *)obj + 0x16) = g_PlayerY;
         *(s16 *)((u8 *)obj->xRef2 + 2) = g_PlayerZRef[1];
@@ -699,7 +699,7 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
             position[0].h.i = obj->x.h.i;
             position[1].h.i = obj->y.h.i + 48;
             position[2].h.i = obj->z.h.i;
-            Obj_SpawnFromDesc(&D_8013BA60, (s32)position, 0, 0, 1);
+            Obj_SpawnFromDesc(&x01_spawnDescB, (s32)position, 0, 0, 1);
             Text_AllocObject(15, 2);
             Inventory_Remove(18, 1);
             Inventory_Add(10, 1, 0);
@@ -729,9 +729,9 @@ void x01_DispatchSubstates12Obj(Obj *obj) {
     }
 }
 
-extern u16 D_8013BA68[], D_8013BA6A[], D_8013BA6C[], D_8013BA6E[], D_8013BA70[];
-extern s16 D_8013BA72[];
-extern void **D_8013BA74[];
+extern u16 x01_spawnBoxHalfWA[], x01_spawnBoxWA[], x01_spawnBoxHalfHA[], x01_spawnBoxHA[], x01_spawnTpageA[];
+extern s16 x01_spawnTexSlotA[];
+extern void **x01_spawnAnimPtrsA[];
 
 /* Initialize a subtype sprite and run its active and release states. */
 void x01_InitSubtypeSpriteRunRelease(Obj *obj) {
@@ -739,13 +739,13 @@ void x01_InitSubtypeSpriteRunRelease(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->boxHalfW = D_8013BA68[obj->subtype * 8];
-        obj->boxW = D_8013BA6A[obj->subtype * 8];
-        obj->boxHalfH = D_8013BA6C[obj->subtype * 8];
-        obj->boxH = D_8013BA6E[obj->subtype * 8];
-        obj->tpage = D_8013BA70[obj->subtype * 8];
-        obj->model = sp_TexSlots[D_8013BA72[obj->subtype * 8]];
-        obj->anim = *D_8013BA74[obj->subtype * 4];
+        obj->boxHalfW = x01_spawnBoxHalfWA[obj->subtype * 8];
+        obj->boxW = x01_spawnBoxWA[obj->subtype * 8];
+        obj->boxHalfH = x01_spawnBoxHalfHA[obj->subtype * 8];
+        obj->boxH = x01_spawnBoxHA[obj->subtype * 8];
+        obj->tpage = x01_spawnTpageA[obj->subtype * 8];
+        obj->model = sp_TexSlots[x01_spawnTexSlotA[obj->subtype * 8]];
+        obj->anim = *x01_spawnAnimPtrsA[obj->subtype * 4];
         obj->rot = 0;
         obj->renderFlags = 0;
         obj->dispatchList |= 0x80;
@@ -794,7 +794,7 @@ void x01_InitSubtypeSpriteRunRelease(Obj *obj) {
 }
 
 extern void *x01_subtypeAnims[];
-extern struct SpawnDesc D_8013BA98;
+extern struct SpawnDesc x01_spawnDescC;
 void x01_SpawnUp32ObjsIn(s16 x, s16 y, s16 z);
 
 /* Spawn the burst at the object position, blink, then release both sprites. */
@@ -829,7 +829,7 @@ void x01_SpawnBurstObjPosBlink(Obj *obj) {
             position[0].h.i = obj->xRef->h.i;
             position[1].h.i = obj->y.h.i;
             position[2].h.i = obj->xRef2->h.i;
-            Obj_SpawnFromDesc(&D_8013BA98, (s32)position, 0, 0, 0);
+            Obj_SpawnFromDesc(&x01_spawnDescC, (s32)position, 0, 0, 0);
             obj->timer = 32;
             g_FlagDirtyMirrorState = 4;
             break;
@@ -1171,8 +1171,8 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
 }
 
 extern u8 g_InvRedEvilPigBag;
-extern u16 D_8013BAA0[];
-extern s16 D_8013BAE0[];
+extern u16 x01_clutImage[];
+extern s16 x01_variantAngles[];
 
 /* Initialize the transition object and draw its two scaled child sprites. */
 void x01_InitTransObjDrawTwo(Obj *obj) {
@@ -1195,7 +1195,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
             rect[1] = 510;
             rect[2] = 16;
             rect[3] = 2;
-            LoadImage(rect, D_8013BAA0);
+            LoadImage(rect, x01_clutImage);
             obj->boxHalfW = 24;
             obj->boxW = 48;
             obj->boxHalfH = 24;
@@ -1208,7 +1208,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
         }
         obj->rotX = 0;
         {
-            s32 angle = D_8013BAE0[obj->variant];
+            s32 angle = x01_variantAngles[obj->variant];
 
             /* Keep the angle stores ahead of the progress check. */
             *(volatile s32 *)&obj->rot = 0;
@@ -1367,7 +1367,7 @@ move:
     ObjList6_Push(target);
 }
 
-extern void *D_8013D90C[];
+extern void *x01_variantAnimsA[];
 
 /* Set up the scrolling object and pause its update past the threshold. */
 void x01_SetUpScrollingObjPause(Obj *obj) {
@@ -1378,7 +1378,7 @@ void x01_SetUpScrollingObjPause(Obj *obj) {
 #ifdef VERSION_EU
         obj->y.h.i += 0x180;
 #endif
-        obj->anim = D_8013D90C[obj->variant];
+        obj->anim = x01_variantAnimsA[obj->variant];
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         if (obj->subtype == 0) {
@@ -1418,7 +1418,7 @@ void x01_SetUpScrollingObjPause(Obj *obj) {
     }
 }
 
-extern void *D_8013DA28[];
+extern void *x01_variantAnimsB[];
 
 /* Draw at the stored position or scroll relative to the camera with wrapping. */
 void x01_DrawPosScrollRelCam(Obj *obj) {
@@ -1431,7 +1431,7 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
 #ifdef VERSION_EU
         obj->y.h.i += 0x180;
 #endif
-        obj->anim = D_8013DA28[obj->variant];
+        obj->anim = x01_variantAnimsB[obj->variant];
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         obj->originX = obj->x.h.i;

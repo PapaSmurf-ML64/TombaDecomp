@@ -10,8 +10,8 @@ extern u16 sp_BtnCancel;
 #endif
 extern u8 D_8009C371, g_PlayerHitFlagAlt;
 extern s16 g_PlayerVelX, g_PlayerVelY;
-extern void *x00_npcAnimE, *D_8013A47C, *x00_npcAnimC, *D_8013A484, *D_8013A488, *D_8013A490;
-extern struct SpawnDesc D_80138A08;
+extern void *x00_npcAnimE, *x00_npcAnimL, *x00_npcAnimC, *x00_npcAnimM, *x00_npcAnimN, *x00_npcAnimO;
+extern struct SpawnDesc x00_spawnDescA;
 
 void common_SpawnStageEffect(s32, s16, s16, s16);
 
@@ -67,10 +67,10 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             break;
         case 1:
             if (g_PlayerXRef[1] > 600 && g_PlayerHitFlag) {
-                actor->anim = D_8013A490;
+                actor->anim = x00_npcAnimO;
                 Anim_ReloadCountdown(actor);
                 g_PlayerParent = Text_CreateAtPos(7, D_8009C227, 208, 108);
-                actor->anim = D_8013A47C;
+                actor->anim = x00_npcAnimL;
                 Anim_ReloadCountdown(actor);
                 obj->clut = 48;
                 obj->substate2 = 0;
@@ -88,7 +88,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 *(volatile s16 *)&obj->clut = 32;
-                actor->anim = D_8013A488;
+                actor->anim = x00_npcAnimN;
                 Anim_ReloadCountdown(actor);
                 obj->substate2++;
                 break;
@@ -146,9 +146,9 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             pos[0].h.i = actor->x.h.i;
             pos[1].h.i = actor->y.h.i;
             pos[2].h.i = actor->z.h.i;
-            actor->anim = D_8013A484;
+            actor->anim = x00_npcAnimM;
             Anim_ReloadCountdown(actor);
-            Obj_SpawnFromDesc(&D_80138A08, (s32)pos, 0, 0, 1);
+            Obj_SpawnFromDesc(&x00_spawnDescA, (s32)pos, 0, 0, 1);
             obj->substate = 5;
             break;
         case 2:
@@ -642,8 +642,8 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
     return ready;
 }
 
-extern struct SpawnDesc D_80138A0E;
-extern void *x00_npcAnimA, *x00_npcAnimD, *D_80139F68, *D_80139F6C, *x00_npcAnimB;
+extern struct SpawnDesc x00_spawnDescB;
+extern void *x00_npcAnimA, *x00_npcAnimD, *x00_npcAnimF, *x00_npcAnimG, *x00_npcAnimB;
 
 /* Run the type-0x15 event, including the progress-dependent dialogue and actor animations. */
 void x00_RunApproachEnemyDialog(Obj *obj) {
@@ -675,7 +675,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerSubstate2 = 0;
             g_PlayerControlMode = 0;
             g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
-            actor->anim = D_80139F68;
+            actor->anim = x00_npcAnimF;
             Anim_ReloadCountdown(actor);
             actor->state = 2;
             actor->substate = 4;
@@ -752,7 +752,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             pos[1].h.i = actor->y.h.i;
             pos[2].h.i = actor->xRef2->h.i;
 #endif
-            Obj_SpawnFromDesc(&D_80138A0E, (s32)pos, 0, 0, 1);
+            Obj_SpawnFromDesc(&x00_spawnDescB, (s32)pos, 0, 0, 1);
             g_PlayerState = 5;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
@@ -814,7 +814,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
         ready = &g_Player.hitFlag;
         if (*ready) {
             actor->active = 1;
-            actor->anim = D_80139F6C;
+            actor->anim = x00_npcAnimG;
             Anim_ReloadCountdown(actor);
             actor->state = 2;
             actor->substate = 4;

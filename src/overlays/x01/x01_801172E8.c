@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern s16 D_8013B56E[][9];
-extern s16 *D_8013B6E8[];
+extern s16 x01_scoreDigitMotions[][9];
+extern s16 *x01_scoreDisplayMotions[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
 void x01_ScorePopupUpdate(ScoreDisplay *o) {
@@ -44,7 +44,7 @@ void x01_ScorePopupUpdate(ScoreDisplay *o) {
                 digit->speedY += digit->accelY;
                 digit->endSpeedY += digit->endAccelY;
                 if (--digit->delay <= 0) {
-                    motion = D_8013B56E[digit->active];
+                    motion = x01_scoreDigitMotions[digit->active];
                     digit->delay = *motion++;
                     digit->speedY = *motion++;
                     digit->accelY = *motion++;
@@ -61,7 +61,7 @@ void x01_ScorePopupUpdate(ScoreDisplay *o) {
             break;
         case 1:
             if (--digit->delay <= 0) {
-                o->display.motion = D_8013B6E8[o->obj.subtype];
+                o->display.motion = x01_scoreDisplayMotions[o->obj.subtype];
                 digit->delay = 18;
                 digit->active++;
             }
@@ -287,7 +287,7 @@ void x01_SpawnUp32ObjsIn(s16 x, s16 y, s16 z) {
     }
 }
 
-extern void *D_8013DA0C[];
+extern void *x01_subtypeAnimsC[];
 
 /* Set the sprite scale and rotation from the packed parameter byte. */
 void x01_SetSpriteScaleRotPacked(Obj *obj) {
@@ -302,7 +302,7 @@ void x01_SetSpriteScaleRotPacked(Obj *obj) {
         }
         obj->renderFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013DA0C[obj->subtype];
+        obj->anim = x01_subtypeAnimsC[obj->subtype];
         obj->state++;
         scale = *(u8 *)&obj->boxHalfW >> 4;
         if (scale < 12) {
@@ -331,8 +331,8 @@ void x01_SetSpriteScaleRotPacked(Obj *obj) {
     }
 }
 
-extern s16 D_8013B73C[], x01_subtypeEnabled[];
-extern void **D_8013B6FC[];
+extern s16 x01_subtypeClutX[], x01_subtypeEnabled[];
+extern void **x01_subtypeAnimTables[];
 
 /* Select the sprite and optional palette, then decode its scale and rotation. */
 void x01_SelectSpritePalDecodeScale(Obj *obj) {
@@ -344,10 +344,10 @@ void x01_SelectSpritePalDecodeScale(Obj *obj) {
         obj->renderFlags = 0;
         if (x01_subtypeEnabled[obj->subtype]) {
             obj->renderFlags = 1;
-            obj->clut = GetClut(D_8013B73C[obj->subtype], x01_subtypeEnabled[obj->subtype] + obj->variant);
+            obj->clut = GetClut(x01_subtypeClutX[obj->subtype], x01_subtypeEnabled[obj->subtype] + obj->variant);
         }
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = *D_8013B6FC[obj->subtype];
+        obj->anim = *x01_subtypeAnimTables[obj->subtype];
         obj->state++;
         scale = *(u8 *)&obj->boxHalfW >> 4;
         if (scale < 12) {
@@ -373,7 +373,7 @@ void x01_SelectSpritePalDecodeScale(Obj *obj) {
     }
 }
 
-extern void *D_8013D928[];
+extern void *x01_actionAnimsB[];
 
 /* Emit a series of falling sprites, then blink each near expiry. */
 void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
@@ -413,7 +413,7 @@ void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
             obj->drawMode = 2;
             obj->renderFlags = 0;
             obj->depth = -10;
-            obj->anim = D_8013D928[*(s16 *)&obj->actionId];
+            obj->anim = x01_actionAnimsB[*(s16 *)&obj->actionId];
             obj->model = sp_StageSpriteModels[0];
             obj->state++;
             obj->substate = 0;
@@ -512,7 +512,7 @@ void x01_SpawnFallingBlinkEffect(s32 x, s32 y, s32 z) {
     }
 }
 
-extern void *D_8013D9FC[];
+extern void *x01_subtypeAnimsB[];
 
 /* Initialize the scaled sprite and advance when its animation finishes. */
 void x01_InitScaleSpriteAdvanceAnim(Obj *obj) {
@@ -532,7 +532,7 @@ void x01_InitScaleSpriteAdvanceAnim(Obj *obj) {
         subtype = obj->subtype;
         model = sp_StageSpriteModels[0];
         obj->model = model;
-        obj->anim = D_8013D9FC[subtype];
+        obj->anim = x01_subtypeAnimsB[subtype];
         Anim_ReloadCountdown(obj);
         break;
     }
@@ -653,7 +653,7 @@ void x01_SpawnAltSpritesMoveRot(Obj *obj) {
     }
 }
 
-extern void *D_8013DACC[];
+extern void *x01_indexedAnimsB[];
 
 /* Initialize the type 0x3D object and start its selected animation. */
 void x01_InitAltRotEffect(Obj *obj) {
@@ -668,6 +668,6 @@ void x01_InitAltRotEffect(Obj *obj) {
     obj->fixedDepth = 0;
     obj->renderFlags = 0;
     obj->model = sp_StageSpriteModels[0];
-    obj->anim = D_8013DACC[index];
+    obj->anim = x01_indexedAnimsB[index];
     Anim_ReloadCountdown(obj);
 }

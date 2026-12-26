@@ -3,7 +3,7 @@
 void x00_SetUpThreeLinkedArea(Obj *obj);
 
 extern Pair16 g_MoveTableBounceD[];
-extern void *D_8013A4A4[], *x00_eventAnimA, *D_8013A4E8[];
+extern void *x00_eventAnimsA[], *x00_eventAnimA, *x00_eventAnimsB[];
 
 /* Run two vertical motion cycles, wait, then reverse direction. */
 void x00_RunTwoVertMotionCycles(Obj *obj) {
@@ -60,7 +60,7 @@ void x00_RunTwoVertMotionCycles(Obj *obj) {
             obj->rotY = 0;
             obj->timer = 16;
             obj->y.h.i = obj->originY;
-            obj->anim = D_8013A4E8[0];
+            obj->anim = x00_eventAnimsB[0];
             Anim_ReloadCountdown(obj);
             obj->substate++;
         }
@@ -96,7 +96,7 @@ void x00_CheckProgInitSpriteUpdate(Obj *obj) {
         obj->renderFlags = 0;
         if (!obj->subtype) {
             obj->tpage = 8;
-            obj->anim = D_8013A4A4[0];
+            obj->anim = x00_eventAnimsA[0];
         } else {
             obj->tpage = 11;
             obj->originY = obj->y.h.i;

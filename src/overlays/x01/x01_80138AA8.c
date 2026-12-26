@@ -6,7 +6,7 @@
 #define X01_TALK_BTN sp_BtnConfirm
 #endif
 
-extern void *D_8013EE44, *x01_eventAnimA;
+extern void *x01_eventAnimB, *x01_eventAnimA;
 
 /* Select the message by facing and release the player when it closes. */
 void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
@@ -42,7 +42,7 @@ void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
                 *(s16 *)&obj->actionId = 15;
                 obj->dirFlags = obj->onFlaggedCell & 1;
             } while (0);
-            obj->anim = D_8013EE44;
+            obj->anim = x01_eventAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -1554,7 +1554,7 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
 
 extern struct { s32 x, y, z; } sp_CamPosX32;
 extern Pair16 x01_spawnOffsetPairs[];
-extern s16 D_8013BD58[];
+extern s16 x01_randClutTableB[];
 
 /* Spawn up to two objects with randomized delays and positions. */
 void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
@@ -1571,7 +1571,7 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
         break;
     case 1:
         if (*(s16 *)&obj->drawMode < 2 && --obj->clut == -1) {
-            obj->clut = D_8013BD58[Rand() & 3];
+            obj->clut = x01_randClutTableB[Rand() & 3];
             child = Actor_AllocEnemy();
             if (child) {
                 child->active = 2;

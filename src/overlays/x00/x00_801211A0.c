@@ -76,7 +76,7 @@ void x00_AdvanceRotTimerPhaseVariant(Obj *obj) {
     }
 }
 
-extern u8 D_80138248[];
+extern u8 x00_spawnClass4Param[];
 void x00_SpawnSixPartsZTrigger(Obj *obj);
 
 /* Synchronize the linked parts and start all six motion sequences. */
@@ -151,7 +151,7 @@ void x00_SyncLinkedPartsStartSix(Obj *obj) {
                 pos[0].h.i = obj->xRef->h.i;
                 pos[1].h.i = obj->y.h.i - 32;
                 pos[2].h.i = obj->xRef2->h.i;
-                Obj_SpawnClass4Kind9(D_80138248, (s16 *)pos, 0, -1024, (u8 *)obj);
+                Obj_SpawnClass4Kind9(x00_spawnClass4Param, (s16 *)pos, 0, -1024, (u8 *)obj);
                 parts[0]->state = 2;
                 parts[1]->state = 2;
                 parts[2]->state = 2;
@@ -175,7 +175,7 @@ void x00_SyncLinkedPartsStartSix(Obj *obj) {
     }
 }
 
-extern Frame8 *D_8013A544[];
+extern Frame8 *x00_propSubtypeAnims[];
 
 /* Save the initial position and draw with camera-relative parallax. */
 void x00_SaveInitPosDrawCam(Obj *obj) {
@@ -183,7 +183,7 @@ void x00_SaveInitPosDrawCam(Obj *obj) {
     case 0:
         obj->tpage = 11;
         obj->renderFlags = 0;
-        obj->anim = D_8013A544[obj->subtype];
+        obj->anim = x00_propSubtypeAnims[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 3;
         obj->originX = obj->xRef->h.i;
@@ -217,7 +217,7 @@ void x00_SaveInitPosDrawCam(Obj *obj) {
     }
 }
 
-extern Frame8 *D_8013A550;
+extern Frame8 *x00_propAnimJ;
 
 /* Draw the near layer and cycle its palette back and forth every 15 frames. */
 void x00_DrawNearLayerCyclePal(Obj *obj) {
@@ -229,7 +229,7 @@ void x00_DrawNearLayerCyclePal(Obj *obj) {
         obj->tpage = 8;
         *(s16 *)((u8 *)obj + 8) = GetClut(192, 487);
         obj->renderFlags = 1;
-        obj->anim = D_8013A550;
+        obj->anim = x00_propAnimJ;
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 2;
         obj->timer = 15;
@@ -299,7 +299,7 @@ void x00_DrawNearLayerCyclePal(Obj *obj) {
     }
 }
 
-extern Frame8 *D_8013A554[];
+extern Frame8 *x00_propVariantAnims[];
 
 /* Draw the distant layer, wrapping variant zero at the left edge. */
 void x00_DrawFarLayerWrappingVariant(Obj *obj) {
@@ -312,7 +312,7 @@ void x00_DrawFarLayerWrappingVariant(Obj *obj) {
 #ifdef VERSION_EU
         obj->y.h.i += 0x180;
 #endif
-        obj->anim = D_8013A554[obj->variant];
+        obj->anim = x00_propVariantAnims[obj->variant];
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         obj->originX = obj->xRef->h.i;
@@ -647,7 +647,7 @@ typedef struct {
     s16 duration, x, y, unk6;
 } X00OffsetFrame;
 
-extern void *D_8013A428, *D_801340D0;
+extern void *x00_stageAnimC, *x00_stageAnimA;
 extern u16 x00_offsetFrameIndex[];
 extern X00OffsetFrame x00_offsetFrames[];
 
@@ -667,14 +667,14 @@ void x00_FollowLinkedObjFixedOffset(Obj *obj) {
         case 0:
             obj->tpage = 11;
             obj->renderFlags = 1;
-            obj->anim = D_8013A428;
+            obj->anim = x00_stageAnimC;
             obj->clut = 0x79CF;
             obj->model = sp_StageSpriteModels[0];
             break;
         case 1:
             obj->renderFlags = 0;
             obj->tpage = 8;
-            obj->anim = D_801340D0;
+            obj->anim = x00_stageAnimA;
             obj->model = sp_StageSpriteModels[0];
             break;
         }
@@ -898,7 +898,7 @@ void x00_SpawnAnimPickupItem(Fix32 *position) {
     }
 }
 
-extern void *D_8013A420;
+extern void *x00_stageAnimB;
 
 /* Start a horizontally oscillating sprite for item 0x7E and reset the slot 0 counters. */
 void x00_StartOscSpriteItem7E(Obj *obj) {
@@ -924,7 +924,7 @@ void x00_StartOscSpriteItem7E(Obj *obj) {
                 obj->boxH = 16;
                 obj->tpage = 6;
                 obj->clut = 0x7C0F;
-                obj->anim = D_8013A420;
+                obj->anim = x00_stageAnimB;
                 obj->model = sp_StageSpriteModels[0];
                 obj->originX = obj->x.h.i;
                 obj->timer2 = 0;
@@ -2368,7 +2368,7 @@ void x00_OnOverlapUpdateLinkedObjs(void *a, void *b) {
     }
 }
 
-extern Frame8 *x00_propAnimE, *D_8013A518;
+extern Frame8 *x00_propAnimE, *x00_propAnimI;
 void x00_SpawnSixFallingSprites(Obj *parent, s16 x, s16 y, s16 z);
 
 /* Toggle contact animations and sounds, then spawn six sprites on release. */
@@ -2398,7 +2398,7 @@ void x00_ToggleContactAnimsSoundsSpawn(Obj *obj) {
                 if (obj->hitFlag == 1) {
                     obj->substate = 1;
                     obj->hitFlag = 0;
-                    obj->anim = D_8013A518;
+                    obj->anim = x00_propAnimI;
                     Anim_ReloadCountdown(obj);
                 }
                 break;
@@ -2619,7 +2619,7 @@ s32 x00_TestLeadingEdgeInclineLimit(Obj *obj) {
     return Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + dx, obj->y.h.i + dy, (s16)obj->dirFlags) != 0;
 }
 
-extern u8 *D_80138424[];
+extern u8 *x00_rowChoiceTables[];
 
 /* Pick a random entry based on distance from the camera. */
 s32 x00_RandomByCameraDist(Obj *obj) {
@@ -2648,7 +2648,7 @@ s32 x00_RandomByCameraDist(Obj *obj) {
     if (distance >= 82) {
         row = innerBucket + 1;
     }
-    choices = D_80138424[row];
+    choices = x00_rowChoiceTables[row];
     return choices[Rand() & 15];
 }
 
@@ -3662,7 +3662,7 @@ checkMargin:
     }
 }
 
-extern u8 D_801382EC[], x00_repeatChoiceTable[];
+extern u8 x00_randChoicesA[], x00_repeatChoiceTable[];
 
 /* Alternate short runs in opposite directions while in range, then choose a repeat. */
 void x00_AltShortRunsInOpp(Obj *obj) {
@@ -3843,7 +3843,7 @@ void x00_AltShortRunsInOpp(Obj *obj) {
             obj->substate3 = 0;
             break;
         }
-        choices = D_801382EC;
+        choices = x00_randChoicesA;
         if (saved->repeats) choices = x00_repeatChoiceTable;
         if (choices[Rand() & 15]) {
             obj->substate2 = 3;
@@ -3998,7 +3998,7 @@ checkMargin:
     }
 }
 
-extern u8 D_8013830C[];
+extern u8 x00_randIndexTable[];
 
 /* Walk, pause for random animations and choose a new action or jump in range. */
 void x00_WalkPauseRandAnimsChoose(Obj *obj) {
@@ -4095,7 +4095,7 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
         saved->count++;
         obj->substate3++;
         saved->variant = 0;
-        index = D_8013830C[Rand() & 15];
+        index = x00_randIndexTable[Rand() & 15];
         *(u16 *)&obj->actionId = index;
         obj->anim = x00_actorAnims[index];
         {
@@ -4267,7 +4267,7 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
     }
 }
 
-extern Frame8 *D_80139540[];
+extern Frame8 *x00_propAnimsA[];
 
 /* Launch, accelerate downward and rotate according to facing. */
 void x00_LaunchAccelDownwardRotFacing(Obj *obj) {
@@ -4281,7 +4281,7 @@ void x00_LaunchAccelDownwardRotFacing(Obj *obj) {
         *(u16 *)&obj->actionId = 38;
         obj->dispatchList |= 0x80;
         obj->substate2++;
-        obj->anim = D_80139540[0];
+        obj->anim = x00_propAnimsA[0];
         {
             u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -4747,7 +4747,7 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
     }
 }
 
-extern u8 x00_subtypeIndexTable[], D_80138438[];
+extern u8 x00_subtypeIndexTable[], x00_subtypeIndexTableB[];
 
 /* Land and wait near the camera, then walk or choose an action by subtype. */
 void x00_LandWaitNearCamWalk(Obj *obj) {
@@ -4798,7 +4798,7 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
     case 3:
         obj->timer = 120;
         obj->substate2++;
-        index = D_80138438[obj->subtype];
+        index = x00_subtypeIndexTableB[obj->subtype];
         *(u16 *)&obj->actionId = index;
         obj->anim = x00_actorAnims[index];
         {
@@ -5400,7 +5400,7 @@ void x00_WaitNearCamLinkPlay(Obj *obj) {
     }
 }
 
-extern Frame8 *D_80139508, *D_8013950C;
+extern Frame8 *x00_propAnimG, *x00_propAnimH;
 
 /* Launch the sprite, detect landing, then wait before returning to the active state. */
 void x00_LaunchSpriteDetectLandingWait(Obj *obj) {
@@ -5412,7 +5412,7 @@ void x00_LaunchSpriteDetectLandingWait(Obj *obj) {
         obj->hitFlag = 0;
         obj->substate2++;
         *(u16 *)&obj->actionId = 24;
-        obj->anim = D_80139508;
+        obj->anim = x00_propAnimG;
         {
             u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -5441,7 +5441,7 @@ void x00_LaunchSpriteDetectLandingWait(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x20) = 60;
         obj->substate2++;
         *(u16 *)&obj->actionId = 25;
-        obj->anim = D_8013950C;
+        obj->anim = x00_propAnimH;
         {
             u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -5531,7 +5531,7 @@ void x00_LandWaitCamLimitsResuming(Obj *obj) {
     }
 }
 
-extern void (*D_8013843C[])(Obj *);
+extern void (*x00_subtypeHandlersA[])(Obj *);
 
 /* Dispatch subtype and movement handlers, shake on request and spawn the next object. */
 void x00_DispatchSubtypeMoveHandlersShake(Obj *obj) {
@@ -5594,7 +5594,7 @@ void x00_DispatchSubtypeMoveHandlersShake(Obj *obj) {
                     obj->substate2 = 0;
                     break;
                 }
-                if (obj->inView) D_8013843C[obj->subtype](obj);
+                if (obj->inView) x00_subtypeHandlersA[obj->subtype](obj);
                 break;
             case 1:
                 if (!obj->inView) break;
@@ -5860,7 +5860,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
     }
 }
 
-extern Frame8 *D_8013955C[];
+extern Frame8 *x00_propAnimsB[];
 
 /* Follow the linked object's position and counter its rotation. */
 void x00_FollowLinkedObjsPosCounter(Obj *obj) {
@@ -5872,7 +5872,7 @@ void x00_FollowLinkedObjsPosCounter(Obj *obj) {
         obj->hitFlag = 0;
         *(u16 *)&obj->actionId = 45;
         obj->substate2++;
-        obj->anim = D_8013955C[0];
+        obj->anim = x00_propAnimsB[0];
         {
             u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -5893,7 +5893,7 @@ void x00_FollowLinkedObjsPosCounter(Obj *obj) {
     }
 }
 
-extern Frame8 *D_80139590[];
+extern Frame8 *x00_propAnimsC[];
 
 /* Start the animation and update its ground tilt. */
 void x00_StartAnimUpdateGroundTilt(Obj *obj) {
@@ -5903,7 +5903,7 @@ void x00_StartAnimUpdateGroundTilt(Obj *obj) {
         obj->moveTable = g_MoveTableBounceA;
         *(u16 *)&obj->actionId = 58;
         obj->substate2++;
-        obj->anim = D_80139590[0];
+        obj->anim = x00_propAnimsC[0];
         {
             u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -5922,7 +5922,7 @@ void x00_StartAnimUpdateGroundTilt(Obj *obj) {
 }
 
 extern void *x00_propAnimA;
-extern u8 D_80138468[];
+extern u8 x00_randStateChoices[];
 
 /* Choose a delay, a short walk around the saved X coordinate or a jump. */
 void x00_ChooseDelayShortWalkX(Obj *obj) {
@@ -5932,7 +5932,7 @@ void x00_ChooseDelayShortWalkX(Obj *obj) {
         obj->dirFlags = Rand() & 1;
         obj->anim = x00_propAnimA;
         Anim_ReloadCountdown(obj);
-        switch (D_80138468[Rand() & 15]) {
+        switch (x00_randStateChoices[Rand() & 15]) {
         case 0:
             *(u16 *)&obj->actionId = 0;
             obj->timer = 60;
@@ -6349,7 +6349,7 @@ void x00_AltCheckingPlayerFourObj(Obj *obj) {
     }
 }
 
-extern s16 x00_subtypeAnimCounts[], D_80138480[][3];
+extern s16 x00_subtypeAnimCounts[], x00_subtypeDxOffsets[][3];
 extern void *x00_subtypeAnimGrid[][3];
 extern s16 *x00_subtypeVelTables[];
 
@@ -6444,7 +6444,7 @@ void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
             obj->onFlaggedCell = 0;
         }
         if (*(u16 *)&obj->unkB8 && --obj->unkB6 == 0) {
-            dx = (Rand() & 31) + D_80138480[obj->subtype][obj->animSelect];
+            dx = (Rand() & 31) + x00_subtypeDxOffsets[obj->subtype][obj->animSelect];
             dy = Rand() & 63;
             x00_SpawnAnimReleaseEffect((s32)obj, (s16)(obj->x.h.i - dx), (s16)(obj->y.h.i - dy), obj->z.h.i);
             if ((obj->unkB8 & 3) == 0) {

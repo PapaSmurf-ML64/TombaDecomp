@@ -157,7 +157,7 @@ void x00_PosSpriteRelCamCycle(Obj *obj) {
     }
 }
 
-extern void *D_8013A464;
+extern void *x00_stageAnimD;
 
 /* Animate the enlarged sprite until its timer expires or it leaves view. */
 void x00_AnimLargeSpriteTimerExpires(Obj *obj) {
@@ -171,7 +171,7 @@ void x00_AnimLargeSpriteTimerExpires(Obj *obj) {
         obj->tpage = 12;
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
-        obj->anim = D_8013A464;
+        obj->anim = x00_stageAnimD;
         Anim_ReloadCountdown(obj);
         obj->timer = 60;
         break;
@@ -239,8 +239,8 @@ void x00_InitSpriteInTwoSteps(Obj *obj) {
     }
 }
 
-extern s16 D_801379D4[], x00_subtypeEnabled[], D_801379E4[];
-extern void **D_801379C4[];
+extern s16 x00_subtypeClutX[], x00_subtypeEnabled[], x00_subtypeClutAux[];
+extern void **x00_subtypeAnimPtrs[];
 
 /* Decode the subtype palette, scale and angle, then update its display. */
 void x00_DecodeSubtypePalScaleAngle(Obj *obj) {
@@ -254,10 +254,10 @@ void x00_DecodeSubtypePalScaleAngle(Obj *obj) {
         obj->renderFlags = 0;
         if (x00_subtypeEnabled[obj->subtype]) {
             obj->renderFlags = 1;
-            obj->clut = GetClut(D_801379D4[obj->subtype], x00_subtypeEnabled[obj->subtype] + obj->variant);
+            obj->clut = GetClut(x00_subtypeClutX[obj->subtype], x00_subtypeEnabled[obj->subtype] + obj->variant);
         }
         obj->model = sp_StageSpriteModels[4];
-        obj->anim = *D_801379C4[obj->subtype];
+        obj->anim = *x00_subtypeAnimPtrs[obj->subtype];
         /* Volatile stores keep the scale adjustment in each branch. */
         scale = *(u8 *)&obj->boxHalfW >> 4;
         if (scale < 12) {
@@ -276,7 +276,7 @@ void x00_DecodeSubtypePalScaleAngle(Obj *obj) {
         Obj_DispatchIfVisibleMargin(obj, (s16)(obj->animIndex * 24 + 64));
 #else
         offset = obj->animIndex << 5;
-        Obj_DispatchIfVisibleMargin(obj, (s16)(D_801379E4[obj->subtype] + offset));
+        Obj_DispatchIfVisibleMargin(obj, (s16)(x00_subtypeClutAux[obj->subtype] + offset));
 #endif
         break;
     case 2:
@@ -322,7 +322,7 @@ void x00_OpenEventMsgWaitFinish(Obj *obj) {
 }
 #endif
 
-extern s16 D_801379EC[];
+extern s16 x00_controlTextIds[];
 
 /* Display the indexed message on the side away from the player. */
 void x00_DispIdxMsgOnSide(Obj *obj) {
@@ -333,7 +333,7 @@ void x00_DispIdxMsgOnSide(Obj *obj) {
         else obj->x.h.i = 240;
         if (sp_CameraY > sp_ViewY[0] - 120) obj->y.h.i = 120;
         else obj->y.h.i = 216;
-        obj->parent = Text_CreateAtPos(9, D_801379EC[g_ControlScheme], obj->x.h.i, obj->y.h.i);
+        obj->parent = Text_CreateAtPos(9, x00_controlTextIds[g_ControlScheme], obj->x.h.i, obj->y.h.i);
         break;
     case 1:
         if (obj->parent->state == 2) {
@@ -372,7 +372,7 @@ void x00_UseMsgZeroFirstEvent(Obj *obj) {
     }
 }
 
-extern void *D_8013A4B0[];
+extern void *x00_variantAnimsA[];
 
 /* Initialize the sprite when its event flag permits, update it, or release it. */
 void x00_InitSpriteEventFlagPermits(Obj *obj) {
@@ -392,7 +392,7 @@ void x00_InitSpriteEventFlagPermits(Obj *obj) {
             variant = obj->variant;
             obj->renderFlags = 0;
             obj->model = model;
-            obj->anim = D_8013A4B0[variant];
+            obj->anim = x00_variantAnimsA[variant];
         }
         break;
     case 1:
@@ -406,10 +406,10 @@ void x00_InitSpriteEventFlagPermits(Obj *obj) {
     }
 }
 
-extern s8 x00_swingSinIndices[], x00_swingFrameOffsets[], D_80137B68[];
-extern s8 D_80137A5C[][12], x00_swingScaleTable[][12], D_80137B28[][12];
-extern u8 *D_80137B18[];
-extern Pair16 D_80137B58[], D_80137B5A[];
+extern s8 x00_swingSinIndices[], x00_swingFrameOffsets[], x00_swingTimers[];
+extern s8 x00_swingActionFrames[][12], x00_swingScaleTable[][12], x00_swingActions[][12];
+extern u8 *x00_swingBounds[];
+extern Pair16 x00_swingChildX[], x00_swingChildY[];
 
 typedef struct {
     u16 action, pad, frame, padA;
@@ -446,7 +446,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
             SWING(obj)->dx = 0;
             SWING(obj)->dy = 0;
             SWING(obj)->dz = 0;
-            bounds = D_80137B18[obj->subtype];
+            bounds = x00_swingBounds[obj->subtype];
             for (;;) {
                 part->animTimer = index++;
                 part->moveTable = obj;
@@ -471,8 +471,8 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                         else child->subtype = 2;
                         child->dirFlags = 1;
                         child->variant = 0;
-                        child->x.w = D_80137B58[obj->subtype].unk0 * 65536;
-                        child->y.w = D_80137B5A[obj->subtype].unk0 * 65536;
+                        child->x.w = x00_swingChildX[obj->subtype].unk0 * 65536;
+                        child->y.w = x00_swingChildY[obj->subtype].unk0 * 65536;
                         child->z.w = obj->xRef2->w;
                         child->child = part;
                     }
@@ -492,7 +492,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
     case 1:
         if (!obj->parent) {
             if (SWING(obj)->timer && --SWING(obj)->timer == 0) {
-                SWING(obj)->timer = D_80137B68[SWING(obj)->index++];
+                SWING(obj)->timer = x00_swingTimers[SWING(obj)->index++];
                 Sound_PlayGetChannel(45);
             }
             update = 0;
@@ -504,7 +504,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
             }
             if (obj->onFlaggedCell == 1) {
                 update = 1;
-                SWING(obj)->action = D_80137B28[obj->subtype][obj->brightness];
+                SWING(obj)->action = x00_swingActions[obj->subtype][obj->brightness];
                 SWING(obj)->timer = 1;
                 SWING(obj)->index = 0;
             }
@@ -522,7 +522,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                 start = update;
                 if (start) {
                     SWING(part)->action = SWING(obj)->action;
-                    SWING(part)->frame = D_80137A5C[SWING(part)->action][index + x00_swingFrameOffsets[obj->subtype]];
+                    SWING(part)->frame = x00_swingActionFrames[SWING(part)->action][index + x00_swingFrameOffsets[obj->subtype]];
                 }
                 rotation[0] = 0;
                 rotation[1] = 0;
@@ -838,9 +838,9 @@ typedef struct {
 #define ANGLES(part) ((X00Angles *)&(part)->unkB8)
 
 extern s16 x00_tiltTableA[], x00_tiltTableB[], x00_tiltTableC[], x00_pitchAngleTable[];
-extern s16 D_80137C0C[][4], D_80137C4C[][4], D_80137C8C[][4];
-extern s16 D_80137CCC[][3], D_80137CCE[][3], D_80137CD0[][3];
-extern s16 D_80137D00[], D_80137D20[], D_80137D54[], D_80137D74[], D_80137DA8[], D_80137DC8[];
+extern s16 x00_pitchDivTables[][4], x00_yawDivTables[][4], x00_rollDivTables[][4];
+extern s16 x00_partBaseRotX[][3], x00_partBaseRotY[][3], x00_partBaseRotZ[][3];
+extern s16 x00_pitchAnglesA[], x00_pitchAnglesB[], x00_yawAnglesA[], x00_yawAnglesB[], x00_rollAnglesA[], x00_rollAnglesB[];
 
 /* Start a rotation sequence from contact at the tip and transform each link. */
 void x00_StartRotSeqContactTip(Obj *obj) {
@@ -870,9 +870,9 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                 ANGLES(part)->pitch = x00_pitchAngleTable;
                 ANGLES(part)->yaw = x00_pitchAngleTable;
                 ANGLES(part)->roll = x00_pitchAngleTable;
-                ANGLES(part)->pitchDiv = D_80137C0C[obj->subtype];
-                ANGLES(part)->yawDiv = D_80137C4C[obj->subtype];
-                ANGLES(part)->rollDiv = D_80137C8C[obj->subtype];
+                ANGLES(part)->pitchDiv = x00_pitchDivTables[obj->subtype];
+                ANGLES(part)->yawDiv = x00_yawDivTables[obj->subtype];
+                ANGLES(part)->rollDiv = x00_rollDivTables[obj->subtype];
                 if (!part->child) {
                     part->boxHalfW = 20;
                     part->boxW = 40;
@@ -969,21 +969,21 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                 part->animSelect = obj->animSelect;
                 switch (obj->animSelect) {
                 case 1:
-                    angles->pitch = D_80137D00;
+                    angles->pitch = x00_pitchAnglesA;
                     angles->tilt = x00_tiltTableB;
                     break;
                 case 2:
-                    angles->yaw = D_80137D54;
-                    angles->roll = D_80137DA8;
+                    angles->yaw = x00_yawAnglesA;
+                    angles->roll = x00_rollAnglesA;
                     angles->tilt = x00_tiltTableB;
                     break;
                 case 3:
-                    angles->pitch = D_80137D20;
+                    angles->pitch = x00_pitchAnglesB;
                     angles->tilt = x00_tiltTableC;
                     break;
                 case 4:
-                    angles->yaw = D_80137D74;
-                    angles->roll = D_80137DC8;
+                    angles->yaw = x00_yawAnglesB;
+                    angles->roll = x00_rollAnglesB;
                     angles->tilt = x00_tiltTableC;
                     break;
                 }
@@ -999,9 +999,9 @@ void x00_StartRotSeqContactTip(Obj *obj) {
             if (!part->subtype) rotation[2] += 3796;
             RotMatrix(rotation, &matrix);
             if (!part->child) {
-                part->rotX = D_80137CCC[part->subtype][0] + rotation[0];
-                part->rotY = D_80137CCE[part->subtype][0] + rotation[1];
-                part->rot = D_80137CD0[part->subtype][0] + rotation[2] + *angles->tilt;
+                part->rotX = x00_partBaseRotX[part->subtype][0] + rotation[0];
+                part->rotY = x00_partBaseRotY[part->subtype][0] + rotation[1];
+                part->rot = x00_partBaseRotZ[part->subtype][0] + rotation[2] + *angles->tilt;
                 if (!part->subtype) part->rot += 300;
             } else {
                 part->rotX = rotation[0];
@@ -1040,8 +1040,8 @@ void x00_StartRotSeqContactTip(Obj *obj) {
 
 #undef ANGLES
 
-extern u16 (*D_80137EB4[])[8];
-extern void (*D_80137EC0[])(Obj *), (*D_80137ECC[])(Obj *), (*D_80137EDC[])(Obj *);
+extern u16 (*x00_subtypeVariantCfg[])[8];
+extern void (*x00_variantHandlersA[])(Obj *), (*x00_variantHandlersB[])(Obj *), (*x00_variantHandlersC[])(Obj *);
 
 /* Initialize the configured object and dispatch its update by subtype and variant. */
 void x00_InitCfgObjDispatchUpdate(Obj *obj) {
@@ -1049,7 +1049,7 @@ void x00_InitCfgObjDispatchUpdate(Obj *obj) {
 
     switch (state) {
     case 0: {
-        volatile u16 *config = D_80137EB4[obj->subtype][obj->variant];
+        volatile u16 *config = x00_subtypeVariantCfg[obj->subtype][obj->variant];
         u8 next;
         u16 velocity;
 
@@ -1098,13 +1098,13 @@ void x00_InitCfgObjDispatchUpdate(Obj *obj) {
         }
         break;
     subtypeZero:
-        update = D_80137EC0[obj->variant];
+        update = x00_variantHandlersA[obj->variant];
         goto dispatch;
     subtypeOne:
-        update = D_80137ECC[obj->variant];
+        update = x00_variantHandlersB[obj->variant];
         goto dispatch;
     subtypeTwo:
-        update = D_80137EDC[obj->variant];
+        update = x00_variantHandlersC[obj->variant];
     dispatch:
         update(obj);
         break;
@@ -1905,8 +1905,8 @@ typedef struct {
 /* Link data occupies the object fields from 0xBC through 0xCF. */
 #define LINK_DATA(part) ((X00Link *)(part)->padBC)
 
-extern s16 D_80137EF0[];
-extern u16 D_80137F0C[];
+extern s16 x00_linkDivisors[];
+extern u16 x00_linkTargetAngles[];
 
 /* Store link offsets and rotate the chain from the parent in response to contact. */
 void x00_StoreLinkOffsetsRotChain(Obj *obj) {
@@ -1935,7 +1935,7 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
             for (;;) {
                 part->animSelect = 0;
                 part->unkB6 = 0;
-                part->unkB8 = D_80137EF0[divisor++];
+                part->unkB8 = x00_linkDivisors[divisor++];
                 LINK_DATA(part)->bend = 4096;
                 LINK_DATA(part)->target = 4096;
                 LINK_DATA(part)->initialX = part->x.h.i;
@@ -1992,7 +1992,7 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
             step = obj->y.h.i - LINK_DATA(obj)->initialY;
             if (obj->animSelect != obj->unkB6) {
                 obj->unkB6 = obj->animSelect;
-                LINK_DATA(obj)->target = D_80137F0C[obj->animSelect];
+                LINK_DATA(obj)->target = x00_linkTargetAngles[obj->animSelect];
             }
             if (LINK_DATA(obj)->bend != LINK_DATA(obj)->target) {
                 delta = LINK_DATA(obj)->target - LINK_DATA(obj)->bend;
@@ -2071,8 +2071,8 @@ typedef struct {
 
 #define CHAIN(part) ((X00Chain *)&(part)->unkB8)
 
-extern u16 D_80138050[];
-extern u16 *D_80138098[], *x00_chainAngleTables[];
+extern u16 x00_chainRollAngles[];
+extern u16 *x00_chainPitchTables[], *x00_chainAngleTables[];
 
 /* Rotate successive links from two angle streams and set the event flag after contact. */
 void x00_ChainRotate(Obj *obj) {
@@ -2197,10 +2197,10 @@ void x00_ChainRotate(Obj *obj) {
                     part->animSelect = obj->animSelect;
                     switch (obj->animSelect) {
                     case 1:
-                        link->pitch = D_80138098[part->variant];
+                        link->pitch = x00_chainPitchTables[part->variant];
                         break;
                     case 2:
-                        link->roll = D_80138050;
+                        link->roll = x00_chainRollAngles;
                         break;
                     }
                 }

@@ -7,7 +7,7 @@ extern u8 x01_randActionTable[];
 
 extern void *x01_actionAnims[];
 
-extern void *D_8013EFF0, *D_8013F03C, *D_8013F040;
+extern void *x01_effectAnimJ, *x01_effectAnimQ, *x01_effectAnimR;
 
 /* Follow a wall, turn at corners and resume movement on the floor or ceiling. */
 void x01_FollowWallTurnCornersResume(Obj *obj) {
@@ -181,7 +181,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         *(s16 *)&obj->actionId = 21;
         obj->substate2++;
-        animation = D_8013F03C;
+        animation = x01_effectAnimQ;
         goto setAnimation;
     case 4:
         Obj_MoveXByFacingTable(obj);
@@ -221,7 +221,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
         obj->hitFlag = 0;
         *(s16 *)&obj->actionId = 2;
         obj->substate2++;
-        animation = D_8013EFF0;
+        animation = x01_effectAnimJ;
         goto setAnimation;
     case 6:
         if (data[4]) {
@@ -351,7 +351,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
             *(u16 *)((u8 *)obj + 0x2E) = 1 - obj->dirFlags;
             obj->substate2 = phase;
         }
-        animation = D_8013F040;
+        animation = x01_effectAnimR;
 setAnimation:
         target = obj;
 applyAnimation:
@@ -399,7 +399,7 @@ applyAnimation:
     }
 }
 
-extern void *x01_effectAnimD, *D_8013EFF4;
+extern void *x01_effectAnimD, *x01_effectAnimK;
 
 /* Jump toward the ceiling, slow sideways motion and rotate into alignment. */
 void x01_JumpTowardCeilSlowSideways(Obj *obj) {
@@ -423,7 +423,7 @@ void x01_JumpTowardCeilSlowSideways(Obj *obj) {
     case 2:
         obj->groundState = 1;
         *(s16 *)&obj->actionId = 3;
-        obj->anim = D_8013EFF4;
+        obj->anim = x01_effectAnimK;
         Anim_ReloadCountdown(obj);
         obj->moveTable = g_MoveTableBounceB;
         if ((u32)(obj->rot - 33) < 192) {
@@ -852,7 +852,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
     }
 }
 
-extern void *x01_effectAnimE, *D_8013F004, *D_8013F044;
+extern void *x01_effectAnimE, *x01_effectAnimL, *x01_effectAnimS;
 
 /* Lift the player, release them near the top of the jump and resume movement. */
 void x01_LiftPlayerReleaseNearTop(Obj *obj) {
@@ -910,7 +910,7 @@ void x01_LiftPlayerReleaseNearTop(Obj *obj) {
         g_PlayerVelY2 = 512;
         *(s16 *)&obj->actionId = 7;
         obj->substate2++;
-        obj->anim = D_8013F004;
+        obj->anim = x01_effectAnimL;
         Anim_ReloadCountdown(obj);
         break;
     case 4:
@@ -927,7 +927,7 @@ void x01_LiftPlayerReleaseNearTop(Obj *obj) {
             obj->timer = 80;
         }
         *(s16 *)&obj->actionId = 23;
-        obj->anim = D_8013F044;
+        obj->anim = x01_effectAnimS;
         Anim_ReloadCountdown(obj);
         break;
     case 6:
@@ -1118,7 +1118,7 @@ void x01_FollowCeilWallGapTimeout(Obj *obj) {
     }
 }
 
-extern void *D_8013F034, *D_8013F038;
+extern void *x01_effectAnimO, *x01_effectAnimP;
 
 /* Launch the object, slide to a stop on landing and wait for recovery. */
 void x01_LaunchObjSlideStopOn(Obj *obj) {
@@ -1277,7 +1277,7 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
                 obj->active = 1;
                 *(s16 *)((u8 *)obj + 0x4E) = 0;
                 *(s16 *)&obj->actionId = 19;
-                obj->anim = D_8013F034;
+                obj->anim = x01_effectAnimO;
                 Anim_ReloadCountdown(obj);
             }
 #ifndef VERSION_JP
@@ -1296,7 +1296,7 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
                 *(s16 *)((u8 *)obj + 0x4E) = 7;
                 *(s16 *)((u8 *)obj + 0x50) = 14;
                 *(s16 *)&obj->actionId = 20;
-                obj->anim = D_8013F038;
+                obj->anim = x01_effectAnimP;
                 Anim_ReloadCountdown(obj);
             }
         }
@@ -1392,7 +1392,7 @@ void x01_LaunchSpriteAccelDownwardSpin(Obj *obj) {
 
 void x01_TrackGroundTimerExpiresTurn(Obj *);
 void x01_FollowGroundWallGapTimeout(Obj *);
-extern void *D_8013F008, *x01_effectAnimH;
+extern void *x01_effectAnimM, *x01_effectAnimH;
 
 /* Dispatch movement and hit reactions, reset offscreen and follow a scripted jump. */
 void x01_DispatchMoveHitReactsReset(Obj *obj) {
@@ -1538,7 +1538,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
                 *(s16 *)((u8 *)obj + 0x72) = 20;
                 *(s16 *)&obj->actionId = 8;
                 obj->substate2++;
-                obj->anim = D_8013F008;
+                obj->anim = x01_effectAnimM;
                 Anim_ReloadCountdown(obj);
                 break;
             case 1:
