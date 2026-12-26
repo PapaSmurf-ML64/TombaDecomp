@@ -82,11 +82,11 @@ extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
-extern u8 D_8009C149;
+extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 extern SBoxAttr info2_objBoxesG[];
-extern u8 D_8009C16F;
+extern u8 g_EvSlot63;
 extern SBoxAttr info2_objBoxesH[];
 extern SBoxAttr info2_objBoxesI[];
 void info2_CharInitTableFDFA0(Obj *obj);
@@ -98,7 +98,7 @@ extern STypeAttr info2_objTypesJ[];
  * The text boundary is provisional: the file starts after info2_CharUpdateE, at or
  * before info2_DialogueTwoSpeakersA. */
 
-extern u8 D_8009C292, D_8009C24F, g_HudHidden;
+extern u8 D_8009C292, g_DeathFruitTalked, g_HudHidden;
 
 /* Run the two-speaker conversation from the progress-dependent starting line. */
 void info2_DialogueTwoSpeakersA(Obj *obj) {
@@ -339,7 +339,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
         first->substate2 = 0;
         second->substate = 0;
         second->substate2 = 0;
-        D_8009C24F = 0;
+        g_DeathFruitTalked = 0;
         g_InputLocked = 0;
         g_HudHidden = 0;
         g_EventLocked = 0;
@@ -354,7 +354,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
 }
 
 extern u8 g_EvSomeCheesePlease, D_8009C374, g_InvCheese;
-extern u8 D_8009C253;
+extern u8 g_Info2NpcTalkedA;
 
 /* Select the conversation by progress, exchange items and release the player after a delay. */
 void info2_DialogueItemExchange(Obj *obj) {
@@ -581,7 +581,7 @@ void info2_DialogueItemExchange(Obj *obj) {
         g_InputLocked = 0;
         g_HudHidden = 0;
         g_EventLocked = 0;
-        D_8009C253 = 0;
+        g_Info2NpcTalkedA = 0;
         g_PlayerActionId = 0;
         g_PlayerState = 1;
         g_PlayerSubstate = 0;
@@ -606,7 +606,7 @@ void info2_DialogueItemExchange(Obj *obj) {
 }
 
 extern Obj *g_DialogSpeakerObj;
-extern u8 D_8009C25C;
+extern u8 g_Info2Entry2Flag;
 
 /* Run the dialogue or walk the speaker around the player and move both left. */
 void info2_DialogueWalkLeft(Obj *obj) {
@@ -682,7 +682,7 @@ void info2_DialogueWalkLeft(Obj *obj) {
             info2_SetOwnAnim(speaker, 5, 0);
             obj->clut = 8;
             obj->substate2++;
-            D_8009C25C = 1;
+            g_Info2Entry2Flag = 1;
         }
         break;
     case 12:
@@ -804,7 +804,7 @@ void info2_SceneStepC13D(Obj *obj) {
 }
 
 extern Obj *g_SceneSpeakerObjD;
-extern u8 D_8009C258;
+extern u8 g_DrinkForGrownupsSub;
 
 /* Probably: scripted scene with the speaker g_SceneSpeakerObjD, by step unk6:
    0 = start the talk facing unk69 - 1; 1 = spawn the helper (kind 2/0x48
@@ -855,7 +855,7 @@ void info2_SceneStepA(Obj *obj) {
                 obj->substate2++;
             } else
 #endif
-            if (D_8009C258 == 1) {
+            if (g_DrinkForGrownupsSub == 1) {
                 info2_SetOwnAnim(speaker, 6, 0);
                 if (g_EvDrinkForGrownups == 0 || g_EvDrinkForGrownups == 0xFF) {
                     obj->substate2++;
@@ -872,7 +872,7 @@ void info2_SceneStepA(Obj *obj) {
     case 3:
         speaker->xRef->w -= 0x10000;
         if (speaker->xRef->h.i < 0x10E) {
-            /* D_8009C258, stored through the game state so unk40 is reloaded. */
+            /* g_DrinkForGrownupsSub, stored through the game state so unk40 is reloaded. */
             ((u8 *)&g_GameState)[0x5B8] = 2;
             speaker->xRef->h.i = 0x10E;
             info2_SetOwnAnim(speaker, 1, 0);
@@ -950,7 +950,7 @@ void info2_SceneStepB(Obj *obj) {
                 obj->substate2++;
             } else
 #endif
-            if (D_8009C258 == 1) {
+            if (g_DrinkForGrownupsSub == 1) {
                 info2_SetOwnAnim(speaker, 4, 0);
                 if (g_EvDrinkForGrownups == 0 || g_EvDrinkForGrownups == 0xFF) {
                     obj->substate2++;
@@ -967,7 +967,7 @@ void info2_SceneStepB(Obj *obj) {
     case 3:
         speaker->xRef->w += 0x10000;
         if (speaker->xRef->h.i >= 0x147) {
-            /* D_8009C258, stored through the game state so unk40 is reloaded. */
+            /* g_DrinkForGrownupsSub, stored through the game state so unk40 is reloaded. */
             ((u8 *)&g_GameState)[0x5B8] = 2;
             speaker->xRef->h.i = 0x146;
             info2_SetOwnAnim(speaker, 1, 0);
@@ -1211,7 +1211,7 @@ void info2_SceneStepWalkDown(Obj *obj) {
 }
 
 extern u8 g_EvMousePigBag;
-extern u8 D_8009C293, D_8009C305, D_8009C25B, D_8009C32F;
+extern u8 D_8009C293, D_8009C305, g_Info2NpcTalkedD, D_8009C32F;
 
 /* Probably: idle step of the task. Picks the next step (unk5) from the
    pending event flags, clearing each one it takes; later flags override
@@ -1223,8 +1223,8 @@ void info2_SceneStepMultiFlag(Obj *obj) {
         obj->substate2 = 0;
     }
     if (g_PlayerBrightness == 1) {
-        if (D_8009C24F != 0) {
-            D_8009C24F = 0;
+        if (g_DeathFruitTalked != 0) {
+            g_DeathFruitTalked = 0;
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -1240,8 +1240,8 @@ void info2_SceneStepMultiFlag(Obj *obj) {
             obj->substate = 2;
             obj->substate2 = 0;
         }
-        if (D_8009C253 != 0) {
-            D_8009C253 = 0;
+        if (g_Info2NpcTalkedA != 0) {
+            g_Info2NpcTalkedA = 0;
             obj->substate = 2;
             obj->substate2 = 0;
         }
@@ -1271,12 +1271,12 @@ void info2_SceneStepMultiFlag(Obj *obj) {
             obj->substate = 5;
             obj->substate2 = 0;
         }
-        if (D_8009C25B != 0) {
-            D_8009C25B = 0;
+        if (g_Info2NpcTalkedD != 0) {
+            g_Info2NpcTalkedD = 0;
             obj->substate = 4;
             obj->substate2 = 0;
         }
-        if (g_EvDrinkForGrownups == 1 && D_8009C268 != 0 && D_8009C26C != 0) {
+        if (g_EvDrinkForGrownups == 1 && g_DrinkGrownupsCondA != 0 && g_DrinkGrownupsCondB != 0) {
             obj->substate = 6;
             obj->substate2 = 0;
         }

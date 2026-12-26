@@ -82,11 +82,11 @@ extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
-extern u8 D_8009C149;
+extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 extern SBoxAttr info2_objBoxesG[];
-extern u8 D_8009C16F;
+extern u8 g_EvSlot63;
 extern SBoxAttr info2_objBoxesH[];
 extern SBoxAttr info2_objBoxesI[];
 void info2_CharInitTableFDFA0(Obj *obj);
@@ -571,7 +571,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
     Info2Prop *prop;
     Obj *obj;
     s16 i;
-    u8 *stage = &D_8009C255;
+    u8 *stage = &g_BaccusRoadNpcState;
     u8 *flags;
     void **slots;
     s32 end, group;
@@ -689,7 +689,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
                 obj->state = 2;
             }
             if ((!g_EvWheresBabyMouse || g_EvWheresBabyMouse == end) &&
-                (!g_EvDrinkForGrownups || g_EvDrinkForGrownups == end) && D_8009C258 == 2) {
+                (!g_EvDrinkForGrownups || g_EvDrinkForGrownups == end) && g_DrinkForGrownupsSub == 2) {
                 switch (i) {
                 case 3:
                     obj->xRef->h.i = 0x116;
@@ -705,7 +705,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
                     obj->y.h.i = 0x1B6;
                     obj->dirFlags = 3;
                 } else {
-                    if (D_8009C25C == 1 && g_AreaEntry == 2) {
+                    if (g_Info2Entry2Flag == 1 && g_AreaEntry == 2) {
                         g_PlayerXRef[1] = obj->xRef->h.i + 16;
                         g_PlayerY = obj->y.h.i;
                     }

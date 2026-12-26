@@ -393,32 +393,32 @@ void Thread_Resume(int idx) { THREAD_SLOTS[idx].state &= ~0x10; }
 
 #ifdef VERSION_JP
 extern u16 sp_Pad2Pressed;
-extern volatile u32 D_800A1380;
-extern volatile u16 D_800A1382;
-extern volatile u16 D_800A1384;
-extern volatile u16 D_800A1386;
-extern u16 D_8009E4B6;
+extern volatile u32 g_JpPad1RawHeld;
+extern volatile u16 g_JpPad2RawHeld;
+extern volatile u16 g_JpPad1RawPrev;
+extern volatile u16 g_JpPad2RawPrev;
+extern u16 g_JpPad2RawPressed;
 u32 PadRead(s32);
 #endif
 
 /* Advance both scratchpad tick counters (and poll PadRead in JP). */
 void Timer_Tick(void) {
 #ifdef VERSION_JP
-    volatile u16 *pad = (volatile u16 *)&D_800A1380;
+    volatile u16 *pad = (volatile u16 *)&g_JpPad1RawHeld;
     u16 old1, cur1, old2, cur2, tick;
 
-    D_800A1384 = *pad;
-    D_800A1386 = D_800A1382;
+    g_JpPad1RawPrev = *pad;
+    g_JpPad2RawPrev = g_JpPad2RawHeld;
     *(volatile u32 *)pad = PadRead(1);
-    old1 = D_800A1384;
+    old1 = g_JpPad1RawPrev;
     cur1 = *pad;
-    old2 = D_800A1386;
-    cur2 = D_800A1382;
+    old2 = g_JpPad2RawPrev;
+    cur2 = g_JpPad2RawHeld;
     tick = sp_VSyncTick + 1;
     sp_VSyncCount = sp_VSyncCount + 1;
     (void)sp_VSyncCount;
     sp_Pad2Pressed = cur1 & ~old1;
-    D_8009E4B6 = cur2 & ~old2;
+    g_JpPad2RawPressed = cur2 & ~old2;
     sp_VSyncTick = tick;
 #else
     u16 tick;

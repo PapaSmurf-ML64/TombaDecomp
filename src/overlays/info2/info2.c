@@ -1041,7 +1041,7 @@ void info2_PadMove(Obj *obj) {
 }
 
 extern u8 g_EvSomethingsCookin, g_EvWheredTheLightsGo;
-extern u8 D_8009C255, g_EvCantStopCrying, g_EvPeachFlowerGas;
+extern u8 g_BaccusRoadNpcState, g_EvCantStopCrying, g_EvPeachFlowerGas;
 extern u8 D_8009C32E, D_8009C32F, D_8009C33F;
 
 /* Event start, as info3 func_800E8EF8: 0 = reset movement and face the
@@ -1096,7 +1096,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
             if (g_EvCantStopCrying != 0xFF && g_Stage == 5 &&
                 (u16)(obj->xRef->h.i - 0x90) < 0x30) {
 #else
-            if (D_8009C255 >= 2 && g_EvCantStopCrying != 0xFF && g_Stage == 5 &&
+            if (g_BaccusRoadNpcState >= 2 && g_EvCantStopCrying != 0xFF && g_Stage == 5 &&
                 (u16)(obj->xRef->h.i - 0x90) < 0x30) {
 #endif
                 if ((u16)(obj->y.h.i - 0xB6) < 0x14) {

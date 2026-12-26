@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009BCC0[], g_HudHidden;
+extern u8 g_BossIntroFlag[], g_HudHidden;
 s16 Coll_RecordFirstGroundSpan(Obj *, s32, s32);
 
 /* Accelerate from the saved position and reset after reaching the end of the path. */
@@ -75,7 +75,7 @@ void x10_AccelPosResetReachingEnd(Obj *obj) {
                     g_InputLocked = 1;
                     g_GameState.unk0 = 1;
                     g_HudHidden = 1;
-                    D_8009BCC0[0]++;
+                    g_BossIntroFlag[0]++;
                 }
 #ifndef VERSION_JP
                 obj->active = 2;
@@ -110,7 +110,7 @@ void x10_AccelPosResetReachingEnd(Obj *obj) {
             obj->xRef->w = obj->originX;
             obj->y.w = obj->originY;
             if (obj->variant == 8) {
-                D_8009BCC0[0] = 0;
+                g_BossIntroFlag[0] = 0;
             }
         }
         break;

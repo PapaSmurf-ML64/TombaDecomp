@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009C258;
+extern u8 g_DrinkForGrownupsSub;
 extern SBoxAttr x03_objBoxesC[];
 
 /* Move left and down to a fixed point, then wait twice and set the event flag. */
@@ -53,7 +53,7 @@ void x03_MoveLeftDownFixedPt(Obj *obj) {
         if (--obj->timer <= 0) {
             obj->substate = 0;
             obj->substate2 = 0;
-            D_8009C258 = 1;
+            g_DrinkForGrownupsSub = 1;
         }
         break;
     }

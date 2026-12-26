@@ -68,7 +68,7 @@ extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
-extern u8 D_8009C149;
+extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 
@@ -98,7 +98,7 @@ s16 info2_SelectEvent9Or10Helper(Obj *obj) {
         if (progress) {
             id = 2;
         } else {
-            progress = D_8009C149;
+            progress = g_EvSlot3D;
             id = 0;
             if (progress) {
                 goto bump;
@@ -479,19 +479,19 @@ void info2_SetDirAnimRememberB(Obj *obj, s16 anim, s16 frame) {
     obj->lastAnimIndex = i;
 }
 
-extern u8 D_8009C16F;
+extern u8 g_EvSlot63;
 
 /* Spawns the helper object; its kind depends on progress flags C16D-C16F. */
 s32 info2_SpawnHelperC16D(Obj *obj) {
     SPos pos;
 
     pos = *(SPos *)&obj->x;
-    if (D_8009C16D != 0) {
-        if (D_8009C16D == 0xFF) {
+    if (g_EvSlot61 != 0) {
+        if (g_EvSlot61 == 0xFF) {
             obj->parent = Text_CreateDefault(2, 0xA, &pos);
-        } else if (D_8009C16E == 0) {
+        } else if (g_EvSlot62 == 0) {
             obj->parent = Text_CreateDefault(2, 5, &pos);
-        } else if (D_8009C16F != 0) {
+        } else if (g_EvSlot63 != 0) {
             obj->parent = Text_CreateDefault(2, 9, &pos);
         } else {
             obj->parent = Text_CreateDefault(2, 6, &pos);
@@ -518,7 +518,7 @@ s16 info2_SpawnEffectOrAdvance(Obj *obj) {
 
     pos = *(SPos *)&obj->x;
     position = &pos;
-    if (D_8009C16D != 255) {
+    if (g_EvSlot61 != 255) {
         group = 3;
         line = 0;
         goto spawn;

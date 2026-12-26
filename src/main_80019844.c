@@ -282,11 +282,11 @@ void optsub00_DrawTextKind6(s16 x, s16 y, s32 idx);
 void optsub00_DrawPalettePreview(s32 start, s32 mode);
 
 #ifdef VERSION_JP
-const char D_8001007C[] = "  OPTION  ";
-const char D_80010088[] = "LOAD START";
-const char D_80010094[] = "NEW  START";
-extern u8 *D_80071434[];
-extern u8 D_80071440[][2];
+const char g_JpTitleOptionStr[] = "  OPTION  ";
+const char g_JpTitleLoadStr[] = "LOAD START";
+const char g_JpTitleNewStr[] = "NEW  START";
+extern u8 *g_JpTitleMenuLabels[];
+extern u8 g_JpTitleMenuCoords[][2];
 #endif
 
 /* Update the title menu, animating the selection and timing out to the movie. */
@@ -355,8 +355,8 @@ void Title_MenuUpdate(s32 *paused) {
         }
         Text_DrawGlyphs8(56, 192, 0, (u8 *)"@1997 WHOOPEE CAMP Co.,Ltd.");
         for (i = 0; i < 3; i++) {
-            Text_DrawGlyphs8(D_80071440[i][0] * 8, D_80071440[i][1] * 8,
-                          (i == TITLE_SELECTION) ? 3 : 0, D_80071434[i]);
+            Text_DrawGlyphs8(g_JpTitleMenuCoords[i][0] * 8, g_JpTitleMenuCoords[i][1] * 8,
+                          (i == TITLE_SELECTION) ? 3 : 0, g_JpTitleMenuLabels[i]);
         }
         if (sp_FrameCount & 8) {
             Text_DrawGlyphs8(80, 144, 0, (u8 *)"PUSH [START] BUTTON");

@@ -254,8 +254,8 @@ rectangle at (208, 480).
 `g_AreaEntry` both equal 2, it sets object state 5 and substate 9.
 It calls `x04_SpawnAtPlayer` when `g_EvRoadToBaccusLake` equals 1. A separate
 check rereads that flag after the call and can trigger the effect
-when it is `0xFF`, `g_EvDrinkForGrownups` equals 1, and both `D_8009C268`
-and `D_8009C26C` are nonzero.
+when it is `0xFF`, `g_EvDrinkForGrownups` equals 1, and both `g_DrinkGrownupsCondA`
+and `g_DrinkGrownupsCondB` are nonzero.
 
 ## Linked-part update order
 

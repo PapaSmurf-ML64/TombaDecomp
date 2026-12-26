@@ -1002,7 +1002,7 @@ s32 dspsub2_CardSlotDispatch(void) {
 
 extern s32 dspsub2_padRepeatHeld, dspsub2_padRepeatTimer;
 #ifdef VERSION_JP
-extern volatile u16 D_800A1380[];
+extern volatile u16 g_JpPad1RawHeld[];
 #endif
 
 /* Apply directional repeat and update the save or load menu. */
@@ -1020,7 +1020,7 @@ s32 dspsub2_SaveLoadInput(void) {
         /* Fall through. */
     case 1:
 #ifdef VERSION_JP
-        held = D_800A1380[0] & 0xF000;
+        held = g_JpPad1RawHeld[0] & 0xF000;
 #else
         held = g_PadHeld[0] & 0xF0;
 #endif

@@ -128,31 +128,31 @@ extern u8 *volatile sp_HudAnimSlots[];
 extern u8 *g_StageSlotEntries[];
 extern SVec2 g_DefaultActorPos;
 extern s16 g_ActorInitParamTable[], g_ActorInitPosX[][2], g_ActorInitPosY[][2];
-extern s8 **D_80139330;
-extern s8 **D_8013CC1C;
-extern s8 **D_80137998;
-extern s8 **D_80132CAC;
-extern s8 **D_80121BE0;
-extern s8 **D_80118018;
-extern s8 **D_8012CB9C;
-extern s8 **D_80130DD8;
-extern s8 **D_8011B4C8;
-extern s8 **D_80118C38;
-extern s8 **D_80119B44;
-extern s8 **D_80128018;
-extern s8 **D_8011A5CC;
-extern s8 **D_8011B2A8;
-extern s8 **D_8011BDC0;
-extern s8 **D_800F077C;
-extern s8 **D_800F00BC;
-extern s8 **D_8011E3A0;
-extern s8 **D_80102000;
-extern s8 **D_80119334;
-extern s8 **D_801177F8;
+extern s8 **g_Stage00ObjLayouts;
+extern s8 **g_Stage01ObjLayouts;
+extern s8 **g_Stage03ObjLayouts;
+extern s8 **g_Stage04ObjLayouts;
+extern s8 **g_Stage06ObjLayouts;
+extern s8 **g_Stage07ObjLayouts;
+extern s8 **g_Stage09ObjLayouts;
+extern s8 **g_Stage10ObjLayouts;
+extern s8 **g_Stage11ObjLayouts;
+extern s8 **g_Stage12ObjLayouts;
+extern s8 **g_Stage13ObjLayouts;
+extern s8 **g_Stage14ObjLayouts;
+extern s8 **g_Stage16ObjLayouts;
+extern s8 **g_Stage17ObjLayouts;
+extern s8 **g_Stage18ObjLayouts;
+extern s8 **g_Stage02Info3ObjLayouts;
+extern s8 **g_Stage02InfoObjLayouts;
+extern s8 **g_Stage02ObjLayouts;
+extern s8 **g_Info2ObjLayouts;
+extern s8 **g_Stage05ObjLayouts;
+extern s8 **g_Stage08ObjLayouts;
 
 #ifdef VERSION_JP
-extern s8 *D_80071A20[];
-extern u8 D_80071A54[];
+extern s8 *g_JpStageSlotLayouts[];
+extern u8 g_JpStageSlotLayoutIdx[];
 #endif
 
 /* Create the objects listed for this index in the current stage and area. */
@@ -178,9 +178,9 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
     data = (u16 *)((u8 *)data + *(*slotEntry == 255 ? data + 1 : data + *slotEntry));
     count = 0;
     if (*slotEntry == 255) {
-        p = D_80071A20[7];
+        p = g_JpStageSlotLayouts[7];
     } else {
-        p = D_80071A20[D_80071A54[i]];
+        p = g_JpStageSlotLayouts[g_JpStageSlotLayoutIdx[i]];
     }
     first = 0;
     {
@@ -310,45 +310,45 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
     count = 0;
     /* Only stage and area pairs with a table are valid here. */
     switch (g_Stage) {
-    case 0: table = D_80139330; break;
-    case 1: table = D_8013CC1C; break;
+    case 0: table = g_Stage00ObjLayouts; break;
+    case 1: table = g_Stage01ObjLayouts; break;
     case 2:
         switch (g_Area) {
-        case 0: table = D_800F00BC; break;
-        case 1: case 2: case 4: case 5: table = D_8011E3A0; break;
-        case 3: table = D_800F077C; break;
+        case 0: table = g_Stage02InfoObjLayouts; break;
+        case 1: case 2: case 4: case 5: table = g_Stage02ObjLayouts; break;
+        case 3: table = g_Stage02Info3ObjLayouts; break;
         }
         break;
-    case 3: table = D_80137998; break;
-    case 4: table = D_80132CAC; break;
+    case 3: table = g_Stage03ObjLayouts; break;
+    case 4: table = g_Stage04ObjLayouts; break;
     case 5:
         switch (g_Area) {
-        case 0: case 2: table = D_80102000; break;
-        case 1: case 3: table = D_80119334; break;
+        case 0: case 2: table = g_Info2ObjLayouts; break;
+        case 1: case 3: table = g_Stage05ObjLayouts; break;
         }
         break;
-    case 6: table = D_80121BE0; break;
-    case 7: table = D_80118018; break;
+    case 6: table = g_Stage06ObjLayouts; break;
+    case 7: table = g_Stage07ObjLayouts; break;
     case 8:
         switch (g_Area) {
-        case 0: case 2: table = D_80102000; break;
-        case 1: case 3: table = D_801177F8; break;
+        case 0: case 2: table = g_Info2ObjLayouts; break;
+        case 1: case 3: table = g_Stage08ObjLayouts; break;
         }
         break;
-    case 9: table = D_8012CB9C; break;
-    case 10: table = D_80130DD8; break;
-    case 11: table = D_8011B4C8; break;
-    case 12: table = D_80118C38; break;
-    case 13: table = D_80119B44; break;
-    case 14: table = D_80128018; break;
-    case 16: table = D_8011A5CC; break;
-    case 17: table = D_8011B2A8; break;
-    case 18: table = D_8011BDC0; break;
+    case 9: table = g_Stage09ObjLayouts; break;
+    case 10: table = g_Stage10ObjLayouts; break;
+    case 11: table = g_Stage11ObjLayouts; break;
+    case 12: table = g_Stage12ObjLayouts; break;
+    case 13: table = g_Stage13ObjLayouts; break;
+    case 14: table = g_Stage14ObjLayouts; break;
+    case 16: table = g_Stage16ObjLayouts; break;
+    case 17: table = g_Stage17ObjLayouts; break;
+    case 18: table = g_Stage18ObjLayouts; break;
     case 19:
         switch (g_Area) {
-        case 0: table = D_800F00BC; break;
-        case 1: table = D_8011E3A0; break;
-        case 2: table = D_80102000; break;
+        case 0: table = g_Stage02InfoObjLayouts; break;
+        case 1: table = g_Stage02ObjLayouts; break;
+        case 2: table = g_Info2ObjLayouts; break;
         }
         break;
     }

@@ -246,7 +246,7 @@ of each unflagged entry.
 
 `x03_SelectUpdateSubstate` and `x03_SelectUpdateSubstate2` call `x03_MoveSpritePosAdvancePaired` and
 `x03_AnimMoveSecondSpritePos`, respectively, while `unk5` is zero. The movement
-routines start animation 1 and wait for `D_8009C257` to become nonzero.
+routines start animation 1 and wait for `g_X03ActorArrivalCount` to become nonzero.
 The second sprite continues to animate during this wait.
 
 Once moving, both sprites use the same initial velocities but clamp

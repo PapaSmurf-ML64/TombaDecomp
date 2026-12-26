@@ -274,7 +274,7 @@ void x03_UpdateTriggerIdx41Advance(Obj *obj) {
     }
 }
 
-extern u8 D_8009C26B;
+extern u8 g_TearsFlowerState;
 
 extern void *x03_actorAnimK;
 extern void *x03_actorAnimL;
@@ -298,7 +298,7 @@ void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         if (obj->scriptControl) {
-            D_8009C26B = 1;
+            g_TearsFlowerState = 1;
             *(s16 *)((u8 *)obj + 0x20) = 1;
             obj->hitFlag = 0;
             *(s16 *)((u8 *)obj + 0x82) = 0;
@@ -382,7 +382,7 @@ void x03_UseHalfwordFacingStoresState(Obj *obj) {
             *(u16 *)((u8 *)obj + 0x2E) = obj->onFlaggedCell & 1;
             obj->anim = x03_actorAnimA;
             Anim_ReloadCountdown(obj);
-            D_8009C26B = 2;
+            g_TearsFlowerState = 2;
             obj->parent = Text_CreateDefault(6, 5, &pos);
         }
         break;
@@ -422,7 +422,7 @@ void x03_AdvanceOnEventState3(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        if (D_8009C26B == 3) {
+        if (g_TearsFlowerState == 3) {
             obj->substate++;
             obj->substate2 = 0;
             g_Player.state = 5;

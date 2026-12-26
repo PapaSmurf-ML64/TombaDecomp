@@ -553,16 +553,16 @@ void info_FollowParentOnce(Obj *obj) {
     obj->depth = 0x10;
 }
 
-extern u8 D_8009C213, D_8009C243;
+extern u8 g_InfoCarriedItemState, g_InfoCarriedItemReady;
 
-/* Probably: carried item. Unless D_8009C213 is 5, place the object at the
+/* Probably: carried item. Unless g_InfoCarriedItemState is 5, place the object at the
    player's hands for the facing in g_PlayerDirFlags & 7 (animation 0xD2 or 0xD3,
    facing 0 or 2, offset 4 left or right), one layer in front of the player
    or two behind; release it (state 3) while g_PlayerControlMode is 3 or the first
-   time D_8009C243 is 1. */
+   time g_InfoCarriedItemReady is 1. */
 void info_ObjProgressUpdate(Obj *obj) {
     Obj_DispatchIfVisible(obj);
-    if (D_8009C213 == 5) {
+    if (g_InfoCarriedItemState == 5) {
         return;
     }
     switch (g_PlayerDirFlags & 7) {
@@ -633,8 +633,8 @@ void info_ObjProgressUpdate(Obj *obj) {
         obj->substate2 = 0;
         obj->substate3 = 0;
     }
-    if (D_8009C243 == 1) {
-        D_8009C243 = 2;
+    if (g_InfoCarriedItemReady == 1) {
+        g_InfoCarriedItemReady = 2;
         obj->state = 3;
         obj->substate = 0;
         obj->substate2 = 0;

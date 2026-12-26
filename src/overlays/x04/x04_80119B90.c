@@ -1798,7 +1798,7 @@ void x04_SetStartingStateSpawnEffect(Obj *obj) {
     if (current == ready) {
         x04_SpawnAtPlayer(obj);
     }
-    if (*progress == 0xFF && g_EvDrinkForGrownups == ready && D_8009C268 != 0 && D_8009C26C != 0) {
+    if (*progress == 0xFF && g_EvDrinkForGrownups == ready && g_DrinkGrownupsCondA != 0 && g_DrinkGrownupsCondB != 0) {
         x04_SpawnAtPlayer(obj);
     }
 }

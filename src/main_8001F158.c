@@ -14,7 +14,7 @@ extern void SsSeqSetVol(s16, s16, s16);
 extern u8 g_MovieCdIndex[];
 extern u8 g_CdMixParams[];
 #ifdef VERSION_JP
-extern s16 *D_80071D70[];
+extern s16 *g_JpMovieCdFileIds[];
 #endif
 #ifndef VERSION_JP
 void Seq_Mute(void);
@@ -132,7 +132,7 @@ done:;
 void Movie_SeekAndStartCd(s16 i)
 {
 #ifdef VERSION_JP
-    if (CdControl(2, g_CdFileTable[*D_80071D70[i]], 0))
+    if (CdControl(2, g_CdFileTable[*g_JpMovieCdFileIds[i]], 0))
         CdControlF(0x15, 0);
 #else
     if (CdControl(2, g_CdFileTable[g_MovieFileIndices[g_MovieCdIndex[i]]], 0))
@@ -272,7 +272,7 @@ upper:
 init:
         Movie_InitBuffer(&g_MovieBuf, 384, 256, 704, 256);
 #ifdef VERSION_JP
-        Movie_Start(g_CdFileTable[*D_80071D70[sp_MovieId]]);
+        Movie_Start(g_CdFileTable[*g_JpMovieCdFileIds[sp_MovieId]]);
 #else
         Movie_Start(g_CdFileTable[g_MovieFileIndices[g_MovieCdIndex[sp_MovieId]]]);
 #endif

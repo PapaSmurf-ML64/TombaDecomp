@@ -81,11 +81,11 @@ extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
-extern u8 D_8009C149;
+extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 extern SBoxAttr info2_objBoxesG[];
-extern u8 D_8009C16F;
+extern u8 g_EvSlot63;
 extern SBoxAttr info2_objBoxesH[];
 extern SBoxAttr info2_objBoxesI[];
 void info2_CharInitTableFDFA0(Obj *obj);
@@ -100,7 +100,7 @@ extern u8 g_HudHidden;
  * The text boundary is provisional: the file starts after info2_SceneDispatchC292, at or
  * before info2_DialogueThreeSpeakers. */
 
-extern u8 D_8009C26A, D_8009C331;
+extern u8 g_Info2DialogueSeen, D_8009C331;
 
 /* Handle three speakers and move the first with the player after both flags are set. */
 void info2_DialogueThreeSpeakers(Obj *obj) {
@@ -165,7 +165,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             g_InputLocked = 1;
             g_EventLocked = 1;
             g_PlayerSubstate2 = 0;
-            if (D_8009C268 && D_8009C26C) {
+            if (g_DrinkGrownupsCondA && g_DrinkGrownupsCondB) {
                 g_PlayerParent = Text_CreateDefault(2, 2, &pos);
                 obj->substate2 = 10;
             } else {
@@ -178,7 +178,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             g_InputLocked = 1;
             g_EventLocked = 1;
             g_PlayerSubstate2 = 0;
-            if (D_8009C268 && D_8009C26C) {
+            if (g_DrinkGrownupsCondA && g_DrinkGrownupsCondB) {
 #ifdef VERSION_JP
                 g_PlayerParent = Text_CreateDefault(0, 0xB3, &pos);
 #else
@@ -191,8 +191,8 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
                 g_PlayerParent = Text_CreateDefault(0, 0xCA, &pos);
 #endif
                 Inventory_Remove(0x40, 1);
-                if (!D_8009C268) {
-                    D_8009C268++;
+                if (!g_DrinkGrownupsCondA) {
+                    g_DrinkGrownupsCondA++;
                 }
             } else {
 #ifdef VERSION_JP
@@ -210,22 +210,22 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             g_InputLocked = 1;
             g_EventLocked = 1;
             g_PlayerSubstate2 = 0;
-            if (D_8009C268 && D_8009C26C) {
+            if (g_DrinkGrownupsCondA && g_DrinkGrownupsCondB) {
 #ifdef VERSION_JP
                 g_PlayerParent = Text_CreateDefault(0, 0xB3, &pos);
 #else
                 g_PlayerParent = Text_CreateDefault(0, 0xCD, &pos);
 #endif
             } else {
-                seen = &D_8009C26A;
+                seen = &g_Info2DialogueSeen;
                 if (*seen) {
 #ifdef VERSION_JP
                     g_PlayerParent = Text_CreateDefault(0, 0xB2, &pos);
 #else
                     g_PlayerParent = Text_CreateDefault(0, 0xCC, &pos);
 #endif
-                    if (!D_8009C26C) {
-                        D_8009C26C++;
+                    if (!g_DrinkGrownupsCondB) {
+                        g_DrinkGrownupsCondB++;
                     }
                 } else {
 #ifdef VERSION_JP
@@ -300,7 +300,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         break;
     case 11:
         if (--obj->clut <= 0) {
-            D_8009C25C = 0;
+            g_Info2Entry2Flag = 0;
             D_8009C331 = 1;
             obj->substate2++;
         }

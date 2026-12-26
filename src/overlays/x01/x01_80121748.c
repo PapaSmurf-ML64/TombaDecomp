@@ -2002,7 +2002,7 @@ void x01_ContactOverlapBApplyResponse(u8 *a, u8 *b) {
     }
 }
 
-extern u8 D_8009C218;
+extern u8 g_X01BarrierCleared;
 void func_801319D0(s32 x, s32 y, s32 z);
 
 /* Respond to a hit by reducing the counter or starting the removal effects. */
@@ -2012,7 +2012,7 @@ void x01_RespondHitReducingCounterStarting(Obj *obj, Obj *other) {
     if ((s16)Contact_TestBoxOverlapB((u8 *)obj, (u8 *)other) < 0) {
         return;
     }
-    if (D_8009C218) {
+    if (g_X01BarrierCleared) {
         Contact_ApplyResponseA((u8 *)obj, (u8 *)other);
         return;
     }
@@ -2388,7 +2388,7 @@ void x01_ContactResolveHorizOrTop(Obj *obj, Obj *other) {
 /* Set the contact reaction or copy the script mode to the affected object. */
 void x01_SetContactReactCopyScript(Obj *obj, Obj *other) {
     other->scriptControl = 0;
-    if (Contact_SeparateMinAxis(obj, other) && D_8009C218 == 0) {
+    if (Contact_SeparateMinAxis(obj, other) && g_X01BarrierCleared == 0) {
         if (other->health != 0) {
 #ifdef VERSION_JP
             if (!(obj->active & 2)) {

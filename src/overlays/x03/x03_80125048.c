@@ -1482,7 +1482,7 @@ void x03_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame) {
     Anim_Step(obj, frame);
 }
 
-extern u8 D_8009C257;
+extern u8 g_X03ActorArrivalCount;
 
 /* Move the sprite into position and advance the paired-object event on contact. */
 void x03_MoveSpritePosAdvancePaired(Obj *obj) {
@@ -1501,7 +1501,7 @@ void x03_MoveSpritePosAdvancePaired(Obj *obj) {
         /* Fall through. */
     }
     case 1:
-        if (D_8009C257 == 0) {
+        if (g_X03ActorArrivalCount == 0) {
             break;
         }
         obj->anim = x03_animSets[obj->subtype].anims[1];
@@ -1523,7 +1523,7 @@ void x03_MoveSpritePosAdvancePaired(Obj *obj) {
             break;
         }
         if (obj->xRef->h.i <= 500) {
-            progress = &D_8009C257;
+            progress = &g_X03ActorArrivalCount;
             obj->dirFlags = 0;
             (*progress)++;
         advance:
@@ -1532,7 +1532,7 @@ void x03_MoveSpritePosAdvancePaired(Obj *obj) {
         break;
     }
     case 3:
-        if (D_8009C257 == 4) {
+        if (g_X03ActorArrivalCount == 4) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -1558,7 +1558,7 @@ void x03_AnimMoveSecondSpritePos(Obj *obj) {
     }
     case 1:
         Anim_Tick(obj);
-        if (D_8009C257 == 0) {
+        if (g_X03ActorArrivalCount == 0) {
             break;
         }
         obj->anim = x03_animSets[obj->subtype].anims[1];
@@ -1580,7 +1580,7 @@ void x03_AnimMoveSecondSpritePos(Obj *obj) {
             break;
         }
         if (obj->xRef->h.i <= 536) {
-            progress = &D_8009C257;
+            progress = &g_X03ActorArrivalCount;
             (*progress)++;
         advance:
             obj->substate2++;
@@ -1588,7 +1588,7 @@ void x03_AnimMoveSecondSpritePos(Obj *obj) {
         break;
     }
     case 3:
-        if (D_8009C257 == 4) {
+        if (g_X03ActorArrivalCount == 4) {
             obj->substate = 1;
             obj->substate2 = 0;
         }

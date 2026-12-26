@@ -385,7 +385,7 @@ checked:
         if (obj->velX2 < 0) {
             obj->velX2 = 0;
             obj->state++;
-            D_8009BCC0 = 1;
+            g_BossIntroFlag = 1;
         } else {
             Obj_CullOffscreenWide(obj, 80);
         }

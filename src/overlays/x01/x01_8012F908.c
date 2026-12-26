@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 g_EvALostChild, D_8009C213, g_InvBrokenVase;
+extern u8 g_EvALostChild, g_InfoCarriedItemState, g_InvBrokenVase;
 
 /* Turn onto a wall and switch to floor or ceiling movement at its end. */
 void x01_TurnWallSwitchFloorCeil(Obj *obj) {
@@ -821,7 +821,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
         state->x = obj->x.h.i;
         state->y = obj->y.h.i;
         state->z = obj->z.h.i;
-        progress = &D_8009C218;
+        progress = &g_X01BarrierCleared;
         if (*progress) {
             obj->xRef->h.i = 1720;
             obj->y.h.i = -20;
@@ -1073,7 +1073,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
             obj->y.w += 0x4000;
             if (obj->y.h.i >= -149) {
                 obj->substate++;
-                D_8009C218 = 1;
+                g_X01BarrierCleared = 1;
             }
             break;
         case 3:
@@ -1101,7 +1101,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                 }
             }
             if (nearby) {
-                D_8009C218 = 2;
+                g_X01BarrierCleared = 2;
                 Audio_InvalidateAndRestart(180, 0);
                 obj->substate++;
             }
@@ -3244,7 +3244,7 @@ extern void *x01_propAnimA;
 
 /* Initialize the sprite only in progress modes 1 and 2. */
 void x01_InitSpriteInProgModes(Obj *obj) {
-    u32 mode = D_8009C213;
+    u32 mode = g_InfoCarriedItemState;
 
     if (mode && mode < 3) {
         obj->boxHalfW = 8;

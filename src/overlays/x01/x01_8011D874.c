@@ -518,11 +518,11 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
             obj->substate2 = 0;
         }
         entry = g_PlayerPoseOffsets[g_PlayerFrameToPose[*(u16 *)g_Player.anim]];
-        if (D_8009C215 == 0) {
+        if (g_X01EventProgressA == 0) {
             obj->state = 3;
             break;
         }
-        if (D_8009C215 == 1) {
+        if (g_X01EventProgressA == 1) {
             obj->anim = x01_propAnimC;
         } else {
             obj->anim = x01_propAnimG;
@@ -577,7 +577,7 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
         obj->rot = g_Player.rot;
         obj->depth = g_Player.depth + entry[1];
         if (Anim_Tick(obj)) {
-            u8 *progress = &D_8009C215;
+            u8 *progress = &g_X01EventProgressA;
             u8 step;
 
             Sound_PlayGetChannel(9);
@@ -703,7 +703,7 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
             Text_AllocObject(15, 2);
             Inventory_Remove(18, 1);
             Inventory_Add(10, 1, 0);
-            D_8009C215 = 1;
+            g_X01EventProgressA = 1;
             g_InputLocked = 0;
             g_EventLocked = 0;
             g_HudHidden = 0;
@@ -1484,7 +1484,7 @@ void x01_SpawnStageModelActor(s32 x, s32 y, s32 z);
 /* Spawn the area objects and update progress flags. */
 void x01_SpawnAreaObjsUpdateProg(Obj *obj) {
     g_LinkedObj = NULL;
-    if (D_8009C213 == 3) {
+    if (g_InfoCarriedItemState == 3) {
         x01_SpawnTwoSubtypeActor(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
     }
     if (g_EvALostChild != 0xFF) {

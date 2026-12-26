@@ -150,7 +150,7 @@ void x16_SetUpSubtypeAnimDraw(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        if (obj->subtype != 2 || D_8009C16D == 0xFF) {
+        if (obj->subtype != 2 || g_EvSlot61 == 0xFF) {
             obj->inView = 1;
             /* A scalar X store keeps GCC from moving the camera Y read before it. */
             *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;

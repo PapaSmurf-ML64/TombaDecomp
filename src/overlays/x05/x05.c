@@ -119,7 +119,7 @@ void x05_InitAnimObjProgCounter(Obj *obj) {
     }
 }
 
-extern u8 g_EvWheresBabyMouse, D_8009C255;
+extern u8 g_EvWheresBabyMouse, g_BaccusRoadNpcState;
 
 /* Choose a contact helper, then handle its animation and release the player. */
 void x05_ChooseContactHelperHandleAnim(Obj *obj) {
@@ -132,7 +132,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             if (g_EvDrinkForGrownups == 2) {
-                if (D_8009C268 && D_8009C26C) {
+                if (g_DrinkGrownupsCondA && g_DrinkGrownupsCondB) {
                     obj->parent = Text_CreateDefault(2, 0x32, &pos);
                     obj->substate2 = 5;
                 }
@@ -203,7 +203,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
     case 4:
         Audio_InvalidateAndRestart(0x2E, 0);
         sp_FadeLevel = 0;
-        D_8009C255 = 2;
+        g_BaccusRoadNpcState = 2;
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
         if (!g_GameState.unk7) {
@@ -369,7 +369,7 @@ void x05_SelectContactHelperModeBit2(Obj *obj) {
                 obj->parent = Text_CreateDefault(2, 0x59, &pos);
             } else if (g_EvBreakTheMagicEgg == 0xFF) {
                 obj->parent = Text_CreateDefault(2, 0x52, &pos);
-            } else if (D_8009C255 >= 2) {
+            } else if (g_BaccusRoadNpcState >= 2) {
                 obj->parent = Text_CreateDefault(2, 0x43, &pos);
             } else {
                 obj->parent = Text_CreateDefault(2, 0x3D, &pos);
@@ -660,7 +660,7 @@ extern u8 g_EvRedHiddenPowers;
 
 /* Spawn the selected list and two additional contact objects. */
 void x05_SpawnListTwoContactObjs(Obj *obj) {
-    SpawnRecord *list = x05_spawnList[D_8009C255];
+    SpawnRecord *list = x05_spawnList[g_BaccusRoadNpcState];
     s16 i = 0;
     SpawnRecord *entry = &list[i];
     Obj *child;

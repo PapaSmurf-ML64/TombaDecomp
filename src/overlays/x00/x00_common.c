@@ -9648,7 +9648,7 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
     }
 }
 
-extern u8 g_EvTearsFromAFlower, D_8009C24A, D_8009C26B;
+extern u8 g_EvTearsFromAFlower, g_TearsFlowerFlag, g_TearsFlowerState;
 void common_SpawnEightColorParticles(s32 color);
 void Player_SpawnShadowEffect(void);
 
@@ -9852,7 +9852,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
             if (g_EvLeafButterflies != 255) {
                 g_EventLocked = 1;
                 g_InputLocked = 1;
-                D_8009C24A = 1;
+                g_TearsFlowerFlag = 1;
             }
             break;
 #ifndef VERSION_JP
@@ -9895,7 +9895,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         case 141:
             g_ItemUseActive = 0;
             Inventory_Remove(g_ActiveItemId, 1);
-            D_8009C26B = 3;
+            g_TearsFlowerState = 3;
             break;
         case 13: case 138:
         freeze:

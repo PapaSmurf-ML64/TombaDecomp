@@ -92,7 +92,7 @@ void DialogueObj_Update(Obj *obj) {
                 if (g_PlayerStatusFlags & 1) {
                     switch (obj->subtype) {
                     case 19:
-                        if (D_8009C255 == 2) {
+                        if (g_BaccusRoadNpcState == 2) {
                             obj->subtype = 20;
                         }
                         break;
@@ -155,7 +155,7 @@ void DialogueObj_Update(Obj *obj) {
                 }
                 if (obj->subtype == 19 && !g_EvWheresBabyMouse) {
                     Audio_StartUncachedEntry(46, 0, 0);
-                    D_8009C255 = 1;
+                    g_BaccusRoadNpcState = 1;
                 }
                 if (obj->subtype == 20 && !g_EvDrinkForGrownups) {
                     Audio_StartUncachedEntry(49, 0, 0);

@@ -62,7 +62,7 @@ in state 0, leaves state 1 idle, and releases through
 
 ## Dependent object initialization
 
-`x05_SpawnListTwoContactObjs` uses `D_8009C255` to select a record list from
+`x05_SpawnListTwoContactObjs` uses `g_BaccusRoadNpcState` to select a record list from
 `x05_spawnList`. Each record is `0x1C` bytes. A first halfword of
 `0xFF` ends the list. The initializer skips a record whose halfword
 at `0x0E` equals 3 when `g_InvSmallKey` is clear.

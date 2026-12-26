@@ -268,7 +268,7 @@ word at `0x1F8001FC` and the mask at `0x1F8003C4`. Arming sets
   `g_EvALostChild < 2`, bit `0x100` clear in `g_AbilityFlags`, and player
   phase 1. It checks a height window and a horizontal window relative
   to the target object's integer X.
-- `x01_EnableAreaEventPlayerIn` uses `Obj.unk2C`. It requires `D_8009C213` in
+- `x01_EnableAreaEventPlayerIn` uses `Obj.unk2C`. It requires `g_InfoCarriedItemState` in
   1–3, horizontal position in 2733–2796, and `g_PlayerY >= -271`.
 
 Both require a nonzero `g_PlayerHitFlag` before consulting the armed state.

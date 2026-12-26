@@ -61,7 +61,7 @@ void x03_HeightProfile(u8 *obj) {
     }
 }
 
-extern u8 g_EvWhereDidIComeFrom, g_EvTheFamousDigger, g_EvMasterOfTheSkies, g_EvWhatsAFunga, D_8009C258;
+extern u8 g_EvWhereDidIComeFrom, g_EvTheFamousDigger, g_EvMasterOfTheSkies, g_EvWhatsAFunga, g_DrinkForGrownupsSub;
 
 /* Run the area callback, check exits and handle player transitions. */
 void x03_AreaUpdate(Obj *obj) {
@@ -98,7 +98,7 @@ void x03_AreaUpdate(Obj *obj) {
             switch (*transition) {
             case 0:
                 if (sp_CameraX < 20 && sp_CameraY >= -89) {
-                    if (D_8009C258) {
+                    if (g_DrinkForGrownupsSub) {
                         Event_TryStart((u8 *)obj, 1, 0);
                     }
                 } else if (sp_CameraX < 167 && sp_CameraZ < -90) {

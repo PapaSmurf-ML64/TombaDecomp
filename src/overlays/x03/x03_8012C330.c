@@ -112,7 +112,7 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
 }
 
 extern u8 g_EvCharlesPants;
-extern u8 D_8009C26B;
+extern u8 g_TearsFlowerState;
 extern void *volatile x03_actorAnimJ;
 
 void x03_UseHalfwordOffsetsTimersVel(Obj *);
@@ -154,7 +154,7 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
         obj->anim = x03_actorAnimJ;
         Anim_ReloadCountdown(obj);
         obj->state++;
-        obj->substate = D_8009C26B;
+        obj->substate = g_TearsFlowerState;
         if (obj->substate == 2) {
             obj->x.h.i = 2114;
             obj->y.h.i = -910;
@@ -181,7 +181,7 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
                     obj->substate2++;
                     obj->anim = x03_actorAnimA;
                     Anim_ReloadCountdown(obj);
-                    D_8009C26B = 2;
+                    g_TearsFlowerState = 2;
                     obj->parent = Text_CreateDefault(6, 4, &pos);
                     break;
                 case 1:

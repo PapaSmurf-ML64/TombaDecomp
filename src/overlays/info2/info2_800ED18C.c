@@ -660,7 +660,7 @@ void info2_Nop1(void) {
 void info2_Nop2(void) {
 }
 
-extern u8 D_8009C24D, D_8009C24E, D_8009C254, D_8009C256, D_8009C25A;
+extern u8 g_MonsterHuntTalkedA, g_MonsterHuntTalkedB, g_Info2NpcTalkedB, g_Info2NpcTalkCount, g_Info2NpcTalkedC;
 extern u8 D_8009C30C, D_8009C32D;
 
 /* Separate expansions keep the two switch targets and defer taking the address of pos. */
@@ -700,14 +700,14 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         /* Store the direction before reading the progress flag. */
         *(volatile u16 *)&obj->dirFlags = obj->hitFlag - 1;
         if (g_EvMonsterHunt != 255) {
-            if (!D_8009C24D) {
+            if (!g_MonsterHuntTalkedA) {
                 obj->parent = Text_CreateDefault(2, 1, &pos);
-                D_8009C24D = 1;
+                g_MonsterHuntTalkedA = 1;
             } else {
                 obj->parent = Text_CreateDefault(2, 3, &pos);
             }
         } else if (g_EvDeathFruitJuice != 255) {
-            D_8009C24F = 1;
+            g_DeathFruitTalked = 1;
         } else if (D_8009C292 == 2) {
             D_8009C293 = 1;
         }
@@ -715,35 +715,35 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         break;
     case 1:
         if (g_EvMonsterHunt != 255) {
-            if (!D_8009C24E) {
+            if (!g_MonsterHuntTalkedB) {
                 obj->parent = Text_CreateDefault(2, 2, &pos);
-                D_8009C24E = 1;
+                g_MonsterHuntTalkedB = 1;
             } else {
                 obj->parent = Text_CreateDefault(2, 3, &pos);
             }
         } else if (g_EvDeathFruitJuice != 255) {
-            D_8009C24F = 1;
+            g_DeathFruitTalked = 1;
         } else {
             D_8009C293 = 1;
         }
         count++;
         break;
     case 2:
-        D_8009C253 = 1;
+        g_Info2NpcTalkedA = 1;
         count++;
         break;
     case 3:
-        D_8009C25B = 1;
+        g_Info2NpcTalkedD = 1;
         break;
     case 4:
-        D_8009C25A = 1;
+        g_Info2NpcTalkedC = 1;
         break;
     case 5:
         if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 84, &pos);
         } else if (g_EvDrinkForGrownups == 255) {
             obj->parent = Text_CreateDefault(2, 74, &pos);
-        } else if (D_8009C255 >= 2) {
+        } else if (g_BaccusRoadNpcState >= 2) {
             obj->parent = Text_CreateDefault(2, 63, &pos);
         } else {
             obj->parent = Text_CreateDefault(2, 56, &pos);
@@ -757,7 +757,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
             obj->parent = Text_CreateDefault(2, 80, &pos);
         } else if (g_EvDrinkForGrownups == 255) {
             obj->parent = Text_CreateDefault(2, 75, &pos);
-        } else if (D_8009C255 >= 2) {
+        } else if (g_BaccusRoadNpcState >= 2) {
             obj->parent = Text_CreateDefault(2, 64, &pos);
         } else {
             obj->parent = Text_CreateDefault(2, 57, &pos);
@@ -769,7 +769,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
             obj->parent = Text_CreateDefault(2, 86, &pos);
         } else if (g_EvDrinkForGrownups == 255) {
             obj->parent = Text_CreateDefault(2, 76, &pos);
-        } else if (D_8009C255 >= 2) {
+        } else if (g_BaccusRoadNpcState >= 2) {
             obj->parent = Text_CreateDefault(2, 65, &pos);
         } else {
             obj->parent = Text_CreateDefault(2, 58, &pos);
@@ -783,7 +783,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
             obj->parent = Text_CreateDefault(2, 81, &pos);
         } else if (g_EvDrinkForGrownups == 255) {
             obj->parent = Text_CreateDefault(2, 77, &pos);
-        } else if (D_8009C255 >= 2) {
+        } else if (g_BaccusRoadNpcState >= 2) {
             obj->parent = Text_CreateDefault(2, 66, &pos);
         } else {
             obj->parent = Text_CreateDefault(2, 59, &pos);
@@ -808,7 +808,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
                 D_8009C305++;
             }
         } else {
-            D_8009C254 = 1;
+            g_Info2NpcTalkedB = 1;
         }
         break;
     case 12:
@@ -835,15 +835,15 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
             obj->parent = Text_CreateDefault(2, 0x20, &pos);
             count++;
         } else {
-            switch (D_8009C256) {
+            switch (g_Info2NpcTalkCount) {
             case 0:
                 *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 0x1C, &pos);
-                D_8009C256++;
+                g_Info2NpcTalkCount++;
                 count++;
                 break;
             case 1:
                 *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 0x1D, &pos);
-                D_8009C256++;
+                g_Info2NpcTalkCount++;
                 count++;
                 *(s16 *)&obj->actionId = 0x2B;
                 obj->substate2 = 2;

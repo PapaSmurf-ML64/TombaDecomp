@@ -175,7 +175,7 @@ void info_SpriteSubstateUpdate(Obj *obj) {
 extern u8 g_InfoNpcIdleAnim[];
 extern void *g_MapAnimIdleDown;
 extern s32 sp_AreaSpriteModels[];
-extern u8 D_8009C213, g_HudHealth;
+extern u8 g_InfoCarriedItemState, g_HudHealth;
 void info_SpawnChild19(Obj *obj, u8 type);
 void info_SpawnChild19Sub3(Obj *obj);
 
@@ -246,7 +246,7 @@ void info_PlayerInitFromMode(Obj *obj) {
         obj->anim = g_MapAnimIdleDown;
         Anim_ReloadCountdown(obj);
         info_SpawnChild19(obj, 1);
-        if (D_8009C213 == 3) {
+        if (g_InfoCarriedItemState == 3) {
             info_SpawnChild19Sub3(obj);
         }
         g_PlayerBrightness = 0;

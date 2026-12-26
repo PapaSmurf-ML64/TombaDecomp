@@ -7,7 +7,7 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/
 | Function | What it does |
 |---|---|
 | `x16_AreaExits` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. Proposed name: `x16_AreaExits`. |
-| `x16_SetUpSubtypeAnimDraw` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for D_8009C16D to reach 0xFF. |
+| `x16_SetUpSubtypeAnimDraw` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for g_EvSlot61 to reach 0xFF. |
 | `x16_PlayerOverlaps` | Check whether the player overlaps the object. Proposed name: `x16_PlayerOverlaps`. |
 | `x16_RunTimedTransActivateTwo` | Run a timed transition and activate two linked objects. |
 | `x16_StartStage14Area2` | Handle contact and start the transition to stage 14, area 2. |
@@ -63,7 +63,7 @@ without inserting four bytes before it.
 ## Range-gated event
 
 `x16_AdvanceEventPlayerInRange` and the idle path of `x16_AdvanceRangeGatedEventSubstates` use the same
-trigger check. It requires `D_8009C16D != 0xFF`, a player X from
+trigger check. It requires `g_EvSlot61 != 0xFF`, a player X from
 130 through 169, and a player height of −61.
 
 When `g_ItemUseActive` is set and `g_ActiveItemId == 0x3E`, the check
@@ -112,7 +112,7 @@ The table records where the former split interrupted each routine.
 |---|---|---|
 | `x16_AreaExits` | `func_801155A8`, `func_80115608` | The first split continues the state handler. The final fragment restores the frame opened at `x16_AreaExits`. |
 | `x16_AreaExits` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. |
-| `x16_SetUpSubtypeAnimDraw` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for D_8009C16D to reach 0xFF. |
+| `x16_SetUpSubtypeAnimDraw` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for g_EvSlot61 to reach 0xFF. |
 | `x16_PlayerOverlaps` | `func_801158DC` | The continuation reads the player coordinate through the pointer loaded by the first fragment. |
 | `x16_AnimLinkedPartsDispatchMain` | `func_801160A0` | The continuation opens with the store in the preceding jump's delay slot and contains the shared return. |
 | `x16_StartPlayerHelperWaitTimed` | `func_80116814` | The first fragment allocates the frame and saves the object pointer. The next saves the return address into that frame. |

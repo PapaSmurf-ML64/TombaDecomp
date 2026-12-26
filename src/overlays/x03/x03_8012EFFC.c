@@ -1158,21 +1158,21 @@ void x03_StopPlayerTriggerStartActors(Obj *obj) {
         break;
     case 1:
         if (g_PlayerHitFlag) {
-            D_8009C257 = 1;
+            g_X03ActorArrivalCount = 1;
             x03_SelectAnimStartingFrameObj(first, 0, 0);
             x03_SelectAnimStartingFrameObj(second, 0, 0);
             obj->substate2++;
         }
         break;
     case 2:
-        if (D_8009C257 == 3) {
+        if (g_X03ActorArrivalCount == 3) {
             obj->clut = 60;
             obj->substate2++;
         }
         break;
     case 3:
         if (--obj->clut <= 0) {
-            D_8009C257 = 4;
+            g_X03ActorArrivalCount = 4;
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -1449,7 +1449,7 @@ void x03_WaitActorsCueJumpPlayer(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 2:
-        if (D_8009C258 == 1) {
+        if (g_DrinkForGrownupsSub == 1) {
             common_StartAnimAtFrame(&g_Player, 20, 0);
             obj->clut = 20;
             obj->substate2++;

@@ -212,7 +212,7 @@ done:
     return success;
 }
 
-extern u8 D_8009C224;
+extern u8 g_X01NpcProgress;
 
 /* Show the message for this stage and launch the target toward the player on the second visit. */
 void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
@@ -241,7 +241,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
         Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
         target->substate = 1;
         target->substate2 = 0;
-        switch (D_8009C224) {
+        switch (g_X01NpcProgress) {
         case 0:
             g_PlayerParent = Text_CreateAtPos(2, 10, 128, 108);
             obj->substate++;
@@ -255,7 +255,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
     case 1:
         message = g_PlayerParent;
         if (message->state == 2) {
-            progress = &D_8009C224;
+            progress = &g_X01NpcProgress;
             switch (*progress) {
             case 0:
                 message->state = 3;
@@ -452,7 +452,7 @@ void x01_SpawnTriggerTargetLinkSecond(X01Trigger *trigger) {
     Obj *target;
     Obj *partner;
 
-    if (!D_8009C362 && !g_InvBaron && D_8009C213 && D_8009C213 != 0xFF && D_8009C213 < 3) {
+    if (!D_8009C362 && !g_InvBaron && g_InfoCarriedItemState && g_InfoCarriedItemState != 0xFF && g_InfoCarriedItemState < 3) {
         target = Actor_AllocEnemy();
         if (target) {
             target->active = 1;
@@ -488,7 +488,7 @@ void x01_SpawnTriggerTargetLinkSecond(X01Trigger *trigger) {
 
 /* Enable the area event when the player is in range and presses the required input. */
 s32 x01_EnableAreaEventPlayerIn(Obj *obj) {
-    u32 mode = D_8009C213;
+    u32 mode = g_InfoCarriedItemState;
     s32 success = 0;
     u16 pressed;
 
@@ -535,7 +535,7 @@ void x01_FaceTargetMsgModeOpen(Obj *obj) {
         animation = &g_PlayerAnim;
         *animation = (s16 *)g_PlayerIdleAnim;
         Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
-        switch (D_8009C213) {
+        switch (g_InfoCarriedItemState) {
         case 1:
             g_PlayerParent = Text_CreateAtPos(2, 31, 128, 108);
             break;
@@ -567,7 +567,7 @@ void x01_FaceTargetMsgModeOpen(Obj *obj) {
     case 1:
         message = g_PlayerParent;
         if (message->state == 2) {
-            s32 mode = D_8009C213;
+            s32 mode = g_InfoCarriedItemState;
 
             /* The original checks mode 1 separately before checking the range. */
             if (mode == state || (mode && mode < 4)) {
@@ -1155,7 +1155,7 @@ s32 x01_TestProgFlagFF(void) {
     return g_EvLeafButterflies != 0xFF;
 }
 
-extern u8 D_8009C249, D_8009C24A;
+extern u8 g_X01EventDoneA, g_TearsFlowerFlag;
 extern Obj *g_ScenePartnerObj;
 
 typedef struct X01Lift {
@@ -1188,7 +1188,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
         lift->phase++;
         /* fall through */
     case 1:
-        if (D_8009C24A) {
+        if (g_TearsFlowerFlag) {
             count = g_InvLeafButterfly;
             if (count > 30) {
                 count = 30;
@@ -1204,8 +1204,8 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
                                   (s16)(position->z - 16));
                 } while (++i < count);
             }
-            D_8009C249 = 1;
-            D_8009C24A = 0;
+            g_X01EventDoneA = 1;
+            g_TearsFlowerFlag = 0;
         }
         if (g_EvLeafButterflies == 2) {
             g_InputLocked = 1;
@@ -1378,7 +1378,7 @@ void x01_InitSecondInputTriggerRun(Obj *obj) {
         break;
     case 1:
         {
-            u32 mode = D_8009C213;
+            u32 mode = g_InfoCarriedItemState;
             s32 success = 0;
             u16 pressed;
 

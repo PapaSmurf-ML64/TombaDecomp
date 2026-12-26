@@ -27,13 +27,13 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
         Anim_Tick(obj);
         break;
     case 2:
-        D_8009C213 = 2;
+        g_InfoCarriedItemState = 2;
         obj->substate = 5;
         obj->substate2 = 0;
         break;
     case 3:
         visible = g_PlayerInView;
-        D_8009C213 = 3;
+        g_InfoCarriedItemState = 3;
         obj->active = 2;
         /* A separate block keeps the facing read between the two flag writes. */
         do {
@@ -78,7 +78,7 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
             g_InputLocked = base;
             g_HudHidden = base;
             obj->dirFlags = 0;
-            D_8009C213 = state;
+            g_InfoCarriedItemState = state;
             obj->timer = 60;
             goto released;
         }
@@ -89,7 +89,7 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
             g_HudHidden = 1;
             /* Keep facing and timer writes separate from the release stores. */
             *(volatile u16 *)&obj->dirFlags = 0;
-            D_8009C213 = 2;
+            g_InfoCarriedItemState = 2;
             *(volatile u16 *)&obj->timer = 60;
             obj->state = 2;
             obj->substate = 5;
@@ -100,7 +100,7 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
             g_EventLocked = 1;
             g_InputLocked = 1;
             g_HudHidden = 1;
-            D_8009C213 = 2;
+            g_InfoCarriedItemState = 2;
             *(volatile u16 *)&obj->timer = 60;
             obj->state = 2;
             obj->substate = 5;
@@ -111,7 +111,7 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
             g_EventLocked = 1;
             g_InputLocked = 1;
             g_HudHidden = 1;
-            D_8009C213 = 2;
+            g_InfoCarriedItemState = 2;
             *(volatile u16 *)&obj->dirFlags = 1;
             obj->state = 2;
             obj->substate = 5;
@@ -122,7 +122,7 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
             g_EventLocked = base;
             g_InputLocked = base;
             g_HudHidden = base;
-            D_8009C213 = state;
+            g_InfoCarriedItemState = state;
             *(volatile u16 *)&obj->dirFlags = 1;
 released:
             obj->state = state;
@@ -135,7 +135,7 @@ released:
         switch (obj->substate2) {
         case 0:
             obj->active = 2;
-            D_8009C213 = 2;
+            g_InfoCarriedItemState = 2;
             obj->anim = x01_actorAnimsD[0];
             Anim_ReloadCountdown(obj);
             obj->moveTable = g_MoveTableBounceE;
@@ -225,7 +225,7 @@ released:
 }
 
 extern void *x01_propAnimA, *x01_propAnimE;
-extern u8 D_8009C215;
+extern u8 g_X01EventProgressA;
 
 /* Set up the two subtypes and choose a sound level from the player height. */
 void x01_SetUpTwoSubtypesChoose(Obj *obj) {
@@ -235,7 +235,7 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            if (!D_8009C213 || D_8009C213 >= 3) {
+            if (!g_InfoCarriedItemState || g_InfoCarriedItemState >= 3) {
                 obj->state = 3;
                 break;
             }
@@ -269,7 +269,7 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
             obj->drawMode = 2;
             Anim_ReloadCountdown(obj);
             obj->state = 1;
-            if (D_8009C215) {
+            if (g_X01EventProgressA) {
                 obj->state = 3;
             }
             break;
@@ -300,7 +300,7 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
             break;
         case 1:
             Inventory_Add(10, 1, 1);
-            D_8009C215 = 1;
+            g_X01EventProgressA = 1;
             obj->state = 3;
             break;
         }

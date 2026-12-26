@@ -915,7 +915,7 @@ void info2_SetDirAnimRememberA(Obj *obj, s16 anim, s16 frame) {
     obj->lastAnimIndex = i;
 }
 
-extern u8 D_8009C149;
+extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 
@@ -928,7 +928,7 @@ s32 info2_SpawnParentHelperC312(Obj *obj) {
     pos = *(SPos *)&obj->x;
     if (g_EvTreeOfKnowledgeKnows != 0) {
         obj->parent = Text_CreateDefault(2, 2, &pos);
-    } else if (D_8009C149 != 0) {
+    } else if (g_EvSlot3D != 0) {
         D_8009C312++;
         return 0;
     } else {

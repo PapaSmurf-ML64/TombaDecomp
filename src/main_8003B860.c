@@ -579,7 +579,7 @@ u8 Script_RunContext(ScriptCtx *arg) {
 }
 
 extern u8 g_EvTheGreatEscape;
-extern u8 D_8009C245;
+extern u8 g_StageEventPhase;
 extern void SoundBank_Load(s32, s32);
 
 /* Pick the stage/area entry event (SoundBank_Load(0xF, n)) and record in
@@ -610,7 +610,7 @@ void Stage_SelectEntryEvent(void) {
                 if (g_EvTheGreatEscape == 0) {
                     SoundBank_Load(0xF, 0);
                     g_EntrySoundEvent = 1;
-                } else if (D_8009C245 == 2) {
+                } else if (g_StageEventPhase == 2) {
                     SoundBank_Load(0xF, 0);
                     g_EntrySoundEvent = 1;
                 }

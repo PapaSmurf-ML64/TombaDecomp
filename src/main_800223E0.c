@@ -47,7 +47,7 @@ s32 dspsub2_SaveLoadInput(void);
 
 extern u16 sp_PadPrev;
 #ifdef VERSION_JP
-extern u16 D_8009C958;
+extern u16 g_JpPad2Pressed;
 extern u16 g_Pad1PollFlag;
 #endif
 
@@ -59,7 +59,7 @@ void Pad_Read(void) {
     g_PadHeld[0] = *(volatile u16 *)g_RawPadBuf;
     g_PadHeld[1] = ((volatile u16 *)g_RawPadBuf)[1];
     sp_PadPressed = ~g_PadHeldPrev & g_PadHeld[0];
-    D_8009C958 = ~(u16)g_Pad2HeldPrev & g_PadHeld[1];
+    g_JpPad2Pressed = ~(u16)g_Pad2HeldPrev & g_PadHeld[1];
     sp_PadPrev = ~g_PadHeld[0] & g_PadHeldPrev;
     g_Pad1PollFlag = ~g_PadHeld[1] & (u16)g_Pad2HeldPrev;
 #else

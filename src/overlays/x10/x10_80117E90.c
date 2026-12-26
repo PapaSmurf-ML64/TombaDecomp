@@ -111,7 +111,7 @@ void x10_MoveDownInSubtypesCam(Obj *obj) {
     }
 }
 
-extern u8 D_8009BCC0;
+extern u8 g_BossIntroFlag;
 
 /* Update the moving object and run the delayed sound for subtype 1. */
 void x10_UpdateMoveObjRunDelay(Obj *obj) {
@@ -130,7 +130,7 @@ void x10_UpdateMoveObjRunDelay(Obj *obj) {
             case 1:
                 switch (obj->substate) {
                 case 0:
-                    if (D_8009BCC0 == 1) {
+                    if (g_BossIntroFlag == 1) {
                         obj->substate++;
                         obj->timer = 16;
                     }

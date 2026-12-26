@@ -41,7 +41,7 @@ extern u8 g_PrimBuffers[], g_MovieInputBuf1[], g_MovieOutputBuf0[], g_MovieOutpu
 
 extern u8 g_StageLoadedOnce, g_KeepBgmOnEntry;
 #ifdef VERSION_JP
-extern u8 D_80071694[];
+extern u8 g_JpStageStopBgmOnExit[];
 void Loader_QueueEntry(s32);
 #else
 void Loader_QueueSound(s32);
@@ -1745,7 +1745,7 @@ void Stage_LoadDestination(void) {
             } else {
                 ((u8 *)&g_GameState)[0x49] = 0;
             }
-        } else if (D_80071694[location->stage]) {
+        } else if (g_JpStageStopBgmOnExit[location->stage]) {
             g_KeepBgmOnEntry = 2;
             Sound_StopAll();
         }

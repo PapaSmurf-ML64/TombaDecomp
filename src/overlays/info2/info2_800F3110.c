@@ -69,11 +69,11 @@ extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
-extern u8 D_8009C149;
+extern u8 g_EvSlot3D;
 extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 extern SBoxAttr info2_objBoxesG[];
-extern u8 D_8009C16F;
+extern u8 g_EvSlot63;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E79E4 (jtbl_800E79E4).
  * The text boundary is provisional: the file starts after info2_CharUpdateC, at or
@@ -104,7 +104,7 @@ s16 info2_SpawnHelperGroupB(Obj *obj) {
     case 2:
         {
             /* Read the flag into a2 before copying the position. */
-            register s32 flag asm("a2") = D_8009C16D;
+            register s32 flag asm("a2") = g_EvSlot61;
             SPos pos2;
 
             /* Keep the address calculation with each call. */
@@ -114,8 +114,8 @@ s16 info2_SpawnHelperGroupB(Obj *obj) {
             if (flag != 0) {
                 if (flag == 0xFF) {
                     obj->parent = Text_CreateDefault(2, 0xA, &pos2);
-                } else if (D_8009C16E != 0) {
-                    if (D_8009C16F == 0) {
+                } else if (g_EvSlot62 != 0) {
+                    if (g_EvSlot63 == 0) {
                         obj->parent = Text_CreateDefault(2, 6, &pos2);
                         obj->substate2 = 2;
                         *(s16 *)((u8 *)obj + 0xAC) = 0x63;

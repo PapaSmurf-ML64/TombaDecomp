@@ -35,7 +35,7 @@ void x16_StartPlayerHelperWaitTimed(Obj *obj) {
     case 3:
         if (g_Player.parent->state == 2) {
             g_Player.parent->state = 3;
-            if (!D_8009C16E) {
+            if (!g_EvSlot62) {
                 Audio_StartUncachedEntry(0x62, 0, 0);
                 next = obj->substate2 + 1;
                 obj->clut = 200;
@@ -109,7 +109,7 @@ extern u8 g_InvBananaJuice;
 void x16_AdvanceEventPlayerInRange(Obj *obj) {
     u8 state;
 
-    if (D_8009C16D == 0xFF || (u32)((u16)g_PlayerXRef[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
+    if (g_EvSlot61 == 0xFF || (u32)((u16)g_PlayerXRef[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
         return;
     }
     if (g_ItemUseActive && g_ActiveItemId == 0x3E) {
@@ -136,7 +136,7 @@ void x16_CheckPlayerRangeRunEvent(Obj *obj) {
         {
             u8 state;
 
-            if (D_8009C16D == 0xFF || (u32)((u16)g_PlayerXRef[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
+            if (g_EvSlot61 == 0xFF || (u32)((u16)g_PlayerXRef[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
                 break;
             }
             if (g_ItemUseActive && g_ActiveItemId == 0x3E) {
@@ -186,7 +186,7 @@ void x16_AdvanceRangeGatedEventSubstates(Obj *obj) {
             {
                 u8 state;
 
-                if (D_8009C16D == 0xFF || (u32)((u16)g_PlayerXRef[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
+                if (g_EvSlot61 == 0xFF || (u32)((u16)g_PlayerXRef[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
                     break;
                 }
                 if (g_ItemUseActive && g_ActiveItemId == 0x3E) {

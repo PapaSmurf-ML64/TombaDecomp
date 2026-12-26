@@ -948,7 +948,7 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
         case 2:
             switch (obj->substate2) {
             case 0:
-                if (D_8009C258) {
+                if (g_DrinkForGrownupsSub) {
                     obj->substate2 = 2;
                 } else {
                     obj->substate2++;

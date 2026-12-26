@@ -323,3 +323,26 @@ x01_DispatchObjBehaviorShakeBriefly = 0x8012E2FC; // absolute:True
 x04_InitUpdateReleaseActorLifecycle2 = 0x8012EDFC; // absolute:True
 x00_UploadTexture = 0x8012FA34; // absolute:True
 x03_InitActorStartSubstateProg = 0x801341B0; // absolute:True
+
+// Stage area object-layout tables referenced by Stage_CreateAreaObjects (main_8001E118.c).
+g_Stage02InfoObjLayouts = 0x800F00BC; // absolute:True
+g_Stage02Info3ObjLayouts = 0x800F077C; // absolute:True
+g_Info2ObjLayouts = 0x80102000; // absolute:True
+g_Stage08ObjLayouts = 0x801177F8; // absolute:True
+g_Stage07ObjLayouts = 0x80118018; // absolute:True
+g_Stage12ObjLayouts = 0x80118C38; // absolute:True
+g_Stage05ObjLayouts = 0x80119334; // absolute:True
+g_Stage13ObjLayouts = 0x80119B44; // absolute:True
+g_Stage16ObjLayouts = 0x8011A5CC; // absolute:True
+g_Stage17ObjLayouts = 0x8011B2A8; // absolute:True
+g_Stage11ObjLayouts = 0x8011B4C8; // absolute:True
+g_Stage18ObjLayouts = 0x8011BDC0; // absolute:True
+g_Stage02ObjLayouts = 0x8011E3A0; // absolute:True
+g_Stage06ObjLayouts = 0x80121BE0; // absolute:True
+g_Stage14ObjLayouts = 0x80128018; // absolute:True
+g_Stage09ObjLayouts = 0x8012CB9C; // absolute:True
+g_Stage10ObjLayouts = 0x80130DD8; // absolute:True
+g_Stage04ObjLayouts = 0x80132CAC; // absolute:True
+g_Stage03ObjLayouts = 0x80137998; // absolute:True
+g_Stage00ObjLayouts = 0x80139330; // absolute:True
+g_Stage01ObjLayouts = 0x8013CC1C; // absolute:True

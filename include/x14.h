@@ -18,7 +18,7 @@ typedef struct {
     u16 unkC, unkE;
 } X14EventWork;
 
-extern u8 D_8009BCC0;
+extern u8 g_BossIntroFlag;
 
 /* Animation and sound helpers shared by the x14 event handlers. */
 void x14_SpawnChildParentPosSubstate(Obj *parent);
