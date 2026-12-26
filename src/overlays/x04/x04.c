@@ -1214,8 +1214,8 @@ s32 x04_TestDepthHorizLimitsView(X04Point *point) {
 
 extern s16 sp_ViewZ;
 #ifdef VERSION_JP
-extern u8 D_8012EDCC[13][20], D_8012EED0[20];
-extern u8 D_8012EEE8[13][20], D_8012EEDC[20];
+extern u8 x04_jpVisGridA[13][20], x04_jpVisLimitsA[20];
+extern u8 x04_jpVisGridB[13][20], x04_jpVisLimitsB[20];
 #else
 extern u8 x04_areaVisibleListA[][3], x04_areaVisibleListB[][3];
 #endif
@@ -1250,8 +1250,8 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                 x = 12;
             }
             for (i = x; i < x + 8 && i < 13; i++) {
-                for (j = z; j < D_8012EED0[z] + 2; j++) {
-                    idx = D_8012EDCC[i][j];
+                for (j = z; j < x04_jpVisLimitsA[z] + 2; j++) {
+                    idx = x04_jpVisGridA[i][j];
                     if (idx != 0xFF) {
                         out->items[out->count] = base + offsets[idx];
                         out->count++;
@@ -1277,8 +1277,8 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                 x = 12;
             }
             for (i = x; i < x + 8 && i < 13; i++) {
-                for (j = z; j < D_8012EED0[z]; j++) {
-                    idx = D_8012EDCC[i][j];
+                for (j = z; j < x04_jpVisLimitsA[z]; j++) {
+                    idx = x04_jpVisGridA[i][j];
                     if (idx != 0xFF) {
                         out->items[out->count] = base + offsets[idx];
                         out->count++;
@@ -1308,7 +1308,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             }
             for (j = x; j < x + 10 && j < 20; j++) {
                 for (i = z; i > z - 8 && i > 0; i--) {
-                    idx = D_8012EDCC[i][j];
+                    idx = x04_jpVisGridA[i][j];
                     if (idx != 0xFF) {
                         out->items[out->count] = base + offsets[idx];
                         out->count++;
@@ -1335,7 +1335,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             }
             for (j = x; j < x + 10 && j < 20; j++) {
                 for (i = z; i > 0; i--) {
-                    idx = D_8012EDCC[i][j];
+                    idx = x04_jpVisGridA[i][j];
                     if (idx != 0xFF) {
                         out->items[out->count] = base + offsets[idx];
                         out->count++;
@@ -1363,8 +1363,8 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             x = 12;
         }
         for (i = x; i < x + 8 && i < 13; i++) {
-            for (j = z; j < D_8012EEDC[z]; j++) {
-                idx = D_8012EEE8[i][j];
+            for (j = z; j < x04_jpVisLimitsB[z]; j++) {
+                idx = x04_jpVisGridB[i][j];
                 if (idx != 0xFF) {
                     out->items[out->count] = base + offsets[idx];
                     out->count++;
@@ -1392,7 +1392,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
         }
         for (j = x; j < x + 8 && j < 20; j++) {
             for (i = z; i >= 6; i--) {
-                idx = D_8012EEE8[i][j];
+                idx = x04_jpVisGridB[i][j];
                 if (idx != 0xFF) {
                     out->items[out->count] = base + offsets[idx];
                     out->count++;

@@ -550,3 +550,6 @@ x13_scoreboardRow0 = 0x80117560;
 x13_scoreboardRow1 = 0x80117574;
 x13_scoreboardRow2 = 0x801175AC;
 x13_scoreboardRow3 = 0x801175F4;
+x13_endingAnimI = 0x80131064;
+x13_endingAnimJ = 0x80134090;
+x13_endingAnimK = 0x8013A420;

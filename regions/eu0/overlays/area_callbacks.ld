@@ -1,8 +1,8 @@
 /* Hand-maintained symbols for cross-area calls/tables in x00_*_common.c (EU0).
  * Prefer the real symbol when present in the current area overlay. */
-PROVIDE(D_801144E0 = 0x80114C4C);
-PROVIDE(D_8013A434 = 0x8013AB80);
-PROVIDE(D_8013BCBC = 0x8013C440);
+PROVIDE(common_stageEntryTables = 0x80114C4C);
+PROVIDE(common_x00EffectAnimsA = 0x8013AB80);
+PROVIDE(common_slopeVelTable = 0x8013C440);
 PROVIDE(x17_ScorePopupUpdate = 0x80116048);
 PROVIDE(x17_ScorePopupInit = 0x801163DC);
 PROVIDE(x06_ScorePopupUpdate = 0x80116478);
@@ -73,8 +73,8 @@ PROVIDE(x03_SetBoundsPalAnimRunning = 0x8012FB6C);
 PROVIDE(func_80134000 = 0x801347B0);
 PROVIDE(x01_SpawnNumberedStageActor = 0x80136218);
 PROVIDE(x01_DispatchSpriteMoveCountCompleted = 0x80137E58);
-PROVIDE(D_8013A458 = 0x8013ABA4);
-PROVIDE(D_8013D8FC = 0x8013E040);
+PROVIDE(common_x00EffectAnimsB = 0x8013ABA4);
+PROVIDE(common_actionEffectAnims = 0x8013E040);
 PROVIDE(func_80115214 = 0x80115980);
 PROVIDE(func_80115274 = 0x801159E0);
 PROVIDE(func_801155A8 = 0x80115D14);

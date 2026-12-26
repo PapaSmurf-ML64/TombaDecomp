@@ -1405,7 +1405,7 @@ void x04_SetStartingStateSpawnEffect(Obj *);
 void x09_ClearEventFlagTriggerPositional(Obj *);
 void x00_SetTimerAreaProgConds(Obj *);
 void x09_SpawnAnimReleaseEffect(void);
-extern u8 **D_801144E0[];
+extern u8 **common_stageEntryTables[];
 
 typedef struct {
 #ifdef VERSION_JP
@@ -1514,7 +1514,7 @@ void common_PlayerAreaInit(Obj *o) {
         }
         switch (g_GameState.lockMode) {
         case 3:
-            entry = (u8 *)D_801144E0[g_GameState.stage];
+            entry = (u8 *)common_stageEntryTables[g_GameState.stage];
             entry = ((u8 **)entry)[g_GameState.area];
             entry += g_GameState.unk4A * 4;
             o->dirFlags = entry[2];
@@ -1524,7 +1524,7 @@ void common_PlayerAreaInit(Obj *o) {
             o->substate3 = 0;
             break;
         case 4:
-            entry = (u8 *)D_801144E0[g_GameState.stage];
+            entry = (u8 *)common_stageEntryTables[g_GameState.stage];
             entry = ((u8 **)entry)[g_GameState.area];
             entry += g_GameState.unk4A * 4;
             o->active = 1;
@@ -1546,7 +1546,7 @@ void common_PlayerAreaInit(Obj *o) {
         }
         break;
     case 1:
-        entry = (u8 *)D_801144E0[g_GameState.stage];
+        entry = (u8 *)common_stageEntryTables[g_GameState.stage];
         entry = ((u8 **)entry)[g_GameState.area];
         entry += g_GameState.unk4A * 4;
         mode = *entry;
@@ -1629,7 +1629,7 @@ void common_PlayerAreaInit(Obj *o) {
         break;
     case 2:
         o->active = 3;
-        entry = (u8 *)D_801144E0[g_GameState.stage];
+        entry = (u8 *)common_stageEntryTables[g_GameState.stage];
         entry = ((u8 **)entry)[g_GameState.area];
         entry += g_GameState.unk4A * 4;
         mode = *entry;

@@ -784,7 +784,7 @@ void x01_FollowParentReleaseSpreadModel(Obj *obj) {
     }
 }
 
-extern s16 D_8013BCBC[];
+extern s16 common_slopeVelTable[];
 
 typedef struct X01RollState {
     s16 x, y, z, unk6;
@@ -863,7 +863,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                 obj->hitFlag = 0;
                 obj->substate++;
                 obj->unk78 = ((obj->originZ + 2048) & 4095) >> 4;
-                obj->velX2 = D_8013BCBC[((obj->unk78 - 64u) >> 3) & 15];
+                obj->velX2 = common_slopeVelTable[((obj->unk78 - 64u) >> 3) & 15];
             } else {
                 obj->y.h.i += 5;
                 if (obj->y.h.i > sp_ViewY[0]) {
@@ -928,7 +928,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                 obj->unk78 = ((obj->originZ + 2048) & 4095) >> 4;
                 obj->hitFlag = 0;
                 obj->velY2 = 256;
-                change = D_8013BCBC[((obj->unk78 - 64u) >> 3) & 15];
+                change = common_slopeVelTable[((obj->unk78 - 64u) >> 3) & 15];
                 if (!change) {
                     s16 magnitude;
                     if (obj->velX2 < 0) {

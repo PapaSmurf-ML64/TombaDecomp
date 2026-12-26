@@ -858,3 +858,5 @@ x04_effectAnimJ = 0x80134AE8;
 x04_areaVisibleListA = 0x8012F8DC;
 x04_areaVisibleListB = 0x8012FBAC;
 x04_viewPlaneCorners = 0x80132DE8;
+x04_childRemapTable = 0x801301BC;
+x04_stageAnimA = 0x8013A428;

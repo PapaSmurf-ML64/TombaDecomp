@@ -437,7 +437,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
 }
 
 extern u8 g_HudGaugeFlashTime[], g_HudGaugeFlashFrame[];
-extern void *D_8013A420, *D_80134090, *D_80131064;
+extern void *x13_endingAnimK, *x13_endingAnimJ, *x13_endingAnimI;
 
 /* Set up the item by subtype and update the stage counters on collection. */
 void x13_SetUpItemSubtypeUpdate(Obj *obj) {
@@ -465,21 +465,21 @@ void x13_SetUpItemSubtypeUpdate(Obj *obj) {
                         obj->renderFlags = 1;
                         obj->tpage = 6;
                         obj->clut = 0x7C0F;
-                        obj->anim = D_8013A420;
+                        obj->anim = x13_endingAnimK;
                         obj->model = sp_TexSlots[3];
                         break;
                     case 4:
                         obj->renderFlags = 1;
                         obj->tpage = 9;
                         obj->clut = 0x7A0E;
-                        obj->anim = D_80134090;
+                        obj->anim = x13_endingAnimJ;
                         obj->model = sp_TexSlots[3];
                         break;
                     case 10:
                         obj->renderFlags = 1;
                         obj->tpage = 12;
                         obj->clut = 0x7ACC;
-                        obj->anim = D_80131064;
+                        obj->anim = x13_endingAnimI;
                         obj->model = sp_TexSlots[3];
                         break;
                     }
@@ -505,7 +505,7 @@ void x13_SetUpItemSubtypeUpdate(Obj *obj) {
             obj->renderFlags = 1;
             obj->tpage = 6;
             obj->clut = 0x7C0F;
-            obj->anim = D_8013A420;
+            obj->anim = x13_endingAnimK;
             obj->model = sp_TexSlots[3];
             Anim_ReloadCountdown(obj);
             break;

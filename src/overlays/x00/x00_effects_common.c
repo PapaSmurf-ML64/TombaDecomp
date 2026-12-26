@@ -158,7 +158,7 @@ void common_ActorAnimLifecycle(Obj *o) {
     }
 }
 
-extern void *D_8013A458[];
+extern void *common_x00EffectAnimsB[];
 
 /* Reset the actor and select its draw priority and animation by subtype. */
 void common_InitEffectSubtype(Obj *o) {
@@ -171,11 +171,11 @@ void common_InitEffectSubtype(Obj *o) {
         priority = 1;
     o->depth = priority;
     o->model = sp_StageSpriteModels[0];
-    o->anim = D_8013A458[o->subtype];
+    o->anim = common_x00EffectAnimsB[o->subtype];
     Anim_ReloadCountdown(o);
 }
 
-extern void *D_8013A434[], *func_80134000[];
+extern void *common_x00EffectAnimsA[], *func_80134000[];
 extern s16 common_effectAnimSelect[][2], common_effectAnimParam[][2];
 
 /* Spin a falling object and retire it on contact. */
@@ -186,7 +186,7 @@ void common_SpinFallingEffect(Obj *o) {
     switch (o->state) {
     case 0:
         if (!g_Stage)
-            o->anim = D_8013A434[o->subtype];
+            o->anim = common_x00EffectAnimsA[o->subtype];
         else
             o->anim = func_80134000[o->subtype];
         velocity[1] = -1024;
@@ -261,8 +261,8 @@ void common_SpawnSixOffsetEffects(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
     }
 }
 
-extern void *func_8013A4EC[], *D_8013D8FC[], *func_8012D3D8[];
-extern s16 D_80113DE8[], D_80113DF8[];
+extern void *func_8013A4EC[], *common_actionEffectAnims[], *func_8012D3D8[];
+extern s16 common_burstRandVelX[], common_burstRandVelY[];
 
 /* Spawn type 12 particles and update their drift and rotation until they expire. */
 void common_UpdateParticleBurst(Obj *o) {
@@ -305,7 +305,7 @@ void common_UpdateParticleBurst(Obj *o) {
                 o->anim = func_8013A4EC[*(s16 *)&o->actionId];
             } else if (g_Stage == 1 || g_Stage == 7) {
                 o->tpage = 8;
-                o->anim = D_8013D8FC[*(s16 *)&o->actionId];
+                o->anim = common_actionEffectAnims[*(s16 *)&o->actionId];
             } else if (g_Stage == 9) {
                 o->tpage = 9;
                 o->anim = func_8012D3D8[*(s16 *)&o->actionId];
@@ -371,7 +371,7 @@ void common_UpdateParticleBurst(Obj *o) {
             o->depth = -12;
             o->renderFlags = 0;
             o->tpage = 8;
-            o->anim = D_8013D8FC[*(s16 *)&o->actionId];
+            o->anim = common_actionEffectAnims[*(s16 *)&o->actionId];
             o->model = sp_StageSpriteModels[0];
             o->drawMode = 2;
             o->rot = (Rand() & 3) * 16;
@@ -379,8 +379,8 @@ void common_UpdateParticleBurst(Obj *o) {
                 o->dirFlags = 1;
             else
                 o->dirFlags = 0;
-            o->velX = D_80113DE8[Rand() & 7];
-            o->velY = D_80113DF8[Rand() & 7];
+            o->velX = common_burstRandVelX[Rand() & 7];
+            o->velY = common_burstRandVelY[Rand() & 7];
             o->velY2 = 16;
             break;
 #endif
@@ -901,15 +901,15 @@ typedef struct OvlSpawnDef {
     void **anims; /* animation table, indexed by obj 0xC */
     s32 pad8;
 } OvlSpawnDef;
-extern OvlSpawnDef D_80113F70[];
+extern OvlSpawnDef common_spawnDefs[];
 
 #ifndef VERSION_JP
 /* Probably: init an object from its spawn definition (id 0x3): resource pointer, animation, face like the player, state 2. */
 void common_InitEffectFromSpawnDef(Obj *o) {
     u16 f;
     *(s16 *)((u8 *)o + 0x1E) = 0x13;
-    *(s32 *)((u8 *)o + 0x3C) = sp_TexSlots[D_80113F70[o->subtype].slot];
-    o->anim = D_80113F70[o->subtype].anims[o->variant];
+    *(s32 *)((u8 *)o + 0x3C) = sp_TexSlots[common_spawnDefs[o->subtype].slot];
+    o->anim = common_spawnDefs[o->subtype].anims[o->variant];
     Anim_ReloadCountdown(o);
     f = g_Player.dirFlags;
     o->drawMode = 2;
@@ -935,7 +935,7 @@ void common_FollowPlayerFacingOffset(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        o->anim = D_80113F70[o->subtype].anims[0];
+        o->anim = common_spawnDefs[o->subtype].anims[0];
         Anim_ReloadCountdown(o);
         o->inView = g_PlayerInView;
         o->depth = g_PlayerDepth - 1;
@@ -1025,7 +1025,7 @@ void common_OrbitParentWithTrails(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        o->anim = D_80113F70[o->subtype].anims[0];
+        o->anim = common_spawnDefs[o->subtype].anims[0];
         Anim_ReloadCountdown(o);
         o->inView = g_PlayerInView;
         o->depth = g_PlayerDepth - 1;
@@ -1173,8 +1173,8 @@ void common_InitAndDispatchEffectSub(Obj *o) {
             break;
         }
         o->tpage = 0x13;
-        o->model = sp_TexSlots[D_80113F70[o->subtype].slot];
-        o->anim = D_80113F70[o->subtype].anims[o->variant];
+        o->model = sp_TexSlots[common_spawnDefs[o->subtype].slot];
+        o->anim = common_spawnDefs[o->subtype].anims[o->variant];
         Anim_ReloadCountdown(o);
         f = g_PlayerDirFlags;
         o->drawMode = 2;

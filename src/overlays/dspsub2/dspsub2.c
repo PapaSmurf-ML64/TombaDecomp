@@ -83,10 +83,10 @@ typedef struct {
 extern char *dspsub2_cardDevPrefixes[], *dspsub2_cardSlotSuffixes[];
 extern char dspsub2_cardScanPattern[], dspsub2_cardWildcardSuffix[], dspsub2_cardSavePrefix[];
 #ifdef VERSION_JP
-extern char D_800E9BA0[];
+extern char dspsub2_jpCardAltPrefix[];
 #elif defined(VERSION_EU)
 extern s16 sp_CardSlotIdx;
-extern char *D_800F6B4C[];
+extern char *dspsub2_euCardScanPrefixes[];
 #endif
 extern u16 dspsub2_cardReadBuf[], dspsub2_readAreaId;
 extern u8 dspsub2_readEventsCleared, dspsub2_readLives;
@@ -126,9 +126,9 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
     if (func_8005B4CC(dspsub2_cardScanPattern, &scan.entry) == &scan.entry) {
         do {
 #ifdef VERSION_JP
-            if (strstr(scan.entry.name, dspsub2_cardSavePrefix) || strstr(scan.entry.name, D_800E9BA0)) {
+            if (strstr(scan.entry.name, dspsub2_cardSavePrefix) || strstr(scan.entry.name, dspsub2_jpCardAltPrefix)) {
 #elif defined(VERSION_EU)
-            if (strstr(scan.entry.name, D_800F6B4C[sp_CardSlotIdx])) {
+            if (strstr(scan.entry.name, dspsub2_euCardScanPrefixes[sp_CardSlotIdx])) {
 #else
             if (strstr(scan.entry.name, dspsub2_cardSavePrefix)) {
 #endif

@@ -26,7 +26,7 @@ extern char *dspsub2_cardDevicePaths[];
 extern char dspsub2_cardPathBuf[], dspsub2_cardFileNameBuf[], dspsub2_cardSaveSuffix[], dspsub2_cardSlotFmt[];
 #ifdef VERSION_EU
 extern s16 sp_CardSlotIdx;
-extern char *D_800F6520[];
+extern char *dspsub2_euCardPathSuffixes[];
 #endif
 extern u8 g_LastSaveSlot;
 s32 erase(char *);
@@ -510,7 +510,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         dspsub2_BuildSaveBlock(card->slots[CARD_SELECTION]);
         strcpy(dspsub2_cardPathBuf, dspsub2_cardDevicePaths[menu->slot]);
 #ifdef VERSION_EU
-        strncat(dspsub2_cardPathBuf, D_800F6520[sp_CardSlotIdx], 12);
+        strncat(dspsub2_cardPathBuf, dspsub2_euCardPathSuffixes[sp_CardSlotIdx], 12);
 #else
         strncat(dspsub2_cardPathBuf, dspsub2_cardSaveSuffix, 12);
 #endif
@@ -1057,16 +1057,16 @@ typedef struct { u8 bytes[384]; } CardIcons;
 #ifdef VERSION_JP
 typedef struct { s8 bytes[22]; } CardStageName;
 extern CardStageName **dspsub2_cardTitleGlyphs[];
-extern CardGlyph *D_800F28B0[];
+extern CardGlyph *dspsub2_jpCardDigitGlyphs[];
 extern CardTitle dspsub2_cardTitleData;
 extern CardPalette dspsub2_cardPaletteData;
 extern CardIcons dspsub2_cardIconData;
 #else
 extern CardGlyph *dspsub2_cardTitleGlyphs[];
 #ifdef VERSION_EU
-extern CardTitle *D_800F6538[];
-extern CardPalette *D_800F6530[];
-extern CardIcons *D_800F6528[];
+extern CardTitle *dspsub2_euCardTitleTables[];
+extern CardPalette *dspsub2_euCardPaletteTables[];
+extern CardIcons *dspsub2_euCardIconTables[];
 #else
 extern CardTitle dspsub2_cardTitleData;
 extern CardPalette dspsub2_cardPaletteData;
@@ -1114,7 +1114,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     base = block;
     for (i = 0; i < 6; i++) {
         if (i != 3) {
-            *(CardGlyph *)(base + i * 2 + 0x20) = *D_800F28B0[*digit++];
+            *(CardGlyph *)(base + i * 2 + 0x20) = *dspsub2_jpCardDigitGlyphs[*digit++];
         }
     }
 
@@ -1123,7 +1123,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     digit = digits;
     base = block;
     for (i = 0; i < 2; i++) {
-        *(CardGlyph *)(base + i * 2 + 0x16) = *D_800F28B0[*digit++];
+        *(CardGlyph *)(base + i * 2 + 0x16) = *dspsub2_jpCardDigitGlyphs[*digit++];
     }
 
     memset(block + 0x44, 0, 28);
@@ -1158,7 +1158,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     (*(struct { u8 x; } *)&g_SaveTextSpeed).x = g_TextSpeed;
     (*(struct { u8 x; } *)&g_SaveSoundMode).x = g_SoundMode;
     (*(struct { u8 x; } *)&g_SaveRumbleEnabled).x = g_RumbleEnabled;
-    *(CardTitle *)(block + 4) = *D_800F6538[sp_CardSlotIdx];
+    *(CardTitle *)(block + 4) = *dspsub2_euCardTitleTables[sp_CardSlotIdx];
 #else
     g_AreaEntry = 0;
     g_SaveHeaderMarker = 1;
@@ -1258,11 +1258,11 @@ void dspsub2_BuildSaveBlock(s32 slot) {
             idx1 = sp_CardSlotIdx;
         }
         {
-            CardPalette *pal = D_800F6530[idx1];
+            CardPalette *pal = dspsub2_euCardPaletteTables[idx1];
 
             idx2 = sp_CardSlotIdx;
             *(CardPalette *)(block + 0x60) = *pal;
-            *(CardIcons *)(block + 0x80) = *D_800F6528[idx2];
+            *(CardIcons *)(block + 0x80) = *dspsub2_euCardIconTables[idx2];
         }
     }
 #else

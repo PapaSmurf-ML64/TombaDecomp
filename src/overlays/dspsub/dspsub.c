@@ -636,60 +636,60 @@ s32 dspsub_ApplyItemEffect(s32 item) {
 #undef MENU_RESTORE_SETTINGS
 
 #ifdef VERSION_JP
-extern u8 *D_80105688[];
-extern u8 *D_801056B0[];
-extern u8 D_80111400, D_80111404;
+extern u8 *dspsub_jpColTableA[];
+extern u8 *dspsub_jpColTableB[];
+extern u8 dspsub_jpColState0, dspsub_jpColState1;
 
 /* Resolve the warp destination stage and area, accounting for cleared curses. */
 void dspsub_ResolveWarpDest(s32 column, s32 row) {
-    u8 *table = D_80105688[column];
+    u8 *table = dspsub_jpColTableA[column];
 
     switch (column) {
     case 1:
         if (g_EvilPigsDefeated & 1) {
-            table = D_801056B0[column];
+            table = dspsub_jpColTableB[column];
         }
         break;
     case 3:
         if (row == 1) {
             if (g_EvilPigsDefeated & 4) {
-                table = D_801056B0[column];
+                table = dspsub_jpColTableB[column];
             }
         } else {
             if (g_EvilPigsDefeated & 2) {
-                table = D_801056B0[column];
+                table = dspsub_jpColTableB[column];
             }
         }
         break;
     case 4:
         if (g_EvilPigsDefeated & 0x10) {
-            table = D_801056B0[column];
+            table = dspsub_jpColTableB[column];
         }
         break;
     case 5:
         if (g_EvilPigsDefeated & 8) {
-            table = D_801056B0[column];
+            table = dspsub_jpColTableB[column];
         }
         break;
     case 6:
         if (g_EvilPigsDefeated & 0x20) {
-            table = D_801056B0[column];
+            table = dspsub_jpColTableB[column];
         }
         break;
     case 7:
         if (g_EvilPigsDefeated & 0x80) {
-            table = D_801056B0[column];
+            table = dspsub_jpColTableB[column];
         }
         break;
     case 8:
         if (g_EvilPigsDefeated & 0x40) {
-            table = D_801056B0[column];
+            table = dspsub_jpColTableB[column];
         }
         break;
     }
     table += row * 2;
-    D_80111400 = table[0];
-    D_80111404 = table[1];
+    dspsub_jpColState0 = table[0];
+    dspsub_jpColState1 = table[1];
 }
 #endif
 
@@ -2016,9 +2016,9 @@ extern u8 dspsub_menuFontTex[];
 extern u8 dspsub_subMenuHandler0[];
 extern u8 dspsub_subMenuHandler1[];
 #ifdef VERSION_JP
-extern void *D_80103BD8[];
-extern void *D_80104314[];
-extern void *D_80104330[];
+extern void *dspsub_jpMenuTableA[];
+extern void *dspsub_jpHandlerList3[];
+extern void *dspsub_jpHandlerList4[];
 #endif
 extern void *dspsub_handlerTableView[];
 extern void *dspsub_menuHandlers0[];
@@ -2041,12 +2041,12 @@ void dspsub_MenuInit(D3Ctx *ctx) {
         sp_SubMenuCallback0 = dspsub_subMenuHandler0;
         sp_SubMenuCallback1 = dspsub_subMenuHandler1;
 #ifdef VERSION_JP
-        *(void **)((u8 *)ctx + 0x20) = D_80103BD8;
+        *(void **)((u8 *)ctx + 0x20) = dspsub_jpMenuTableA;
         ctx->handlers[0] = dspsub_menuHandlers0;
         ctx->handlers[1] = dspsub_menuHandlers1;
         ctx->handlers[2] = dspsub_menuHandlers2;
-        ctx->handlers[3] = D_80104314;
-        ctx->handlers[4] = D_80104330;
+        ctx->handlers[3] = dspsub_jpHandlerList3;
+        ctx->handlers[4] = dspsub_jpHandlerList4;
 #else
         ctx->handlers[0] = dspsub_menuHandlers0;
         ctx->handlers[1] = dspsub_menuHandlers1;
@@ -3256,8 +3256,8 @@ showMessage:
 #ifdef VERSION_JP
             } else if (sp_PadPressed & 0x820) {
                 dspsub_ResolveWarpDest(dspsub_eventCategoryIds[dspsub_eventRowIdx], dspsub_warpSubAreaIds[dspsub_eventSubRowIdx]);
-                g_NextStage = D_80111400;
-                g_NextArea = D_80111404;
+                g_NextStage = dspsub_jpColState0;
+                g_NextArea = dspsub_jpColState1;
                 g_NextEntry = 0;
                 g_PlayerState = 1;
                 g_PlayerSubstate = 48;
@@ -4560,12 +4560,12 @@ s32 dspsub_MenuUpdate(void) {
             sp_SubMenuCallback0 = dspsub_subMenuHandler0;
             sp_SubMenuCallback1 = dspsub_subMenuHandler1;
 #ifdef VERSION_JP
-            *(void **)((u8 *)ctx + 0x20) = D_80103BD8;
+            *(void **)((u8 *)ctx + 0x20) = dspsub_jpMenuTableA;
             ctx->handlers[0] = dspsub_menuHandlers0;
             ctx->handlers[1] = dspsub_menuHandlers1;
             ctx->handlers[2] = dspsub_menuHandlers2;
-            ctx->handlers[3] = D_80104314;
-            ctx->handlers[4] = D_80104330;
+            ctx->handlers[3] = dspsub_jpHandlerList3;
+            ctx->handlers[4] = dspsub_jpHandlerList4;
 #else
             ctx->handlers[0] = dspsub_menuHandlers0;
             ctx->handlers[1] = dspsub_menuHandlers1;
@@ -4648,7 +4648,7 @@ extern u8 dspsub_mapObjDrawModes[];
 extern DPosition dspsub_labelTextPos[], dspsub_labelIconPos[], dspsub_subAreaIconPos[];
 extern DPosition dspsub_mapMarkerPosA[], dspsub_mapMarkerPosB[], dspsub_mapMarkerPosC[];
 #ifdef VERSION_JP
-extern DPosition D_8010941C[], D_80109434[], dspsub_msgTriggerPos[];
+extern DPosition dspsub_jpHpPosA[], dspsub_jpHpPosB[], dspsub_msgTriggerPos[];
 extern void *dspsub_areaMsgStreams[], *dspsub_stageMsgByArea[], **dspsub_stageAreaMsgStreams[];
 extern s16 D_800B07B8;
 void Hud_DrawDigitBackdrop(void *, s32, s32);
@@ -4688,11 +4688,11 @@ void dspsub_DrawScreen(void) {
             case 1:
             case 2:
             case 3:
-                hp = D_80109434;
+                hp = dspsub_jpHpPosB;
                 break;
             case 0:
             case 7:
-                hp = D_8010941C;
+                hp = dspsub_jpHpPosA;
                 break;
             }
             neg1 = *(u16 *)&ctx->unk10;
@@ -4821,11 +4821,11 @@ void dspsub_DrawScreen(void) {
             case 1:
             case 2:
             case 3:
-                hp = D_80109434;
+                hp = dspsub_jpHpPosB;
                 break;
             case 0:
             case 7:
-                hp = D_8010941C;
+                hp = dspsub_jpHpPosA;
                 break;
             }
             neg1 = *(u16 *)&ctx->unk10;
@@ -4916,11 +4916,11 @@ void dspsub_DrawScreen(void) {
             case 1:
             case 2:
             case 3:
-                hp = D_80109434;
+                hp = dspsub_jpHpPosB;
                 break;
             case 0:
             case 7:
-                hp = D_8010941C;
+                hp = dspsub_jpHpPosA;
                 break;
             }
             neg1 = *(u16 *)&ctx->unk10;

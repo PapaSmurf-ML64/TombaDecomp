@@ -118,7 +118,7 @@ void dspsub2_DrawBackground(CardMenu *menu, s32 unused) {
 extern s16 dspsub2_menuRowCoordsA[];
 extern s16 dspsub2_menuRowCoordsB[];
 #ifdef VERSION_EU
-extern s16 D_800F665C[];
+extern s16 dspsub2_euOptionSprites[];
 extern s16 sp_MsgBoxWidth;
 extern s16 sp_MsgBoxHeight;
 #endif
@@ -423,7 +423,7 @@ void dspsub2_DrawYesNoPrompt(s32 opt1, s32 opt2, s32 sel) {
 
     if (sel != 0) {
 #ifdef VERSION_EU
-        dspsub2_DrawOptionSprites(D_800F665C, 0x74, 0x70);
+        dspsub2_DrawOptionSprites(dspsub2_euOptionSprites, 0x74, 0x70);
         if (opt1 != 0) {
             dspsub2_DrawOptionSprites(dspsub2_menuRowCoordsA, 0x68, 0x88);
         }
@@ -1239,7 +1239,7 @@ void dspsub2_DrawLabeledDigits(s32 value, s32 posX, s32 posY, s32 bright) {
 }
 
 #ifdef VERSION_JP
-extern u8 D_800F2C74[], D_800F2C76[];
+extern u8 dspsub2_jpSpriteSizeTbl[], dspsub2_jpSpriteVTable[];
 #endif
 
 /* Draw the elapsed hours and minutes, skipping leading zeros. */
@@ -1277,9 +1277,9 @@ void dspsub2_DrawPlayTime(s32 frames, s32 posX, s32 posY, s32 bright) {
         sprite->code &= 0xFD;
         sprite->x = x + (i - 3) * 8;
         sprite->y = y;
-        sz = *(u16 *)(D_800F2C74 + (i << 2));
+        sz = *(u16 *)(dspsub2_jpSpriteSizeTbl + (i << 2));
         sprite->u = sz;
-        sprite->v = *(u16 *)(D_800F2C76 + (i << 2));
+        sprite->v = *(u16 *)(dspsub2_jpSpriteVTable + (i << 2));
         sz = 8;
         sprite->w = sz;
         sprite->h = sz;

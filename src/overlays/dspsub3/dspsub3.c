@@ -635,54 +635,54 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
 #undef MENU_RESTORE_SETTINGS
 
 #ifdef VERSION_JP
-extern u8 *D_800FA938[];
-extern u8 *D_800FA960[];
+extern u8 *dspsub3_jpColTableA[];
+extern u8 *dspsub3_jpColTableB[];
 extern u8 dspsub3_cursorColPos, dspsub3_cursorRowPos;
 
 /* Resolve the warp destination stage and area, accounting for cleared curses. */
 void dspsub3_ResolveWarpDest(s32 column, s32 row) {
-    u8 *table = D_800FA938[column];
+    u8 *table = dspsub3_jpColTableA[column];
 
     switch (column) {
     case 1:
         if (g_EvilPigsDefeated & 1) {
-            table = D_800FA960[column];
+            table = dspsub3_jpColTableB[column];
         }
         break;
     case 3:
         if (row == 1) {
             if (g_EvilPigsDefeated & 4) {
-                table = D_800FA960[column];
+                table = dspsub3_jpColTableB[column];
             }
         } else {
             if (g_EvilPigsDefeated & 2) {
-                table = D_800FA960[column];
+                table = dspsub3_jpColTableB[column];
             }
         }
         break;
     case 4:
         if (g_EvilPigsDefeated & 0x10) {
-            table = D_800FA960[column];
+            table = dspsub3_jpColTableB[column];
         }
         break;
     case 5:
         if (g_EvilPigsDefeated & 8) {
-            table = D_800FA960[column];
+            table = dspsub3_jpColTableB[column];
         }
         break;
     case 6:
         if (g_EvilPigsDefeated & 0x20) {
-            table = D_800FA960[column];
+            table = dspsub3_jpColTableB[column];
         }
         break;
     case 7:
         if (g_EvilPigsDefeated & 0x80) {
-            table = D_800FA960[column];
+            table = dspsub3_jpColTableB[column];
         }
         break;
     case 8:
         if (g_EvilPigsDefeated & 0x40) {
-            table = D_800FA960[column];
+            table = dspsub3_jpColTableB[column];
         }
         break;
     }
@@ -2024,9 +2024,9 @@ typedef struct { s16 x, y, w, h; } D3Rect;
 extern u8 dspsub3_menuFontTex[];
 extern u8 dspsub3_subMenuHandler0[];
 #ifdef VERSION_JP
-extern void *D_800F8E88[];
-extern void *D_800F95C4[];
-extern void *D_800F95E0[];
+extern void *dspsub3_jpMenuTableA[];
+extern void *dspsub3_jpHandlerList3[];
+extern void *dspsub3_jpHandlerList4[];
 #endif
 extern void *dspsub3_handlerTableView[];
 extern void *dspsub3_menuHandlers0[];
@@ -2047,12 +2047,12 @@ void dspsub3_MenuInit(D3Ctx *ctx) {
     LoadImage(&r, dspsub3_menuFontTex);
     sp_SubMenuCallback0 = dspsub3_subMenuHandler0;
 #ifdef VERSION_JP
-    *(void **)((u8 *)ctx + 0x20) = D_800F8E88;
+    *(void **)((u8 *)ctx + 0x20) = dspsub3_jpMenuTableA;
     ctx->handlers[0] = dspsub3_menuHandlers0;
     ctx->handlers[1] = dspsub3_menuHandlers1;
     ctx->handlers[2] = dspsub3_menuHandlers2;
-    ctx->handlers[3] = D_800F95C4;
-    ctx->handlers[4] = D_800F95E0;
+    ctx->handlers[3] = dspsub3_jpHandlerList3;
+    ctx->handlers[4] = dspsub3_jpHandlerList4;
 #else
     ctx->handlers[0] = dspsub3_menuHandlers0;
     ctx->handlers[1] = dspsub3_menuHandlers1;
@@ -3212,12 +3212,12 @@ s32 dspsub3_MenuUpdate(s32 result) {
         LoadImage(&r, dspsub3_menuFontTex);
         sp_SubMenuCallback0 = dspsub3_subMenuHandler0;
 #ifdef VERSION_JP
-        *(void **)((u8 *)ctx + 0x20) = D_800F8E88;
+        *(void **)((u8 *)ctx + 0x20) = dspsub3_jpMenuTableA;
         ctx->handlers[0] = dspsub3_menuHandlers0;
         ctx->handlers[1] = dspsub3_menuHandlers1;
         ctx->handlers[2] = dspsub3_menuHandlers2;
-        ctx->handlers[3] = D_800F95C4;
-        ctx->handlers[4] = D_800F95E0;
+        ctx->handlers[3] = dspsub3_jpHandlerList3;
+        ctx->handlers[4] = dspsub3_jpHandlerList4;
 #else
         ctx->handlers[0] = dspsub3_menuHandlers0;
         ctx->handlers[1] = dspsub3_menuHandlers1;
@@ -3261,7 +3261,7 @@ s32 dspsub3_MenuUpdate(s32 result) {
 
 extern D3Position dspsub3_mapMarkerPosA[], dspsub3_mapMarkerPosB[];
 #ifdef VERSION_JP
-extern D3Position D_800FE6CC[], D_800FE6E4[];
+extern D3Position dspsub3_jpPosA[], dspsub3_jpPosB[];
 #endif
 
 /* Draw the menu, available page arrows and fixed background icons. */
@@ -3276,11 +3276,11 @@ void dspsub3_DrawScreen(void) {
     case 1:
     case 2:
     case 3:
-        p = D_800FE6E4;
+        p = dspsub3_jpPosB;
         break;
     case 0:
     case 7:
-        p = D_800FE6CC;
+        p = dspsub3_jpPosA;
         break;
     }
     {

@@ -7,13 +7,13 @@ extern void **common_stageEffectAnims[];
 
 extern u8 g_PadAnalogFlag;
 extern s16 common_moveSpeedMin[][58], common_moveSpeedMax[][58], common_moveSpeedCap[][58], common_moveSpeedBounds[][58];
-extern u16 D_80114868[][58], D_8011486A[][58], D_8011486C[][58], D_8011486E[][58];
-extern u16 D_80114870[][58], D_80114872[][58], D_80114874[][58], D_80114876[][58];
-extern u16 D_80114878[][58], D_8011487A[][58], D_8011487C[][58], D_8011487E[][58];
-extern u16 D_80114880[][58], D_80114882[][58];
-extern u16 D_80114884[][58], D_80114886[][58], D_80114888[][58], D_8011488A[][58];
-extern u16 D_8011488C[][58], D_8011488E[][58], D_80114890[][58], D_80114892[][58];
-extern u16 D_80114894[][58], D_80114896[][58];
+extern u16 common_moveHorizAccel0[][58], common_moveHorizAccel1[][58], common_moveHorizAccel2[][58], common_moveHorizBase[][58];
+extern u16 common_moveHorizAccel3[][58], common_moveHorizAccel4[][58], common_moveHorizDecel0[][58], common_moveHorizDecel1[][58];
+extern u16 common_moveHorizDecel2[][58], common_moveHorizDecel3[][58], common_moveHorizDecel4[][58], common_moveHorizDecel5[][58];
+extern u16 common_moveHorizDecel6[][58], common_moveHorizDecel7[][58];
+extern u16 common_moveSlopeAccel0[][58], common_moveSlopeAccel1[][58], common_moveSlopeAccel2[][58], common_moveSlopeBase[][58];
+extern u16 common_moveSlopeAccel3[][58], common_moveSlopeAccel4[][58], common_moveSlopeDecel0[][58], common_moveSlopeDecel1[][58];
+extern u16 common_moveSlopeDecel2[][58], common_moveSlopeDecel3[][58];
 
 /* Update horizontal speed from the movement group, controller mode and facing flags. */
 void common_UpdateHorizSpeed(Obj *o) {
@@ -53,7 +53,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                     break;
                 }
                 if (actor->moveSpeed == 0) {
-                    actor->moveSpeed = D_8011486E[idx][0];
+                    actor->moveSpeed = common_moveHorizBase[idx][0];
                 } else {
                     actor->moveSpeed = common_moveSpeedMin[idx][0];
                 }
@@ -64,7 +64,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                     break;
                 }
                 if (actor->moveSpeed == 0) {
-                    actor->moveSpeed = D_8011486E[idx][0];
+                    actor->moveSpeed = common_moveHorizBase[idx][0];
                 } else {
                     actor->moveSpeed = common_moveSpeedMax[idx][0];
                 }
@@ -75,7 +75,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                     break;
                 }
                 if (actor->moveSpeed == 0) {
-                    actor->moveSpeed = D_8011486E[idx][0];
+                    actor->moveSpeed = common_moveHorizBase[idx][0];
                 } else {
                     actor->moveSpeed = common_moveSpeedCap[idx][0];
                 }
@@ -96,7 +96,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                     break;
                 }
                 if (actor->moveSpeed == 0) {
-                    actor->moveSpeed = -D_8011486E[idx][0];
+                    actor->moveSpeed = -common_moveHorizBase[idx][0];
                 } else {
                     actor->moveSpeed = -common_moveSpeedMin[idx][0];
                 }
@@ -107,7 +107,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                     break;
                 }
                 if (actor->moveSpeed == 0) {
-                    actor->moveSpeed = -D_8011486E[idx][0];
+                    actor->moveSpeed = -common_moveHorizBase[idx][0];
                 } else {
                     actor->moveSpeed = -common_moveSpeedMax[idx][0];
                 }
@@ -118,7 +118,7 @@ void common_UpdateHorizSpeed(Obj *o) {
                     break;
                 }
                 if (actor->moveSpeed == 0) {
-                    actor->moveSpeed = -D_8011486E[idx][0];
+                    actor->moveSpeed = -common_moveHorizBase[idx][0];
                 } else {
                     actor->moveSpeed = -common_moveSpeedCap[idx][0];
                 }
@@ -144,17 +144,17 @@ void common_UpdateHorizSpeed(Obj *o) {
             if (actor->moveSpeed < 0 && (actor->unkA6 & 2))
                 actor->moveSpeed = 0;
             if (actor->moveSpeed < -common_moveSpeedMax[idx][0])
-                actor->moveSpeed += D_80114868[idx][0];
+                actor->moveSpeed += common_moveHorizAccel0[idx][0];
             else if (actor->moveSpeed < -common_moveSpeedMin[idx][0])
-                actor->moveSpeed += D_8011486A[idx][0];
+                actor->moveSpeed += common_moveHorizAccel1[idx][0];
             else if (actor->moveSpeed < 0)
-                actor->moveSpeed += D_8011486C[idx][0];
+                actor->moveSpeed += common_moveHorizAccel2[idx][0];
             else if (actor->moveSpeed == 0)
-                actor->moveSpeed = D_8011486E[idx][0];
+                actor->moveSpeed = common_moveHorizBase[idx][0];
             else if (actor->moveSpeed < common_moveSpeedMax[idx][0])
-                actor->moveSpeed += D_80114870[idx][0];
+                actor->moveSpeed += common_moveHorizAccel3[idx][0];
             else if (actor->moveSpeed < common_moveSpeedCap[idx][0])
-                actor->moveSpeed += D_80114872[idx][0];
+                actor->moveSpeed += common_moveHorizAccel4[idx][0];
             else
                 actor->moveSpeed = common_moveSpeedCap[idx][0];
             break;
@@ -164,17 +164,17 @@ void common_UpdateHorizSpeed(Obj *o) {
             if (actor->moveSpeed > 0 && (actor->unkA6 & 2))
                 actor->moveSpeed = 0;
             if (actor->moveSpeed > common_moveSpeedMax[idx][0])
-                actor->moveSpeed -= D_80114868[idx][0];
+                actor->moveSpeed -= common_moveHorizAccel0[idx][0];
             else if (actor->moveSpeed > common_moveSpeedMin[idx][0])
-                actor->moveSpeed -= D_8011486A[idx][0];
+                actor->moveSpeed -= common_moveHorizAccel1[idx][0];
             else if (actor->moveSpeed > 0)
-                actor->moveSpeed -= D_8011486C[idx][0];
+                actor->moveSpeed -= common_moveHorizAccel2[idx][0];
             else if (actor->moveSpeed == 0)
-                actor->moveSpeed = -D_8011486E[idx][0];
+                actor->moveSpeed = -common_moveHorizBase[idx][0];
             else if (actor->moveSpeed > -common_moveSpeedMax[idx][0])
-                actor->moveSpeed -= D_80114870[idx][0];
+                actor->moveSpeed -= common_moveHorizAccel3[idx][0];
             else if (actor->moveSpeed > -common_moveSpeedCap[idx][0])
-                actor->moveSpeed -= D_80114872[idx][0];
+                actor->moveSpeed -= common_moveHorizAccel4[idx][0];
             else
                 actor->moveSpeed = -common_moveSpeedCap[idx][0];
             break;
@@ -188,41 +188,41 @@ void common_UpdateHorizSpeed(Obj *o) {
                 if (actor->moveSpeed >= -80 && actor->moveSpeed <= 80) {
                     actor->moveSpeed = 0;
                 } else if (actor->moveSpeed > common_moveSpeedCap[idx][0]) {
-                    actor->moveSpeed -= D_80114874[idx][0];
+                    actor->moveSpeed -= common_moveHorizDecel0[idx][0];
                 } else if (actor->moveSpeed > common_moveSpeedMax[idx][0]) {
-                    actor->moveSpeed -= D_80114876[idx][0];
+                    actor->moveSpeed -= common_moveHorizDecel1[idx][0];
                 } else if (actor->moveSpeed > common_moveSpeedMin[idx][0]) {
-                    actor->moveSpeed -= D_80114878[idx][0];
+                    actor->moveSpeed -= common_moveHorizDecel2[idx][0];
                 } else if (actor->moveSpeed > 0) {
-                    actor->moveSpeed -= D_8011487A[idx][0];
+                    actor->moveSpeed -= common_moveHorizDecel3[idx][0];
                 } else if (actor->moveSpeed < -common_moveSpeedCap[idx][0]) {
-                    actor->moveSpeed += D_80114874[idx][0];
+                    actor->moveSpeed += common_moveHorizDecel0[idx][0];
                 } else if (actor->moveSpeed < -common_moveSpeedMax[idx][0]) {
-                    actor->moveSpeed += D_80114876[idx][0];
+                    actor->moveSpeed += common_moveHorizDecel1[idx][0];
                 } else if (actor->moveSpeed < -common_moveSpeedMin[idx][0]) {
-                    actor->moveSpeed += D_80114878[idx][0];
+                    actor->moveSpeed += common_moveHorizDecel2[idx][0];
                 } else if (actor->moveSpeed < 0) {
-                    actor->moveSpeed += D_8011487A[idx][0];
+                    actor->moveSpeed += common_moveHorizDecel3[idx][0];
                 }
             } else {
                 if (actor->moveSpeed >= -80 && actor->moveSpeed <= 80) {
                     actor->moveSpeed = 0;
                 } else if (actor->moveSpeed > common_moveSpeedCap[idx][0]) {
-                    actor->moveSpeed -= D_8011487C[idx][0];
+                    actor->moveSpeed -= common_moveHorizDecel4[idx][0];
                 } else if (actor->moveSpeed > common_moveSpeedMax[idx][0]) {
-                    actor->moveSpeed -= D_8011487E[idx][0];
+                    actor->moveSpeed -= common_moveHorizDecel5[idx][0];
                 } else if (actor->moveSpeed > common_moveSpeedMin[idx][0]) {
-                    actor->moveSpeed -= D_80114880[idx][0];
+                    actor->moveSpeed -= common_moveHorizDecel6[idx][0];
                 } else if (actor->moveSpeed > 0) {
-                    actor->moveSpeed -= D_80114882[idx][0];
+                    actor->moveSpeed -= common_moveHorizDecel7[idx][0];
                 } else if (actor->moveSpeed < -common_moveSpeedCap[idx][0]) {
-                    actor->moveSpeed += D_8011487C[idx][0];
+                    actor->moveSpeed += common_moveHorizDecel4[idx][0];
                 } else if (actor->moveSpeed < -common_moveSpeedMax[idx][0]) {
-                    actor->moveSpeed += D_8011487E[idx][0];
+                    actor->moveSpeed += common_moveHorizDecel5[idx][0];
                 } else if (actor->moveSpeed < -common_moveSpeedMin[idx][0]) {
-                    actor->moveSpeed += D_80114880[idx][0];
+                    actor->moveSpeed += common_moveHorizDecel6[idx][0];
                 } else if (actor->moveSpeed < 0) {
-                    actor->moveSpeed += D_80114882[idx][0];
+                    actor->moveSpeed += common_moveHorizDecel7[idx][0];
                 }
             }
             break;
@@ -266,20 +266,20 @@ void common_AccelTowardFacingOrStop(Obj *o) {
         bound = *(s16 *)((u8 *)common_moveSpeedMax + index);
         saved = speed;
         if (speed < -bound)
-            value = saved + *(u16 *)((u8 *)D_80114884 + index);
+            value = saved + *(u16 *)((u8 *)common_moveSlopeAccel0 + index);
         else if (speed < -*(s16 *)((u8 *)common_moveSpeedMin + index))
-            value = saved + *(u16 *)((u8 *)D_80114886 + index);
+            value = saved + *(u16 *)((u8 *)common_moveSlopeAccel1 + index);
         else if (speed < 0)
-            value = saved + *(u16 *)((u8 *)D_80114888 + index);
+            value = saved + *(u16 *)((u8 *)common_moveSlopeAccel2 + index);
         else if (speed == 0) {
-            actor->moveSpeed = value = *(u16 *)((u8 *)D_8011488A + index);
+            actor->moveSpeed = value = *(u16 *)((u8 *)common_moveSlopeBase + index);
             return;
         } else if ((value = speed < bound))
-            value = saved + *(u16 *)((u8 *)D_8011488C + index);
+            value = saved + *(u16 *)((u8 *)common_moveSlopeAccel3 + index);
         else {
             bound = value = *(s16 *)((u8 *)common_moveSpeedCap + index);
             if ((value = speed < value))
-                value = saved + *(u16 *)((u8 *)D_8011488E + index);
+                value = saved + *(u16 *)((u8 *)common_moveSlopeAccel4 + index);
             else {
                 actor->moveSpeed = bound;
                 return;
@@ -293,15 +293,15 @@ void common_AccelTowardFacingOrStop(Obj *o) {
         bound = *(s16 *)((u8 *)common_moveSpeedMax + index);
         saved = speed;
         if (speed > bound)
-            value = saved - *(u16 *)((u8 *)D_80114884 + index);
+            value = saved - *(u16 *)((u8 *)common_moveSlopeAccel0 + index);
         else if (speed > *(s16 *)((u8 *)common_moveSpeedMin + index))
-            value = saved - *(u16 *)((u8 *)D_80114886 + index);
+            value = saved - *(u16 *)((u8 *)common_moveSlopeAccel1 + index);
         else if (speed > 0)
-            value = saved - *(u16 *)((u8 *)D_80114888 + index);
+            value = saved - *(u16 *)((u8 *)common_moveSlopeAccel2 + index);
         else if (speed == 0)
-            value = -*(u16 *)((u8 *)D_8011488A + index);
+            value = -*(u16 *)((u8 *)common_moveSlopeBase + index);
         else if ((value = speed > -bound))
-            value = saved - *(u16 *)((u8 *)D_8011488C + index);
+            value = saved - *(u16 *)((u8 *)common_moveSlopeAccel3 + index);
         else {
             bound = value = *(s16 *)((u8 *)common_moveSpeedCap + index);
             /* Negate the temporary while retaining the positive bound. */
@@ -309,7 +309,7 @@ void common_AccelTowardFacingOrStop(Obj *o) {
                 value = -value;
             } while (0);
             if ((value = speed > value))
-                value = saved - *(u16 *)((u8 *)D_8011488E + index);
+                value = saved - *(u16 *)((u8 *)common_moveSlopeAccel4 + index);
             else
                 value = -bound;
         }
@@ -329,21 +329,21 @@ void common_AccelTowardFacingOrStop(Obj *o) {
         high = *(s16 *)((u8 *)common_moveSpeedCap + offset);
         signedSpeed = value >> 16;
         if (signedSpeed > high) {
-            value = raw - *(u16 *)((u8 *)D_80114890 + offset);
+            value = raw - *(u16 *)((u8 *)common_moveSlopeDecel0 + offset);
         } else if (signedSpeed > (middle = *(s16 *)((u8 *)common_moveSpeedMax + offset))) {
-            value = raw - *(u16 *)((u8 *)D_80114892 + offset);
+            value = raw - *(u16 *)((u8 *)common_moveSlopeDecel1 + offset);
         } else if (signedSpeed > (low = *(s16 *)((u8 *)common_moveSpeedMin + offset))) {
-            value = raw - *(u16 *)((u8 *)D_80114894 + offset);
+            value = raw - *(u16 *)((u8 *)common_moveSlopeDecel2 + offset);
         } else if (signedSpeed > 0) {
-            value = raw - *(u16 *)((u8 *)D_80114896 + offset);
+            value = raw - *(u16 *)((u8 *)common_moveSlopeDecel3 + offset);
         } else if (signedSpeed < (value = -high)) {
-            value = raw + *(u16 *)((u8 *)D_80114890 + offset);
+            value = raw + *(u16 *)((u8 *)common_moveSlopeDecel0 + offset);
         } else if (signedSpeed < (value = -middle)) {
-            value = raw + *(u16 *)((u8 *)D_80114892 + offset);
+            value = raw + *(u16 *)((u8 *)common_moveSlopeDecel1 + offset);
         } else if (signedSpeed < (value = -low)) {
-            value = raw + *(u16 *)((u8 *)D_80114894 + offset);
+            value = raw + *(u16 *)((u8 *)common_moveSlopeDecel2 + offset);
         } else if (signedSpeed < 0) {
-            value = raw + *(u16 *)((u8 *)D_80114896 + offset);
+            value = raw + *(u16 *)((u8 *)common_moveSlopeDecel3 + offset);
         } else {
             return;
         }
@@ -354,9 +354,9 @@ void common_AccelTowardFacingOrStop(Obj *o) {
     actor->moveSpeed = value;
 }
 
-extern u16 D_80114898[][58], D_8011489A[][58], D_8011489C[][58], D_8011489E[][58];
-extern u16 D_801148A0[][58], D_801148A2[][58], D_801148A4[][58], D_801148A6[][58];
-extern u16 D_801148A8[][58], D_801148AA[][58], D_801148AC[][58];
+extern u16 common_moveSlopeStep0[][58], common_moveSlopeStep1[][58], common_moveSlopeStep2[][58], common_moveSlopeStep3[][58];
+extern u16 common_moveSlopeStep4[][58], common_moveSlopeStep5[][58], common_moveSlopeStep6[][58], common_moveSlopeStep7[][58];
+extern u16 common_moveSlopeStep8[][58], common_moveSlopeStep9[][58], common_moveSlopeStep10[][58];
 
 /* Adjust speed using the movement group and the two direction flags. */
 void common_AdjustSpeedTwoDirFlags(Obj *o) {
@@ -391,15 +391,15 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
             saved = speed;
             limit = bound;
             if (speed > bound)
-                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_80114898 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)common_moveSlopeStep0 + index);
             else if (speed > *(s16 *)((u8 *)common_moveSpeedMin + index))
-                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_8011489A + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)common_moveSlopeStep1 + index);
             else if (speed > 0)
-                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_8011489C + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)common_moveSlopeStep2 + index);
             else if (speed == 0)
-                actor->moveSpeed = -*(u16 *)((u8 *)D_8011489E + index);
+                actor->moveSpeed = -*(u16 *)((u8 *)common_moveSlopeStep3 + index);
             else if ((value = speed > (bound = -bound)))
-                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148A0 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)common_moveSlopeStep4 + index);
             else if ((value = speed < bound))
                 actor->moveSpeed = value = -limit;
         } else {
@@ -412,19 +412,19 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
             bound = *(s16 *)((u8 *)common_moveSpeedMax + index);
             saved = speed;
             if (speed < -bound)
-                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148A2 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)common_moveSlopeStep5 + index);
             else if (speed < -*(s16 *)((u8 *)common_moveSpeedMin + index))
-                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148A4 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)common_moveSlopeStep6 + index);
             else if (speed < 0)
-                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148A6 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)common_moveSlopeStep7 + index);
             else if (speed == 0)
-                actor->moveSpeed = *(u16 *)((u8 *)D_801148A8 + index);
+                actor->moveSpeed = *(u16 *)((u8 *)common_moveSlopeStep8 + index);
             else if ((value = speed < bound))
-                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148AA + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)common_moveSlopeStep9 + index);
             else {
                 bound = value = *(s16 *)((u8 *)common_moveSpeedBounds + index);
                 if ((value = speed < value))
-                    actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148AC + index);
+                    actor->moveSpeed = value = saved + *(u16 *)((u8 *)common_moveSlopeStep10 + index);
                 else
                     actor->moveSpeed = bound;
             }
@@ -441,15 +441,15 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
             bound = *(s16 *)((u8 *)common_moveSpeedMax + index);
             saved = speed;
             if (speed > bound)
-                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148A2 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)common_moveSlopeStep5 + index);
             else if (speed > *(s16 *)((u8 *)common_moveSpeedMin + index))
-                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148A4 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)common_moveSlopeStep6 + index);
             else if (speed > 0)
-                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148A6 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)common_moveSlopeStep7 + index);
             else if (speed == 0)
-                actor->moveSpeed = -*(u16 *)((u8 *)D_801148A8 + index);
+                actor->moveSpeed = -*(u16 *)((u8 *)common_moveSlopeStep8 + index);
             else if ((value = speed > -bound))
-                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148AA + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)common_moveSlopeStep9 + index);
             else {
                 bound = value = *(s16 *)((u8 *)common_moveSpeedBounds + index);
                 /* Keep the positive bound for the clamp. */
@@ -457,7 +457,7 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
                     value = -value;
                 } while (0);
                 if ((value = speed > value))
-                    actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148AC + index);
+                    actor->moveSpeed = value = saved - *(u16 *)((u8 *)common_moveSlopeStep10 + index);
                 else
                     actor->moveSpeed = value = -bound;
             }
@@ -472,15 +472,15 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
             saved = speed;
             limit = bound;
             if (speed < -bound)
-                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_80114898 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)common_moveSlopeStep0 + index);
             else if (speed < -*(s16 *)((u8 *)common_moveSpeedMin + index))
-                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_8011489A + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)common_moveSlopeStep1 + index);
             else if (speed < 0)
-                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_8011489C + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)common_moveSlopeStep2 + index);
             else if (speed == 0)
-                actor->moveSpeed = *(u16 *)((u8 *)D_8011489E + index);
+                actor->moveSpeed = *(u16 *)((u8 *)common_moveSlopeStep3 + index);
             else if ((value = speed < bound))
-                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148A0 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)common_moveSlopeStep4 + index);
             else if ((value = speed > bound))
                 actor->moveSpeed = limit;
         }
@@ -488,9 +488,9 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
     }
 }
 
-extern u16 D_801148AE[][58], D_801148B0[][58], D_801148B2[][58], D_801148B4[][58];
-extern u16 D_801148B6[][58], D_801148B8[][58], D_801148BA[][58], D_801148BC[][58];
-extern u16 D_801148BE[][58], D_801148C0[][58], D_801148C2[][58], D_801148C4[][58];
+extern u16 common_moveBrakeStep0[][58], common_moveBrakeStep1[][58], common_moveBrakeStep2[][58], common_moveBrakeStep3[][58];
+extern u16 common_moveBrakeStep4[][58], common_moveBrakeStep5[][58], common_moveBrakeStep6[][58], common_moveBrakeStep7[][58];
+extern u16 common_moveBrakeStep8[][58], common_moveBrakeStep9[][58], common_moveBrakeStep10[][58], common_moveBrakeStep11[][58];
 
 /* Apply one of three speed adjustments and clamp to the movement group limit. */
 void common_ApplySpeedAdjustClamp(Obj *o) {
@@ -549,21 +549,21 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
         high = *(s16 *)((u8 *)common_moveSpeedCap + offset);
         signedSpeed = value >> 16;
         if (signedSpeed > high) {
-            value = raw - *(u16 *)((u8 *)D_801148AE + offset);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep0 + offset);
         } else if (signedSpeed > (middle = *(s16 *)((u8 *)common_moveSpeedMax + offset))) {
-            value = raw - *(u16 *)((u8 *)D_801148B0 + offset);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep1 + offset);
         } else if (signedSpeed > (low = *(s16 *)((u8 *)common_moveSpeedMin + offset))) {
-            value = raw - *(u16 *)((u8 *)D_801148B2 + offset);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep2 + offset);
         } else if (signedSpeed > 0) {
-            value = raw - *(u16 *)((u8 *)D_801148B4 + offset);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep3 + offset);
         } else if (signedSpeed < (value = -high)) {
-            value = raw + *(u16 *)((u8 *)D_801148AE + offset);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep0 + offset);
         } else if (signedSpeed < (value = -middle)) {
-            value = raw + *(u16 *)((u8 *)D_801148B0 + offset);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep1 + offset);
         } else if (signedSpeed < (value = -low)) {
-            value = raw + *(u16 *)((u8 *)D_801148B2 + offset);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep2 + offset);
         } else if (signedSpeed < 0) {
-            value = raw + *(u16 *)((u8 *)D_801148B4 + offset);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep3 + offset);
         } else {
             goto clamp;
         }
@@ -584,21 +584,21 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
         high = *(s16 *)((u8 *)common_moveSpeedCap + offset);
         signedSpeed = value >> 16;
         if (signedSpeed > high) {
-            value = raw - *(u16 *)((u8 *)D_801148B6 + offset);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep4 + offset);
         } else if (signedSpeed > (middle = *(s16 *)((u8 *)common_moveSpeedMax + offset))) {
-            value = raw - *(u16 *)((u8 *)D_801148B8 + offset);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep5 + offset);
         } else if (signedSpeed > (low = *(s16 *)((u8 *)common_moveSpeedMin + offset))) {
-            value = raw - *(u16 *)((u8 *)D_801148BA + offset);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep6 + offset);
         } else if (signedSpeed > 0) {
-            value = raw - *(u16 *)((u8 *)D_801148BC + offset);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep7 + offset);
         } else if (signedSpeed < (value = -high)) {
-            value = raw + *(u16 *)((u8 *)D_801148B6 + offset);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep4 + offset);
         } else if (signedSpeed < (value = -middle)) {
-            value = raw + *(u16 *)((u8 *)D_801148B8 + offset);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep5 + offset);
         } else if (signedSpeed < (value = -low)) {
-            value = raw + *(u16 *)((u8 *)D_801148BA + offset);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep6 + offset);
         } else if (signedSpeed < 0) {
-            value = raw + *(u16 *)((u8 *)D_801148BC + offset);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep7 + offset);
         } else {
             goto clamp;
         }
@@ -614,21 +614,21 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
         high = *(s16 *)((u8 *)common_moveSpeedCap + index);
         raw = speed;
         if (speed > high) {
-            value = raw + *(u16 *)((u8 *)D_801148BE + index);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep8 + index);
         } else if (speed > (middle = *(s16 *)((u8 *)common_moveSpeedMax + index))) {
-            value = raw + *(u16 *)((u8 *)D_801148C0 + index);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep9 + index);
         } else if (speed > (low = *(s16 *)((u8 *)common_moveSpeedMin + index))) {
-            value = raw + *(u16 *)((u8 *)D_801148C2 + index);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep10 + index);
         } else if (speed > 0) {
-            value = raw + *(u16 *)((u8 *)D_801148C4 + index);
+            value = raw + *(u16 *)((u8 *)common_moveBrakeStep11 + index);
         } else if (speed < (value = -high)) {
-            value = raw - *(u16 *)((u8 *)D_801148BE + index);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep8 + index);
         } else if (speed < (value = -middle)) {
-            value = raw - *(u16 *)((u8 *)D_801148C0 + index);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep9 + index);
         } else if (speed < (value = -low)) {
-            value = raw - *(u16 *)((u8 *)D_801148C2 + index);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep10 + index);
         } else if (speed < 0) {
-            value = raw - *(u16 *)((u8 *)D_801148C4 + index);
+            value = raw - *(u16 *)((u8 *)common_moveBrakeStep11 + index);
         } else {
             goto clamp;
         }
@@ -694,21 +694,21 @@ void common_SlowAtFourRatesClamp(Obj *o) {
     high = *(s16 *)((u8 *)common_moveSpeedCap + offset);
     speed = value >> 16;
     if (speed > high) {
-        value = raw - *(u16 *)((u8 *)D_801148B6 + offset);
+        value = raw - *(u16 *)((u8 *)common_moveBrakeStep4 + offset);
     } else if (speed > (middle = *(s16 *)((u8 *)common_moveSpeedMax + offset))) {
-        value = raw - *(u16 *)((u8 *)D_801148B8 + offset);
+        value = raw - *(u16 *)((u8 *)common_moveBrakeStep5 + offset);
     } else if (speed > (low = *(s16 *)((u8 *)common_moveSpeedMin + offset))) {
-        value = raw - *(u16 *)((u8 *)D_801148BA + offset);
+        value = raw - *(u16 *)((u8 *)common_moveBrakeStep6 + offset);
     } else if (speed > 0) {
-        value = raw - *(u16 *)((u8 *)D_801148BC + offset);
+        value = raw - *(u16 *)((u8 *)common_moveBrakeStep7 + offset);
     } else if (speed < (value = -high)) {
-        value = raw + *(u16 *)((u8 *)D_801148B6 + offset);
+        value = raw + *(u16 *)((u8 *)common_moveBrakeStep4 + offset);
     } else if (speed < (value = -middle)) {
-        value = raw + *(u16 *)((u8 *)D_801148B8 + offset);
+        value = raw + *(u16 *)((u8 *)common_moveBrakeStep5 + offset);
     } else if (speed < (value = -low)) {
-        value = raw + *(u16 *)((u8 *)D_801148BA + offset);
+        value = raw + *(u16 *)((u8 *)common_moveBrakeStep6 + offset);
     } else if (speed < 0) {
-        value = raw + *(u16 *)((u8 *)D_801148BC + offset);
+        value = raw + *(u16 *)((u8 *)common_moveBrakeStep7 + offset);
     } else {
         goto clamp;
     }
@@ -772,7 +772,7 @@ void common_AccelerateTowardFacing(Obj *o) {
     }
 }
 
-extern s16 D_801148C6[][58], D_801148C8[][58], D_801148CA[][58];
+extern s16 common_moveAirDrag0[][58], common_moveAirDrag1[][58], common_moveAirDrag2[][58];
 
 /* Slow horizontal motion with the selected group's thresholds and stop near zero. */
 void common_SlowHorizGroupThresholds(Obj *o) {
@@ -805,27 +805,27 @@ void common_SlowHorizGroupThresholds(Obj *o) {
     high = *(s16 *)((u8 *)common_moveSpeedMax + index);
     speed = value;
     if (speed > high) {
-        value = raw - *(u16 *)((u8 *)D_801148C6 + index);
+        value = raw - *(u16 *)((u8 *)common_moveAirDrag0 + index);
         o->moveSpeed = value;
     } else if (speed > (low = *(s16 *)((u8 *)common_moveSpeedMin + index))) {
-        value = raw - *(u16 *)((u8 *)D_801148C8 + index);
+        value = raw - *(u16 *)((u8 *)common_moveAirDrag1 + index);
         o->moveSpeed = value;
     } else if (speed > 0) {
-        value = raw - *(u16 *)((u8 *)D_801148CA + index);
+        value = raw - *(u16 *)((u8 *)common_moveAirDrag2 + index);
         o->moveSpeed = value;
     } else if (speed < (value = -high)) {
-        value = raw + *(u16 *)((u8 *)D_801148C6 + index);
+        value = raw + *(u16 *)((u8 *)common_moveAirDrag0 + index);
         o->moveSpeed = value;
     } else if (speed < (value = -low)) {
-        value = raw + *(u16 *)((u8 *)D_801148C8 + index);
+        value = raw + *(u16 *)((u8 *)common_moveAirDrag1 + index);
         o->moveSpeed = value;
     } else if (speed < 0) {
-        value = raw + *(u16 *)((u8 *)D_801148CA + index);
+        value = raw + *(u16 *)((u8 *)common_moveAirDrag2 + index);
         actor->moveSpeed = value;
     }
 }
 
-extern u16 D_801148CC[][58], D_801148CE[][58], D_801148D0[][58], D_801148D2[][58];
+extern u16 common_moveSwimStep0[][58], common_moveSwimStep1[][58], common_moveSwimStep2[][58], common_moveSwimStep3[][58];
 
 /* Apply one of four deceleration rates according to speed and movement group. */
 void common_ApplyFourDecelRates(Obj *o) {
@@ -862,21 +862,21 @@ void common_ApplyFourDecelRates(Obj *o) {
     high = *(s16 *)((u8 *)common_moveSpeedCap + offset);
     speed = value;
     if (speed > high) {
-        value = raw - *(u16 *)((u8 *)D_801148CC + offset);
+        value = raw - *(u16 *)((u8 *)common_moveSwimStep0 + offset);
     } else if (speed > (middle = *(s16 *)((u8 *)common_moveSpeedMax + offset))) {
-        value = raw - *(u16 *)((u8 *)D_801148CE + offset);
+        value = raw - *(u16 *)((u8 *)common_moveSwimStep1 + offset);
     } else if (speed > (low = *(s16 *)((u8 *)common_moveSpeedMin + offset))) {
-        value = raw - *(u16 *)((u8 *)D_801148D0 + offset);
+        value = raw - *(u16 *)((u8 *)common_moveSwimStep2 + offset);
     } else if (speed > 0) {
-        value = raw - *(u16 *)((u8 *)D_801148D2 + offset);
+        value = raw - *(u16 *)((u8 *)common_moveSwimStep3 + offset);
     } else if (speed < (value = -high)) {
-        value = raw + *(u16 *)((u8 *)D_801148CC + offset);
+        value = raw + *(u16 *)((u8 *)common_moveSwimStep0 + offset);
     } else if (speed < (value = -middle)) {
-        value = raw + *(u16 *)((u8 *)D_801148CE + offset);
+        value = raw + *(u16 *)((u8 *)common_moveSwimStep1 + offset);
     } else if (speed < (value = -low)) {
-        value = raw + *(u16 *)((u8 *)D_801148D0 + offset);
+        value = raw + *(u16 *)((u8 *)common_moveSwimStep2 + offset);
     } else if (speed < 0) {
-        value = raw + *(u16 *)((u8 *)D_801148D2 + offset);
+        value = raw + *(u16 *)((u8 *)common_moveSwimStep3 + offset);
     } else {
         return;
     }
@@ -1206,7 +1206,7 @@ void common_SpawnActorOrList(Obj *o) {
     }
 }
 
-extern s16 D_8013BCBC[];
+extern s16 common_slopeVelTable[];
 
 /* Apply slope movement on contact, fall otherwise and turn toward the slope. */
 void common_SlopeMoveOrFall(Obj *o) {
@@ -1223,7 +1223,7 @@ void common_SlopeMoveOrFall(Obj *o) {
         if (o->unk78 > 128)
             o->unk78 = 128;
         o->velY2 = 256;
-        value = D_8013BCBC[((u32)(o->unk78 - 64) >> 3) & 15];
+        value = common_slopeVelTable[((u32)(o->unk78 - 64) >> 3) & 15];
         delta = value;
         if (!value)
             delta = o->velX2 < 0 ? 4 : -4;

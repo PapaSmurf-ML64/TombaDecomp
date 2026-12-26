@@ -612,8 +612,8 @@ void optsub00_DrawPage1Highlight(void) {
 
 extern s16 optsub00_optionRowSprites[];
 #ifdef VERSION_JP
-extern s16 D_800EAA38[][8];
-extern s16 D_800EAA78[][8];
+extern s16 optsub00_jpModeSpritesA[][8];
+extern s16 optsub00_jpModeSpritesB[][8];
 #endif
 
 /* Draw the options menu, shifting its last rows up when the third option is hidden. */
@@ -627,8 +627,8 @@ void optsub00_DrawOptionRows(s32 first, s32 second) {
         optsub00_SubmitTransSprite(q, (s16)tpage, 0);
     }
 #ifdef VERSION_JP
-    optsub00_SubmitTransSprite(D_800EAA38[first], (s16)tpage, 0);
-    optsub00_SubmitTransSprite(D_800EAA78[second], (s16)tpage, 0);
+    optsub00_SubmitTransSprite(optsub00_jpModeSpritesA[first], (s16)tpage, 0);
+    optsub00_SubmitTransSprite(optsub00_jpModeSpritesB[second], (s16)tpage, 0);
 #elif defined(VERSION_EU)
     optsub00_DrawTextKind9(136, 30, 0);
     optsub00_DrawTextKind9(80, 60, 1);

@@ -2041,8 +2041,8 @@ typedef struct {
     s16 duration, x, y, unk6;
 } X04OffsetFrame;
 
-extern void *D_8013A428, *x04_propAnimD;
-extern u16 D_801301BC[];
+extern void *x04_stageAnimA, *x04_propAnimD;
+extern u16 x04_childRemapTable[];
 extern X04OffsetFrame x04_offsetFrames[];
 
 /* Follow a linked object with a fixed offset or a timed sequence of offsets. */
@@ -2061,7 +2061,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
         case 0:
             obj->tpage = 11;
             obj->renderFlags = 1;
-            obj->anim = D_8013A428;
+            obj->anim = x04_stageAnimA;
             obj->clut = 0x79CF;
             obj->model = sp_StageSpriteModels[0];
             break;
@@ -2149,7 +2149,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
 #else
             switch (obj->substate) {
             case 0:
-                obj->unkB8 = D_801301BC[(u16)child->unkB8];
+                obj->unkB8 = x04_childRemapTable[(u16)child->unkB8];
                 obj->timer2 = x04_offsetFrames[(u16)obj->unkB8].duration;
                 obj->substate++;
                 /* fall through */
@@ -2160,7 +2160,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
                     frame = &x04_offsetFrames[(u16)obj->unkB8];
                 }
                 if (frame->duration == -1) {
-                    obj->unkB8 = D_801301BC[(u16)child->unkB8];
+                    obj->unkB8 = x04_childRemapTable[(u16)child->unkB8];
                     frame = &x04_offsetFrames[(u16)obj->unkB8];
                 }
                 if (--obj->timer2 == 0) {
